@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multiplication Arrays, Distributive Splits &amp; Parentheses — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .array-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .array-svg {
+      display: block;
+      margin: 2px auto;
+      max-width: 100%;
+      height: auto;
+    }
+    .eq-line {
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.8;
+    }
+    .expr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+    }
+    .expr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 14.5px;
+      font-weight: 600;
+      break-inside: avoid;
+    }
+    .expr-step {
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f766e;
+      margin-left: 6px;
+    }
+    .draw-box {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 82px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    @media (max-width: 640px) {
+      .expr-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .expr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #3015</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Multiplication Arrays &amp; Parentheses <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Arrays, Distributive Property &amp; Order of Operations (Grades 2&ndash;3)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/multiplication-arrays-worksheet</span>
+        <span id="ws-footer-seed">Sheet #3015</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    function drawSplitArraySvg(topRows, bottomRows, cols) {
+      const totalRows = topRows + bottomRows;
+      const spacing = 15;
+      const r = 4.6;
+      const padX = 14;
+      const padY = 10;
+      const splitGap = bottomRows > 0 ? 7 : 0;
+      const width = padX * 2 + (cols - 1) * spacing + r * 2;
+      const height = padY * 2 + (totalRows - 1) * spacing + splitGap + r * 2;
+
+      let dots = '';
+      for (let row = 0; row < totalRows; row++) {
+        const isBottom = bottomRows > 0 && row >= topRows;
+        const cy = padY + r + row * spacing + (isBottom ? splitGap : 0);
+        for (let col = 0; col < cols; col++) {
+          const cx = padX + r + col * spacing;
+          if (isBottom) {
+            // Hollow/outlined circle for clear black-and-white print contrast
+            dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>`;
+          } else {
+            dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1e293b" stroke="#111827" stroke-width="1.2"/>`;
+          }
+        }
+      }
+
+      let divider = '';
+      if (bottomRows > 0) {
+        const lineY = padY + r + (topRows - 1) * spacing + spacing / 2 + splitGap / 2;
+        divider = `<line x1="6" y1="${lineY}" x2="${width - 6}" y2="${lineY}" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+      }
+
+      return `<svg class="array-svg" width="${Math.min(width, 210)}" height="${Math.min(height, 128)}" viewBox="0 0 ${width} ${height}" aria-label="${totalRows} by ${cols} array">${divider}${dots}</svg>`;
+    }
+
+    initWorksheet({
+      itemId: 'math/multiplication-arrays-worksheet',
+      defaultSeed: '3015',
+      render({ container, randInt }) {
+        // Section 1: 2 standard arrays + 2 distributive split arrays
+        const seenArrays = new Set();
+        const standardArrays = [];
+        while (standardArrays.length < 2) {
+          const rows = randInt(3, 6);
+          const cols = randInt(4, 8);
+          const key = `${rows}x${cols}`;
+          if (seenArrays.has(key)) continue;
+          seenArrays.add(key);
+          standardArrays.push({ rows, cols, product: rows * cols });
+        }
+
+        const splitArrays = [];
+        while (splitArrays.length < 2) {
+          const topRows = randInt(3, 5);
+          const bottomRows = randInt(2, 3);
+          const cols = randInt(4, 7);
+          const key = `${topRows}+${bottomRows}x${cols}`;
+          if (seenArrays.has(key)) continue;
+          seenArrays.add(key);
+          const totalRows = topRows + bottomRows;
+          splitArrays.push({
+            topRows,
+            bottomRows,
+            totalRows,
+            cols,
+            partA: topRows * cols,
+            partB: bottomRows * cols,
+            product: totalRows * cols,
+          });
+        }
+
+        // Section 2: 6 expressions with parentheses (verified arithmetic)
+        const exprs = [];
+        const seenExprs = new Set();
+        const templates = [
+          () => {
+            const a = randInt(2, 6), b = randInt(2, 5), c = randInt(3, 7);
+            const inner = a + b;
+            return { text: `(${a} + ${b}) × ${c}`, step: `${inner} × ${c}`, ans: inner * c };
+          },
+          () => {
+            const a = randInt(3, 7), b = randInt(2, 5), c = randInt(2, 5);
+            const inner = b + c;
+            return { text: `${a} × (${b} + ${c})`, step: `${a} × ${inner}`, ans: a * inner };
+          },
+          () => {
+            const a = randInt(7, 12), b = randInt(2, 5), c = randInt(3, 7);
+            const inner = a - b;
+            return { text: `(${a} − ${b}) × ${c}`, step: `${inner} × ${c}`, ans: inner * c };
+          },
+          () => {
+            const a = randInt(3, 8), b = randInt(3, 7), c = randInt(4, 15);
+            const inner = a * b;
+            return { text: `(${a} × ${b}) + ${c}`, step: `${inner} + ${c}`, ans: inner + c };
+          },
+          () => {
+            const divisor = randInt(2, 6), q = randInt(3, 8), add = randInt(2, 7);
+            const dividend = divisor * q;
+            return { text: `(${dividend} ÷ ${divisor}) + ${add}`, step: `${q} + ${add}`, ans: q + add };
+          },
+          () => {
+            const a = randInt(4, 8), b = randInt(4, 7), sub = randInt(3, 9);
+            const inner = a * b;
+            return { text: `(${a} × ${b}) − ${sub}`, step: `${inner} − ${sub}`, ans: inner - sub };
+          },
+        ];
+
+        for (let i = 0; i < templates.length; i++) {
+          let item = templates[i]();
+          let guard = 0;
+          while (seenExprs.has(item.text) && guard++ < 10) item = templates[i]();
+          seenExprs.add(item.text);
+          exprs.push(item);
+        }
+
+        const bonusRows = randInt(3, 5);
+        const bonusCols = randInt(4, 7);
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Write Equations from Arrays</h2>
+            <p class="ws-directions">Count the rows and columns. For split arrays (3 &amp; 4), add the solid rows and open rows together!</p>
+            <div class="ws-grid-2">
+              ${standardArrays
+                .map(
+                  (a, idx) => `
+                <article class="ws-card array-card">
+                  <div><span class="q-num">${idx + 1}</span> <strong>Full Array</strong></div>
+                  ${drawSplitArraySvg(a.rows, 0, a.cols)}
+                  <div class="eq-line">
+                    <span class="ws-blank" style="min-width:30px"><span class="ws-answer">${a.rows}</span></span>
+                    &times;
+                    <span class="ws-blank" style="min-width:30px"><span class="ws-answer">${a.cols}</span></span>
+                    =
+                    <span class="ws-blank" style="min-width:38px"><span class="ws-answer">${a.product}</span></span>
+                  </div>
+                </article>`
+                )
+                .join('')}
+              ${splitArrays
+                .map(
+                  (s, idx) => `
+                <article class="ws-card array-card">
+                  <div><span class="q-num">${idx + 3}</span> <strong>Break Apart (${s.totalRows} &times; ${s.cols})</strong></div>
+                  ${drawSplitArraySvg(s.topRows, s.bottomRows, s.cols)}
+                  <div class="eq-line" style="font-size:12.5px">
+                    (${s.topRows} &times; ${s.cols}) + (<span class="ws-blank" style="min-width:24px"><span class="ws-answer">${s.bottomRows}</span></span> &times; ${s.cols})
+                    =
+                    <span class="ws-blank" style="min-width:32px"><span class="ws-answer">${s.partA}</span></span> + <span class="ws-blank" style="min-width:32px"><span class="ws-answer">${s.partB}</span></span> = <span class="ws-blank" style="min-width:34px"><span class="ws-answer">${s.product}</span></span>
+                  </div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Solve with Parentheses First</h2>
+            <p class="ws-directions">Always compute the part inside the parentheses <strong>( )</strong> first, then finish the equation.</p>
+            <div class="expr-grid">
+              ${exprs
+                .map(
+                  (e, idx) => `
+                <div class="expr-row">
+                  <span><span class="q-num">${idx + 5}</span> ${e.text} =</span>
+                  <span>
+                    <span class="ws-blank" style="min-width:46px"><span class="ws-answer">${e.ans}</span></span>
+                    <span class="ws-answer expr-step">(${e.step})</span>
+                  </span>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom:4px">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Bonus Challenge: Draw Your Own Array</h2>
+            <div class="draw-box">
+              <p style="margin:0;font-size:13px;line-height:1.5">
+                Draw an array for <strong>${bonusRows} &times; ${bonusCols}</strong> in this box.<br>
+                Then write the total: <strong>${bonusRows} &times; ${bonusCols} =</strong>
+                <span class="ws-blank" style="min-width:38px"><span class="ws-answer">${bonusRows * bonusCols}</span></span>
+              </p>
+              <div class="ws-answer" style="font-size:12px;text-align:right">
+                ${bonusRows} rows of ${bonusCols} dots<br>(total ${bonusRows * bonusCols})
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

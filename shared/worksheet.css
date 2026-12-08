@@ -1,0 +1,322 @@
+/* Veda Library — Shared Printable Worksheet Stylesheet */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --ws-ink: #111827;
+  --ws-muted: #4b5563;
+  --ws-border: #cbd5e1;
+  --ws-soft: #f8fafc;
+  --ws-primary: #4f46e5;
+  --ws-accent: #0d9488;
+  --ws-answer: #0d9488;
+  --ws-answer-bg: #f0fdfa;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  color: var(--ws-ink);
+  background: #e2e8f0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Screen toolbar */
+.ws-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid #cbd5e1;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.ws-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--ws-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--ws-border);
+  background: #ffffff;
+}
+
+.ws-back:hover {
+  color: var(--ws-ink);
+  background: var(--ws-soft);
+}
+
+body.is-embedded .ws-back {
+  display: none;
+}
+
+.ws-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ws-border);
+  background: #ffffff;
+  color: var(--ws-ink);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.ws-btn:hover {
+  background: var(--ws-soft);
+  border-color: #94a3b8;
+}
+
+.ws-btn-primary {
+  background: var(--ws-primary);
+  border-color: var(--ws-primary);
+  color: #ffffff;
+}
+
+.ws-btn-primary:hover {
+  background: #4338ca;
+  border-color: #4338ca;
+}
+
+.ws-btn[aria-pressed="true"] {
+  background: var(--ws-answer-bg);
+  border-color: var(--ws-accent);
+  color: #0f766e;
+}
+
+.ws-seed-badge {
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ws-muted);
+  background: var(--ws-soft);
+  border: 1px solid var(--ws-border);
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+
+/* Printable US Letter sheet */
+.ws-page-wrap {
+  padding: 20px 12px 40px;
+}
+
+.sheet {
+  width: 8.5in;
+  max-width: 100%;
+  min-height: 10.7in;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 0.45in 0.5in 0.4in;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--ws-ink);
+}
+
+.ws-title-block h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.ws-subtitle {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--ws-muted);
+}
+
+.ws-student-fields {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ws-line {
+  display: inline-block;
+  border-bottom: 1.5px solid var(--ws-ink);
+  min-width: 120px;
+  height: 1em;
+}
+
+.ws-line-sm {
+  min-width: 78px;
+}
+
+.ws-section {
+  margin-bottom: 16px;
+}
+
+.ws-section-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-section-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--ws-ink);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ws-directions {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--ws-muted);
+}
+
+.ws-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ws-card {
+  border: 1.5px solid var(--ws-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  break-inside: avoid;
+}
+
+.ws-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 24px;
+  border-bottom: 1.75px solid var(--ws-ink);
+  margin: 0 3px;
+  vertical-align: baseline;
+  font-weight: 700;
+}
+
+/* Answer key visibility */
+.ws-answer {
+  visibility: hidden;
+  color: var(--ws-answer);
+  font-weight: 700;
+}
+
+.sheet.show-answers .ws-answer {
+  visibility: visible;
+}
+
+.ws-answer-badge {
+  display: none;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ws-answer-bg);
+  border: 1px solid var(--ws-accent);
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sheet.show-answers .ws-answer-badge {
+  display: inline-block;
+}
+
+.sheet.show-answers [data-correct="true"] {
+  outline: 2.5px solid var(--ws-accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+  background: var(--ws-answer-bg);
+}
+
+.ws-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+@media (max-width: 680px) {
+  .sheet {
+    padding: 18px 14px;
+    min-height: auto;
+  }
+  .ws-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@page {
+  size: letter portrait;
+  margin: 0.35in;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .ws-page-wrap {
+    padding: 0 !important;
+  }
+  .sheet {
+    width: 100% !important;
+    min-height: auto !important;
+    padding: 0.05in !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  .ws-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}

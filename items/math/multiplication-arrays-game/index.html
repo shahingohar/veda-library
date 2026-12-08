@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Array Builder &amp; Split-Solve Studio — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .grid-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .array-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 34px);
+      gap: 5px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      touch-action: manipulation;
+    }
+    .array-cell {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      padding: 0;
+      transition: background 90ms ease, transform 90ms ease, border-color 90ms ease;
+    }
+    .array-cell.is-active {
+      background: var(--g-primary);
+      border-color: #3730a3;
+      transform: scale(0.95);
+    }
+    .array-cell.is-top {
+      background: var(--g-primary);
+      border-color: #3730a3;
+      cursor: default;
+    }
+    .array-cell.is-bottom {
+      background: var(--g-accent);
+      border-color: #115e59;
+      cursor: default;
+    }
+    .dim-readout {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--g-muted);
+    }
+    .dim-readout strong {
+      color: var(--g-primary);
+    }
+    .split-equation {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      margin: 8px auto 14px;
+      max-width: 480px;
+    }
+    .tag-blue { color: var(--g-primary); }
+    .tag-teal { color: var(--g-accent); }
+    .answer-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    @media (max-width: 400px) {
+      .array-grid { grid-template-columns: repeat(8, 28px); gap: 4px; padding: 8px; }
+      .array-cell { width: 28px; height: 28px; border-radius: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Array Builder Studio</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, randInt, shuffle, createVedaBridge, playTone } from '../../../shared/game-kit.js';
+
+    const ITEM_ID = 'math/multiplication-arrays-game';
+    const SKILLS = [
+      'Constructing arrays to model multiplication facts',
+      'Decomposing arrays with the distributive property',
+      'Building multiplication fact fluency',
+    ];
+
+    const GRID_ROWS = 7;
+    const GRID_COLS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+
+    let muted = false;
+    let seed = new URLSearchParams(window.location.search).get('seed') || '3099';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let selRows = 0;
+    let selCols = 0;
+    let roundSolved = false;
+    let attemptsThisRound = 0;
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    function buildRounds(roundSeed) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}`);
+      const list = [];
+      const seen = new Set();
+
+      // Rounds 1-4: Build the exact rows x cols array by tapping bottom-right corner cell
+      while (list.length < 4) {
+        const rows = randInt(rng, 2, 6);
+        const cols = randInt(rng, 3, 8);
+        const key = `b-${rows}x${cols}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        list.push({ mode: 'build', rows, cols, product: rows * cols });
+      }
+
+      // Rounds 5-8: Split & Solve distributive property
+      while (list.length < 8) {
+        const topRows = randInt(rng, 2, 4);
+        const bottomRows = randInt(rng, 2, 3);
+        const cols = randInt(rng, 3, 8);
+        const totalRows = topRows + bottomRows;
+        const key = `s-${topRows}+${bottomRows}x${cols}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const product = totalRows * cols;
+        const distractors = new Set([product]);
+        const candidates = [
+          product + cols,
+          Math.max(4, product - cols),
+          product + totalRows,
+          topRows * cols + bottomRows,
+          product + 2,
+          Math.max(4, product - 2),
+        ];
+        for (const c of candidates) {
+          if (distractors.size < 4 && c > 0) distractors.add(c);
+        }
+        list.push({
+          mode: 'split',
+          topRows,
+          bottomRows,
+          totalRows,
+          cols,
+          product,
+          choices: shuffle(rng, Array.from(distractors)),
+        });
+      }
+      return list;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      roundSolved = false;
+      attemptsThisRound = 0;
+      const r = rounds[currentIndex];
+      if (r.mode === 'build') {
+        selRows = 0;
+        selCols = 0;
+        renderBuildMode(r);
+      } else {
+        renderSplitMode(r);
+      }
+    }
+
+    function renderBuildMode(r, feedbackText = 'Tap any tile on the grid to set the bottom-right corner of your array!', feedbackKind = 'is-empty') {
+      let cells = '';
+      for (let row = 1; row <= GRID_ROWS; row++) {
+        for (let col = 1; col <= GRID_COLS; col++) {
+          const active = row <= selRows && col <= selCols;
+          cells += `<button type="button" class="array-cell ${active ? 'is-active' : ''}" data-r="${row}" data-c="${col}" aria-label="${row} rows by ${col} columns" ${roundSolved ? 'disabled' : ''}></button>`;
+        }
+      }
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">Build an array with <strong>${r.rows} rows</strong> of <strong>${r.cols}</strong> (${r.rows} &times; ${r.cols})</p>
+        <p class="g-subprompt">Tap the bottom-right corner tile to fill your rectangle.</p>
+        <div class="grid-wrap">
+          <div class="array-grid" role="grid" aria-label="Interactive array builder grid">${cells}</div>
+          <div class="dim-readout">
+            Your array: <strong>${selRows} rows &times; ${selCols} columns</strong> = <strong>${selRows * selCols}</strong> tiles
+          </div>
+        </div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText}</div>
+        <div class="g-actions" id="next-wrap">
+          ${roundSolved ? '' : `<button type="button" class="g-btn g-btn-primary" id="check-array" ${selRows === 0 ? 'disabled' : ''}>Check Array</button>`}
+        </div>
+      `;
+
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+
+      cardEl.querySelectorAll('.array-cell').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          selRows = Number(cell.getAttribute('data-r'));
+          selCols = Number(cell.getAttribute('data-c'));
+          playTone('tap', muted);
+          renderBuildMode(r, `Selected ${selRows} rows of ${selCols}. Ready to check?`);
+        });
+      });
+
+      document.getElementById('check-array').addEventListener('click', () => {
+        attemptsThisRound++;
+        if (selRows === r.rows && selCols === r.cols) {
+          roundSolved = true;
+          if (attemptsThisRound === 1) score++;
+          playTone('correct', muted);
+          bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+          updateHud();
+          renderBuildMode(r, `Spot on! ${r.rows} rows of ${r.cols} makes ${r.product} tiles (${r.rows} × ${r.cols} = ${r.product}).`, 'is-good');
+        } else if (selRows === r.cols && selCols === r.rows) {
+          playTone('wrong', muted);
+          renderBuildMode(r, `Ooh, ${selRows} × ${selCols} has the same total (${r.product}), but we need ${r.rows} rows down and ${r.cols} across!`, 'is-hint');
+        } else {
+          playTone('wrong', muted);
+          const rowHint = selRows < r.rows ? 'more rows down' : selRows > r.rows ? 'fewer rows down' : 'the right number of rows';
+          const colHint = selCols < r.cols ? 'more columns across' : selCols > r.cols ? 'fewer columns across' : 'the right number of columns';
+          renderBuildMode(r, `Almost! Try ${rowHint} and ${colHint}.`, 'is-hint');
+        }
+      });
+    }
+
+    function renderSplitMode(r) {
+      let cells = '';
+      for (let row = 1; row <= r.totalRows; row++) {
+        const cls = row <= r.topRows ? 'is-top' : 'is-bottom';
+        for (let col = 1; col <= r.cols; col++) {
+          cells += `<div class="array-cell ${cls}"></div>`;
+        }
+      }
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">Use the split array to solve <strong>${r.totalRows} &times; ${r.cols}</strong>!</p>
+        <p class="g-subprompt">Add the indigo group and the teal group together.</p>
+        <div class="grid-wrap">
+          <div class="array-grid" style="grid-template-columns: repeat(${r.cols}, 30px)">${cells}</div>
+        </div>
+        <div class="split-equation">
+          <span class="tag-blue">(${r.topRows} &times; ${r.cols})</span> + <span class="tag-teal">(${r.bottomRows} &times; ${r.cols})</span> = ?
+        </div>
+        <div class="answer-choices">
+          ${r.choices.map((val) => `<button type="button" class="g-btn" data-val="${val}">${val}</button>`).join('')}
+        </div>
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Tip: ${r.topRows} × ${r.cols} = ${r.topRows * r.cols}, plus ${r.bottomRows} × ${r.cols} = ?</div>
+        <div class="g-actions" id="next-wrap"></div>
+      `;
+
+      cardEl.querySelectorAll('[data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundSolved) return;
+          attemptsThisRound++;
+          const picked = Number(btn.getAttribute('data-val'));
+          const fb = document.getElementById('feedback');
+          if (picked === r.product) {
+            roundSolved = true;
+            if (attemptsThisRound === 1) score++;
+            playTone('correct', muted);
+            btn.classList.add('g-btn-accent');
+            fb.className = 'g-feedback is-good';
+            fb.textContent = `Yes! (${r.topRows} × ${r.cols}) + (${r.bottomRows} × ${r.cols}) = ${r.topRows * r.cols} + ${r.bottomRows * r.cols} = ${r.product}.`;
+            bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+            updateHud();
+            showNextButton();
+          } else {
+            playTone('wrong', muted);
+            btn.disabled = true;
+            fb.className = 'g-feedback is-hint';
+            fb.textContent = `Not ${picked}. Try adding ${r.topRows * r.cols} + ${r.bottomRows * r.cols}!`;
+          }
+        });
+      });
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      const isLast = currentIndex + 1 >= rounds.length;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Round &rarr;'}</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        currentIndex++;
+        renderRound();
+      });
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      playTone('complete', muted);
+      const pct = Math.round((score / rounds.length) * 100);
+      const stars = pct >= 90 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { modes: ['build-array', 'distributive-split'] },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="Stars earned">${stars}</div>
+          <h2 style="margin:0">Array Architect!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} first-try hits (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">Great work modeling arrays and breaking apart multiplication facts!</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed);
+      currentIndex = 0;
+      score = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>

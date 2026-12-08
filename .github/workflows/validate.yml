@@ -1,0 +1,21 @@
+name: Validate Library & Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate items and verify catalog build
+        run: npm run build
+      - name: Run library tests
+        run: npm test
+      - name: Ensure generated api/ files are up to date
+        run: git diff --exit-code api/

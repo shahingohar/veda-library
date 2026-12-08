@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1.0.0",
+  "subject": "math",
+  "totalItems": 4,
+  "items": [
+    {
+      "id": "math/balance-scale-mass-game",
+      "slug": "balance-scale-mass-game",
+      "subject": "math",
+      "title": "Balance Scale Lab: Tip & Balance!",
+      "description": "Interactive balance scale game where kids compare weights and drop +1 penny and +10 penny bundles to make the scale level.",
+      "type": "game",
+      "topics": [
+        "measurement",
+        "mass",
+        "comparing-weight",
+        "counting-by-tens"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        5,
+        7
+      ],
+      "skills": [
+        "Comparing heavier and lighter objects using a balance scale",
+        "Using tens and ones to reach a target weight",
+        "Reasoning about equivalence on a balance scale"
+      ],
+      "standards": [
+        "CCSS.MATH.K.MD.A.2",
+        "CCSS.MATH.1.NBT.B.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/math/balance-scale-mass-game/index.html"
+    },
+    {
+      "id": "math/balance-scale-mass-worksheet",
+      "slug": "balance-scale-mass-worksheet",
+      "subject": "math",
+      "title": "Balance Scale: Heavier, Lighter & Counting Pennies",
+      "description": "Compare classroom and everyday objects on tilted balance scales and count penny bundles (tens and ones) to measure mass.",
+      "type": "worksheet",
+      "topics": [
+        "measurement",
+        "mass",
+        "comparing-weight",
+        "counting-by-tens"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        5,
+        7
+      ],
+      "skills": [
+        "Comparing heavier and lighter objects using a balance scale",
+        "Measuring mass with non-standard units (pennies)",
+        "Grouping tens and ones for efficient counting"
+      ],
+      "standards": [
+        "CCSS.MATH.K.MD.A.2",
+        "CCSS.MATH.1.NBT.B.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/math/balance-scale-mass-worksheet/index.html"
+    },
+    {
+      "id": "math/multiplication-arrays-game",
+      "slug": "multiplication-arrays-game",
+      "subject": "math",
+      "title": "Array Builder & Split-Solve Studio",
+      "description": "Tap to build rows-by-columns arrays on an interactive grid and crack color-coded distributive property splits.",
+      "type": "game",
+      "topics": [
+        "multiplication",
+        "arrays",
+        "distributive-property",
+        "fact-fluency"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        7,
+        9
+      ],
+      "skills": [
+        "Constructing arrays to model multiplication facts",
+        "Decomposing arrays with the distributive property",
+        "Building multiplication fact fluency"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.A.1",
+        "CCSS.MATH.3.OA.B.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/math/multiplication-arrays-game/index.html"
+    },
+    {
+      "id": "math/multiplication-arrays-worksheet",
+      "slug": "multiplication-arrays-worksheet",
+      "subject": "math",
+      "title": "Multiplication Arrays, Distributive Splits & Parentheses",
+      "description": "Use visual dot arrays to write multiplication equations, break apart arrays using the distributive property, and evaluate expressions with parentheses.",
+      "type": "worksheet",
+      "topics": [
+        "multiplication",
+        "arrays",
+        "distributive-property",
+        "parentheses"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        7,
+        9
+      ],
+      "skills": [
+        "Representing multiplication with rows-by-columns arrays",
+        "Applying the distributive property with split arrays",
+        "Evaluating expressions with parentheses"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.A.1",
+        "CCSS.MATH.3.OA.B.5",
+        "CCSS.MATH.3.OA.C.7"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/math/multiplication-arrays-worksheet/index.html"
+    }
+  ]
+}

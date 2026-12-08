@@ -1,0 +1,37 @@
+{
+  "id": "math/multiplication-arrays-worksheet",
+  "slug": "multiplication-arrays-worksheet",
+  "subject": "math",
+  "title": "Multiplication Arrays, Distributive Splits & Parentheses",
+  "description": "Use visual dot arrays to write multiplication equations, break apart arrays using the distributive property, and evaluate expressions with parentheses.",
+  "type": "worksheet",
+  "topics": [
+    "multiplication",
+    "arrays",
+    "distributive-property",
+    "parentheses"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [7, 9],
+  "skills": [
+    "Representing multiplication with rows-by-columns arrays",
+    "Applying the distributive property with split arrays",
+    "Evaluating expressions with parentheses"
+  ],
+  "standards": [
+    "CCSS.MATH.3.OA.A.1",
+    "CCSS.MATH.3.OA.B.5",
+    "CCSS.MATH.3.OA.C.7"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-08"
+}

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veda Open Learning Library — Printable Worksheets &amp; Interactive Games</title>
+  <meta name="description" content="Open-source, AI-forward library of deterministic printable worksheets and interactive learning games. Free to print, play, and embed.">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #818cf8;
+      --primary-hover: #6366f1;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(13, 148, 136, 0.16);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    a { color: inherit; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0d9488);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 17px;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #4338ca; border-color: #4338ca; }
+    .btn-accent {
+      background: #0d9488;
+      border-color: #0d9488;
+      color: #ffffff;
+    }
+    .btn-accent:hover { background: #0f766e; border-color: #0f766e; }
+
+    /* Container & Hero */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .hero {
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 660px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .api-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    /* Filters */
+    .filter-panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .filter-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1 1 240px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .search-input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+    .select-input {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .seg-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .chip:hover { color: var(--ink); border-color: var(--primary); }
+    .chip.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .chip.is-topic.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .results-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+    }
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-game {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-worksheet {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge-neutral {
+      background: var(--surface-soft);
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 17.5px;
+      line-height: 1.3;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .topic-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .topic-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-footer .btn { flex: 1 1 auto; }
+
+    /* Modal Player / API Docs */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .modal-body {
+      flex: 1;
+      overflow: auto;
+      background: var(--bg);
+      position: relative;
+    }
+    .player-iframe {
+      width: 100%;
+      min-height: 620px;
+      height: 75vh;
+      border: 0;
+      display: block;
+      background: #f8fafc;
+    }
+    .event-banner {
+      display: none;
+      padding: 10px 16px;
+      background: #f0fdf4;
+      color: #166534;
+      border-bottom: 1px solid #86efac;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .event-banner.is-visible { display: block; }
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark">V</span>
+        <span>Veda Open Library</span>
+      </a>
+      <div class="nav-actions">
+        <button type="button" class="btn" id="open-api-btn">JSON API &amp; Embed</button>
+        <a class="btn" href="https://github.com/shahingohar/veda-library" target="_blank" rel="noopener">GitHub Repo</a>
+        <button type="button" class="btn" id="theme-btn" aria-label="Toggle theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Printable Worksheets &amp; Interactive Games</h1>
+        <p>
+          Open-source, zero-login learning activities built with deterministic generators and touch-friendly mini-games.
+          Filter across subjects, topics, and grades &mdash; powered directly by our static JSON API.
+        </p>
+      </div>
+      <span class="api-pill" id="api-status">Loading ./api/catalog.json&hellip;</span>
+    </section>
+
+    <section class="filter-panel" aria-label="Library filters">
+      <div class="filter-top">
+        <input type="search" class="search-input" id="search-input" placeholder="Search title, skill, topic, or standard (e.g., arrays, mass, 3.OA)...">
+        <div class="segmented" role="group" aria-label="Activity type">
+          <button type="button" class="seg-btn is-active" data-type="all">All</button>
+          <button type="button" class="seg-btn" data-type="worksheet">Worksheets</button>
+          <button type="button" class="seg-btn" data-type="game">Games</button>
+        </div>
+        <select class="select-input" id="subject-select" aria-label="Filter by subject">
+          <option value="all">All Subjects</option>
+        </select>
+      </div>
+      <div class="chip-row" id="grade-chips"></div>
+      <div class="chip-row" id="topic-chips"></div>
+    </section>
+
+    <div class="results-bar">
+      <span id="results-count">Loading catalog&hellip;</span>
+      <button type="button" class="btn" id="clear-filters" style="display:none;padding:5px 10px;font-size:12px">Clear filters</button>
+    </div>
+
+    <section class="grid" id="cards-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Sandboxed Interactive / Preview Modal -->
+  <div class="modal-backdrop" id="player-modal" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="player-title">Activity</h3>
+        </div>
+        <div class="nav-actions">
+          <button type="button" class="btn" id="copy-embed-btn">Copy &lt;iframe&gt;</button>
+          <a class="btn btn-primary" id="open-standalone-btn" href="#" target="_blank" rel="noopener">Open Full Page / Print</a>
+          <button type="button" class="btn" id="close-player-btn">Close</button>
+        </div>
+      </div>
+      <div class="event-banner" id="event-banner"></div>
+      <div class="modal-body">
+        <iframe
+          id="player-iframe"
+          class="player-iframe"
+          title="Veda Library Activity Player"
+          sandbox="allow-scripts allow-forms"
+          referrerpolicy="no-referrer"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Static API & Embed Docs Modal -->
+  <div class="modal-backdrop" id="api-modal" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="modal" style="max-width:740px">
+      <div class="modal-head">
+        <h3 id="api-modal-title">Static JSON API &amp; Embed Protocol</h3>
+        <button type="button" class="btn" id="close-api-btn">Close</button>
+      </div>
+      <div class="modal-body" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+        <p style="margin:0;font-size:14px;color:var(--muted);line-height:1.5">
+          This GitHub Pages viewer consumes the exact same static JSON API that external apps (like Veda) can fetch directly with CORS enabled:
+        </p>
+        <div class="code-box" id="api-endpoints-box"></div>
+        <div>
+          <strong style="font-size:13.5px;display:block;margin-bottom:6px">Sandboxed &lt;iframe&gt; + postMessage Completion Listener</strong>
+          <div class="code-box">&lt;iframe
+  src="https://shahingohar.github.io/veda-library/items/math/multiplication-arrays-game/index.html"
+  sandbox="allow-scripts"
+  style="width:100%;min-height:600px;border:0"
+&gt;&lt;/iframe&gt;
+
+window.addEventListener('message', (event) =&gt; {
+  if (event.data?.source !== 'veda-library') return;
+  if (event.data.type === 'VEDA_ACTIVITY_COMPLETE') {
+    console.log('Completed:', event.data.itemId, event.data.payload);
+  }
+});</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const CATALOG_API_URL = './api/catalog.json';
+
+    const GRADE_LABELS = {
+      'pre-k': 'Pre-K',
+      kindergarten: 'Kindergarten',
+      'grade-1': 'Grade 1',
+      'grade-2': 'Grade 2',
+      'grade-3': 'Grade 3',
+      'grade-4': 'Grade 4',
+      'grade-5': 'Grade 5',
+      'grade-6': 'Grade 6',
+      'grade-7': 'Grade 7',
+      'grade-8': 'Grade 8',
+    };
+
+    const titleCase = (slug) =>
+      slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+    const formatGrade = (g) => GRADE_LABELS[g] || titleCase(g);
+
+    const state = {
+      catalog: null,
+      search: '',
+      type: 'all',
+      subject: 'all',
+      grade: 'all',
+      topic: 'all',
+      activeItem: null,
+    };
+
+    // Theme toggle
+    const themeBtn = document.getElementById('theme-btn');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+      try { localStorage.setItem('veda-lib-theme', t); } catch {}
+    }
+    const savedTheme = (() => {
+      try { return localStorage.getItem('veda-lib-theme'); } catch { return null; }
+    })();
+    applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    themeBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // Elements
+    const apiStatusEl = document.getElementById('api-status');
+    const searchInput = document.getElementById('search-input');
+    const subjectSelect = document.getElementById('subject-select');
+    const gradeChipsEl = document.getElementById('grade-chips');
+    const topicChipsEl = document.getElementById('topic-chips');
+    const resultsCountEl = document.getElementById('results-count');
+    const clearFiltersBtn = document.getElementById('clear-filters');
+    const gridEl = document.getElementById('cards-grid');
+
+    const playerModal = document.getElementById('player-modal');
+    const playerTitle = document.getElementById('player-title');
+    const playerIframe = document.getElementById('player-iframe');
+    const openStandaloneBtn = document.getElementById('open-standalone-btn');
+    const copyEmbedBtn = document.getElementById('copy-embed-btn');
+    const eventBanner = document.getElementById('event-banner');
+
+    const apiModal = document.getElementById('api-modal');
+    const apiEndpointsBox = document.getElementById('api-endpoints-box');
+
+    function populateFacets(facets) {
+      subjectSelect.innerHTML =
+        '<option value="all">All Subjects</option>' +
+        facets.subjects
+          .map((s) => `<option value="${s.value}">${titleCase(s.value)} (${s.count})</option>`)
+          .join('');
+
+      gradeChipsEl.innerHTML =
+        '<span class="chip-label">Grade:</span>' +
+        `<button type="button" class="chip ${state.grade === 'all' ? 'is-active' : ''}" data-grade="all">All</button>` +
+        facets.grades
+          .map(
+            (g) =>
+              `<button type="button" class="chip ${state.grade === g.value ? 'is-active' : ''}" data-grade="${g.value}">${formatGrade(g.value)} (${g.count})</button>`
+          )
+          .join('');
+
+      topicChipsEl.innerHTML =
+        '<span class="chip-label">Topic:</span>' +
+        `<button type="button" class="chip is-topic ${state.topic === 'all' ? 'is-active' : ''}" data-topic="all">All</button>` +
+        facets.topics
+          .map(
+            (t) =>
+              `<button type="button" class="chip is-topic ${state.topic === t.value ? 'is-active' : ''}" data-topic="${t.value}">#${t.value} (${t.count})</button>`
+          )
+          .join('');
+
+      gradeChipsEl.querySelectorAll('[data-grade]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.grade = btn.getAttribute('data-grade');
+          render();
+        });
+      });
+      topicChipsEl.querySelectorAll('[data-topic]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.topic = btn.getAttribute('data-topic');
+          render();
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      if (!state.catalog) return [];
+      const q = state.search.trim().toLowerCase();
+      return state.catalog.items.filter((item) => {
+        if (state.type !== 'all' && item.type !== state.type) return false;
+        if (state.subject !== 'all' && item.subject !== state.subject) return false;
+        if (state.grade !== 'all' && !item.grades.includes(state.grade)) return false;
+        if (state.topic !== 'all' && !item.topics.includes(state.topic)) return false;
+        if (q) {
+          const hay = [
+            item.title,
+            item.description,
+            item.subject,
+            ...item.topics,
+            ...item.grades,
+            ...item.skills,
+            ...(item.standards || []),
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function render() {
+      if (!state.catalog) return;
+
+      // Sync active chip states
+      gradeChipsEl.querySelectorAll('[data-grade]').forEach((b) =>
+        b.classList.toggle('is-active', b.getAttribute('data-grade') === state.grade)
+      );
+      topicChipsEl.querySelectorAll('[data-topic]').forEach((b) =>
+        b.classList.toggle('is-active', b.getAttribute('data-topic') === state.topic)
+      );
+      document.querySelectorAll('[data-type]').forEach((b) =>
+        b.classList.toggle('is-active', b.getAttribute('data-type') === state.type)
+      );
+      subjectSelect.value = state.subject;
+
+      const hasFilters =
+        state.search || state.type !== 'all' || state.subject !== 'all' || state.grade !== 'all' || state.topic !== 'all';
+      clearFiltersBtn.style.display = hasFilters ? 'inline-flex' : 'none';
+
+      const items = getFilteredItems();
+      resultsCountEl.textContent = `Showing ${items.length} of ${state.catalog.totalItems} learning activities`;
+
+      if (items.length === 0) {
+        gridEl.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1">
+            <h3 style="margin:0 0 6px;color:var(--ink)">No matching activities</h3>
+            <p style="margin:0">Try clearing one of your topic or grade filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = items
+        .map((item) => {
+          const isGame = item.type === 'game';
+          const gradesLabel = item.grades.map(formatGrade).join(' &bull; ');
+          const itemUrl = `./${item.url}`;
+          return `
+            <article class="card">
+              <div class="card-badges">
+                <span class="badge ${isGame ? 'badge-game' : 'badge-worksheet'}">${isGame ? 'Interactive Game' : 'Printable Worksheet'}</span>
+                <span class="badge badge-neutral">${titleCase(item.subject)}</span>
+                <span class="badge badge-neutral">${gradesLabel}</span>
+                <span class="badge badge-neutral">~${item.estimatedMinutes} min</span>
+              </div>
+              <h2>${item.title}</h2>
+              <p>${item.description}</p>
+              <div class="topic-list">
+                ${item.topics.map((t) => `<span class="topic-tag">#${t}</span>`).join('')}
+              </div>
+              <div class="card-footer">
+                ${
+                  isGame
+                    ? `<button type="button" class="btn btn-accent" data-play="${item.id}">Play Interactive Game</button>`
+                    : `<a class="btn btn-primary" href="${itemUrl}" target="_blank" rel="noopener">Open &amp; Print</a>
+                       <button type="button" class="btn" data-play="${item.id}">Preview</button>`
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      gridEl.querySelectorAll('[data-play]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-play');
+          const item = state.catalog.items.find((i) => i.id === id);
+          if (item) openPlayer(item);
+        });
+      });
+    }
+
+    function openPlayer(item) {
+      state.activeItem = item;
+      const url = `./${item.url}`;
+      playerTitle.textContent = item.title;
+      openStandaloneBtn.href = url;
+      openStandaloneBtn.textContent = item.type === 'worksheet' ? 'Open Standalone to Print' : 'Open Full Screen';
+      eventBanner.classList.remove('is-visible');
+      eventBanner.textContent = '';
+      playerIframe.src = url;
+      playerModal.classList.add('is-open');
+    }
+
+    function closePlayer() {
+      playerModal.classList.remove('is-open');
+      playerIframe.src = 'about:blank';
+      state.activeItem = null;
+    }
+
+    document.getElementById('close-player-btn').addEventListener('click', closePlayer);
+    playerModal.addEventListener('click', (e) => { if (e.target === playerModal) closePlayer(); });
+
+    copyEmbedBtn.addEventListener('click', async () => {
+      if (!state.activeItem) return;
+      const absUrl = new URL(`./${state.activeItem.url}`, window.location.href).href;
+      const snippet = `<iframe src="${absUrl}" title="${state.activeItem.title}" sandbox="allow-scripts" style="width:100%;min-height:600px;border:0;"></iframe>`;
+      try {
+        await navigator.clipboard.writeText(snippet);
+        copyEmbedBtn.textContent = 'Copied!';
+        setTimeout(() => { copyEmbedBtn.textContent = 'Copy <iframe>'; }, 1600);
+      } catch {
+        window.prompt('Copy embed code:', snippet);
+      }
+    });
+
+    // Listen to standardized Veda postMessage events from the sandboxed iframe
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (!msg || msg.source !== 'veda-library') return;
+      if (msg.type === 'VEDA_ACTIVITY_COMPLETE') {
+        const p = msg.payload || {};
+        const pct = Math.round((p.accuracy || 0) * 100);
+        eventBanner.textContent = `postMessage received [VEDA_ACTIVITY_COMPLETE]: ${msg.itemId} — Score ${p.score}/${p.total} (${pct}%) in ${p.durationSec}s`;
+        eventBanner.classList.add('is-visible');
+      }
+    });
+
+    // API Modal
+    document.getElementById('open-api-btn').addEventListener('click', () => {
+      const base = new URL('./', window.location.href).href;
+      apiEndpointsBox.textContent =
+`# Full catalog + facets (consumed by this viewer and Veda)
+GET ${base}api/catalog.json
+
+# Facet counts only
+GET ${base}api/facets.json
+
+# Subject slice
+GET ${base}api/subjects/math.json`;
+      apiModal.classList.add('is-open');
+    });
+    document.getElementById('close-api-btn').addEventListener('click', () => apiModal.classList.remove('is-open'));
+    apiModal.addEventListener('click', (e) => { if (e.target === apiModal) apiModal.classList.remove('is-open'); });
+
+    // Filter controls
+    searchInput.addEventListener('input', (e) => { state.search = e.target.value; render(); });
+    subjectSelect.addEventListener('change', (e) => { state.subject = e.target.value; render(); });
+    document.querySelectorAll('[data-type]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.type = btn.getAttribute('data-type'); render(); });
+    });
+    clearFiltersBtn.addEventListener('click', () => {
+      state.search = '';
+      state.type = 'all';
+      state.subject = 'all';
+      state.grade = 'all';
+      state.topic = 'all';
+      searchInput.value = '';
+      render();
+    });
+
+    // Boot: fetch the exact static JSON API
+    try {
+      const res = await fetch(CATALOG_API_URL, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.catalog = await res.json();
+      apiStatusEl.textContent = `API v${state.catalog.schemaVersion} • ${state.catalog.totalItems} items`;
+      populateFacets(state.catalog.facets);
+      render();
+    } catch (err) {
+      apiStatusEl.textContent = 'API load failed';
+      gridEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Could not load <code>./api/catalog.json</code> (${err.message}).</div>`;
+    }
+  </script>
+</body>
+</html>

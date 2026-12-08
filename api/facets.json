@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0.0",
+  "totalItems": 4,
+  "facets": {
+    "subjects": [
+      {
+        "value": "math",
+        "count": 4
+      }
+    ],
+    "topics": [
+      {
+        "value": "arrays",
+        "count": 2
+      },
+      {
+        "value": "comparing-weight",
+        "count": 2
+      },
+      {
+        "value": "counting-by-tens",
+        "count": 2
+      },
+      {
+        "value": "distributive-property",
+        "count": 2
+      },
+      {
+        "value": "fact-fluency",
+        "count": 1
+      },
+      {
+        "value": "mass",
+        "count": 2
+      },
+      {
+        "value": "measurement",
+        "count": 2
+      },
+      {
+        "value": "multiplication",
+        "count": 2
+      },
+      {
+        "value": "parentheses",
+        "count": 1
+      }
+    ],
+    "grades": [
+      {
+        "value": "kindergarten",
+        "count": 2
+      },
+      {
+        "value": "grade-1",
+        "count": 2
+      },
+      {
+        "value": "grade-2",
+        "count": 2
+      },
+      {
+        "value": "grade-3",
+        "count": 2
+      }
+    ],
+    "types": [
+      {
+        "value": "game",
+        "count": 2
+      },
+      {
+        "value": "worksheet",
+        "count": 2
+      }
+    ],
+    "difficulties": [
+      {
+        "value": "beginner",
+        "count": 2
+      },
+      {
+        "value": "intermediate",
+        "count": 2
+      }
+    ]
+  }
+}

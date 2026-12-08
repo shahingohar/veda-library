@@ -1,0 +1,17 @@
+{
+  "name": "veda-library",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Open-source, AI-forward library of printable worksheets and interactive learning games with a static JSON API and GitHub Pages viewer.",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "build:api": "node scripts/build-catalog.mjs",
+    "build": "npm run validate && npm run build:api",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balance Scale Lab: Tip &amp; Balance! — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .scale-stage {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto 12px;
+    }
+    .scale-beam-group {
+      transform-origin: 200px 104px;
+      transition: transform 420ms cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+    .weight-readout {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--g-muted);
+      margin-bottom: 10px;
+    }
+    .weight-readout strong {
+      color: var(--g-primary);
+      font-size: 19px;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .tray-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Balance Scale Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, randInt, shuffle, createVedaBridge, playTone } from '../../../shared/game-kit.js';
+
+    const ITEM_ID = 'math/balance-scale-mass-game';
+    const SKILLS = [
+      'Comparing heavier and lighter objects using a balance scale',
+      'Using tens and ones to reach a target weight',
+      'Reasoning about equivalence on a balance scale',
+    ];
+
+    const OBJECTS = [
+      { id: 'feather', label: 'Feather', emoji: '🪶', mass: 2, color: '#e2e8f0' },
+      { id: 'pencil', label: 'Pencil', emoji: '✏️', mass: 4, color: '#fef3c7' },
+      { id: 'apple', label: 'Apple', emoji: '🍎', mass: 7, color: '#fee2e2' },
+      { id: 'cupcake', label: 'Cupcake', emoji: '🧁', mass: 9, color: '#fce7f3' },
+      { id: 'book', label: 'Book', emoji: '📘', mass: 14, color: '#dbeafe' },
+      { id: 'pineapple', label: 'Pineapple', emoji: '🍍', mass: 18, color: '#fef08a' },
+      { id: 'backpack', label: 'Backpack', emoji: '🎒', mass: 23, color: '#ccfbf1' },
+      { id: 'melon', label: 'Watermelon', emoji: '🍉', mass: 27, color: '#dcfce7' },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+
+    let muted = false;
+    let seed = new URLSearchParams(window.location.search).get('seed') || '2048';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let rightPennies = 0;
+    let roundSolved = false;
+    let attemptsThisRound = 0;
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    function buildRounds(roundSeed) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}`);
+      const list = [];
+
+      // Rounds 1-4: Heavier or Lighter visual balance comparison
+      const shuffled = shuffle(rng, OBJECTS);
+      for (let i = 0; i < 4; i++) {
+        const left = shuffled[i];
+        const right = shuffled[(i + 3) % shuffled.length];
+        const askHeavier = i % 2 === 0;
+        list.push({
+          mode: 'compare',
+          left,
+          right,
+          askHeavier,
+          answer: askHeavier
+            ? (left.mass > right.mass ? 'left' : 'right')
+            : (left.mass < right.mass ? 'left' : 'right'),
+        });
+      }
+
+      // Rounds 5-8: Balance the scale using +1 and +10 penny bundles
+      const targetObjects = shuffle(rng, OBJECTS).slice(0, 4);
+      const targets = [
+        randInt(rng, 4, 8),
+        randInt(rng, 11, 15),
+        randInt(rng, 16, 22),
+        randInt(rng, 23, 29),
+      ];
+      for (let i = 0; i < 4; i++) {
+        list.push({
+          mode: 'balance',
+          obj: targetObjects[i],
+          target: targets[i],
+        });
+      }
+      return list;
+    }
+
+    function renderScaleSvg({ leftLabel, leftBadge, rightLabel, rightBadge, tiltDeg, showPennyVisual, pennyCount }) {
+      const tens = Math.floor((pennyCount || 0) / 10);
+      const ones = (pennyCount || 0) % 10;
+      let rightVisual = `<text x="315" y="76" text-anchor="middle" font-size="34">${rightBadge}</text>`;
+      if (showPennyVisual) {
+        let tokens = '';
+        let x = 278;
+        for (let t = 0; t < Math.min(tens, 4); t++) {
+          tokens += `<circle cx="${x + 12}" cy="76" r="13" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>`;
+          tokens += `<text x="${x + 12}" y="81" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">10</text>`;
+          x += 27;
+        }
+        let col = 0;
+        let row = 0;
+        for (let o = 0; o < ones; o++) {
+          const px = x + col * 14 + 6;
+          const py = 82 - row * 14;
+          tokens += `<circle cx="${px}" cy="${py}" r="6" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>`;
+          col++;
+          if (col >= 3) { col = 0; row++; }
+        }
+        rightVisual = tokens || `<text x="315" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#94a3b8">Empty pan</text>`;
+      }
+
+      const balanced = Math.abs(tiltDeg) < 0.5;
+      return `
+        <div class="scale-stage">
+          <svg viewBox="0 0 400 185" style="width:100%;height:auto;display:block" aria-label="Interactive balance scale">
+            <!-- Base & Stand -->
+            <rect x="135" y="162" width="130" height="14" rx="7" fill="#334155"/>
+            <polygon points="182,162 218,162 200,104" fill="#64748b"/>
+            ${balanced ? `<text x="200" y="26" text-anchor="middle" font-size="13" font-weight="800" fill="#16a34a">BALANCED!</text>` : ''}
+            <g class="scale-beam-group" style="transform: rotate(${tiltDeg}deg)">
+              <line x1="65" y1="104" x2="335" y2="104" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="200" cy="104" r="9" fill="${balanced ? '#16a34a' : '#4f46e5'}" stroke="#ffffff" stroke-width="3"/>
+              <!-- Left pan -->
+              <path d="M38,94 L132,94 L122,104 L48,104 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/>
+              <text x="85" y="76" text-anchor="middle" font-size="34">${leftBadge}</text>
+              <text x="85" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">${leftLabel}</text>
+              <!-- Right pan -->
+              <path d="M268,94 L362,94 L352,104 L278,104 Z" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+              ${rightVisual}
+              <text x="315" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">${rightLabel}</text>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      roundSolved = false;
+      attemptsThisRound = 0;
+
+      if (r.mode === 'compare') {
+        // Negative angle lowers left side; positive lowers right side
+        const tiltDeg = r.left.mass > r.right.mass ? -11 : 11;
+        cardEl.innerHTML = `
+          <p class="g-prompt">Which object is <u>${r.askHeavier ? 'heavier' : 'lighter'}</u>?</p>
+          <p class="g-subprompt">Remember: the heavier side tips down lower!</p>
+          ${renderScaleSvg({
+            leftLabel: r.left.label,
+            leftBadge: r.left.emoji,
+            rightLabel: r.right.label,
+            rightBadge: r.right.emoji,
+            tiltDeg,
+            showPennyVisual: false,
+          })}
+          <div class="choice-grid">
+            <button type="button" class="g-btn" data-pick="left">${r.left.emoji} ${r.left.label}</button>
+            <button type="button" class="g-btn" data-pick="right">${r.right.emoji} ${r.right.label}</button>
+          </div>
+          <div class="g-feedback is-empty" id="feedback" aria-live="polite">Tap the ${r.askHeavier ? 'heavier' : 'lighter'} object!</div>
+          <div class="g-actions" id="next-wrap"></div>
+        `;
+
+        cardEl.querySelectorAll('[data-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (roundSolved) return;
+            attemptsThisRound++;
+            const pickSide = btn.getAttribute('data-pick');
+            const fb = document.getElementById('feedback');
+            if (pickSide === r.answer) {
+              roundSolved = true;
+              if (attemptsThisRound === 1) score++;
+              playTone('correct', muted);
+              fb.className = 'g-feedback is-good';
+              const winner = r.answer === 'left' ? r.left.label : r.right.label;
+              fb.textContent = `Nice job! The ${winner} is ${r.askHeavier ? 'heavier (it pushes its side down)' : 'lighter (it rises up higher)'}.`;
+              bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+              updateHud();
+              showNextButton();
+            } else {
+              playTone('wrong', muted);
+              fb.className = 'g-feedback is-hint';
+              fb.textContent = r.askHeavier
+                ? 'Look closely! Which side went DOWN lower? Try the other one!'
+                : 'Look closely! Which side floated UP higher? Try the other one!';
+            }
+          });
+        });
+      } else {
+        rightPennies = 0;
+        renderBalanceInteractive(r);
+      }
+    }
+
+    function renderBalanceInteractive(r, feedbackText = 'Use +10 and +1 buttons until the scale is level!', feedbackKind = 'is-empty') {
+      const diff = rightPennies - r.target;
+      const tiltDeg = Math.max(-14, Math.min(14, diff * 1.6));
+      cardEl.innerHTML = `
+        <p class="g-prompt">Balance the ${r.obj.label}!</p>
+        <p class="g-subprompt">Add penny bundles (10) and single pennies (1) until the beam is flat.</p>
+        ${renderScaleSvg({
+          leftLabel: `${r.obj.label} (? pennies)`,
+          leftBadge: r.obj.emoji,
+          rightLabel: `${rightPennies} ${rightPennies === 1 ? 'penny' : 'pennies'}`,
+          rightBadge: '',
+          tiltDeg,
+          showPennyVisual: true,
+          pennyCount: rightPennies,
+        })}
+        <div class="weight-readout">Right pan: <strong>${rightPennies}</strong> ${rightPennies === 1 ? 'penny' : 'pennies'}</div>
+        <div class="tray-controls">
+          <button type="button" class="g-btn g-btn-primary" id="add-10" ${roundSolved ? 'disabled' : ''}>+10 Bundle</button>
+          <button type="button" class="g-btn g-btn-accent" id="add-1" ${roundSolved ? 'disabled' : ''}>+1 Penny</button>
+          <button type="button" class="g-btn" id="sub-1" ${roundSolved || rightPennies < 1 ? 'disabled' : ''}>-1</button>
+          <button type="button" class="g-btn" id="clear-pan" ${roundSolved || rightPennies === 0 ? 'disabled' : ''}>Clear</button>
+        </div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText}</div>
+        <div class="g-actions" id="next-wrap">
+          ${roundSolved ? '' : `<button type="button" class="g-btn g-btn-primary" id="check-btn">Check Balance</button>`}
+        </div>
+      `;
+
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+
+      document.getElementById('add-10').addEventListener('click', () => {
+        if (rightPennies + 10 <= 45) {
+          rightPennies += 10;
+          playTone('tap', muted);
+          renderBalanceInteractive(r, rightPennies > r.target ? 'Whoa, too heavy! Try taking some off.' : 'Getting closer!');
+        }
+      });
+      document.getElementById('add-1').addEventListener('click', () => {
+        if (rightPennies + 1 <= 45) {
+          rightPennies += 1;
+          playTone('tap', muted);
+          renderBalanceInteractive(r, rightPennies === r.target ? 'Ooh, it looks level! Tap Check Balance!' : rightPennies > r.target ? 'A little too heavy — try -1!' : 'Keep going!');
+        }
+      });
+      document.getElementById('sub-1').addEventListener('click', () => {
+        if (rightPennies > 0) {
+          rightPennies -= 1;
+          playTone('tap', muted);
+          renderBalanceInteractive(r, rightPennies === r.target ? 'Looks level now! Tap Check Balance!' : 'Adjusted by -1.');
+        }
+      });
+      document.getElementById('clear-pan').addEventListener('click', () => {
+        rightPennies = 0;
+        playTone('tap', muted);
+        renderBalanceInteractive(r);
+      });
+      document.getElementById('check-btn').addEventListener('click', () => {
+        attemptsThisRound++;
+        if (rightPennies === r.target) {
+          roundSolved = true;
+          if (attemptsThisRound === 1) score++;
+          playTone('correct', muted);
+          bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+          updateHud();
+          renderBalanceInteractive(
+            r,
+            `Balanced! The ${r.obj.label} weighs ${r.target} pennies (${Math.floor(r.target / 10)} tens and ${r.target % 10} ones).`,
+            'is-good'
+          );
+        } else {
+          playTone('wrong', muted);
+          const hint = rightPennies < r.target
+            ? `Not quite level yet — the ${r.obj.label} is still heavier! Add more pennies.`
+            : `Too heavy on the right — take a few pennies off!`;
+          renderBalanceInteractive(r, hint, 'is-hint');
+        }
+      });
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      const isLast = currentIndex + 1 >= rounds.length;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Round &rarr;'}</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        currentIndex++;
+        renderRound();
+      });
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      playTone('complete', muted);
+      const pct = Math.round((score / rounds.length) * 100);
+      const stars = pct >= 90 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { modes: ['compare', 'balance-pennies'] },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="Stars earned">${stars}</div>
+          <h2 style="margin:0">Awesome Measuring!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} first-try hits (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">You practiced comparing weights and balancing with tens &amp; ones!</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed);
+      currentIndex = 0;
+      score = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>
