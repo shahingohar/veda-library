@@ -1,0 +1,37 @@
+{
+  "id": "math/fractions-visual-bars-game",
+  "slug": "fractions-visual-bars-game",
+  "subject": "math",
+  "title": "Fraction Bar Painter & Equivalence Matcher",
+  "description": "Paint fraction bars by tapping segments, then match a reference bar by shading an equivalent fraction on a finer bar. Eight hands-on rounds with gentle hints.",
+  "type": "game",
+  "topics": [
+    "fractions",
+    "equivalent-fractions",
+    "area-models"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [7, 10],
+  "skills": [
+    "Representing fractions by shading area models",
+    "Recognizing equivalent fractions with bar models",
+    "Comparing fractions of the same whole"
+  ],
+  "standards": [
+    "CCSS.MATH.3.NF.A.1",
+    "CCSS.MATH.3.NF.A.3",
+    "CCSS.MATH.4.NF.A.1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-08"
+}

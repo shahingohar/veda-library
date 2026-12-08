@@ -1,0 +1,37 @@
+{
+  "id": "math/number-bonds-to-10-worksheet",
+  "slug": "number-bonds-to-10-worksheet",
+  "subject": "math",
+  "title": "Number Bonds to 10: Ten-Frames & Bond Circles",
+  "description": "Complete ten-frames to make 10 and fill in the missing part of number bond circles for sums from 6 to 18. Fresh seeded sheets with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "addition",
+    "number-bonds",
+    "ten-frames",
+    "making-ten"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [5, 7],
+  "skills": [
+    "Making ten using ten-frames",
+    "Finding the missing part in a number bond",
+    "Composing and decomposing numbers within 20"
+  ],
+  "standards": [
+    "CCSS.MATH.K.OA.A.4",
+    "CCSS.MATH.K.OA.A.3",
+    "CCSS.MATH.1.OA.C.6"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 10,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-08"
+}

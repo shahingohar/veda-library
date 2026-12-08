@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fractions with Visual Bars &amp; Number Lines — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .fr-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 7px 12px 8px;
+    }
+    .fr-q {
+      align-self: flex-start;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .svg-box {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-weight: 800;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .frac .ws-blank {
+      min-width: 40px;
+      height: 26px;
+      margin: 0;
+      font-size: 20px;
+      border: 2px solid #111827;
+      border-radius: 5px;
+    }
+    .fr-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .fr-row .svg-box {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 215px;
+    }
+    .fr-row .fr-line { flex: 0 0 auto; }
+    .fr-pair .svg-box { max-width: 190px; }
+    .frac .fr-bar {
+      display: block;
+      width: 100%;
+      min-width: 38px;
+      height: 0;
+      border-top: 2.5px solid #111827;
+      margin: 3px 0;
+    }
+    .frac .fr-den {
+      display: inline-flex;
+      justify-content: center;
+      min-height: 26px;
+      align-items: center;
+    }
+    .fr-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .pair-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-muted);
+      align-self: flex-start;
+      margin: 0;
+    }
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .eq-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .eq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #3068</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Fractions: Bars, Number Lines &amp; Equivalents <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Fractions (Grades 2&ndash;4)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/fractions-visual-bars-worksheet</span>
+        <span id="ws-footer-seed">Sheet #3068</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+    let svgCounter = 0;
+
+    /**
+     * Fraction bar with `d` equal parts. `shaded` lists part indexes (0-based) that are hatched.
+     * `answerShaded` parts are hatched only when the answer key is showing.
+     */
+    function drawBar(d, shaded = [], answerShaded = []) {
+      const id = `hatch-${svgCounter++}`;
+      const x0 = 8;
+      const w = 224;
+      const h = 40;
+      const y0 = 6;
+      const pw = w / d;
+      let parts = '';
+      for (let i = 0; i < d; i++) {
+        const x = x0 + i * pw;
+        const isShaded = shaded.includes(i);
+        const isAnswer = answerShaded.includes(i);
+        parts += `<rect x="${x}" y="${y0}" width="${pw}" height="${h}" fill="${isShaded ? `url(#${id})` : '#ffffff'}" stroke="${INK}" stroke-width="2"/>`;
+        if (isAnswer) {
+          parts += `<rect class="ws-answer" x="${x}" y="${y0}" width="${pw}" height="${h}" fill="url(#${id})" stroke="${INK}" stroke-width="2"/>`;
+        }
+      }
+      return `
+        <svg class="svg-box" viewBox="0 0 240 52" role="img" aria-label="Bar split into ${d} equal parts with ${shaded.length || answerShaded.length} shaded">
+          <defs>
+            <pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="#ffffff"/>
+              <line x1="0" y1="0" x2="0" y2="7" stroke="${INK}" stroke-width="3.2"/>
+            </pattern>
+          </defs>
+          ${parts}
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="3"/>
+        </svg>`;
+    }
+
+    function starPoints(cx, cy, outer, inner) {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outer : inner;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+      }
+      return pts.join(' ');
+    }
+
+    /** Number line from 0 to 1 divided into d parts with a star at k/d. */
+    function drawNumberLine(d, k) {
+      const x0 = 24;
+      const x1 = 236;
+      const y = 46;
+      const span = x1 - x0;
+      let ticks = '';
+      for (let i = 0; i <= d; i++) {
+        const x = x0 + (span * i) / d;
+        const big = i === 0 || i === d;
+        ticks += `<line x1="${x}" y1="${y - (big ? 9 : 6)}" x2="${x}" y2="${y + (big ? 9 : 6)}" stroke="${INK}" stroke-width="${big ? 3 : 2.5}"/>`;
+      }
+      const sx = x0 + (span * k) / d;
+      return `
+        <svg class="svg-box" viewBox="0 0 260 82" role="img" aria-label="Number line from 0 to 1 split into ${d} equal parts with a star at position ${k}">
+          <line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+          ${ticks}
+          <line x1="${sx}" y1="30" x2="${sx}" y2="${y - 4}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <polygon points="${starPoints(sx, 18, 13, 5.4)}" fill="${INK}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+          <text x="${x0}" y="${y + 24}" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}">0</text>
+          <text x="${x1}" y="${y + 24}" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}">1</text>
+        </svg>`;
+    }
+
+    const answerFrac = (n, d) => `
+      <span class="frac">
+        <span class="ws-blank"><span class="ws-answer">${n}</span></span>
+        <span class="fr-bar"></span>
+        <span class="ws-blank"><span class="ws-answer">${d}</span></span>
+      </span>`;
+
+    const staticFrac = (n, d) => `
+      <span class="frac"><span class="fr-den">${n}</span><span class="fr-bar"></span><span class="fr-den">${d}</span></span>`;
+
+    const halfBlankFrac = (answerN, d) => `
+      <span class="frac">
+        <span class="ws-blank"><span class="ws-answer">${answerN}</span></span>
+        <span class="fr-bar"></span>
+        <span class="fr-den">${d}</span>
+      </span>`;
+
+    // Equivalent fraction bases and the finer denominators they convert to.
+    const EQUIV_BASES = [
+      { n: 1, d: 2, to: [4, 6, 8] },
+      { n: 1, d: 3, to: [6] },
+      { n: 2, d: 3, to: [6] },
+      { n: 1, d: 4, to: [8] },
+      { n: 3, d: 4, to: [8] },
+    ];
+
+    initWorksheet({
+      itemId: 'math/fractions-visual-bars-worksheet',
+      defaultSeed: '3068',
+      render({ container, shuffle, randInt, pick }) {
+        svgCounter = 0;
+
+        // Section 1: four bars with four different denominators out of 2, 3, 4, 6, 8
+        const barDenoms = shuffle([2, 3, 4, 6, 8]).slice(0, 4);
+        const bars = barDenoms.map((d) => {
+          const n = randInt(1, d - 1);
+          const order = shuffle(Array.from({ length: d }, (_, i) => i)).slice(0, n).sort((a, b) => a - b);
+          if (order.length !== n) throw new Error('Shaded count mismatch');
+          return { n, d, shaded: order };
+        });
+
+        // Section 2: four number lines with different denominators
+        const lineDenoms = shuffle([2, 3, 4, 6, 8]).slice(0, 4);
+        const lines = lineDenoms.map((d) => ({ d, k: randInt(1, d - 1) }));
+
+        // Section 3: two equivalent-fraction pairs with different bases
+        const bases = shuffle(EQUIV_BASES).slice(0, 2);
+        const pairs = bases.map((base) => {
+          const target = pick(base.to);
+          if (target % base.d !== 0) throw new Error('Target denominator must be a multiple');
+          const factor = target / base.d;
+          const answer = base.n * factor;
+          if (answer * base.d !== base.n * target) throw new Error('Not equivalent');
+          return { base, target, answer };
+        });
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Name the Shaded Fraction</h2>
+            <p class="ws-directions">Each bar is split into equal parts. Write the number of <strong>shaded</strong> parts on top and the number of <strong>equal</strong> parts on the bottom.</p>
+            <div class="ws-grid-2">
+              ${bars
+                .map(
+                  (b, idx) => `
+                <article class="ws-card fr-card">
+                  <p class="fr-q"><span class="q-badge">${idx + 1}</span> What fraction is shaded?</p>
+                  <div class="fr-row">${drawBar(b.d, b.shaded)}<div class="fr-line">${answerFrac(b.n, b.d)}</div></div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Find the Star on the Number Line</h2>
+            <p class="ws-directions">Each number line goes from <strong>0</strong> to <strong>1</strong> and is split into equal parts. What fraction does the star show?</p>
+            <div class="ws-grid-2">
+              ${lines
+                .map(
+                  (l, idx) => `
+                <article class="ws-card fr-card">
+                  <p class="fr-q"><span class="q-badge">${idx + 5}</span> Where is the star?</p>
+                  <div class="fr-row">${drawNumberLine(l.d, l.k)}<div class="fr-line">${answerFrac(l.k, l.d)}</div></div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Equivalent Fractions</h2>
+            <p class="ws-directions">The top bar is shaded. Shade the bottom bar so the same amount is covered. Then write the missing top number.</p>
+            <div class="eq-grid">
+              ${pairs
+                .map((p, idx) => {
+                  const top = drawBar(p.base.d, Array.from({ length: p.base.n }, (_, i) => i));
+                  const bottom = drawBar(p.target, [], Array.from({ length: p.answer }, (_, i) => i));
+                  return `
+                <article class="ws-card fr-card fr-pair">
+                  <p class="fr-q"><span class="q-badge">${idx + 9}</span> Make an equal fraction.</p>
+                  <p class="pair-label">Start:</p>
+                  ${top}
+                  <p class="pair-label">Shade the same amount:</p>
+                  ${bottom}
+                  <div class="fr-line">${staticFrac(p.base.n, p.base.d)} <span>=</span> ${halfBlankFrac(p.answer, p.target)}</div>
+                </article>`;
+                })
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "id": "math/fractions-visual-bars-worksheet",
+  "slug": "fractions-visual-bars-worksheet",
+  "subject": "math",
+  "title": "Fractions with Visual Bars & Number Lines",
+  "description": "Name fractions from shaded bars, place fractions on 0-to-1 number lines, and find equivalent fractions using paired bar models. Seeded sheets with answer key.",
+  "type": "worksheet",
+  "topics": [
+    "fractions",
+    "number-lines",
+    "equivalent-fractions",
+    "area-models"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [7, 10],
+  "skills": [
+    "Naming fractions from area models",
+    "Locating fractions on a number line from 0 to 1",
+    "Finding equivalent fractions with bar models"
+  ],
+  "standards": [
+    "CCSS.MATH.3.NF.A.1",
+    "CCSS.MATH.3.NF.A.2",
+    "CCSS.MATH.3.NF.A.3",
+    "CCSS.MATH.4.NF.A.1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 15,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-08"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "science/plant-life-cycle-worksheet",
+  "slug": "plant-life-cycle-worksheet",
+  "subject": "science",
+  "title": "Plant Life Cycle, Parts & Needs",
+  "description": "Printable plant science page: order and name the four stages of a plant life cycle, label the parts of a plant, and check off what plants need to grow.",
+  "type": "worksheet",
+  "topics": ["plants", "life-cycles", "biology", "ecosystems"],
+  "grades": ["kindergarten", "grade-1", "grade-2"],
+  "ageRange": [5, 8],
+  "skills": [
+    "Sequencing the stages of a plant life cycle",
+    "Labeling roots, stem, leaf, and flower",
+    "Identifying what plants need to survive and grow"
+  ],
+  "standards": ["NGSS.K-LS1-1", "NGSS.2-LS2-1", "NGSS.1-LS1-1"],
+  "difficulty": "beginner",
+  "estimatedMinutes": 15,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-08"
+}

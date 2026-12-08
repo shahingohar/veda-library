@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound Builder: Tap &amp; Blend CVC Words — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pic-stage {
+      width: 150px; height: 150px; margin: 0 auto 10px; border-radius: 24px;
+      background: var(--g-primary-soft); border: 2px solid #c7d2fe; padding: 10px;
+    }
+    .pic { width: 100%; height: 100%; display: block; }
+    .hear-row { display: flex; justify-content: center; margin-bottom: 14px; }
+    .slots { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .slot {
+      width: 72px; height: 76px; border: 3px dashed #94a3b8; border-radius: 14px; background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px; font-weight: 800; color: var(--g-ink); transition: transform 160ms ease, background 160ms ease;
+    }
+    .slot.is-next { border-color: var(--g-primary); background: var(--g-primary-soft); }
+    .slot.is-filled { border-style: solid; border-color: var(--g-good); background: var(--g-good-soft); transform: scale(1.04); }
+    .slots.is-blended .slot { animation: pop 420ms ease both; }
+    .slots.is-blended .slot:nth-child(2) { animation-delay: 120ms; }
+    .slots.is-blended .slot:nth-child(3) { animation-delay: 240ms; }
+    @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1.04); } }
+    .tiles { display: grid; grid-template-columns: repeat(3, 68px); gap: 12px; justify-content: center; }
+    .tile {
+      width: 68px; height: 68px; border-radius: 16px; border: 2.5px solid #c7d2fe; background: #ffffff;
+      font-size: 36px; font-weight: 800; color: var(--g-primary); cursor: pointer;
+      box-shadow: 0 3px 0 #c7d2fe; transition: transform 90ms ease, opacity 150ms ease;
+    }
+    .tile:hover:not(:disabled) { background: var(--g-primary-soft); }
+    .tile:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #c7d2fe; }
+    .tile:disabled { opacity: 0.2; cursor: default; box-shadow: none; }
+    .tile.is-wrong { animation: shake 320ms ease; border-color: var(--g-bad); }
+    .tile.is-hint { border-color: var(--g-warn); background: var(--g-warn-soft); box-shadow: 0 0 0 4px #fde68a; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .blend-word { font-size: 28px; font-weight: 800; letter-spacing: 0.04em; color: var(--g-good); }
+    @media (prefers-reduced-motion: reduce) { .slot, .tile, .slots.is-blended .slot, .tile.is-wrong { animation: none; transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Sound Builder</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, shuffle, createVedaBridge, playTone } from '../../../shared/game-kit.js';
+
+    const ITEM_ID = 'literacy/cvc-phonics-blending-game';
+    const SKILLS = [
+      'Segmenting CVC words into three individual sounds',
+      'Matching letters to beginning, middle, and ending sounds',
+      'Spelling simple CVC words',
+      'Blending sounds to read simple words',
+    ];
+    const WORDS = ['cat', 'dog', 'sun', 'hat', 'bus', 'pig', 'cup', 'bug', 'fox', 'bed', 'net', 'map'];
+    const VOWELS = ['a', 'e', 'i', 'o', 'u'];
+    const CONSONANTS = 'bcdfghjklmnpqrstvwxyz'.split('');
+    const ORDINALS = ['first', 'middle', 'last'];
+
+    const INK = '#111827';
+    const eye = (x, y, r = 3.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke-width="0"/>`;
+
+    // Each picture is drawn on a 100x100 canvas with thick, print-friendly outlines.
+    const PICS = {
+      cat: () => `
+        <polygon points="24,40 28,12 46,30" fill="#fdba74"/><polygon points="76,40 72,12 54,30" fill="#fdba74"/>
+        <circle cx="50" cy="56" r="30" fill="#fdba74"/>${eye(39, 52)}${eye(61, 52)}
+        <polygon points="46,61 54,61 50,66" fill="#f9a8d4" stroke-width="2"/>
+        <path d="M50,66 Q44,74 37,70 M50,66 Q56,74 63,70" fill="none" stroke-width="2.5"/>
+        <path d="M30,62 L12,58 M30,68 L12,72 M70,62 L88,58 M70,68 L88,72" fill="none" stroke-width="2"/>`,
+      dog: () => `
+        <ellipse cx="22" cy="52" rx="11" ry="22" fill="#92400e" transform="rotate(12 22 52)"/>
+        <ellipse cx="78" cy="52" rx="11" ry="22" fill="#92400e" transform="rotate(-12 78 52)"/>
+        <ellipse cx="50" cy="54" rx="26" ry="29" fill="#fcd9a8"/>${eye(40, 46)}${eye(60, 46)}
+        <ellipse cx="50" cy="62" rx="8" ry="5.5" fill="${INK}"/>
+        <path d="M45,77 Q50,92 55,77 Z" fill="#f472b6" stroke-width="2"/>
+        <path d="M50,67 L50,73 M50,73 Q43,80 38,74 M50,73 Q57,80 62,74" fill="none" stroke-width="2.5"/>`,
+      sun: () => {
+        let rays = '';
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          rays += `<line x1="${(50 + 29 * Math.cos(a)).toFixed(1)}" y1="${(50 + 29 * Math.sin(a)).toFixed(1)}" x2="${(50 + 43 * Math.cos(a)).toFixed(1)}" y2="${(50 + 43 * Math.sin(a)).toFixed(1)}" stroke-width="5"/>`;
+        }
+        return `${rays}<circle cx="50" cy="50" r="23" fill="#fde047"/>${eye(42, 45, 3)}${eye(58, 45, 3)}
+          <path d="M39,55 Q50,67 61,55" fill="none" stroke-width="2.5"/>`;
+      },
+      hat: () => `
+        <path d="M31,74 L31,30 L69,30 L69,74" fill="#818cf8"/>
+        <ellipse cx="50" cy="30" rx="19" ry="6" fill="#a5b4fc"/>
+        <rect x="31" y="56" width="38" height="11" fill="#fca5a5"/>
+        <ellipse cx="50" cy="75" rx="40" ry="10" fill="#818cf8"/>`,
+      bus: () => `
+        <rect x="8" y="26" width="84" height="46" rx="9" fill="#fbbf24"/>
+        <rect x="14" y="34" width="14" height="14" rx="2" fill="#e0f2fe" stroke-width="2.5"/>
+        <rect x="32" y="34" width="14" height="14" rx="2" fill="#e0f2fe" stroke-width="2.5"/>
+        <rect x="50" y="34" width="14" height="14" rx="2" fill="#e0f2fe" stroke-width="2.5"/>
+        <rect x="70" y="34" width="16" height="30" rx="2" fill="#e0f2fe" stroke-width="2.5"/>
+        <line x1="8" y1="56" x2="68" y2="56" stroke-width="2.5"/>
+        <circle cx="28" cy="74" r="10" fill="#374151"/><circle cx="28" cy="74" r="3.5" fill="#e5e7eb" stroke-width="1.5"/>
+        <circle cx="72" cy="74" r="10" fill="#374151"/><circle cx="72" cy="74" r="3.5" fill="#e5e7eb" stroke-width="1.5"/>`,
+      pig: () => `
+        <polygon points="24,38 26,12 46,26" fill="#f9a8d4"/><polygon points="76,38 74,12 54,26" fill="#f9a8d4"/>
+        <circle cx="50" cy="54" r="30" fill="#fbcfe8"/>${eye(39, 45)}${eye(61, 45)}
+        <ellipse cx="50" cy="63" rx="14" ry="10" fill="#f9a8d4"/>
+        <ellipse cx="45" cy="63" rx="2.2" ry="3.6" fill="${INK}" stroke-width="0"/>
+        <ellipse cx="55" cy="63" rx="2.2" ry="3.6" fill="${INK}" stroke-width="0"/>`,
+      cup: () => `
+        <path d="M71,38 C95,36 95,68 67,66" fill="none" stroke-width="5"/>
+        <path d="M24,26 L76,26 L68,80 Q67,85 62,85 L38,85 Q33,85 32,80 Z" fill="#bae6fd"/>
+        <ellipse cx="50" cy="26" rx="26" ry="5" fill="#e0f2fe"/>
+        <path d="M28.5,50 L71.5,50 L69.5,64 L30.5,64 Z" fill="#fca5a5" stroke-width="2"/>`,
+      bug: () => `
+        <path d="M24,48 L10,42 M22,60 L8,62 M28,72 L16,82 M76,48 L90,42 M78,60 L92,62 M72,72 L84,82 M44,20 Q40,8 33,10 M56,20 Q60,8 67,10" fill="none" stroke-width="2.5"/>
+        <ellipse cx="50" cy="58" rx="28" ry="28" fill="#f87171"/>
+        <path d="M50,36 L50,86" fill="none" stroke-width="2.5"/>
+        <circle cx="50" cy="26" r="12" fill="#374151"/>
+        <circle cx="36" cy="54" r="5" fill="${INK}" stroke-width="0"/><circle cx="64" cy="54" r="5" fill="${INK}" stroke-width="0"/>
+        <circle cx="38" cy="73" r="4.5" fill="${INK}" stroke-width="0"/><circle cx="62" cy="73" r="4.5" fill="${INK}" stroke-width="0"/>`,
+      fox: () => `
+        <path d="M50,86 L14,50 L18,12 L40,32 Q50,29 60,32 L82,12 L86,50 Z" fill="#fb923c"/>
+        <path d="M50,86 L28,58 Q50,67 72,58 Z" fill="#ffffff" stroke-width="2.5"/>
+        <polygon points="22,22 23,35 32,30" fill="${INK}" stroke-width="0"/><polygon points="78,22 77,35 68,30" fill="${INK}" stroke-width="0"/>
+        ${eye(36, 48)}${eye(64, 48)}<circle cx="50" cy="83" r="4.5" fill="${INK}" stroke-width="0"/>`,
+      bed: () => `
+        <rect x="10" y="26" width="9" height="56" rx="3" fill="#a16207"/>
+        <rect x="84" y="46" width="7" height="36" rx="3" fill="#a16207"/>
+        <rect x="14" y="60" width="74" height="9" fill="#d97706"/>
+        <rect x="19" y="46" width="66" height="16" rx="4" fill="#bfdbfe"/>
+        <rect x="46" y="44" width="39" height="18" rx="3" fill="#fca5a5"/>
+        <rect x="22" y="37" width="22" height="12" rx="6" fill="#ffffff"/>`,
+      net: () => `
+        <line x1="46" y1="56" x2="14" y2="90" stroke="#92400e" stroke-width="7"/>
+        <circle cx="62" cy="38" r="26" fill="#e0f2fe"/>
+        <path d="M50,19 L50,57 M62,12 L62,64 M74,19 L74,57 M38,38 L86,38 M42,26 L82,26 M42,50 L82,50" fill="none" stroke-width="1.8"/>
+        <circle cx="62" cy="38" r="26" fill="none"/>`,
+      map: () => `
+        <path d="M10,26 L36,18 L64,28 L90,18 L90,74 L64,84 L36,74 L10,82 Z" fill="#fef3c7"/>
+        <path d="M36,18 L36,74 M64,28 L64,84" fill="none" stroke-width="2.2"/>
+        <path d="M16,66 Q30,40 46,54 T74,40" fill="none" stroke-width="2.5" stroke-dasharray="5 5"/>
+        <path d="M70,52 L82,64 M82,52 L70,64" stroke="#dc2626" stroke-width="4"/>`,
+    };
+
+    function drawPic(id) {
+      return `<svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Picture clue"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${PICS[id]()}</g></svg>`;
+    }
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+
+    let muted = false;
+    let seed = new URLSearchParams(window.location.search).get('seed') || '3141';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let placed = 0;
+    let mistakes = 0;
+    let slotMistakes = 0;
+    let totalMistakes = 0;
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    function canSpeak() {
+      try {
+        return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+      } catch {
+        return false;
+      }
+    }
+
+    function speak(text) {
+      try {
+        if (!canSpeak()) return false;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.7;
+        u.lang = 'en-US';
+        window.speechSynthesis.speak(u);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function buildRounds(roundSeed) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}`);
+      return shuffle(rng, WORDS).slice(0, 8).map((word) => {
+        const letters = word.split('');
+        // Distractors: one other vowel (to practice the middle sound) + two other consonants.
+        const otherVowel = shuffle(rng, VOWELS.filter((v) => !letters.includes(v)))[0];
+        const extraCons = shuffle(rng, CONSONANTS.filter((c) => !letters.includes(c))).slice(0, 2);
+        const tiles = shuffle(rng, [...letters, otherVowel, ...extraCons]);
+        return { word, letters, tiles };
+      });
+    }
+
+    function updateHud() {
+      roundEl.textContent = `Round ${Math.min(currentIndex + 1, rounds.length)} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${(currentIndex / rounds.length) * 100}%`;
+    }
+
+    function renderRound() {
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      const r = rounds[currentIndex];
+      placed = 0;
+      mistakes = 0;
+      slotMistakes = 0;
+      updateHud();
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">Tap the letters in order to build the word!</p>
+        <div class="pic-stage">${drawPic(r.word)}</div>
+        <div class="hear-row">
+          <button type="button" class="g-btn g-btn-accent" id="hear-btn" ${canSpeak() ? '' : 'disabled title="Sound is not available here"'}>&#128266; Hear Word</button>
+        </div>
+        <div class="slots" id="slots" aria-label="Sound boxes">
+          ${r.letters.map((_, i) => `<div class="slot ${i === 0 ? 'is-next' : ''}" data-slot="${i}" aria-label="${ORDINALS[i]} sound box"></div>`).join('')}
+        </div>
+        <div class="tiles" id="tiles">
+          ${r.tiles.map((t, i) => `<button type="button" class="tile" data-letter="${t}" data-idx="${i}" aria-label="Letter ${t}">${t}</button>`).join('')}
+        </div>
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Say the word slowly, then tap the letter for the ${ORDINALS[0]} sound.</div>
+        <div class="g-actions" id="next-wrap"></div>
+      `;
+
+      document.getElementById('hear-btn').addEventListener('click', () => speak(r.word));
+      cardEl.querySelectorAll('.tile').forEach((btn) => btn.addEventListener('click', () => onTile(btn, r)));
+    }
+
+    function setFeedback(kind, html) {
+      const fb = document.getElementById('feedback');
+      fb.className = `g-feedback ${kind}`;
+      fb.innerHTML = html;
+    }
+
+    function onTile(btn, r) {
+      if (placed >= r.letters.length) return;
+      const letter = btn.dataset.letter;
+      const need = r.letters[placed];
+      const slots = cardEl.querySelectorAll('.slot');
+
+      if (letter === need) {
+        const slot = slots[placed];
+        slot.textContent = letter;
+        slot.classList.remove('is-next');
+        slot.classList.add('is-filled');
+        btn.disabled = true;
+        cardEl.querySelectorAll('.tile.is-hint').forEach((t) => t.classList.remove('is-hint'));
+        placed++;
+        slotMistakes = 0;
+        playTone('tap', muted);
+
+        if (placed < r.letters.length) {
+          slots[placed].classList.add('is-next');
+          setFeedback('is-empty', `Great! Now tap the letter for the ${ORDINALS[placed]} sound.`);
+        } else {
+          finishRound(r);
+        }
+      } else {
+        mistakes++;
+        totalMistakes++;
+        slotMistakes++;
+        playTone('wrong', muted);
+        btn.classList.remove('is-wrong');
+        void btn.offsetWidth;
+        btn.classList.add('is-wrong');
+        setFeedback('is-hint', `Hmm, <strong>${letter}</strong> doesn't say the ${ORDINALS[placed]} sound. Say the word slowly and listen. Try another letter!`);
+        if (slotMistakes >= 2) {
+          const right = cardEl.querySelector(`.tile[data-letter="${need}"]:not(:disabled)`);
+          if (right) right.classList.add('is-hint');
+        }
+      }
+    }
+
+    function finishRound(r) {
+      if (mistakes === 0) score++;
+      playTone('correct', muted);
+      document.getElementById('slots').classList.add('is-blended');
+      cardEl.querySelectorAll('.tile').forEach((t) => (t.disabled = true));
+      setFeedback('is-good', `<span>${r.letters.join(' &ndash; ')} &rarr; </span><span class="blend-word">${r.word}</span>`);
+      speak(r.word);
+      bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+      updateHud();
+
+      const isLast = currentIndex + 1 >= rounds.length;
+      const wrap = document.getElementById('next-wrap');
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Word &rarr;'}</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        currentIndex++;
+        renderRound();
+      });
+      document.getElementById('next-btn').focus();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      roundEl.textContent = `Round ${rounds.length} / ${rounds.length}`;
+      playTone('complete', muted);
+      const pct = Math.round((score / rounds.length) * 100);
+      const stars = pct >= 90 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { words: rounds.map((r) => r.word), extraTaps: totalMistakes },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="Stars earned">${stars}</div>
+          <h2 style="margin:0">Super Sound Builder!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} words spelled with no mix-ups (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">You built: ${rounds.map((r) => r.word).join(', ')}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed);
+      currentIndex = 0;
+      score = 0;
+      totalMistakes = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>

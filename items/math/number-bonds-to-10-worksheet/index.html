@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Number Bonds to 10: Ten-Frames &amp; Bond Circles — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .nb-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px 10px;
+    }
+    .nb-q {
+      align-self: flex-start;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .svg-box {
+      width: 100%;
+      max-width: 196px;
+      height: auto;
+      display: block;
+    }
+    .svg-bond {
+      max-width: 168px;
+    }
+    .eq {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .eq .ws-blank {
+      min-width: 52px;
+      height: 30px;
+      font-size: 24px;
+    }
+    .bond-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #2051</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Number Bonds to 10 <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Ten-Frames &amp; Number Bonds (K&ndash;1)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/number-bonds-to-10-worksheet</span>
+        <span id="ws-footer-seed">Sheet #2051</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    /** Ten-frame: 2 rows x 5 columns. Filled dots fill the top row first, then the bottom row. */
+    function drawTenFrame(filled) {
+      const cell = 38;
+      const ox = 12;
+      const oy = 10;
+      let cells = '';
+      for (let i = 0; i < 10; i++) {
+        const row = Math.floor(i / 5);
+        const col = i % 5;
+        const x = ox + col * cell;
+        const y = oy + row * cell;
+        const cx = x + cell / 2;
+        const cy = y + cell / 2;
+        cells += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="#ffffff" stroke="${INK}" stroke-width="2.5"/>`;
+        if (i < filled) {
+          cells += `<circle cx="${cx}" cy="${cy}" r="13" fill="${INK}"/>`;
+        } else {
+          // Answer-key helper: dashed circle in the boxes students must fill.
+          cells += `<circle class="ws-answer" cx="${cx}" cy="${cy}" r="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+        }
+      }
+      return `
+        <svg class="svg-box" viewBox="0 0 224 96" role="img" aria-label="Ten-frame with ${filled} filled dots and ${10 - filled} empty boxes">
+          ${cells}
+          <rect x="${ox}" y="${oy}" width="${cell * 5}" height="${cell * 2}" fill="none" stroke="${INK}" stroke-width="4"/>
+        </svg>`;
+    }
+
+    /** Number bond: whole on top, two parts below. `missing` is 'left' or 'right'. */
+    function drawBond(whole, left, right, missing) {
+      const r = 27;
+      const circle = (cx, cy, value, isMissing) => `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="${INK}" stroke-width="3"/>
+        ${isMissing
+          ? `<text class="ws-answer" x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">${value}</text>`
+          : `<text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="26" font-weight="800" fill="${INK}">${value}</text>`}`;
+      return `
+        <svg class="svg-box svg-bond" viewBox="0 0 230 140" role="img" aria-label="Number bond: whole ${whole}, parts ${missing === 'left' ? 'blank' : left} and ${missing === 'right' ? 'blank' : right}">
+          <line x1="104" y1="56" x2="64" y2="88" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+          <line x1="126" y1="56" x2="166" y2="88" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+          ${circle(115, 32, whole, false)}
+          ${circle(55, 108, left, missing === 'left')}
+          ${circle(175, 108, right, missing === 'right')}
+        </svg>`;
+    }
+
+    initWorksheet({
+      itemId: 'math/number-bonds-to-10-worksheet',
+      defaultSeed: '2051',
+      render({ container, shuffle, randInt, pick }) {
+        // Section 1: four distinct ten-frames (2..9 filled)
+        const frames = shuffle([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
+
+        // Section 2: two bonds with whole 6..10, two with whole 11..18
+        const smallWholes = shuffle([6, 7, 8, 9, 10]).slice(0, 2);
+        const bigWholes = shuffle([11, 12, 13, 14, 15, 16, 17, 18]).slice(0, 2);
+        const bonds = [...smallWholes, ...bigWholes].map((whole) => {
+          // Known part stays between 1 and 9 so both parts are single-digit friendly.
+          const minKnown = Math.max(1, whole - 9);
+          const maxKnown = Math.min(9, whole - 1);
+          const known = randInt(minKnown, maxKnown);
+          const missingValue = whole - known;
+          const missing = pick(['left', 'right']);
+          const left = missing === 'left' ? missingValue : known;
+          const right = missing === 'right' ? missingValue : known;
+          if (left + right !== whole) throw new Error('Number bond does not add up');
+          return { whole, left, right, missing };
+        });
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Make 10 with the Ten-Frame</h2>
+            <p class="ws-directions">Count the dots. How many more dots fill the ten-frame? Write the missing number.</p>
+            <div class="ws-grid-2">
+              ${frames
+                .map(
+                  (filled, idx) => `
+                <article class="ws-card nb-card">
+                  <p class="nb-q"><span class="q-badge">${idx + 1}</span> How many more to make 10?</p>
+                  ${drawTenFrame(filled)}
+                  <div class="eq"><span>${filled}</span><span>+</span><span class="ws-blank"><span class="ws-answer">${10 - filled}</span></span><span>=</span><span>10</span></div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Find the Missing Part</h2>
+            <p class="ws-directions">The two small circles are the <strong>parts</strong>. They add up to the big circle, the <strong>whole</strong>. Write the missing number.</p>
+            <div class="ws-grid-2">
+              ${bonds
+                .map(
+                  (b, idx) => `
+                <article class="ws-card nb-card">
+                  <p class="nb-q"><span class="q-badge">${idx + 5}</span> Parts make the whole.</p>
+                  ${drawBond(b.whole, b.left, b.right, b.missing)}
+                  <p class="bond-hint">${b.missing === 'left' ? '?' : b.left} + ${b.missing === 'right' ? '?' : b.right} = ${b.whole}</p>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

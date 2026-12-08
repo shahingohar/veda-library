@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant Life Cycle, Parts &amp; Needs — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .stage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .stage-card { text-align: center; padding: 6px 6px 8px; }
+    .stage-svg { width: 100%; max-width: 80px; height: auto; display: block; margin: 0 auto 4px; }
+    .num-box {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border: 2.5px solid #111827; border-radius: 8px;
+      font-size: 22px; font-weight: 800;
+    }
+    .num-label { font-size: 11px; font-weight: 700; color: #4b5563; margin-right: 4px; }
+    .stage-name { margin-top: 5px; height: 24px; border-bottom: 1.75px solid #111827; font-size: 15px; font-weight: 700; display: flex; align-items: flex-end; justify-content: center; }
+    .bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; border: 2px dashed #94a3b8; border-radius: 10px; padding: 6px 8px; margin-top: 8px; }
+    .bank-label { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: 0.05em; align-self: center; }
+    .chip { padding: 2px 12px; border: 1.75px solid #111827; border-radius: 999px; font-size: 14px; font-weight: 700; }
+    .diagram { flex: 1 1 0; min-width: 0; max-width: 400px; height: auto; display: block; }
+    .diagram-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .bank.bank-col { flex-direction: column; flex-wrap: nowrap; align-items: stretch; text-align: center; margin-top: 0; width: 150px; flex: 0 0 150px; gap: 8px; padding: 10px; }
+    .bank-col .bank-label { text-align: center; }
+    .diagram text { font-family: inherit; }
+    .need-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .need-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 7px; }
+    .need-icon { width: 38px; height: 38px; }
+    .need-label { font-size: 13.5px; font-weight: 700; text-align: center; line-height: 1.15; min-height: 16px; }
+    .check-box {
+      width: 24px; height: 24px; border: 2.5px solid #111827; border-radius: 5px; margin-top: 2px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; line-height: 1;
+    }
+    @media (max-width: 680px) { .diagram-row { flex-direction: column; } .bank.bank-col { width: 100%; flex: none; flex-direction: row; flex-wrap: wrap; justify-content: center; } .stage-grid, .need-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media print {
+      .stage-grid, .need-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      .ws-section { margin-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #5150</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Plant Life Cycle, Parts &amp; Needs <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Science &bull; Plants &amp; Life Cycles (K&ndash;2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; science/plant-life-cycle-worksheet</span>
+        <span id="ws-footer-seed">Sheet #5150</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+    const SOIL = '#d6b48a';
+    const GREEN = '#86efac';
+    const wrapSvg = (vb, cls, inner, label) =>
+      `<svg class="${cls}" viewBox="${vb}" role="img" aria-label="${label}"><g stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+
+    const leaf = (cx, cy, rx, ry, rot) =>
+      `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="${GREEN}"/>`;
+
+    function petals(cx, cy, dist, rx, ry, n, fill) {
+      let out = '';
+      for (let i = 0; i < n; i++) {
+        const deg = (360 / n) * i;
+        const a = (deg * Math.PI) / 180;
+        const px = (cx + dist * Math.cos(a)).toFixed(1);
+        const py = (cy + dist * Math.sin(a)).toFixed(1);
+        out += `<ellipse cx="${px}" cy="${py}" rx="${rx}" ry="${ry}" transform="rotate(${deg} ${px} ${py})" fill="${fill}"/>`;
+      }
+      return out;
+    }
+
+    const SOIL_BED = `<path d="M4,78 Q50,68 96,78 L96,96 L4,96 Z" fill="${SOIL}"/><path d="M16,86 h6 M44,90 h6 M72,86 h6" stroke-width="1.6" fill="none"/>`;
+
+    // The four life-cycle stages, in correct order.
+    const STAGES = [
+      {
+        name: 'Seed',
+        art: `${SOIL_BED}<ellipse cx="50" cy="82" rx="9" ry="5.5" transform="rotate(-15 50 82)" fill="#92400e"/>`,
+      },
+      {
+        name: 'Sprout',
+        art: `${SOIL_BED}<path d="M50,76 Q50,66 50,56" fill="none" stroke-width="3.4"/>${leaf(41, 54, 9, 4.5, -28)}${leaf(59, 54, 9, 4.5, 28)}`,
+      },
+      {
+        name: 'Growing Plant',
+        art: `${SOIL_BED}<path d="M50,76 L50,28" fill="none" stroke-width="3.6"/>${leaf(38, 62, 12, 5.5, -30)}${leaf(62, 52, 12, 5.5, 30)}${leaf(38, 42, 11, 5, -30)}${leaf(60, 32, 10, 4.8, 28)}`,
+      },
+      {
+        name: 'Flowering Plant',
+        art: `${SOIL_BED}<path d="M50,76 L50,36" fill="none" stroke-width="3.6"/>${leaf(37, 64, 12, 5.5, -30)}${leaf(63, 56, 12, 5.5, 30)}${petals(50, 24, 10.5, 6.5, 4.4, 6, '#f9a8d4')}<circle cx="50" cy="24" r="6.5" fill="#fde047"/>`,
+      },
+    ];
+
+    // Labeled plant diagram (viewBox 320x240). Callout lines end at blank lines on each side.
+    function drawDiagram() {
+      const art = `
+        <path d="M10,132 Q160,118 310,132 L310,222 L10,222 Z" fill="#f1e2cc" stroke-width="2"/>
+        <path d="M160,132 C158,150 152,160 138,176 M160,134 C160,158 160,172 162,200 M160,134 C164,152 176,162 192,178 M138,176 L124,190 M192,178 L206,192 M162,200 L152,216 M162,200 L172,216" fill="none" stroke="#92400e" stroke-width="3"/>
+        <path d="M160,132 C158,100 162,70 160,48" fill="none" stroke-width="5"/>
+        <path d="M160,112 C130,112 108,100 100,84 C124,80 150,92 160,112 Z" fill="${GREEN}"/>
+        <path d="M160,92 C190,92 212,80 220,64 C196,60 170,72 160,92 Z" fill="${GREEN}"/>
+        ${petals(160, 36, 17, 11, 7, 8, '#f9a8d4')}
+        <circle cx="160" cy="36" r="11" fill="#fde047"/>`;
+      // Callouts: [target x, target y, line start x, blank x1..x2, y, anchor]
+      const callouts = [
+        { word: 'Flower', tx: 176, ty: 30, bx1: 232, bx2: 316, by: 30 },
+        { word: 'Leaf', tx: 116, ty: 88, bx1: 4, bx2: 88, by: 70 },
+        { word: 'Stem', tx: 160, ty: 124, bx1: 232, bx2: 316, by: 108 },
+        { word: 'Roots', tx: 138, ty: 176, bx1: 4, bx2: 88, by: 176 },
+      ];
+      const lines = callouts
+        .map((c) => {
+          const left = c.bx2 < c.tx;
+          const edgeX = left ? c.bx2 : c.bx1;
+          const textX = (c.bx1 + c.bx2) / 2;
+          return `<circle cx="${c.tx}" cy="${c.ty}" r="3.2" fill="${INK}" stroke-width="0"/>
+            <path d="M${c.tx},${c.ty} L${edgeX},${c.by}" fill="none" stroke-width="1.8"/>
+            <line x1="${c.bx1}" y1="${c.by}" x2="${c.bx2}" y2="${c.by}" stroke-width="2.2"/>
+            <text class="ws-answer" x="${textX}" y="${c.by - 5}" text-anchor="middle" font-size="17" font-weight="700" fill="#0d9488" stroke="none">${c.word}</text>`;
+        })
+        .join('');
+      return wrapSvg('0 0 320 224', 'diagram', art + lines, 'Plant diagram with four blank labels');
+    }
+
+    // "What do plants need?" cards with simple icons.
+    const ICONS = {
+      sunlight: `<circle cx="30" cy="30" r="10" fill="#fde047"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i * Math.PI) / 4; return `<line x1="${(30 + 15 * Math.cos(a)).toFixed(1)}" y1="${(30 + 15 * Math.sin(a)).toFixed(1)}" x2="${(30 + 23 * Math.cos(a)).toFixed(1)}" y2="${(30 + 23 * Math.sin(a)).toFixed(1)}" stroke-width="3"/>`; }).join('')}`,
+      water: `<path d="M30,8 C30,8 14,28 14,38 A16,16 0 0 0 46,38 C46,28 30,8 30,8 Z" fill="#7dd3fc"/><path d="M23,40 Q24,46 30,48" fill="none" stroke-width="2"/>`,
+      soil: `<path d="M6,46 Q30,18 54,46 Z" fill="${SOIL}"/><circle cx="22" cy="40" r="2" fill="${INK}" stroke-width="0"/><circle cx="34" cy="34" r="2" fill="${INK}" stroke-width="0"/><circle cx="40" cy="42" r="2" fill="${INK}" stroke-width="0"/><path d="M30,28 L30,16 M30,20 Q36,14 40,16 M30,22 Q24,16 20,18" fill="none" stroke-width="2.4"/>`,
+      air: `<path d="M8,22 H34 A7,7 0 1 0 27,15 M8,32 H44 A7,7 0 1 1 37,39 M8,42 H26 A6,6 0 1 1 20,48" fill="none" stroke-width="3"/>`,
+      games: `<rect x="6" y="18" width="48" height="26" rx="12" fill="#c7d2fe"/><path d="M18,25 v12 M12,31 h12" stroke-width="3.2" fill="none"/><circle cx="40" cy="28" r="3" fill="${INK}" stroke-width="0"/><circle cx="46" cy="34" r="3" fill="${INK}" stroke-width="0"/>`,
+      batteries: `<rect x="8" y="20" width="40" height="22" rx="4" fill="#fcd34d"/><rect x="48" y="26" width="6" height="10" rx="1.5" fill="${INK}"/><path d="M22,26 v10 M17,31 h10 M34,31 h8" stroke-width="2.6" fill="none"/>`,
+      candy: `<ellipse cx="30" cy="31" rx="12" ry="9" fill="#f9a8d4"/><path d="M18,31 L6,22 V40 Z M42,31 L54,22 V40 Z" fill="#f9a8d4"/><path d="M24,24 L28,38" stroke-width="2" fill="none"/>`,
+      pizza: `<path d="M8,16 Q30,6 52,16 L30,52 Z" fill="#fcd34d"/><circle cx="24" cy="24" r="3.2" fill="#ef4444"/><circle cx="36" cy="25" r="3.2" fill="#ef4444"/><circle cx="30" cy="36" r="3.2" fill="#ef4444"/>`,
+    };
+    const NEEDS = [
+      { label: 'Sunlight', icon: 'sunlight', need: true },
+      { label: 'Water', icon: 'water', need: true },
+      { label: 'Soil', icon: 'soil', need: true },
+      { label: 'Air', icon: 'air', need: true },
+    ];
+    const DISTRACTORS = [
+      { label: 'Video Games', icon: 'games', need: false },
+      { label: 'Batteries', icon: 'batteries', need: false },
+      { label: 'Candy', icon: 'candy', need: false },
+      { label: 'Pizza', icon: 'pizza', need: false },
+    ];
+
+    initWorksheet({
+      itemId: 'science/plant-life-cycle-worksheet',
+      defaultSeed: '5150',
+      render({ container, shuffle }) {
+        // Shuffled stage order; answers (1-4) are computed from each stage's index in STAGES.
+        let stageOrder = shuffle(STAGES.map((s, i) => ({ ...s, step: i + 1 })));
+        // Never hand students the pictures already in the right order.
+        for (let guard = 0; guard < 20 && stageOrder.every((s, i) => s.step === i + 1); guard++) {
+          stageOrder = shuffle(stageOrder);
+        }
+        const nameBank = shuffle(STAGES.map((s) => s.name));
+        const bankLabels = shuffle(['Roots', 'Stem', 'Leaf', 'Flower']);
+        // Section 3: all 4 needs + 4 distractors, shuffled.
+        const needCards = shuffle([...NEEDS, ...DISTRACTORS]);
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Plant Life Cycle</h2>
+            <p class="ws-directions">These pictures are mixed up! Write <strong>1</strong> to <strong>4</strong> to show the order. Then write each stage name from the word bank.</p>
+            <div class="stage-grid">
+              ${stageOrder
+                .map(
+                  (s) => `
+                <article class="ws-card stage-card">
+                  ${wrapSvg('0 6 100 92', 'stage-svg', s.art, 'Plant stage picture')}
+                  <span class="num-label">Step</span><span class="num-box"><span class="ws-answer">${s.step}</span></span>
+                  <div class="stage-name"><span class="ws-answer">${s.name}</span></div>
+                </article>`
+                )
+                .join('')}
+            </div>
+            <div class="bank"><span class="bank-label">Word Bank</span>${nameBank.map((n) => `<span class="chip">${n}</span>`).join('')}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Parts of a Plant</h2>
+            <p class="ws-directions">Write the name of each part on its line.</p>
+            <div class="diagram-row">
+              ${drawDiagram()}
+              <div class="bank bank-col"><span class="bank-label">Word Bank</span>${bankLabels.map((n) => `<span class="chip">${n}</span>`).join('')}</div>
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> What Do Plants Need?</h2>
+            <p class="ws-directions">Check the box <strong>&#10003;</strong> for things a plant needs to grow.</p>
+            <div class="need-grid">
+              ${needCards
+                .map(
+                  (c) => `
+                <div class="ws-card need-card" data-correct="${c.need}">
+                  ${wrapSvg('0 0 60 60', 'need-icon', ICONS[c.icon], c.label)}
+                  <span class="need-label">${c.label}</span>
+                  <span class="check-box">${c.need ? '<span class="ws-answer">&#10003;</span>' : ''}</span>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

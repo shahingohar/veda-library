@@ -1,17 +1,37 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 4,
+  "totalItems": 12,
   "facets": {
     "subjects": [
       {
+        "value": "literacy",
+        "count": 2
+      },
+      {
         "value": "math",
-        "count": 4
+        "count": 8
+      },
+      {
+        "value": "science",
+        "count": 2
       }
     ],
     "topics": [
       {
+        "value": "addition",
+        "count": 2
+      },
+      {
+        "value": "area-models",
+        "count": 2
+      },
+      {
         "value": "arrays",
         "count": 2
+      },
+      {
+        "value": "biology",
+        "count": 1
       },
       {
         "value": "comparing-weight",
@@ -22,12 +42,36 @@
         "count": 2
       },
       {
+        "value": "cvc-words",
+        "count": 2
+      },
+      {
         "value": "distributive-property",
+        "count": 2
+      },
+      {
+        "value": "ecosystems",
+        "count": 1
+      },
+      {
+        "value": "equivalent-fractions",
         "count": 2
       },
       {
         "value": "fact-fluency",
         "count": 1
+      },
+      {
+        "value": "fractions",
+        "count": 2
+      },
+      {
+        "value": "life-cycles",
+        "count": 1
+      },
+      {
+        "value": "making-ten",
+        "count": 2
       },
       {
         "value": "mass",
@@ -42,46 +86,98 @@
         "count": 2
       },
       {
+        "value": "number-bonds",
+        "count": 2
+      },
+      {
+        "value": "number-lines",
+        "count": 1
+      },
+      {
         "value": "parentheses",
         "count": 1
+      },
+      {
+        "value": "particles",
+        "count": 1
+      },
+      {
+        "value": "phonics",
+        "count": 2
+      },
+      {
+        "value": "physical-science",
+        "count": 1
+      },
+      {
+        "value": "plants",
+        "count": 1
+      },
+      {
+        "value": "reading",
+        "count": 2
+      },
+      {
+        "value": "states-of-matter",
+        "count": 1
+      },
+      {
+        "value": "temperature",
+        "count": 1
+      },
+      {
+        "value": "ten-frames",
+        "count": 2
+      },
+      {
+        "value": "word-families",
+        "count": 2
       }
     ],
     "grades": [
       {
-        "value": "kindergarten",
+        "value": "pre-k",
         "count": 2
+      },
+      {
+        "value": "kindergarten",
+        "count": 7
       },
       {
         "value": "grade-1",
-        "count": 2
+        "count": 7
       },
       {
         "value": "grade-2",
-        "count": 2
+        "count": 6
       },
       {
         "value": "grade-3",
-        "count": 2
+        "count": 5
+      },
+      {
+        "value": "grade-4",
+        "count": 3
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 2
+        "count": 6
       },
       {
         "value": "worksheet",
-        "count": 2
+        "count": 6
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 2
+        "count": 7
       },
       {
         "value": "intermediate",
-        "count": 2
+        "count": 5
       }
     ]
   }

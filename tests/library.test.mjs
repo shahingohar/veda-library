@@ -9,7 +9,23 @@ import { createRng, randInt, shuffle } from '../shared/worksheet-kit.js';
 test('all library items pass schema and HTML safety validation', async () => {
   const { validItems, failures } = await validateLibrary(ROOT);
   assert.deepEqual(failures, []);
-  assert.ok(validItems.length >= 4, 'Expected at least 4 starter items');
+  assert.ok(validItems.length >= 12, `Expected at least 12 items, found ${validItems.length}`);
+  const combos = new Set(validItems.map((i) => `${i.subject}:${i.type}`));
+  for (const subject of ['math', 'literacy', 'science']) {
+    assert.ok(
+      validItems.some((i) => i.subject === subject),
+      `Expected at least one ${subject} item`
+    );
+  }
+  for (const type of ['worksheet', 'game']) {
+    assert.ok(
+      validItems.some((i) => i.type === type),
+      `Expected at least one ${type} item`
+    );
+  }
+  for (const combo of ['math:worksheet', 'math:game', 'literacy:worksheet', 'literacy:game', 'science:worksheet', 'science:game']) {
+    assert.ok(combos.has(combo), `Expected a ${combo} item`);
+  }
 });
 
 test('validateMetaObject rejects grade folders or invalid fields', async () => {
@@ -43,7 +59,14 @@ test('buildCatalog produces sorted facets and matches committed api/catalog.json
   const onDisk = JSON.parse(await readFile(path.join(ROOT, 'api', 'catalog.json'), 'utf8'));
   assert.deepEqual(onDisk, fresh);
   assert.equal(fresh.totalItems, fresh.items.length);
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'math' && s.count >= 4));
+  assert.ok(fresh.totalItems >= 12);
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'math' && s.count >= 8));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'literacy' && s.count >= 2));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'science' && s.count >= 2));
+  assert.ok(fresh.items.some((i) => i.type === 'worksheet') && fresh.items.some((i) => i.type === 'game'));
+  assert.ok(fresh.facets.topics.some((t) => t.value === 'phonics'));
+  assert.ok(fresh.facets.topics.some((t) => t.value === 'fractions'));
+  assert.ok(fresh.facets.topics.some((t) => t.value === 'number-bonds'));
   assert.ok(fresh.facets.grades.some((g) => g.value === 'kindergarten'));
   assert.ok(fresh.facets.grades.some((g) => g.value === 'grade-3'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'arrays'));

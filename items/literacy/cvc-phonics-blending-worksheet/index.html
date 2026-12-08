@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CVC Words: Sound Boxes &amp; Rhyme Sort — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .cvc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .cvc-card { text-align: center; padding: 8px 8px 9px; }
+    .cvc-card .q-badge {
+      float: left; display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #111827;
+      font-size: 11px; font-weight: 700;
+    }
+    .pic { width: 84px; height: 84px; display: block; margin: 0 auto 6px; }
+    .boxes { display: flex; justify-content: center; gap: 7px; }
+    .box {
+      width: 46px; height: 46px; border: 2.5px solid #111827; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 700; background: #ffffff;
+    }
+    .read-line { margin: 7px 0 0; font-size: 14px; font-weight: 600; color: #4b5563; }
+    .read-line .ws-blank { min-width: 78px; font-size: 20px; }
+    .fam-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .fam-box { border: 2px solid #111827; border-radius: 10px; padding: 8px 12px 10px; break-inside: avoid; }
+    .fam-title { margin: 0 0 4px; font-size: 22px; font-weight: 800; text-align: center; letter-spacing: 0.02em; }
+    .fam-title small { font-size: 12px; font-weight: 600; color: #4b5563; margin-left: 4px; }
+    .fam-slot {
+      height: 28px; border-bottom: 1.75px solid #111827; margin-top: 4px;
+      font-size: 20px; font-weight: 700; display: flex; align-items: flex-end; padding-left: 6px;
+    }
+    .bank {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      border: 2px dashed #94a3b8; border-radius: 10px; padding: 9px;
+    }
+    .chip { padding: 3px 14px; border: 1.75px solid #111827; border-radius: 999px; font-size: 20px; font-weight: 700; }
+    .bank-label { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: 0.05em; }
+    @media (max-width: 680px) { .cvc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fam-grid { grid-template-columns: 1fr; } }
+    @media print {
+      .cvc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      .fam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #2210</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>CVC Words: Sound Boxes &amp; Rhyme Sort <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Literacy &bull; Phonics &amp; Word Families (Pre-K&ndash;1)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; literacy/cvc-phonics-blending-worksheet</span>
+        <span id="ws-footer-seed">Sheet #2210</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+    const eye = (x, y, r = 3.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke-width="0"/>`;
+
+    // Each picture is drawn on a 100x100 canvas with thick, print-friendly outlines.
+    const PICS = {
+      cat: () => `
+        <polygon points="24,40 28,12 46,30" fill="#fdba74"/><polygon points="76,40 72,12 54,30" fill="#fdba74"/>
+        <circle cx="50" cy="56" r="30" fill="#fdba74"/>${eye(39, 52)}${eye(61, 52)}
+        <polygon points="46,61 54,61 50,66" fill="#f9a8d4" stroke-width="2"/>
+        <path d="M50,66 Q44,74 37,70 M50,66 Q56,74 63,70" fill="none" stroke-width="2.5"/>
+        <path d="M30,62 L12,58 M30,68 L12,72 M70,62 L88,58 M70,68 L88,72" fill="none" stroke-width="2"/>`,
+      dog: () => `
+        <ellipse cx="22" cy="52" rx="11" ry="22" fill="#92400e" transform="rotate(12 22 52)"/>
+        <ellipse cx="78" cy="52" rx="11" ry="22" fill="#92400e" transform="rotate(-12 78 52)"/>
+        <ellipse cx="50" cy="54" rx="26" ry="29" fill="#fcd9a8"/>${eye(40, 46)}${eye(60, 46)}
+        <ellipse cx="50" cy="62" rx="8" ry="5.5" fill="${INK}"/>
+        <path d="M45,77 Q50,92 55,77 Z" fill="#f472b6" stroke-width="2"/>
+        <path d="M50,67 L50,73 M50,73 Q43,80 38,74 M50,73 Q57,80 62,74" fill="none" stroke-width="2.5"/>`,
+      sun: () => {
+        let rays = '';
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          rays += `<line x1="${(50 + 29 * Math.cos(a)).toFixed(1)}" y1="${(50 + 29 * Math.sin(a)).toFixed(1)}" x2="${(50 + 43 * Math.cos(a)).toFixed(1)}" y2="${(50 + 43 * Math.sin(a)).toFixed(1)}" stroke-width="5"/>`;
+        }
+        return `${rays}<circle cx="50" cy="50" r="23" fill="#fde047"/>${eye(42, 45, 3)}${eye(58, 45, 3)}
+          <path d="M39,55 Q50,67 61,55" fill="none" stroke-width="2.5"/>`;
+      },
+      hat: () => `
+        <path d="M31,74 L31,30 L69,30 L69,74" fill="#818cf8"/>
+        <ellipse cx="50" cy="30" rx="19" ry="6" fill="#a5b4fc"/>
+        <rect x="31" y="56" width="38" height="11" fill="#fca5a5"/>
+        <ellipse cx="50" cy="75" rx="40" ry="10" fill="#818cf8"/>`,
+      bus: () => `
+        <rect x="8" y="26" width="84" height="46" rx="9" fill="#fbbf24"/>
+        <rect x="14" y="34" width="14" height="14" rx="2" fill="#e0f2fe" stroke-width="2.5"/>
+        <rect x="32" y="34" width="14" height="14" rx="2" fill="#e0f2fe" stroke-width="2.5"/>
+        <rect x="50" y="34" width="14" height="14" rx="2" fill="#e0f2fe" stroke-width="2.5"/>
+        <rect x="70" y="34" width="16" height="30" rx="2" fill="#e0f2fe" stroke-width="2.5"/>
+        <line x1="8" y1="56" x2="68" y2="56" stroke-width="2.5"/>
+        <circle cx="28" cy="74" r="10" fill="#374151"/><circle cx="28" cy="74" r="3.5" fill="#e5e7eb" stroke-width="1.5"/>
+        <circle cx="72" cy="74" r="10" fill="#374151"/><circle cx="72" cy="74" r="3.5" fill="#e5e7eb" stroke-width="1.5"/>`,
+      pig: () => `
+        <polygon points="24,38 26,12 46,26" fill="#f9a8d4"/><polygon points="76,38 74,12 54,26" fill="#f9a8d4"/>
+        <circle cx="50" cy="54" r="30" fill="#fbcfe8"/>${eye(39, 45)}${eye(61, 45)}
+        <ellipse cx="50" cy="63" rx="14" ry="10" fill="#f9a8d4"/>
+        <ellipse cx="45" cy="63" rx="2.2" ry="3.6" fill="${INK}" stroke-width="0"/>
+        <ellipse cx="55" cy="63" rx="2.2" ry="3.6" fill="${INK}" stroke-width="0"/>`,
+      cup: () => `
+        <path d="M71,38 C95,36 95,68 67,66" fill="none" stroke-width="5"/>
+        <path d="M24,26 L76,26 L68,80 Q67,85 62,85 L38,85 Q33,85 32,80 Z" fill="#bae6fd"/>
+        <ellipse cx="50" cy="26" rx="26" ry="5" fill="#e0f2fe"/>
+        <path d="M28.5,50 L71.5,50 L69.5,64 L30.5,64 Z" fill="#fca5a5" stroke-width="2"/>`,
+      bug: () => `
+        <path d="M24,48 L10,42 M22,60 L8,62 M28,72 L16,82 M76,48 L90,42 M78,60 L92,62 M72,72 L84,82 M44,20 Q40,8 33,10 M56,20 Q60,8 67,10" fill="none" stroke-width="2.5"/>
+        <ellipse cx="50" cy="58" rx="28" ry="28" fill="#f87171"/>
+        <path d="M50,36 L50,86" fill="none" stroke-width="2.5"/>
+        <circle cx="50" cy="26" r="12" fill="#374151"/>
+        <circle cx="36" cy="54" r="5" fill="${INK}" stroke-width="0"/><circle cx="64" cy="54" r="5" fill="${INK}" stroke-width="0"/>
+        <circle cx="38" cy="73" r="4.5" fill="${INK}" stroke-width="0"/><circle cx="62" cy="73" r="4.5" fill="${INK}" stroke-width="0"/>`,
+      fox: () => `
+        <path d="M50,86 L14,50 L18,12 L40,32 Q50,29 60,32 L82,12 L86,50 Z" fill="#fb923c"/>
+        <path d="M50,86 L28,58 Q50,67 72,58 Z" fill="#ffffff" stroke-width="2.5"/>
+        <polygon points="22,22 23,35 32,30" fill="${INK}" stroke-width="0"/><polygon points="78,22 77,35 68,30" fill="${INK}" stroke-width="0"/>
+        ${eye(36, 48)}${eye(64, 48)}<circle cx="50" cy="83" r="4.5" fill="${INK}" stroke-width="0"/>`,
+      bed: () => `
+        <rect x="10" y="26" width="9" height="56" rx="3" fill="#a16207"/>
+        <rect x="84" y="46" width="7" height="36" rx="3" fill="#a16207"/>
+        <rect x="14" y="60" width="74" height="9" fill="#d97706"/>
+        <rect x="19" y="46" width="66" height="16" rx="4" fill="#bfdbfe"/>
+        <rect x="46" y="44" width="39" height="18" rx="3" fill="#fca5a5"/>
+        <rect x="22" y="37" width="22" height="12" rx="6" fill="#ffffff"/>`,
+      net: () => `
+        <line x1="46" y1="56" x2="14" y2="90" stroke="#92400e" stroke-width="7"/>
+        <circle cx="62" cy="38" r="26" fill="#e0f2fe"/>
+        <path d="M50,19 L50,57 M62,12 L62,64 M74,19 L74,57 M38,38 L86,38 M42,26 L82,26 M42,50 L82,50" fill="none" stroke-width="1.8"/>
+        <circle cx="62" cy="38" r="26" fill="none"/>`,
+      map: () => `
+        <path d="M10,26 L36,18 L64,28 L90,18 L90,74 L64,84 L36,74 L10,82 Z" fill="#fef3c7"/>
+        <path d="M36,18 L36,74 M64,28 L64,84" fill="none" stroke-width="2.2"/>
+        <path d="M16,66 Q30,40 46,54 T74,40" fill="none" stroke-width="2.5" stroke-dasharray="5 5"/>
+        <path d="M70,52 L82,64 M82,52 L70,64" stroke="#dc2626" stroke-width="4"/>`,
+    };
+
+    function drawPic(id) {
+      return `<svg class="pic" viewBox="0 0 100 100" role="img" aria-label="Picture clue"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${PICS[id]()}</g></svg>`;
+    }
+
+    const WORDS = ['cat', 'dog', 'sun', 'hat', 'bus', 'pig', 'cup', 'bug', 'fox', 'bed', 'net', 'map'];
+
+    // Rhyming families for the sort (no word appears in more than one family).
+    const FAMILIES = {
+      '-at': ['cat', 'hat', 'mat', 'bat', 'sat', 'rat'],
+      '-ug': ['bug', 'rug', 'mug', 'hug', 'jug', 'dug'],
+      '-op': ['hop', 'mop', 'top', 'pop', 'cop'],
+      '-en': ['hen', 'pen', 'ten', 'men', 'den'],
+    };
+
+    initWorksheet({
+      itemId: 'literacy/cvc-phonics-blending-worksheet',
+      defaultSeed: '2210',
+      render({ container, shuffle }) {
+        // Section 1: six distinct picture words, each split into 3 letter sounds.
+        const picked = shuffle(WORDS).slice(0, 6);
+
+        // Section 2: two distinct families, 4 words each, mixed into one shuffled bank.
+        const famNames = shuffle(Object.keys(FAMILIES)).slice(0, 2);
+        const famWords = famNames.map((name) => shuffle(FAMILIES[name]).slice(0, 4));
+        const bank = shuffle(famWords.flat());
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Sound Boxes</h2>
+            <p class="ws-directions">Say the word slowly. Write the letter for each sound in its box. Then write the whole word.</p>
+            <div class="cvc-grid">
+              ${picked
+                .map(
+                  (w, i) => `
+                <article class="ws-card cvc-card">
+                  <span class="q-badge">${i + 1}</span>
+                  ${drawPic(w)}
+                  <div class="boxes">
+                    ${w.split('').map((ch) => `<span class="box"><span class="ws-answer">${ch}</span></span>`).join('')}
+                  </div>
+                  <p class="read-line">I read: <span class="ws-blank"><span class="ws-answer">${w}</span></span></p>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Rhyme Sort</h2>
+            <p class="ws-directions">Read each word in the bank. Write it in the box where it rhymes!</p>
+            <div class="fam-grid">
+              ${famNames
+                .map(
+                  (name, fi) => `
+                <div class="fam-box">
+                  <p class="fam-title">${name}<small>words</small></p>
+                  ${famWords[fi].map((w) => `<div class="fam-slot"><span class="ws-answer">${w}</span></div>`).join('')}
+                </div>`
+                )
+                .join('')}
+            </div>
+            <p class="bank-label">Word Bank</p>
+            <div class="bank">
+              ${bank.map((w) => `<span class="chip">${w}</span>`).join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

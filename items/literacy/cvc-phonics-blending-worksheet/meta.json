@@ -1,0 +1,26 @@
+{
+  "id": "literacy/cvc-phonics-blending-worksheet",
+  "slug": "cvc-phonics-blending-worksheet",
+  "subject": "literacy",
+  "title": "CVC Words: Sound Boxes & Rhyme Sort",
+  "description": "Printable phonics page: write each sound of a picture's CVC word in Elkonin sound boxes, then sort words into rhyming word families like -at, -ug, -op, and -en.",
+  "type": "worksheet",
+  "topics": ["phonics", "cvc-words", "reading", "word-families"],
+  "grades": ["pre-k", "kindergarten", "grade-1"],
+  "ageRange": [4, 7],
+  "skills": [
+    "Segmenting CVC words into three individual sounds",
+    "Matching letters to beginning, middle, and ending sounds",
+    "Recognizing rhyming word families",
+    "Blending sounds to read simple words"
+  ],
+  "standards": ["CCSS.ELA-LITERACY.RF.K.2.D", "CCSS.ELA-LITERACY.RF.K.3.A", "CCSS.ELA-LITERACY.RF.1.2.C"],
+  "difficulty": "beginner",
+  "estimatedMinutes": 15,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-08"
+}

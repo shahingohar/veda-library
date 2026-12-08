@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ten-Frame Tapper &amp; Number Bond Challenge — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .tf-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ten-frame {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(48px, 64px));
+      gap: 0;
+      border: 4px solid #1e293b;
+      border-radius: 10px;
+      background: #1e293b;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+    .tf-cell {
+      aspect-ratio: 1;
+      min-width: 48px;
+      min-height: 48px;
+      border: 1.5px solid #1e293b;
+      border-radius: 0;
+      background: #ffffff;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 90ms ease;
+    }
+    .tf-cell:hover:not(:disabled) { background: #eef2ff; }
+    .tf-cell:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
+    .tf-cell:disabled { cursor: default; }
+    .tf-dot {
+      width: 70%;
+      height: 70%;
+      border-radius: 999px;
+      background: var(--g-primary);
+      border: 2px solid #3730a3;
+    }
+    .tf-dot.is-added {
+      background: var(--g-accent);
+      border-color: #115e59;
+      animation: pop 160ms ease-out;
+    }
+    @keyframes pop {
+      from { transform: scale(0.4); }
+      to { transform: scale(1); }
+    }
+    .tf-readout {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--g-muted);
+    }
+    .tf-readout .t-blue { color: var(--g-primary); }
+    .tf-readout .t-teal { color: var(--g-accent); }
+    .bond-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .bond-svg { width: 100%; max-width: 280px; height: auto; }
+    .bond-eq {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .answer-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+    .answer-choices .g-btn {
+      min-height: 64px;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tf-dot.is-added { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Make Ten Studio</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, randInt, pick, shuffle, createVedaBridge, playTone } from '../../../shared/game-kit.js';
+
+    const ITEM_ID = 'math/number-bonds-to-10-game';
+    const SKILLS = [
+      'Making ten using ten-frames',
+      'Finding the missing part in a number bond',
+      'Composing and decomposing numbers within 20',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+
+    let muted = false;
+    let seed = new URLSearchParams(window.location.search).get('seed') || '4021';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let roundSolved = false;
+    let attemptsThisRound = 0;
+    let added = new Set();
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    function buildRounds(roundSeed) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}`);
+      const list = [];
+
+      // Rounds 1-4: ten-frame tapper, 4 distinct starting counts (2..9)
+      const starts = shuffle(rng, [2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4).sort((a, b) => b - a);
+      for (const filled of shuffle(rng, starts)) {
+        list.push({ mode: 'frame', filled, need: 10 - filled });
+      }
+
+      // Rounds 5-8: number bonds. Two small wholes (6-10), two big wholes (11-18).
+      const wholes = [
+        ...shuffle(rng, [6, 7, 8, 9]).slice(0, 1),
+        10,
+        ...shuffle(rng, [11, 12, 13, 14]).slice(0, 1),
+        ...shuffle(rng, [15, 16, 17, 18]).slice(0, 1),
+      ];
+      for (const whole of wholes) {
+        const known = randInt(rng, Math.max(1, whole - 9), Math.min(9, whole - 1));
+        const answer = whole - known;
+        const missing = pick(rng, ['left', 'right']);
+        const options = new Set([answer]);
+        const candidates = [answer + 1, answer - 1, answer + 2, answer - 2, known, whole];
+        for (const c of shuffle(rng, candidates)) {
+          if (options.size < 4 && c >= 0 && c <= 18 && !options.has(c)) options.add(c);
+        }
+        let fill = 0;
+        while (options.size < 4) {
+          if (!options.has(fill)) options.add(fill);
+          fill++;
+        }
+        list.push({
+          mode: 'bond',
+          whole,
+          known,
+          answer,
+          missing,
+          choices: shuffle(rng, Array.from(options)),
+        });
+      }
+      return list;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      roundSolved = false;
+      attemptsThisRound = 0;
+      added = new Set();
+      const r = rounds[currentIndex];
+      if (r.mode === 'frame') renderFrameMode(r);
+      else renderBondMode(r);
+    }
+
+    function renderFrameMode(r, feedbackText, feedbackKind = 'is-empty') {
+      const fb = feedbackText ?? `Tap the empty boxes to fill the ten-frame. You need ${r.need} more!`;
+      let cells = '';
+      for (let i = 0; i < 10; i++) {
+        const isStart = i < r.filled;
+        const isAdded = added.has(i);
+        const label = isStart ? `Box ${i + 1}: dot` : isAdded ? `Box ${i + 1}: new dot, tap to remove` : `Box ${i + 1}: empty, tap to add a dot`;
+        cells += `<button type="button" class="tf-cell" data-i="${i}" aria-label="${label}" ${isStart || roundSolved ? 'disabled' : ''}>${
+          isStart ? '<span class="tf-dot"></span>' : isAdded ? '<span class="tf-dot is-added"></span>' : ''
+        }</button>`;
+      }
+      const total = r.filled + added.size;
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">Make <strong>10</strong>! There are <strong>${r.filled}</strong> dots.</p>
+        <p class="g-subprompt">Tap the empty boxes until the ten-frame is full.</p>
+        <div class="tf-wrap">
+          <div class="ten-frame" role="group" aria-label="Ten-frame">${cells}</div>
+          <div class="tf-readout"><span class="t-blue">${r.filled}</span> + <span class="t-teal">${added.size}</span> = ${total}</div>
+        </div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${fb}</div>
+        <div class="g-actions" id="next-wrap">
+          ${roundSolved ? '' : `<button type="button" class="g-btn g-btn-primary" id="check-frame">Check!</button>`}
+        </div>
+      `;
+
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+
+      cardEl.querySelectorAll('.tf-cell:not(:disabled)').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          const i = Number(cell.getAttribute('data-i'));
+          if (added.has(i)) added.delete(i);
+          else added.add(i);
+          playTone('tap', muted);
+          const n = added.size;
+          const left = r.need - n;
+          const msg = left > 0 ? `${r.filled} + ${n} = ${r.filled + n}. ${left} more to go!` : left === 0 ? `Ten dots! Press Check!` : `That is more than 10. Tap a teal dot to take it back.`;
+          renderFrameMode(r, msg, 'is-empty');
+          const next = cardEl.querySelector(`.tf-cell[data-i="${i}"]`);
+          if (next && !next.disabled) next.focus();
+        });
+      });
+
+      document.getElementById('check-frame').addEventListener('click', () => {
+        attemptsThisRound++;
+        const n = added.size;
+        if (n === r.need) {
+          roundSolved = true;
+          if (attemptsThisRound === 1) score++;
+          playTone('correct', muted);
+          bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+          updateHud();
+          renderFrameMode(r, `Yes! ${r.filled} + ${r.need} = 10. Great job making ten!`, 'is-good');
+        } else {
+          playTone('wrong', muted);
+          const msg = n < r.need
+            ? `Almost! You added ${n}, but the frame still has ${r.need - n} empty ${r.need - n === 1 ? 'box' : 'boxes'}. Keep tapping!`
+            : `Whoa, that is too many! ${r.filled} + ${n} is more than 10. Tap teal dots to take some back.`;
+          renderFrameMode(r, msg, 'is-hint');
+        }
+      });
+    }
+
+    function bondSvg(r, revealed) {
+      const ink = '#1e293b';
+      const rad = 30;
+      const left = r.missing === 'left' ? (revealed ? r.answer : '?') : r.known;
+      const right = r.missing === 'right' ? (revealed ? r.answer : '?') : r.known;
+      const node = (cx, cy, value, isMissing) => `
+        <circle cx="${cx}" cy="${cy}" r="${rad}" fill="${isMissing && !revealed ? '#fef3c7' : '#ffffff'}" stroke="${isMissing ? '#0d9488' : ink}" stroke-width="3.5" ${isMissing && !revealed ? 'stroke-dasharray="7 5"' : ''}/>
+        <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="30" font-weight="800" fill="${isMissing ? '#0f766e' : ink}">${value}</text>`;
+      return `
+        <svg class="bond-svg" viewBox="0 0 260 170" role="img" aria-label="Number bond. Whole ${r.whole}. Parts ${left} and ${right}.">
+          <line x1="118" y1="62" x2="72" y2="108" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="142" y1="62" x2="188" y2="108" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>
+          ${node(130, 36, r.whole, false)}
+          ${node(62, 134, left, r.missing === 'left')}
+          ${node(198, 134, right, r.missing === 'right')}
+        </svg>`;
+    }
+
+    function renderBondMode(r) {
+      cardEl.innerHTML = `
+        <p class="g-prompt">What is the <strong>missing part</strong>?</p>
+        <p class="g-subprompt">The two parts add up to the whole.</p>
+        <div class="bond-wrap" id="bond-wrap">${bondSvg(r, false)}</div>
+        <div class="bond-eq" id="bond-eq">${r.missing === 'left' ? '?' : r.known} + ${r.missing === 'right' ? '?' : r.known} = ${r.whole}</div>
+        <div class="answer-choices">
+          ${r.choices.map((val) => `<button type="button" class="g-btn" data-val="${val}" aria-label="${val}">${val}</button>`).join('')}
+        </div>
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Hint: start at ${r.known} and count up to ${r.whole}.</div>
+        <div class="g-actions" id="next-wrap"></div>
+      `;
+
+      cardEl.querySelectorAll('[data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundSolved) return;
+          attemptsThisRound++;
+          const picked = Number(btn.getAttribute('data-val'));
+          const fb = document.getElementById('feedback');
+          if (picked === r.answer) {
+            roundSolved = true;
+            if (attemptsThisRound === 1) score++;
+            playTone('correct', muted);
+            btn.classList.add('g-btn-accent');
+            cardEl.querySelectorAll('[data-val]').forEach((b) => { b.disabled = true; });
+            document.getElementById('bond-wrap').innerHTML = bondSvg(r, true);
+            document.getElementById('bond-eq').textContent = `${r.missing === 'left' ? r.answer : r.known} + ${r.missing === 'right' ? r.answer : r.known} = ${r.whole}`;
+            fb.className = 'g-feedback is-good';
+            fb.textContent = `Yes! ${r.known} and ${r.answer} make ${r.whole}.`;
+            bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+            updateHud();
+            showNextButton();
+          } else {
+            playTone('wrong', muted);
+            btn.disabled = true;
+            fb.className = 'g-feedback is-hint';
+            fb.textContent = picked > r.answer
+              ? `${r.known} + ${picked} is ${r.known + picked}, which is too big. Try a smaller number!`
+              : `${r.known} + ${picked} is only ${r.known + picked}. We need to reach ${r.whole}, so try a bigger number!`;
+          }
+        });
+      });
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      const isLast = currentIndex + 1 >= rounds.length;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Round &rarr;'}</button>`;
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.addEventListener('click', () => {
+        currentIndex++;
+        renderRound();
+      });
+      nextBtn.focus();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      playTone('complete', muted);
+      const pct = Math.round((score / rounds.length) * 100);
+      const stars = pct >= 90 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { modes: ['ten-frame-tapper', 'number-bond-missing-part'] },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="Stars earned">${stars}</div>
+          <h2 style="margin:0">Ten Champion!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} first-try hits (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">Wonderful work making ten and finding missing parts!</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed);
+      currentIndex = 0;
+      score = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>

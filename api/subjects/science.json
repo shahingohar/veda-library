@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0.0",
+  "subject": "science",
+  "totalItems": 2,
+  "items": [
+    {
+      "id": "science/plant-life-cycle-worksheet",
+      "slug": "plant-life-cycle-worksheet",
+      "subject": "science",
+      "title": "Plant Life Cycle, Parts & Needs",
+      "description": "Printable plant science page: order and name the four stages of a plant life cycle, label the parts of a plant, and check off what plants need to grow.",
+      "type": "worksheet",
+      "topics": [
+        "plants",
+        "life-cycles",
+        "biology",
+        "ecosystems"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Sequencing the stages of a plant life cycle",
+        "Labeling roots, stem, leaf, and flower",
+        "Identifying what plants need to survive and grow"
+      ],
+      "standards": [
+        "NGSS.K-LS1-1",
+        "NGSS.2-LS2-1",
+        "NGSS.1-LS1-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/science/plant-life-cycle-worksheet/index.html"
+    },
+    {
+      "id": "science/states-of-matter-lab-game",
+      "slug": "states-of-matter-lab-game",
+      "subject": "science",
+      "title": "States of Matter Lab: Particles & Temperature",
+      "description": "Sort everyday items as solid, liquid, or gas using live animated particle views, then heat and cool a beaker of water molecules to melt, freeze, boil, and condense it.",
+      "type": "game",
+      "topics": [
+        "states-of-matter",
+        "physical-science",
+        "temperature",
+        "particles"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Classifying matter as solid, liquid, or gas",
+        "Connecting particle motion to states of matter",
+        "Predicting how heating and cooling changes water's state",
+        "Using freezing and boiling points of water"
+      ],
+      "standards": [
+        "NGSS.2-PS1-1",
+        "NGSS.2-PS1-4",
+        "NGSS.5-PS1-1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/science/states-of-matter-lab-game/index.html"
+    }
+  ]
+}

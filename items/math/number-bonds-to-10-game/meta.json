@@ -1,0 +1,37 @@
+{
+  "id": "math/number-bonds-to-10-game",
+  "slug": "number-bonds-to-10-game",
+  "subject": "math",
+  "title": "Ten-Frame Tapper & Number Bond Challenge",
+  "description": "Tap empty boxes to fill ten-frames and make 10, then pick the missing part of visual number bonds. Eight short, encouraging rounds for early addition.",
+  "type": "game",
+  "topics": [
+    "addition",
+    "number-bonds",
+    "ten-frames",
+    "making-ten"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [5, 7],
+  "skills": [
+    "Making ten using ten-frames",
+    "Finding the missing part in a number bond",
+    "Composing and decomposing numbers within 20"
+  ],
+  "standards": [
+    "CCSS.MATH.K.OA.A.4",
+    "CCSS.MATH.K.OA.A.3",
+    "CCSS.MATH.1.OA.C.6"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-08"
+}

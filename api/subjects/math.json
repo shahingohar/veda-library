@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 4,
+  "totalItems": 8,
   "items": [
     {
       "id": "math/balance-scale-mass-game",
@@ -84,6 +84,90 @@
       "url": "items/math/balance-scale-mass-worksheet/index.html"
     },
     {
+      "id": "math/fractions-visual-bars-game",
+      "slug": "fractions-visual-bars-game",
+      "subject": "math",
+      "title": "Fraction Bar Painter & Equivalence Matcher",
+      "description": "Paint fraction bars by tapping segments, then match a reference bar by shading an equivalent fraction on a finer bar. Eight hands-on rounds with gentle hints.",
+      "type": "game",
+      "topics": [
+        "fractions",
+        "equivalent-fractions",
+        "area-models"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Representing fractions by shading area models",
+        "Recognizing equivalent fractions with bar models",
+        "Comparing fractions of the same whole"
+      ],
+      "standards": [
+        "CCSS.MATH.3.NF.A.1",
+        "CCSS.MATH.3.NF.A.3",
+        "CCSS.MATH.4.NF.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/math/fractions-visual-bars-game/index.html"
+    },
+    {
+      "id": "math/fractions-visual-bars-worksheet",
+      "slug": "fractions-visual-bars-worksheet",
+      "subject": "math",
+      "title": "Fractions with Visual Bars & Number Lines",
+      "description": "Name fractions from shaded bars, place fractions on 0-to-1 number lines, and find equivalent fractions using paired bar models. Seeded sheets with answer key.",
+      "type": "worksheet",
+      "topics": [
+        "fractions",
+        "number-lines",
+        "equivalent-fractions",
+        "area-models"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Naming fractions from area models",
+        "Locating fractions on a number line from 0 to 1",
+        "Finding equivalent fractions with bar models"
+      ],
+      "standards": [
+        "CCSS.MATH.3.NF.A.1",
+        "CCSS.MATH.3.NF.A.2",
+        "CCSS.MATH.3.NF.A.3",
+        "CCSS.MATH.4.NF.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/math/fractions-visual-bars-worksheet/index.html"
+    },
+    {
       "id": "math/multiplication-arrays-game",
       "slug": "multiplication-arrays-game",
       "subject": "math",
@@ -163,6 +247,88 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/math/multiplication-arrays-worksheet/index.html"
+    },
+    {
+      "id": "math/number-bonds-to-10-game",
+      "slug": "number-bonds-to-10-game",
+      "subject": "math",
+      "title": "Ten-Frame Tapper & Number Bond Challenge",
+      "description": "Tap empty boxes to fill ten-frames and make 10, then pick the missing part of visual number bonds. Eight short, encouraging rounds for early addition.",
+      "type": "game",
+      "topics": [
+        "addition",
+        "number-bonds",
+        "ten-frames",
+        "making-ten"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        5,
+        7
+      ],
+      "skills": [
+        "Making ten using ten-frames",
+        "Finding the missing part in a number bond",
+        "Composing and decomposing numbers within 20"
+      ],
+      "standards": [
+        "CCSS.MATH.K.OA.A.4",
+        "CCSS.MATH.K.OA.A.3",
+        "CCSS.MATH.1.OA.C.6"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/math/number-bonds-to-10-game/index.html"
+    },
+    {
+      "id": "math/number-bonds-to-10-worksheet",
+      "slug": "number-bonds-to-10-worksheet",
+      "subject": "math",
+      "title": "Number Bonds to 10: Ten-Frames & Bond Circles",
+      "description": "Complete ten-frames to make 10 and fill in the missing part of number bond circles for sums from 6 to 18. Fresh seeded sheets with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "addition",
+        "number-bonds",
+        "ten-frames",
+        "making-ten"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        5,
+        7
+      ],
+      "skills": [
+        "Making ten using ten-frames",
+        "Finding the missing part in a number bond",
+        "Composing and decomposing numbers within 20"
+      ],
+      "standards": [
+        "CCSS.MATH.K.OA.A.4",
+        "CCSS.MATH.K.OA.A.3",
+        "CCSS.MATH.1.OA.C.6"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-08",
+      "url": "items/math/number-bonds-to-10-worksheet/index.html"
     }
   ]
 }

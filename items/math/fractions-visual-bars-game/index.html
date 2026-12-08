@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fraction Bar Painter &amp; Equivalence Matcher — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .bar-block {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto 10px;
+    }
+    .bar-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--g-muted);
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bar-label .frac-chip {
+      font-size: 15px;
+      color: var(--g-primary);
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 1px 8px;
+    }
+    .bar {
+      display: flex;
+      width: 100%;
+      border: 3px solid #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      touch-action: manipulation;
+    }
+    .seg {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 64px;
+      border: 0;
+      border-right: 2px solid #1e293b;
+      border-radius: 0;
+      background: #ffffff;
+      cursor: pointer;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: transparent;
+      transition: background 90ms ease;
+    }
+    .seg:last-child { border-right: 0; }
+    .seg:hover:not(:disabled) { background: #eef2ff; }
+    .seg:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
+    .seg.is-on,
+    .seg.is-on:hover:not(:disabled) {
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 6px, rgba(255,255,255,0) 6px 12px),
+        var(--g-primary);
+      animation: pop 140ms ease-out;
+    }
+    .seg:disabled { cursor: default; }
+    .bar.is-ref .seg { cursor: default; min-height: 48px; }
+    .bar.is-ref .seg.is-on {
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 6px, rgba(255,255,255,0) 6px 12px),
+        var(--g-accent);
+      animation: none;
+    }
+    @keyframes pop {
+      from { filter: brightness(1.4); }
+      to { filter: brightness(1); }
+    }
+    .guide {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 3px dashed #f59e0b;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .guide-tag {
+      position: absolute;
+      top: -22px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 800;
+      color: #b45309;
+      white-space: nowrap;
+    }
+    .readout {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--g-muted);
+      margin: 8px 0 4px;
+    }
+    .readout strong { color: var(--g-primary); }
+    .stack-gap { margin-top: 18px; }
+    @media (prefers-reduced-motion: reduce) {
+      .seg.is-on { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Fraction Bar Studio</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, randInt, shuffle, createVedaBridge, playTone } from '../../../shared/game-kit.js';
+
+    const ITEM_ID = 'math/fractions-visual-bars-game';
+    const SKILLS = [
+      'Representing fractions by shading area models',
+      'Recognizing equivalent fractions with bar models',
+      'Comparing fractions of the same whole',
+    ];
+
+    // Equivalent fraction families: [numerator, denominator, finer denominator]
+    const EQUIV = [
+      [1, 2, 4], [1, 2, 6], [1, 2, 8],
+      [1, 3, 6], [2, 3, 6],
+      [1, 4, 8], [3, 4, 8],
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+
+    let muted = false;
+    let seed = new URLSearchParams(window.location.search).get('seed') || '5017';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let roundSolved = false;
+    let attemptsThisRound = 0;
+    let shaded = new Set();
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    function buildRounds(roundSeed) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}`);
+      const list = [];
+
+      // Rounds 1-4: Fraction Bar Painter with four different denominators
+      const denoms = shuffle(rng, [2, 3, 4, 6, 8]).slice(0, 4).sort((a, b) => a - b);
+      for (const d of denoms) {
+        list.push({ mode: 'paint', n: randInt(rng, 1, d - 1), d });
+      }
+
+      // Rounds 5-8: Equivalence Matcher with four different reference fractions
+      const used = new Set();
+      for (const [a, b, c] of shuffle(rng, EQUIV)) {
+        const key = `${a}/${b}`;
+        if (used.has(key) || list.length >= 8) continue;
+        used.add(key);
+        if ((a * c) % b !== 0) throw new Error('Equivalent denominator must divide evenly');
+        list.push({ mode: 'match', a, b, c, answer: (a * c) / b });
+      }
+      return list;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      roundSolved = false;
+      attemptsThisRound = 0;
+      shaded = new Set();
+      const r = rounds[currentIndex];
+      if (r.mode === 'paint') renderPaint(r);
+      else renderMatch(r);
+    }
+
+    const fracHtml = (n, d) => `<sup>${n}</sup>&frasl;<sub>${d}</sub>`;
+
+    function segmentsHtml(count, ref = 0, interactive = true) {
+      let out = '';
+      for (let i = 0; i < count; i++) {
+        const on = interactive ? shaded.has(i) : i < ref;
+        if (interactive) {
+          out += `<button type="button" class="seg ${on ? 'is-on' : ''}" data-i="${i}" aria-pressed="${on}" aria-label="Part ${i + 1} of ${count}, ${on ? 'shaded' : 'not shaded'}" ${roundSolved ? 'disabled' : ''}>${i + 1}</button>`;
+        } else {
+          out += `<div class="seg ${on ? 'is-on' : ''}" aria-hidden="true"></div>`;
+        }
+      }
+      return out;
+    }
+
+    function bindSegments(onToggle) {
+      cardEl.querySelectorAll('.seg').forEach((seg) => {
+        if (seg.tagName !== 'BUTTON') return;
+        seg.addEventListener('click', () => {
+          if (roundSolved) return;
+          const i = Number(seg.getAttribute('data-i'));
+          if (shaded.has(i)) shaded.delete(i);
+          else shaded.add(i);
+          playTone('tap', muted);
+          onToggle(i);
+        });
+      });
+    }
+
+    function renderPaint(r, feedbackText, feedbackKind = 'is-empty', focusIndex = -1) {
+      const fb = feedbackText ?? `The bar has ${r.d} equal parts. Tap ${r.n} of them to shade ${r.n}/${r.d}.`;
+      cardEl.innerHTML = `
+        <p class="g-prompt">Shade <strong>${r.n}/${r.d}</strong> of the bar</p>
+        <p class="g-subprompt">Tap parts to turn them on or off, then press Check!</p>
+        <div class="bar-block stack-gap">
+          <p class="bar-label">Your bar <span class="frac-chip">${r.d} equal parts</span></p>
+          <div class="bar" role="group" aria-label="Fraction bar with ${r.d} equal parts">${segmentsHtml(r.d)}</div>
+        </div>
+        <div class="readout">Shaded: <strong>${shaded.size}</strong> of <strong>${r.d}</strong> parts</div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${fb}</div>
+        <div class="g-actions" id="next-wrap">
+          ${roundSolved ? '' : '<button type="button" class="g-btn g-btn-primary" id="check-btn">Check!</button>'}
+        </div>
+      `;
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+      if (focusIndex >= 0) cardEl.querySelector(`.seg[data-i="${focusIndex}"]`)?.focus();
+
+      bindSegments((i) => renderPaint(r, `You have ${shaded.size} of ${r.d} parts shaded (${shaded.size}/${r.d}).`, 'is-empty', i));
+
+      document.getElementById('check-btn').addEventListener('click', () => {
+        attemptsThisRound++;
+        const x = shaded.size;
+        if (x === r.n) {
+          roundSolved = true;
+          if (attemptsThisRound === 1) score++;
+          playTone('correct', muted);
+          bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+          updateHud();
+          renderPaint(r, `Perfect! ${r.n} out of ${r.d} equal parts is ${r.n}/${r.d}.`, 'is-good');
+        } else {
+          playTone('wrong', muted);
+          const msg = x === 0
+            ? `Nothing is shaded yet. Tap ${r.n} part${r.n === 1 ? '' : 's'} to show ${r.n}/${r.d}.`
+            : x < r.n
+            ? `So close! You shaded ${x}/${r.d}. The top number says ${r.n}, so shade ${r.n - x} more.`
+            : `Nice try! You shaded ${x}/${r.d}, but we need ${r.n}/${r.d}. Tap ${x - r.n} shaded part${x - r.n === 1 ? '' : 's'} to un-shade.`;
+          renderPaint(r, msg, 'is-hint');
+        }
+      });
+    }
+
+    function renderMatch(r, feedbackText, feedbackKind = 'is-empty', focusIndex = -1, showGuide = false) {
+      const fb = feedbackText ?? `The top bar shows ${r.a}/${r.b}. Shade the same amount on the bar below, which has ${r.c} smaller parts.`;
+      const guideLeft = ((r.a / r.b) * 100).toFixed(3);
+      const guide = showGuide || roundSolved
+        ? `<span class="guide" style="left:${guideLeft}%"></span>`
+        : '';
+      cardEl.innerHTML = `
+        <p class="g-prompt">Make an <strong>equal</strong> fraction</p>
+        <p class="g-subprompt">Shade the bottom bar so it covers the same amount as the top bar.</p>
+        <div class="bar-block stack-gap">
+          <p class="bar-label">Match this <span class="frac-chip">${r.a}/${r.b}</span></p>
+          <div class="bar is-ref" aria-label="Reference bar showing ${r.a} out of ${r.b} parts shaded">${segmentsHtml(r.b, r.a, false)}</div>
+          <div style="height:12px"></div>
+          <p class="bar-label">Your bar <span class="frac-chip">${r.c} equal parts</span></p>
+          <div class="bar" role="group" aria-label="Your bar with ${r.c} equal parts">${segmentsHtml(r.c)}</div>
+          ${guide}
+        </div>
+        <div class="readout">${r.a}/${r.b} = <strong>${shaded.size}</strong>/${r.c}</div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${fb}</div>
+        <div class="g-actions" id="next-wrap">
+          ${roundSolved ? '' : '<button type="button" class="g-btn g-btn-primary" id="check-btn">Check!</button>'}
+        </div>
+      `;
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+      if (focusIndex >= 0) cardEl.querySelector(`.seg[data-i="${focusIndex}"]`)?.focus();
+
+      bindSegments((i) => renderMatch(r, `Your bar shows ${shaded.size}/${r.c}. Does it cover the same amount as ${r.a}/${r.b}?`, 'is-empty', i));
+
+      document.getElementById('check-btn').addEventListener('click', () => {
+        attemptsThisRound++;
+        const x = shaded.size;
+        // Equivalent when x/c === a/b, checked with integer cross-multiplication.
+        if (x * r.b === r.a * r.c) {
+          roundSolved = true;
+          if (attemptsThisRound === 1) score++;
+          playTone('correct', muted);
+          bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+          updateHud();
+          renderMatch(r, `Yes! ${r.a}/${r.b} = ${r.answer}/${r.c}. The same amount, cut into smaller pieces!`, 'is-good');
+        } else {
+          playTone('wrong', muted);
+          const msg = x === 0
+            ? `Tap some parts on your bar. Look at where the top bar's shading ends.`
+            : x * r.b < r.a * r.c
+            ? `${x}/${r.c} covers less than ${r.a}/${r.b}. Follow the dashed line and shade more parts!`
+            : `${x}/${r.c} covers more than ${r.a}/${r.b}. Shade only up to the dashed line!`;
+          renderMatch(r, msg, 'is-hint', -1, true);
+        }
+      });
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      const isLast = currentIndex + 1 >= rounds.length;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Round &rarr;'}</button>`;
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.addEventListener('click', () => {
+        currentIndex++;
+        renderRound();
+      });
+      nextBtn.focus();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      playTone('complete', muted);
+      const pct = Math.round((score / rounds.length) * 100);
+      const stars = pct >= 90 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { modes: ['fraction-bar-painter', 'equivalence-matcher'] },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="Stars earned">${stars}</div>
+          <h2 style="margin:0">Fraction Pro!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} first-try hits (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">Awesome work painting fractions and finding equal amounts!</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed);
+      currentIndex = 0;
+      score = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>
