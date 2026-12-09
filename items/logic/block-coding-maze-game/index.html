@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Block-Coding Rover Maze — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .maze-stage {
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto 10px;
+      padding: 8px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+      border: 2px solid #fdba74;
+    }
+    .maze-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .rover-group {
+      transition: transform 220ms cubic-bezier(0.34, 1.3, 0.64, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rover-group {
+        transition: none;
+      }
+    }
+    .mission-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cmd-btn {
+      min-height: 48px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 12px;
+    }
+    .cmd-btn.cmd-fwd {
+      background: #eef2ff;
+      border-color: #818cf8;
+      color: #312e81;
+    }
+    .cmd-btn.cmd-turn {
+      background: #f0fdfa;
+      border-color: #5eead4;
+      color: #115e59;
+    }
+    .cmd-btn.cmd-loop {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+    .queue-box {
+      padding: 10px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      min-height: 68px;
+      margin-bottom: 10px;
+    }
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--g-muted);
+      margin-bottom: 8px;
+    }
+    .queue-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .q-chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .q-chip.is-fwd {
+      border-color: #818cf8;
+      background: #eef2ff;
+      color: #312e81;
+    }
+    .q-chip.is-turn {
+      border-color: #2dd4bf;
+      background: #f0fdfa;
+      color: #115e59;
+    }
+    .q-chip.is-loop {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #78350f;
+    }
+    .q-chip.is-active {
+      outline: 3px solid #4f46e5;
+      transform: scale(1.06);
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.35);
+    }
+    .q-chip.is-error {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+      outline: 3px solid #ef4444;
+    }
+    .q-empty {
+      font-size: 13.5px;
+      color: var(--g-muted);
+      font-weight: 600;
+    }
+    @media (max-width: 480px) {
+      .cmd-btn {
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+      .q-chip {
+        font-size: 12.5px;
+        padding: 6px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Block-Coding Rover Maze</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read mission aloud">Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'logic/block-coding-maze-game';
+    const SKILLS = [
+      'Sequencing step-by-step directional algorithms on a grid',
+      'Debugging code blocks by observing animated execution',
+      'Using repeat loop blocks to write compact programs',
+    ];
+
+    // Direction vectors: 0=East (0 deg), 1=South (90 deg), 2=West (180 deg), 3=North (270 deg)
+    const DIRS = [
+      { dr: 0, dc: 1, deg: 0, name: 'East' },
+      { dr: 1, dc: 0, deg: 90, name: 'South' },
+      { dr: 0, dc: -1, deg: 180, name: 'West' },
+      { dr: -1, dc: 0, deg: 270, name: 'North' },
+    ];
+
+    const MAX_QUEUE = 18;
+
+    // Curated, BFS-verified solvable Mars rover mazes across Warm-up, Practice, Challenge
+    // Each block in `solution` is: 'F', 'L', 'R', 'F2', 'F3'
+    const WARMUP_MAZES = [
+      {
+        title: 'Straight Dash',
+        size: 5, start: [2, 0, 0], goal: [2, 4],
+        rocks: [[1, 2], [3, 2]], stars: [[2, 2]],
+        solution: ['F', 'F', 'F', 'F'],
+      },
+      {
+        title: 'Right-Turn Ridge',
+        size: 5, start: [1, 1, 0], goal: [3, 3],
+        rocks: [[2, 1], [1, 4], [3, 2]], stars: [[1, 3]],
+        solution: ['F', 'F', 'R', 'F', 'F'],
+      },
+      {
+        title: 'Left-Turn Canyon',
+        size: 5, start: [3, 1, 0], goal: [1, 3],
+        rocks: [[2, 1], [2, 2], [4, 3]], stars: [[3, 3]],
+        solution: ['F', 'F', 'L', 'F', 'F'],
+      },
+      {
+        title: 'North Climb',
+        size: 5, start: [4, 2, 3], goal: [1, 3],
+        rocks: [[2, 1], [2, 3], [3, 3]], stars: [[2, 2]],
+        solution: ['F', 'F', 'F', 'R', 'F'],
+      },
+      {
+        title: 'Crater Hop',
+        size: 5, start: [0, 0, 1], goal: [3, 2],
+        rocks: [[0, 2], [1, 1], [2, 1]], stars: [[3, 0]],
+        solution: ['F', 'F', 'F', 'L', 'F', 'F'],
+      },
+      {
+        title: 'Westward Turn',
+        size: 5, start: [1, 4, 2], goal: [3, 2],
+        rocks: [[2, 3], [2, 4], [0, 2]], stars: [[1, 2]],
+        solution: ['F', 'F', 'L', 'F', 'F'],
+      },
+      {
+        title: 'Quick Corner',
+        size: 5, start: [4, 0, 3], goal: [2, 2],
+        rocks: [[3, 1], [4, 2], [1, 1]], stars: [[2, 0]],
+        solution: ['F', 'F', 'R', 'F', 'F'],
+      },
+      {
+        title: 'South Valley',
+        size: 5, start: [0, 3, 1], goal: [2, 1],
+        rocks: [[1, 2], [3, 2], [0, 1]], stars: [[2, 3]],
+        solution: ['F', 'F', 'R', 'F', 'F'],
+      },
+      {
+        title: 'Sunny Terrace',
+        size: 5, start: [3, 4, 3], goal: [1, 2],
+        rocks: [[2, 3], [3, 2], [0, 3]], stars: [[1, 4]],
+        solution: ['F', 'F', 'L', 'F', 'F'],
+      },
+    ];
+
+    const PRACTICE_MAZES = [
+      {
+        title: 'Zig-Zag Crater',
+        size: 5, start: [4, 0, 0], goal: [1, 4],
+        rocks: [[4, 3], [3, 1], [3, 3], [1, 2]], stars: [[4, 2], [2, 4]],
+        solution: ['F2', 'L', 'F2', 'R', 'F2', 'L', 'F'],
+      },
+      {
+        title: 'Crater Detour',
+        size: 5, start: [2, 0, 0], goal: [2, 4],
+        rocks: [[2, 2], [3, 2], [0, 1], [4, 3]], stars: [[1, 2]],
+        solution: ['F', 'L', 'F', 'R', 'F2', 'R', 'F', 'L', 'F'],
+      },
+      {
+        title: 'U-Turn Mesa',
+        size: 5, start: [0, 0, 0], goal: [2, 0],
+        rocks: [[1, 0], [1, 1], [1, 2], [3, 2]], stars: [[0, 3], [2, 3]],
+        solution: ['F3', 'R', 'F2', 'R', 'F3'],
+      },
+      {
+        title: 'Star Collector',
+        size: 5, start: [4, 1, 3], goal: [0, 4],
+        rocks: [[2, 1], [2, 2], [1, 3], [4, 3]], stars: [[3, 1], [3, 4]],
+        solution: ['F', 'R', 'F3', 'L', 'F3'],
+      },
+      {
+        title: 'S-Curve Basin',
+        size: 5, start: [0, 4, 2], goal: [4, 0],
+        rocks: [[0, 1], [1, 2], [3, 2], [3, 3]], stars: [[2, 3], [4, 1]],
+        solution: ['F', 'L', 'F2', 'R', 'F2', 'L', 'F2', 'R', 'F'],
+      },
+      {
+        title: 'Twin Rocks',
+        size: 5, start: [4, 4, 2], goal: [1, 1],
+        rocks: [[3, 3], [2, 1], [4, 1], [1, 3]], stars: [[4, 2], [1, 2]],
+        solution: ['F2', 'R', 'F3', 'L', 'F'],
+      },
+      {
+        title: 'Loop Runway',
+        size: 5, start: [0, 1, 1], goal: [3, 4],
+        rocks: [[1, 2], [2, 2], [2, 3], [4, 1]], stars: [[3, 1]],
+        solution: ['F3', 'L', 'F3'],
+      },
+      {
+        title: 'Bridge Crossing',
+        size: 5, start: [4, 0, 3], goal: [0, 4],
+        rocks: [[2, 0], [2, 1], [2, 3], [2, 4]], stars: [[3, 2], [1, 2]],
+        solution: ['F', 'R', 'F2', 'L', 'F3', 'R', 'F2'],
+      },
+    ];
+
+    const CHALLENGE_MAZES = [
+      {
+        title: 'Long Loop Highway',
+        size: 6, start: [5, 0, 0], goal: [0, 5],
+        rocks: [[5, 4], [4, 1], [4, 2], [2, 3], [1, 2], [2, 4]],
+        stars: [[5, 3], [2, 5]],
+        solution: ['F3', 'L', 'F2', 'R', 'F2', 'L', 'F3'],
+        optimalBlocks: 7,
+      },
+      {
+        title: 'Spiral Outpost',
+        size: 6, start: [0, 0, 0], goal: [3, 2],
+        rocks: [[1, 0], [1, 1], [1, 2], [1, 3], [4, 2], [4, 3], [3, 1]],
+        stars: [[0, 4], [3, 4]],
+        solution: ['F3', 'F', 'R', 'F3', 'R', 'F2'],
+        optimalBlocks: 6,
+      },
+      {
+        title: 'Canyon Switchback',
+        size: 6, start: [5, 5, 2], goal: [0, 0],
+        rocks: [[4, 5], [4, 4], [4, 3], [4, 2], [2, 0], [2, 1], [2, 2], [2, 3]],
+        stars: [[5, 1], [3, 4], [0, 4]],
+        solution: ['F3', 'F', 'R', 'F2', 'R', 'F3', 'L', 'F3', 'L', 'F3', 'F'],
+        optimalBlocks: 11,
+      },
+      {
+        title: 'Double Repeat Run',
+        size: 6, start: [0, 5, 1], goal: [5, 0],
+        rocks: [[1, 4], [2, 4], [3, 4], [3, 3], [3, 2], [1, 1], [2, 1]],
+        stars: [[4, 5], [4, 0]],
+        solution: ['F3', 'F', 'R', 'F3', 'F2', 'L', 'F'],
+        optimalBlocks: 7,
+      },
+      {
+        title: 'Crater Corridor',
+        size: 6, start: [5, 1, 3], goal: [1, 5],
+        rocks: [[3, 0], [3, 1], [3, 2], [1, 3], [2, 3], [5, 4], [0, 4]],
+        stars: [[4, 3], [4, 5]],
+        solution: ['F', 'R', 'F3', 'F', 'L', 'F3'],
+        optimalBlocks: 6,
+      },
+      {
+        title: 'Perimeter Patrol',
+        size: 6, start: [0, 0, 1], goal: [0, 4],
+        rocks: [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [2, 4], [3, 4]],
+        stars: [[5, 0], [5, 5], [0, 5]],
+        solution: ['F3', 'F2', 'L', 'F3', 'F2', 'L', 'F3', 'F2', 'L', 'F'],
+        optimalBlocks: 10,
+      },
+      {
+        title: 'Meteor Field',
+        size: 6, start: [3, 0, 0], goal: [3, 5],
+        rocks: [[3, 2], [2, 2], [4, 2], [1, 4], [2, 4], [4, 4]],
+        stars: [[0, 2], [0, 5]],
+        solution: ['F', 'L', 'F3', 'R', 'F2', 'R', 'F3', 'L', 'F2'],
+        optimalBlocks: 9,
+      },
+      {
+        title: 'Summit Express',
+        size: 6, start: [5, 2, 3], goal: [0, 2],
+        rocks: [[3, 2], [2, 2], [2, 1], [2, 3], [1, 1], [4, 3], [0, 4]],
+        stars: [[4, 0], [0, 0]],
+        solution: ['F', 'L', 'F2', 'R', 'F3', 'F', 'R', 'F2'],
+        optimalBlocks: 8,
+      },
+    ];
+
+    const BLOCK_META = {
+      F: { type: 'F', count: 1, label: '↑ Forward', cls: 'is-fwd' },
+      L: { type: 'L', count: 1, label: '↺ Left', cls: 'is-turn' },
+      R: { type: 'R', count: 1, label: '↻ Right', cls: 'is-turn' },
+      F2: { type: 'F', count: 2, label: '🔁 ×2 Forward', cls: 'is-loop' },
+      F3: { type: 'F', count: 3, label: '🔁 ×3 Forward', cls: 'is-loop' },
+    };
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '6144';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '6144';
+    } catch {
+      seed = '6144';
+    }
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let roundSolved = false;
+    let attemptsThisRound = 0;
+    let showGuidePath = false;
+    let currentPromptSpeech = '';
+
+    // Active rover simulation state
+    let program = []; // array of block IDs ('F', 'L', 'R', 'F2', 'F3')
+    let rover = { r: 0, c: 0, dir: 0 };
+    let trail = []; // [[r, c], ...]
+    let collectedStars = new Set();
+    let activeBlockIdx = -1;
+    let errorBlockIdx = -1;
+    let isRunning = false;
+    let runToken = 0;
+
+    function keyOf(r, c) {
+      return `${r},${c}`;
+    }
+
+    function unrollProgram(prog) {
+      const steps = [];
+      prog.forEach((id, blockIdx) => {
+        const meta = BLOCK_META[id];
+        if (!meta) return;
+        for (let k = 0; k < meta.count; k++) {
+          steps.push({ cmd: meta.type, blockIdx, rep: k + 1, totalRep: meta.count });
+        }
+      });
+      return steps;
+    }
+
+    function computeGuidePoints(maze) {
+      const pts = [[maze.start[0], maze.start[1]]];
+      let r = maze.start[0];
+      let c = maze.start[1];
+      let dir = maze.start[2];
+      for (const step of unrollProgram(maze.solution)) {
+        if (step.cmd === 'L') dir = (dir + 3) % 4;
+        else if (step.cmd === 'R') dir = (dir + 1) % 4;
+        else if (step.cmd === 'F') {
+          r += DIRS[dir].dr;
+          c += DIRS[dir].dc;
+          pts.push([r, c]);
+        }
+      }
+      return pts;
+    }
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const bank = level === 'warmup' ? WARMUP_MAZES : level === 'challenge' ? CHALLENGE_MAZES : PRACTICE_MAZES;
+      return shuffle(rng, bank).slice(0, 8);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function renderMazeSvg(maze) {
+      const size = maze.size;
+      const cell = size === 6 ? 54 : 64;
+      const pad = 10;
+      const W = size * cell + pad * 2;
+      const H = size * cell + pad * 2;
+      const rockSet = new Set(maze.rocks.map(([r, c]) => keyOf(r, c)));
+      const starSet = new Set(maze.stars.map(([r, c]) => keyOf(r, c)));
+
+      const cxOf = (c) => pad + c * cell + cell / 2;
+      const cyOf = (r) => pad + r * cell + cell / 2;
+
+      const tiles = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const x = pad + c * cell;
+          const y = pad + r * cell;
+          const isGoal = r === maze.goal[0] && c === maze.goal[1];
+          const fill = isGoal ? '#dcfce7' : ((r + c) % 2 === 0 ? '#fef3c7' : '#fde68a');
+          tiles.push(
+            `<rect x="${x + 1.5}" y="${y + 1.5}" width="${cell - 3}" height="${cell - 3}" rx="8" fill="${fill}" stroke="#f59e0b" stroke-opacity="0.4" stroke-width="1.5"/>`
+          );
+
+          const k = keyOf(r, c);
+          if (rockSet.has(k)) {
+            const cx = cxOf(c);
+            const cy = cyOf(r);
+            tiles.push(
+              `<g aria-label="Crater obstacle">
+                <ellipse cx="${cx}" cy="${cy + 3}" rx="${cell * 0.34}" ry="${cell * 0.25}" fill="#92400e" opacity="0.25"/>
+                <polygon points="${cx - 15},${cy + 8} ${cx - 10},${cy - 10} ${cx + 3},${cy - 14} ${cx + 16},${cy - 4} ${cx + 13},${cy + 10}" fill="#78716c" stroke="#44403c" stroke-width="2"/>
+                <circle cx="${cx - 3}" cy="${cy - 3}" r="3.5" fill="#a8a29e"/>
+                <circle cx="${cx + 6}" cy="${cy + 2}" r="2.5" fill="#57534e"/>
+              </g>`
+            );
+          }
+
+          if (starSet.has(k) && !collectedStars.has(k)) {
+            const cx = cxOf(c);
+            const cy = cyOf(r);
+            tiles.push(
+              `<polygon points="${cx},${cy - 13} ${cx + 4},${cy - 4} ${cx + 13},${cy - 3} ${cx + 6},${cy + 3} ${cx + 8},${cy + 12} ${cx},${cy + 7} ${cx - 8},${cy + 12} ${cx - 6},${cy + 3} ${cx - 13},${cy - 3} ${cx - 4},${cy - 4}" fill="#facc15" stroke="#ca8a04" stroke-width="1.8"/>`
+            );
+          }
+
+          if (isGoal) {
+            const cx = cxOf(c);
+            const cy = cyOf(r);
+            tiles.push(
+              `<g aria-label="Goal flag">
+                <line x1="${cx - 9}" y1="${cy + 15}" x2="${cx - 9}" y2="${cy - 15}" stroke="#166534" stroke-width="3.5" stroke-linecap="round"/>
+                <rect x="${cx - 7}" y="${cy - 15}" width="20" height="14" rx="2" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+                <rect x="${cx - 7}" y="${cy - 15}" width="7" height="7" fill="#ffffff"/>
+                <rect x="${cx}" y="${cy - 8}" width="7" height="7" fill="#ffffff"/>
+                <rect x="${cx + 7}" y="${cy - 15}" width="6" height="7" fill="#ffffff"/>
+              </g>`
+            );
+          }
+        }
+      }
+
+      // Optional dashed scaffold guide path on attempt 2+
+      let guideSvg = '';
+      if (showGuidePath) {
+        const pts = computeGuidePoints(maze);
+        const d = pts.map(([r, c], idx) => `${idx === 0 ? 'M' : 'L'} ${cxOf(c)} ${cyOf(r)}`).join(' ');
+        guideSvg = `<path d="${d}" fill="none" stroke="#d97706" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>`;
+      }
+
+      // Rover trail
+      let trailSvg = '';
+      if (trail.length > 1) {
+        const d = trail.map(([r, c], idx) => `${idx === 0 ? 'M' : 'L'} ${cxOf(c)} ${cyOf(r)}`).join(' ');
+        trailSvg = `<path d="${d}" fill="none" stroke="#4f46e5" stroke-width="4.5" stroke-dasharray="3 7" stroke-linecap="round" opacity="0.55"/>`;
+      }
+
+      // Rover SVG (oriented pointing East at 0 deg, rotated cleanly by DIRS[dir].deg)
+      const rx = cxOf(rover.c);
+      const ry = cyOf(rover.r);
+      const rDeg = DIRS[rover.dir].deg;
+      const roverSvg = `
+        <g class="rover-group" transform="translate(${rx} ${ry}) rotate(${rDeg})" aria-label="Mars rover facing ${DIRS[rover.dir].name}">
+          <!-- Wheels -->
+          <rect x="-14" y="-17" width="11" height="5" rx="2" fill="#1e293b"/>
+          <rect x="3" y="-17" width="11" height="5" rx="2" fill="#1e293b"/>
+          <rect x="-14" y="12" width="11" height="5" rx="2" fill="#1e293b"/>
+          <rect x="3" y="12" width="11" height="5" rx="2" fill="#1e293b"/>
+          <!-- Chassis -->
+          <rect x="-15" y="-12" width="28" height="24" rx="7" fill="#4f46e5" stroke="#312e81" stroke-width="2.2"/>
+          <!-- Solar panel -->
+          <rect x="-11" y="-8" width="11" height="16" rx="2.5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.3"/>
+          <!-- Front visor / directional headlights -->
+          <path d="M5 -9 L16 0 L5 9 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+          <circle cx="8" cy="0" r="2.6" fill="#0f172a"/>
+        </g>
+      `;
+
+      return `
+        <svg class="maze-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${size} by ${size} Mars rover maze">
+          ${tiles.join('')}
+          ${guideSvg}
+          ${trailSvg}
+          ${roverSvg}
+        </svg>
+      `;
+    }
+
+    function renderQueue() {
+      const listEl = document.getElementById('queue-list');
+      const countEl = document.getElementById('queue-count');
+      if (!listEl || !countEl) return;
+
+      const maze = rounds[currentIndex];
+      const optNote = maze && maze.optimalBlocks ? ` • Optimal: ≤${maze.optimalBlocks}` : '';
+      countEl.textContent = `${program.length} / ${MAX_QUEUE} blocks${optNote}`;
+
+      if (program.length === 0) {
+        listEl.innerHTML = `<span class="q-empty">Tap command blocks above to build your rover program!</span>`;
+        return;
+      }
+
+      listEl.innerHTML = program
+        .map((id, idx) => {
+          const meta = BLOCK_META[id];
+          const cls = [
+            'q-chip',
+            meta.cls,
+            idx === activeBlockIdx ? 'is-active' : '',
+            idx === errorBlockIdx ? 'is-error' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          return `<button type="button" class="${cls}" data-remove="${idx}" title="Tap to remove step ${idx + 1}" ${isRunning || roundSolved ? 'disabled' : ''}><span>${idx + 1}.</span><span>${meta.label}</span></button>`;
+        })
+        .join('');
+
+      listEl.querySelectorAll('[data-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (isRunning || roundSolved) return;
+          const idx = Number(btn.getAttribute('data-remove'));
+          program.splice(idx, 1);
+          errorBlockIdx = -1;
+          playTone('tap', muted);
+          renderQueue();
+        });
+      });
+    }
+
+    function updateMazeStage() {
+      const maze = rounds[currentIndex];
+      if (!maze) return;
+      const stage = document.getElementById('maze-stage');
+      if (stage) stage.innerHTML = renderMazeSvg(maze);
+      const starPill = document.getElementById('star-pill');
+      if (starPill) {
+        starPill.textContent = `Stars: ${collectedStars.size} / ${maze.stars.length}`;
+      }
+    }
+
+    function resetRoverToStart() {
+      const maze = rounds[currentIndex];
+      if (!maze) return;
+      rover = { r: maze.start[0], c: maze.start[1], dir: maze.start[2] };
+      trail = [[rover.r, rover.c]];
+      collectedStars = new Set();
+      activeBlockIdx = -1;
+    }
+
+    function renderRound() {
+      stopSpeech();
+      runToken++;
+      isRunning = false;
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const maze = rounds[currentIndex];
+      roundSolved = false;
+      attemptsThisRound = 0;
+      showGuidePath = false;
+      program = [];
+      errorBlockIdx = -1;
+      resetRoverToStart();
+
+      const promptText = `Mission "${maze.title}": Program the rover to reach the green flag!`;
+      const subText = difficulty === 'warmup'
+        ? 'Tap Forward, Left, and Right blocks, then press Run Program!'
+        : difficulty === 'challenge'
+          ? `Use Repeat ×2 / ×3 blocks to stay compact (Optimal: ≤${maze.optimalBlocks} blocks) and grab bonus stars!`
+          : 'Avoid gray craters, collect bonus stars, and use Repeat blocks when you go straight!';
+
+      currentPromptSpeech = `${promptText} ${subText}`;
+
+      const showLoops = difficulty !== 'warmup';
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">${promptText}</p>
+        <p class="g-subprompt">${subText}</p>
+
+        <div class="mission-pills">
+          <span class="g-pill">Facing: ${DIRS[maze.start[2]].name}</span>
+          <span class="g-pill" id="star-pill">Stars: 0 / ${maze.stars.length}</span>
+          ${maze.optimalBlocks ? `<span class="g-pill g-pill-primary">Compact Goal: ≤${maze.optimalBlocks} blocks</span>` : ''}
+        </div>
+
+        <div class="maze-stage" id="maze-stage"></div>
+
+        <div class="palette-row" aria-label="Command block palette">
+          <button type="button" class="g-btn cmd-btn cmd-fwd" data-add="F">↑ Forward</button>
+          <button type="button" class="g-btn cmd-btn cmd-turn" data-add="L">↺ Turn Left</button>
+          <button type="button" class="g-btn cmd-btn cmd-turn" data-add="R">↻ Turn Right</button>
+          ${showLoops ? `
+            <button type="button" class="g-btn cmd-btn cmd-loop" data-add="F2">🔁 ×2 Forward</button>
+            <button type="button" class="g-btn cmd-btn cmd-loop" data-add="F3">🔁 ×3 Forward</button>
+          ` : ''}
+        </div>
+
+        <div class="queue-box">
+          <div class="queue-header">
+            <span>Program Queue (tap a block to remove it)</span>
+            <span id="queue-count">0 / ${MAX_QUEUE} blocks</span>
+          </div>
+          <div class="queue-list" id="queue-list"></div>
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn" id="clear-btn">Clear</button>
+          <button type="button" class="g-btn g-btn-primary" id="run-btn">▶ Run Program</button>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Add code blocks to your queue, then tap Run Program!</div>
+        <div class="g-actions" id="next-wrap"></div>
+      `;
+
+      updateMazeStage();
+      renderQueue();
+
+      cardEl.querySelectorAll('[data-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (isRunning || roundSolved) return;
+          if (program.length >= MAX_QUEUE) {
+            shakeEl(document.getElementById('queue-list'));
+            playTone('wrong', muted);
+            return;
+          }
+          program.push(btn.getAttribute('data-add'));
+          errorBlockIdx = -1;
+          playTone('pop', muted);
+          renderQueue();
+        });
+      });
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        if (isRunning || roundSolved) return;
+        program = [];
+        errorBlockIdx = -1;
+        resetRoverToStart();
+        playTone('tap', muted);
+        updateMazeStage();
+        renderQueue();
+      });
+
+      document.getElementById('run-btn').addEventListener('click', () => runProgram(maze, promptText));
+    }
+
+    function waitMs(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function runProgram(maze, promptText) {
+      if (isRunning || roundSolved) return;
+      const fb = document.getElementById('feedback');
+      const runBtn = document.getElementById('run-btn');
+      const clearBtn = document.getElementById('clear-btn');
+
+      if (program.length === 0) {
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = 'Your program queue is empty! Tap blocks like ↑ Forward to add commands.';
+        shakeEl(document.getElementById('queue-list'));
+        playTone('wrong', muted);
+        return;
+      }
+
+      isRunning = true;
+      const myToken = ++runToken;
+      errorBlockIdx = -1;
+      resetRoverToStart();
+      updateMazeStage();
+      renderQueue();
+      runBtn.disabled = true;
+      clearBtn.disabled = true;
+
+      fb.className = 'g-feedback is-empty';
+      fb.textContent = 'Running rover program...';
+
+      const rockSet = new Set(maze.rocks.map(([r, c]) => keyOf(r, c)));
+      const starSet = new Set(maze.stars.map(([r, c]) => keyOf(r, c)));
+      const steps = unrollProgram(program);
+
+      let crashed = false;
+      let crashReason = '';
+      let reachedGoal = false;
+
+      for (let i = 0; i < steps.length; i++) {
+        if (myToken !== runToken) return;
+        const step = steps[i];
+        activeBlockIdx = step.blockIdx;
+        renderQueue();
+
+        if (step.cmd === 'L') {
+          rover.dir = (rover.dir + 3) % 4;
+          playTone('tap', muted);
+        } else if (step.cmd === 'R') {
+          rover.dir = (rover.dir + 1) % 4;
+          playTone('tap', muted);
+        } else if (step.cmd === 'F') {
+          const nr = rover.r + DIRS[rover.dir].dr;
+          const nc = rover.c + DIRS[rover.dir].dc;
+          if (nr < 0 || nr >= maze.size || nc < 0 || nc >= maze.size) {
+            crashed = true;
+            errorBlockIdx = step.blockIdx;
+            crashReason = `Boop! Step #${step.blockIdx + 1} drove off the edge of the Mars map!`;
+            break;
+          }
+          if (rockSet.has(keyOf(nr, nc))) {
+            crashed = true;
+            errorBlockIdx = step.blockIdx;
+            crashReason = `Boop! Step #${step.blockIdx + 1} bumped into a crater rock!`;
+            break;
+          }
+          rover.r = nr;
+          rover.c = nc;
+          trail.push([nr, nc]);
+          const k = keyOf(nr, nc);
+          if (starSet.has(k) && !collectedStars.has(k)) {
+            collectedStars.add(k);
+            playTone('pop', muted);
+          } else {
+            playTone('tap', muted);
+          }
+        }
+
+        updateMazeStage();
+        if (rover.r === maze.goal[0] && rover.c === maze.goal[1]) {
+          reachedGoal = true;
+          break;
+        }
+        await waitMs(220);
+      }
+
+      if (myToken !== runToken) return;
+      isRunning = false;
+      activeBlockIdx = -1;
+      attemptsThisRound++;
+
+      if (!crashed && reachedGoal) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 2;
+        const hitOptimal = Boolean(maze.optimalBlocks && program.length <= maze.optimalBlocks);
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(document.getElementById('maze-stage'));
+
+        if (isStreak) {
+          streakEl.classList.add('is-hot');
+          setTimeout(() => streakEl.classList.remove('is-hot'), 420);
+          showFloatingBadge(runBtn, `🔥 ${streak} in a row!`);
+        } else if (hitOptimal) {
+          showFloatingBadge(runBtn, '⭐ Optimal Code!');
+        } else {
+          showFloatingBadge(runBtn, 'Flag Reached!');
+        }
+
+        const bonusParts = [];
+        if (collectedStars.size === maze.stars.length && maze.stars.length > 0) {
+          bonusParts.push(`all ${maze.stars.length} star${maze.stars.length === 1 ? '' : 's'} collected`);
+        }
+        if (hitOptimal) {
+          bonusParts.push(`compact ${program.length}-block loop solution`);
+        }
+        const extra = bonusParts.length > 0 ? ` Bonus: ${bonusParts.join(' + ')}!` : '';
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Mission Accomplished! Rover reached the flag in ${program.length} block${program.length === 1 ? '' : 's'}!${extra}`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: promptText,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        renderQueue();
+
+        const wrap = document.getElementById('next-wrap');
+        wrap.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+          currentIndex + 1 < rounds.length ? 'Next Mars Mission →' : 'See My Results →'
+        }</button>`;
+        document.getElementById('next-btn').addEventListener('click', () => {
+          currentIndex++;
+          renderRound();
+        });
+        return;
+      }
+
+      // Failed run: reset streak, highlight debugging clue & 2-step visual scaffold
+      streak = 0;
+      updateHud();
+      runBtn.disabled = false;
+      clearBtn.disabled = false;
+      renderQueue();
+
+      const baseMsg = crashed
+        ? `${crashReason} Tap the red block to remove it and debug your code!`
+        : `Almost! Rover stopped short of the green flag (facing ${DIRS[rover.dir].name}). Add or tweak blocks and re-run!`;
+
+      if (attemptsThisRound >= 2) {
+        showGuidePath = true;
+        updateMazeStage();
+        const firstTwo = maze.solution.slice(0, 3).map((id) => BLOCK_META[id].label).join(' → ');
+        const hintText = `Route Guide: Follow the dashed amber trail! Try starting with: ${firstTwo}...`;
+        playTone('hint', muted);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: promptText,
+          hintText,
+        });
+      } else {
+        playTone('wrong', muted);
+        shakeEl(document.getElementById('maze-stage'));
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = baseMsg;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: promptText,
+          hintText: baseMsg,
+        });
+      }
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(56);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="g-summary-score">${score} / ${rounds.length} First-Try Missions</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} • Level: ${difficulty.toUpperCase()}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Explore New Mazes</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

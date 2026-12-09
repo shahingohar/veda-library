@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clock Lab: Set the Time — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .cl-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cl-target-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 14px;
+      background: linear-gradient(135deg, #eef2ff, #f0fdfa);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .cl-digital {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #0f172a;
+      background: #ffffff;
+      border: 2px solid #4f46e5;
+      border-radius: 12px;
+      padding: 4px 16px;
+      box-shadow: 0 2px 0 rgba(79, 70, 229, 0.22);
+      font-variant-numeric: tabular-nums;
+    }
+    .cl-spoken {
+      font-size: 16px;
+      font-weight: 800;
+      color: #312e81;
+      text-align: center;
+    }
+    .cl-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .cl-clock-wrap {
+      width: 100%;
+      max-width: 272px;
+      margin: 0 auto;
+      position: relative;
+      touch-action: manipulation;
+    }
+    .cl-clock-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .cl-dial-hit {
+      cursor: pointer;
+    }
+    .cl-dial-hit circle {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 2;
+      transition: fill 120ms ease, stroke 120ms ease;
+    }
+    .cl-dial-hit:hover circle,
+    .cl-dial-hit:focus-visible circle {
+      fill: rgba(79, 70, 229, 0.14);
+      stroke: #4f46e5;
+    }
+    .cl-dial-hit:focus-visible {
+      outline: none;
+    }
+    .cl-hand-mode {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+    }
+    .cl-mode-btn {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background: transparent;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+    .cl-mode-btn.is-active-hour {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+    .cl-mode-btn.is-active-min {
+      background: #0d9488;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.3);
+    }
+    .cl-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      display: inline-block;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+    .cl-steppers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .cl-stepper-group {
+      background: #f8fafc;
+      border: 1.5px solid var(--g-border);
+      border-radius: 14px;
+      padding: 8px;
+      text-align: center;
+    }
+    .cl-stepper-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cl-stepper-label.is-hour { color: #4f46e5; }
+    .cl-stepper-label.is-min { color: #0f766e; }
+    .cl-stepper-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cl-step-btn {
+      min-height: 48px;
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 2px solid var(--g-border);
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .cl-step-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .cl-step-btn.is-hour {
+      border-color: #c7d2fe;
+      color: #3730a3;
+    }
+    .cl-step-btn.is-hour:hover:not(:disabled) {
+      background: #eef2ff;
+      border-color: #4f46e5;
+    }
+    .cl-step-btn.is-min {
+      border-color: #99f6e4;
+      color: #115e59;
+    }
+    .cl-step-btn.is-min:hover:not(:disabled) {
+      background: #f0fdfa;
+      border-color: #0d9488;
+    }
+    .cl-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--g-muted);
+    }
+    .cl-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    @media (max-width: 420px) {
+      .cl-steppers {
+        grid-template-columns: 1fr;
+      }
+      .cl-digital {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Clock Lab: Set the Time</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="cl-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createAnalogClockSVG, createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/clock-lab-time-game';
+    const TOTAL_ROUNDS = 8;
+    const SKILLS = [
+      'Telling time to the hour and half-hour on an analog clock',
+      'Telling time to quarter-hours and 5-minute intervals',
+      'Skip-counting by 5s around a clock face',
+      'Matching analog clock hands to digital and spoken time phrases',
+    ];
+
+    const HOUR_WORDS = [
+      '', 'one', 'two', 'three', 'four', 'five', 'six',
+      'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'practice';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '1024';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    // Interactive state for current round
+    let setHour = 12;
+    let setMinute = 0;
+    let tapMode = 'minute'; // 'hour' | 'minute'
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let showMinuteRing = false;
+    let showGhostHint = false;
+
+    function formatDigital(h, m) {
+      return `${h}:${String(m).padStart(2, '0')}`;
+    }
+
+    function nextHourOf(h) {
+      return h === 12 ? 1 : h + 1;
+    }
+
+    function formatSpokenPhrase(h, m, useIdioms = true) {
+      const hWord = HOUR_WORDS[h];
+      const nextWord = HOUR_WORDS[nextHourOf(h)];
+      if (m === 0) return `${hWord} o'clock`;
+      if (m === 30) return useIdioms ? `half past ${hWord}` : `${hWord} thirty`;
+      if (m === 15) return useIdioms ? `quarter past ${hWord}` : `${hWord} fifteen`;
+      if (m === 45) return useIdioms ? `quarter to ${nextWord}` : `${hWord} forty-five`;
+      if (m < 10) return `${hWord} oh-${m}`;
+      return `${hWord} ${m}`;
+    }
+
+    function buildRounds(roundSeed, diffLevel) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}:${diffLevel}`);
+      let minutePool;
+      if (diffLevel === 'warmup') {
+        minutePool = [0, 30];
+      } else if (diffLevel === 'practice') {
+        minutePool = [0, 15, 30, 45];
+      } else {
+        minutePool = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+      }
+
+      const candidates = [];
+      for (let h = 1; h <= 12; h++) {
+        for (const m of minutePool) {
+          candidates.push({ hours: h, minutes: m });
+        }
+      }
+
+      const picked = shuffle(rng, candidates);
+      const selected = [];
+
+      // Ensure variety of minute values in every 8-round session
+      const guaranteedMins =
+        diffLevel === 'warmup'
+          ? [0, 30, 0, 30]
+          : diffLevel === 'practice'
+            ? [0, 15, 30, 45]
+            : [15, 30, 45, 5, 20, 35, 50, 10];
+
+      const usedKeys = new Set();
+      for (const gm of guaranteedMins) {
+        const match = picked.find((c) => c.minutes === gm && !usedKeys.has(`${c.hours}:${c.minutes}`));
+        if (match) {
+          usedKeys.add(`${match.hours}:${match.minutes}`);
+          selected.push(match);
+        }
+      }
+      for (const c of picked) {
+        if (selected.length >= TOTAL_ROUNDS) break;
+        const key = `${c.hours}:${c.minutes}`;
+        if (!usedKeys.has(key)) {
+          usedKeys.add(key);
+          selected.push(c);
+        }
+      }
+
+      return shuffle(rng, selected).slice(0, TOTAL_ROUNDS).map((t, idx) => {
+        // Choose a starting clock position that is NOT already equal to the target
+        let startH = ((t.hours + randInt(rng, 2, 9) - 1) % 12) + 1;
+        let startM = (t.minutes + randInt(rng, 1, 11) * 5) % 60;
+        if (diffLevel === 'warmup') {
+          startM = t.minutes === 0 ? 30 : 0;
+        }
+        if (startH === t.hours && startM === t.minutes) {
+          startH = nextHourOf(t.hours);
+        }
+
+        const spoken = formatSpokenPhrase(t.hours, t.minutes, true);
+        // In Challenge, alternate showing spoken-only phrase hints alongside digital or phrase-first
+        const phraseLead = diffLevel === 'challenge' && (t.minutes === 15 || t.minutes === 30 || t.minutes === 45 || idx % 2 === 1);
+        return {
+          targetHour: t.hours,
+          targetMinute: t.minutes,
+          startHour: startH,
+          startMinute: startM,
+          digital: formatDigital(t.hours, t.minutes),
+          spoken,
+          phraseLead,
+        };
+      });
+    }
+
+    function getPromptSpeechText() {
+      if (currentIndex >= rounds.length) {
+        return `Great work! You scored ${score} out of ${rounds.length} in Clock Lab.`;
+      }
+      const r = rounds[currentIndex];
+      return `Set the clock to ${r.spoken}. ${r.digital}.`;
+    }
+
+    bindReadAloudButton(readBtn, getPromptSpeechText, () => muted);
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        startSession(seed);
+      },
+    });
+
+    function buildInteractiveClockSvg(hours, minutes, targetH, targetM) {
+      const baseSvg = createAnalogClockSVG({
+        hours,
+        minutes,
+        showMinuteTicks: true,
+        showMinuteNumbers: showMinuteRing,
+        highlightHands: true,
+        size: 260,
+        ariaLabel: `Interactive clock currently set to ${formatDigital(hours, minutes)}`,
+      });
+
+      const cx = 120;
+      const cy = 120;
+      const faceR = showMinuteRing ? 86 : 96;
+      const numR = faceR - 26;
+
+      // Optional step-2 ghost target overlay
+      let ghostMarkup = '';
+      if (showGhostHint) {
+        const tRawH = targetH % 12;
+        const tMinAngle = targetM * 6;
+        const tHourAngle = (tRawH + targetM / 60) * 30;
+        const hourLen = faceR * 0.5;
+        const minLen = faceR * 0.74;
+        const starRad = ((tMinAngle - 90) * Math.PI) / 180;
+        const starX = (cx + Math.cos(starRad) * (faceR - 6)).toFixed(2);
+        const starY = (cy + Math.sin(starRad) * (faceR - 6)).toFixed(2);
+
+        ghostMarkup = `<g opacity="0.45" pointer-events="none" data-ghost="true">
+          <g transform="rotate(${tHourAngle.toFixed(2)} ${cx} ${cy})">
+            <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${(cy - hourLen).toFixed(2)}"
+              stroke="#4f46e5" stroke-width="6" stroke-dasharray="5 4" stroke-linecap="round"/>
+          </g>
+          <g transform="rotate(${tMinAngle.toFixed(2)} ${cx} ${cy})">
+            <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${(cy - minLen).toFixed(2)}"
+              stroke="#0d9488" stroke-width="4" stroke-dasharray="5 4" stroke-linecap="round"/>
+          </g>
+          <circle cx="${starX}" cy="${starY}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.8"/>
+        </g>`;
+      }
+
+      // Interactive tap targets over the 12 dial positions
+      const hits = [];
+      for (let n = 1; n <= 12; n++) {
+        const rad = ((n * 30 - 90) * Math.PI) / 180;
+        const x = (cx + Math.cos(rad) * numR).toFixed(2);
+        const y = (cy + Math.sin(rad) * numR).toFixed(2);
+        const minVal = n === 12 ? 0 : n * 5;
+        const aria = tapMode === 'hour'
+          ? `Set hour hand to ${n}`
+          : `Set minute hand to ${String(minVal).padStart(2, '0')} minutes (number ${n})`;
+        hits.push(
+          `<g class="cl-dial-hit" data-dial="${n}" role="button" tabindex="0" aria-label="${aria}">
+            <circle cx="${x}" cy="${y}" r="15.5"/>
+          </g>`
+        );
+      }
+
+      return baseSvg.replace('</svg>', `${ghostMarkup}${hits.join('')}</svg>`);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.classList.remove('is-empty');
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.classList.add('is-empty');
+        streakEl.textContent = '';
+      }
+    }
+
+    function renderClockOnly() {
+      const wrap = document.getElementById('clock-wrap');
+      if (!wrap || currentIndex >= rounds.length) return;
+      const r = rounds[currentIndex];
+      wrap.innerHTML = buildInteractiveClockSvg(setHour, setMinute, r.targetHour, r.targetMinute);
+
+      wrap.querySelectorAll('.cl-dial-hit').forEach((hit) => {
+        const activate = () => {
+          if (roundSolved) return;
+          const n = Number(hit.getAttribute('data-dial'));
+          if (tapMode === 'hour') {
+            setHour = n;
+          } else {
+            setMinute = n === 12 ? 0 : n * 5;
+          }
+          playTone('tap', muted);
+          renderClockOnly();
+        };
+        hit.addEventListener('click', activate);
+        hit.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            activate();
+          }
+        });
+      });
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      setHour = r.startHour;
+      setMinute = r.startMinute;
+      attemptsThisRound = 0;
+      roundSolved = false;
+      showMinuteRing = level === 'warmup' ? false : false;
+      showGhostHint = false;
+
+      const capSpoken = r.spoken.charAt(0).toUpperCase() + r.spoken.slice(1);
+      const targetDisplay = r.phraseLead
+        ? `<span class="cl-spoken" style="font-size:22px;">"${capSpoken}"</span>
+           <span class="cl-digital" aria-label="Digital time ${r.digital}">${r.digital}</span>`
+        : `<span class="cl-digital" aria-label="Digital time ${r.digital}">${r.digital}</span>
+           <span class="cl-spoken">"${capSpoken}"</span>`;
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">Move the clock hands to match the target time!</p>
+        <div class="cl-target-box">
+          ${targetDisplay}
+        </div>
+        <div class="cl-stage">
+          <div class="cl-clock-wrap" id="clock-wrap"></div>
+
+          <div class="cl-legend">
+            <span><i class="cl-swatch" style="background:#4f46e5;border-color:#c7d2fe"></i> Short = Hour hand</span>
+            <span><i class="cl-swatch" style="background:#0d9488;border-color:#99f6e4"></i> Long = Minute hand</span>
+          </div>
+
+          <div class="cl-hand-mode" role="group" aria-label="Choose which hand moves when tapping clock numbers">
+            <button type="button" class="cl-mode-btn ${tapMode === 'hour' ? 'is-active-hour' : ''}" id="mode-hour" aria-pressed="${tapMode === 'hour'}">
+              <span class="cl-swatch" style="background:#4f46e5"></span> Tap Dial: Hour
+            </button>
+            <button type="button" class="cl-mode-btn ${tapMode === 'minute' ? 'is-active-min' : ''}" id="mode-min" aria-pressed="${tapMode === 'minute'}">
+              <span class="cl-swatch" style="background:#0d9488"></span> Tap Dial: Minute
+            </button>
+          </div>
+
+          <div class="cl-steppers">
+            <div class="cl-stepper-group">
+              <div class="cl-stepper-label is-hour">Hour Hand</div>
+              <div class="cl-stepper-row">
+                <button type="button" class="cl-step-btn is-hour" id="btn-hr-minus">-1 hr</button>
+                <button type="button" class="cl-step-btn is-hour" id="btn-hr-plus">+1 hr</button>
+              </div>
+            </div>
+            <div class="cl-stepper-group">
+              <div class="cl-stepper-label is-min">Minute Hand</div>
+              <div class="cl-stepper-row">
+                <button type="button" class="cl-step-btn is-min" id="btn-min-minus">-5 min</button>
+                <button type="button" class="cl-step-btn is-min" id="btn-min-plus">+5 min</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="g-actions" id="action-row">
+            <button type="button" class="g-btn g-btn-primary" id="check-btn">Check My Clock</button>
+          </div>
+        </div>
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Tap any number on the clock or use the +/- buttons!</div>
+      `;
+
+      renderClockOnly();
+
+      const syncModeButtons = () => {
+        const mh = document.getElementById('mode-hour');
+        const mm = document.getElementById('mode-min');
+        mh.className = `cl-mode-btn ${tapMode === 'hour' ? 'is-active-hour' : ''}`;
+        mm.className = `cl-mode-btn ${tapMode === 'minute' ? 'is-active-min' : ''}`;
+        mh.setAttribute('aria-pressed', String(tapMode === 'hour'));
+        mm.setAttribute('aria-pressed', String(tapMode === 'minute'));
+        renderClockOnly();
+      };
+
+      document.getElementById('mode-hour').addEventListener('click', () => {
+        tapMode = 'hour';
+        playTone('tap', muted);
+        syncModeButtons();
+      });
+      document.getElementById('mode-min').addEventListener('click', () => {
+        tapMode = 'minute';
+        playTone('tap', muted);
+        syncModeButtons();
+      });
+
+      document.getElementById('btn-hr-minus').addEventListener('click', () => {
+        if (roundSolved) return;
+        setHour = setHour === 1 ? 12 : setHour - 1;
+        playTone('tap', muted);
+        renderClockOnly();
+      });
+      document.getElementById('btn-hr-plus').addEventListener('click', () => {
+        if (roundSolved) return;
+        setHour = setHour === 12 ? 1 : setHour + 1;
+        playTone('tap', muted);
+        renderClockOnly();
+      });
+      document.getElementById('btn-min-minus').addEventListener('click', () => {
+        if (roundSolved) return;
+        setMinute = (setMinute - 5 + 60) % 60;
+        playTone('tap', muted);
+        renderClockOnly();
+      });
+      document.getElementById('btn-min-plus').addEventListener('click', () => {
+        if (roundSolved) return;
+        setMinute = (setMinute + 5) % 60;
+        playTone('tap', muted);
+        renderClockOnly();
+      });
+
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (roundSolved) return;
+      const r = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      const clockWrap = document.getElementById('clock-wrap');
+      attemptsThisRound++;
+
+      const hourMatch = setHour === r.targetHour;
+      const minMatch = setMinute === r.targetMinute;
+
+      if (hourMatch && minMatch) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(clockWrap);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(clockWrap, `🔥 ${streak}x Streak!`);
+        } else if (attemptsThisRound === 1) {
+          showFloatingBadge(clockWrap, '+1 ⭐');
+        }
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Spot on! That clock shows ${r.digital} (${r.spoken}).`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Set the clock to ${r.digital} (${r.spoken})`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+
+        const actionRow = document.getElementById('action-row');
+        actionRow.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+          currentIndex + 1 >= rounds.length ? 'See My Results →' : 'Next Clock →'
+        }</button>`;
+        document.getElementById('next-btn').addEventListener('click', () => {
+          stopSpeech();
+          currentIndex++;
+          renderRound();
+        });
+        bridge.reportHeight();
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      streak = 0;
+      updateHud();
+      shakeEl(clockWrap);
+
+      const yourTime = formatDigital(setHour, setMinute);
+      let hintMsg = '';
+      if (!hourMatch && !minMatch) {
+        hintMsg = `Your clock shows ${yourTime}. Both hands need a nudge — check the blue hour hand and count by 5s on the teal minute ring!`;
+      } else if (!minMatch) {
+        const targetDial = r.targetMinute === 0 ? 12 : r.targetMinute / 5;
+        hintMsg = `Hour hand looks great! Your minute hand is at :${String(setMinute).padStart(2, '0')} — count by 5s to :${String(r.targetMinute).padStart(2, '0')} (number ${targetDial}).`;
+      } else {
+        hintMsg = `Minute hand is right at :${String(r.targetMinute).padStart(2, '0')}! Now move the short blue hour hand to ${r.targetHour}.`;
+      }
+
+      if (attemptsThisRound === 1) {
+        showMinuteRing = true;
+        playTone('wrong', muted);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Set the clock to ${r.digital}`,
+          hintText: hintMsg,
+        });
+      } else {
+        showMinuteRing = true;
+        showGhostHint = true;
+        playTone('hint', muted);
+        const step2Msg = `Guide shown! Line up your hands with the dashed ghost hands for ${r.digital}.`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = step2Msg;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Set the clock to ${r.digital}`,
+          hintText: step2Msg,
+        });
+      }
+
+      renderClockOnly();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Timekeeper Complete!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Times)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

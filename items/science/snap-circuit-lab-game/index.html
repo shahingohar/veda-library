@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snap Circuit Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .board-stage {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto 10px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #0f172a;
+      border: 3px solid #334155;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .circuit-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .c-interactive {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .c-interactive:hover .c-hit-ring {
+      stroke-opacity: 0.9;
+    }
+    @keyframes electron-flow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .electron-stream {
+      stroke-dasharray: 4 10;
+      animation: electron-flow 0.7s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .electron-stream {
+        animation: none;
+      }
+    }
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .test-dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 10px 0 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+    }
+    .test-slot-box {
+      min-width: 170px;
+      min-height: 60px;
+      padding: 8px 14px;
+      font-size: 14.5px;
+      gap: 8px;
+    }
+    .mat-token {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 86px;
+      min-height: 74px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.15;
+      text-align: center;
+    }
+    .mat-token svg {
+      width: 34px;
+      height: 26px;
+      display: block;
+      pointer-events: none;
+    }
+    .classify-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 480px) {
+      .board-stage {
+        padding: 6px;
+      }
+      .mat-token {
+        min-width: 78px;
+        min-height: 68px;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Snap Circuit Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read lab challenge aloud">Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createTapSlotController, createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/snap-circuit-lab-game';
+    const SKILLS = [
+      'Building a closed electrical loop so electric current can flow',
+      'Testing and classifying everyday materials as conductors or insulators',
+      'Diagnosing open switches and breaks in series and dual-bulb circuits',
+    ];
+
+    const MATERIALS = [
+      {
+        id: 'copper-coin',
+        name: 'Copper Penny',
+        isConductor: true,
+        fact: 'Copper is a metal conductor that lets electric current flow easily.',
+        svg: `<svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="20" cy="15" r="12" fill="#d97706" stroke="#92400e" stroke-width="2"/><circle cx="20" cy="15" r="8.5" fill="none" stroke="#fde68a" stroke-width="1.3"/><text x="20" y="19" text-anchor="middle" font-size="11" font-weight="900" fill="#fef3c7">1¢</text></svg>`,
+      },
+      {
+        id: 'steel-clip',
+        name: 'Steel Paperclip',
+        isConductor: true,
+        fact: 'Steel is a metal conductor, so electrons pass right through it.',
+        svg: `<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M12 20 L27 20 A6 6 0 0 0 27 8 L13 8 A4 4 0 0 0 13 16 L24 16" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+      },
+      {
+        id: 'foil-strip',
+        name: 'Aluminum Foil',
+        isConductor: true,
+        fact: 'Aluminum is a lightweight metal conductor that completes circuits.',
+        svg: `<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="4" y="7" width="32" height="16" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><path d="M10 9 L16 21 M22 9 L28 21" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      },
+      {
+        id: 'brass-key',
+        name: 'Brass Key',
+        isConductor: true,
+        fact: 'Brass is a copper-zinc metal alloy that conducts electricity well.',
+        svg: `<svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="12" cy="15" r="7" fill="#eab308" stroke="#854d0e" stroke-width="2"/><circle cx="12" cy="15" r="2.5" fill="#ffffff"/><path d="M19 15 L35 15 M29 15 L29 21 M33 15 L33 20" stroke="#ca8a04" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+      },
+      {
+        id: 'rubber-eraser',
+        name: 'Rubber Eraser',
+        isConductor: false,
+        fact: 'Rubber is an insulator — its electrons are tightly bound and block current.',
+        svg: `<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="6" y="7" width="28" height="16" rx="4" fill="#f472b6" stroke="#be185d" stroke-width="2"/><rect x="6" y="7" width="11" height="16" rx="3" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/></svg>`,
+      },
+      {
+        id: 'wood-stick',
+        name: 'Wooden Stick',
+        isConductor: false,
+        fact: 'Dry wood is an insulator that stops electric current from flowing.',
+        svg: `<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="4" y="10" width="32" height="10" rx="5" fill="#d6a56c" stroke="#854d0e" stroke-width="2"/><line x1="10" y1="15" x2="30" y2="15" stroke="#a16207" stroke-width="1.4" stroke-dasharray="5 3"/></svg>`,
+      },
+      {
+        id: 'plastic-spoon',
+        name: 'Plastic Spoon',
+        isConductor: false,
+        fact: 'Plastic is an insulator — that is why wire coatings are made of plastic!',
+        svg: `<svg viewBox="0 0 40 30" aria-hidden="true"><ellipse cx="12" cy="15" rx="8" ry="6" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><line x1="20" y1="15" x2="36" y2="15" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/></svg>`,
+      },
+      {
+        id: 'glass-marble',
+        name: 'Glass Marble',
+        isConductor: false,
+        fact: 'Glass is an electrical insulator that blocks current from crossing the gap.',
+        svg: `<svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="20" cy="15" r="11" fill="#a7f3d0" stroke="#047857" stroke-width="2"/><path d="M14 11 Q20 18 26 11" fill="none" stroke="#059669" stroke-width="2.2"/><circle cx="16" cy="10" r="2.2" fill="#ffffff" opacity="0.85"/></svg>`,
+      },
+    ];
+
+    const MATERIAL_BY_ID = Object.fromEntries(MATERIALS.map((m) => [m.id, m]));
+    const CONDUCTORS = MATERIALS.filter((m) => m.isConductor);
+    const INSULATORS = MATERIALS.filter((m) => !m.isConductor);
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '5120';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '5120';
+    } catch {
+      seed = '5120';
+    }
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let roundSolved = false;
+    let attemptsThisRound = 0;
+    let showHintOverlay = false;
+    let currentPromptSpeech = '';
+    let tapSlotController = null;
+
+    // Active circuit state for current round
+    let state = null;
+
+    /**
+     * Genuine graph-based circuit evaluator:
+     * A bulb edge (u, v) lights up iff there exists a simple conducting path from battery `pos`
+     * to battery `neg` that traverses (u, v) — checked by testing if `pos` reaches `u` AND `neg`
+     * reaches `v` (or vice versa) in the subgraph of closed edges excluding that bulb edge.
+     */
+    function evaluateCircuit(edges, bulbIds) {
+      const closedEdges = edges.filter((e) => e.isClosed());
+
+      const canReach = (start, target, blockedEdgeId, avoidNode) => {
+        if (start === target) return true;
+        const visited = new Set([start]);
+        if (avoidNode) visited.add(avoidNode);
+        const queue = [start];
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          for (const e of closedEdges) {
+            if (e.id === blockedEdgeId) continue;
+            let next = null;
+            if (e.u === cur) next = e.v;
+            else if (e.v === cur) next = e.u;
+            if (next && !visited.has(next)) {
+              if (next === target) return true;
+              visited.add(next);
+              queue.push(next);
+            }
+          }
+        }
+        return false;
+      };
+
+      const litBulbs = new Set();
+      for (const bId of bulbIds) {
+        const bulb = closedEdges.find((e) => e.id === bId);
+        if (!bulb) continue;
+        // Check if pos -> u -> [bulb] -> v -> neg OR pos -> v -> [bulb] -> u -> neg
+        const pathA = canReach('pos', bulb.u, bId, bulb.v) && canReach(bulb.v, 'neg', bId, bulb.u);
+        const pathB = canReach('pos', bulb.v, bId, bulb.u) && canReach(bulb.u, 'neg', bId, bulb.v);
+        if (pathA || pathB) litBulbs.add(bId);
+      }
+
+      return {
+        litBulbs,
+        anyLit: litBulbs.size > 0,
+      };
+    }
+
+    function buildEdgesFromState(st) {
+      const mat = st.placedMatId ? MATERIAL_BY_ID[st.placedMatId] : null;
+      const isHorizAligned = (deg) => deg % 180 === 0;
+      const isVertAligned = (deg) => deg % 180 === 90;
+
+      if (st.topology === 'series') {
+        // Nodes: pos -> topLeft -> topMid -> topRight -> botRight -> botMid -> botLeft -> neg
+        return [
+          { id: 'w-left-up', u: 'pos', v: 'tl', isClosed: () => true },
+          {
+            id: 'top-joint',
+            u: 'tl',
+            v: 'tm',
+            isClosed: () => (st.hasTopJoint ? isHorizAligned(st.topJointDeg) : true),
+          },
+          { id: 'bulb-main', u: 'tm', v: 'tr', isClosed: () => true },
+          {
+            id: 'right-joint',
+            u: 'tr',
+            v: 'br',
+            isClosed: () => (st.hasRightJoint ? isVertAligned(st.rightJointDeg) : true),
+          },
+          {
+            id: 'switch-main',
+            u: 'br',
+            v: 'bm',
+            isClosed: () => (st.hasSwitch ? st.switchClosed : true),
+          },
+          {
+            id: 'test-gap',
+            u: 'bm',
+            v: 'bl',
+            isClosed: () => (st.hasTestGap ? Boolean(mat && mat.isConductor) : true),
+          },
+          { id: 'w-left-dn', u: 'bl', v: 'neg', isClosed: () => true },
+        ];
+      }
+
+      // Parallel dual-bulb board:
+      // pos -> trunkTop -> [top branch: swTop -> bulbTop] -> rightTop -> rightBot -> trunkBot -> neg
+      // trunkTop -> midLeft -> [bot branch: swBot -> bulbBot] -> midRight -> rightBot
+      // trunkBot has optional testGap or mainJoint
+      return [
+        { id: 'p-pos-tt', u: 'pos', v: 'tt', isClosed: () => true },
+        { id: 'sw-top', u: 'tt', v: 'tm', isClosed: () => st.swTopClosed },
+        { id: 'bulb-top', u: 'tm', v: 'rt', isClosed: () => true },
+        { id: 'p-tt-ml', u: 'tt', v: 'ml', isClosed: () => true },
+        { id: 'sw-bot', u: 'ml', v: 'bm', isClosed: () => st.swBotClosed },
+        { id: 'bulb-bot', u: 'bm', v: 'mr', isClosed: () => true },
+        { id: 'p-rt-mr', u: 'rt', v: 'mr', isClosed: () => true },
+        {
+          id: 'right-joint',
+          u: 'mr',
+          v: 'rb',
+          isClosed: () => (st.hasRightJoint ? isVertAligned(st.rightJointDeg) : true),
+        },
+        {
+          id: 'test-gap',
+          u: 'rb',
+          v: 'bl',
+          isClosed: () => (st.hasTestGap ? Boolean(mat && mat.isConductor) : true),
+        },
+        { id: 'p-bl-neg', u: 'bl', v: 'neg', isClosed: () => true },
+      ];
+    }
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const cList = shuffle(rng, CONDUCTORS);
+      const iList = shuffle(rng, INSULATORS);
+
+      const pickTray = (idx) => {
+        const c = cList[idx % cList.length];
+        const i1 = iList[idx % iList.length];
+        const i2 = iList[(idx + 1) % iList.length];
+        return shuffle(rng, [c.id, i1.id, i2.id]);
+      };
+
+      if (level === 'warmup') {
+        const raw = [
+          {
+            mode: 'repair',
+            topology: 'series',
+            prompt: 'Close the open switch to light the bulb!',
+            sub: 'Tap the orange switch lever to complete the circuit loop.',
+            hasSwitch: true, switchClosed: false,
+            hasTopJoint: false, topJointDeg: 0,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: false,
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'repair',
+            topology: 'series',
+            prompt: 'Rotate the broken wire joint so electricity can flow!',
+            sub: 'Tap the round wire tile until it lines up straight with the track.',
+            hasSwitch: false, switchClosed: true,
+            hasTopJoint: true, topJointDeg: 90,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: false,
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'bridge',
+            topology: 'series',
+            prompt: 'Place a CONDUCTOR into the test gap to light the bulb!',
+            sub: 'Tap (or drag) an object into the silver test clips to test it live.',
+            hasSwitch: false, switchClosed: true,
+            hasTopJoint: false, topJointDeg: 0,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: true,
+            tray: pickTray(0),
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'repair',
+            topology: 'series',
+            prompt: 'Fix the side wire and close the switch!',
+            sub: 'Electricity needs a complete unbroken circle from + to −.',
+            hasSwitch: true, switchClosed: false,
+            hasTopJoint: false, topJointDeg: 0,
+            hasRightJoint: true, rightJointDeg: 0,
+            hasTestGap: false,
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'bridge',
+            topology: 'series',
+            prompt: 'Which object lets current cross the gap? Test and light the bulb!',
+            sub: 'Hint: Metals usually conduct electricity; rubber, wood, and plastic block it.',
+            hasSwitch: false, switchClosed: true,
+            hasTopJoint: false, topJointDeg: 0,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: true,
+            tray: pickTray(1),
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'repair',
+            topology: 'series',
+            prompt: 'Line up BOTH wire joints to power the bulb!',
+            sub: 'Tap each misaligned wire dial to snap it into place.',
+            hasSwitch: false, switchClosed: true,
+            hasTopJoint: true, topJointDeg: 90,
+            hasRightJoint: true, rightJointDeg: 0,
+            hasTestGap: false,
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'bridge',
+            topology: 'series',
+            prompt: 'Build a conductor bridge across the test clips!',
+            sub: 'Try objects in the gap until electrons flow and the bulb glows.',
+            hasSwitch: false, switchClosed: true,
+            hasTopJoint: false, topJointDeg: 0,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: true,
+            tray: pickTray(2),
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'repair',
+            topology: 'series',
+            prompt: 'Complete the full series loop: align wire + close switch!',
+            sub: 'Tap both broken spots so current travels from battery + to −.',
+            hasSwitch: true, switchClosed: false,
+            hasTopJoint: true, topJointDeg: 90,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: false,
+            goalBulbs: ['bulb-main'],
+          },
+        ];
+        return shuffle(rng, raw);
+      }
+
+      if (level === 'practice') {
+        const testMaterials = shuffle(rng, [cList[0], iList[0], cList[1], iList[1]]);
+        const raw = [
+          ...testMaterials.map((mat) => ({
+            mode: 'classify',
+            topology: 'series',
+            prompt: `Test the ${mat.name} in the circuit! Is it a Conductor or an Insulator?`,
+            sub: 'First place the object into the Test Clips to observe the bulb, then classify it!',
+            hasSwitch: false, switchClosed: true,
+            hasTopJoint: false, topJointDeg: 0,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: true,
+            tray: [mat.id],
+            targetMatId: mat.id,
+          })),
+          {
+            mode: 'repair',
+            topology: 'series',
+            prompt: 'Repair all 3 breaks (2 wire joints + switch) to light the bulb!',
+            sub: 'Tap every open switch and sideways wire joint.',
+            hasSwitch: true, switchClosed: false,
+            hasTopJoint: true, topJointDeg: 90,
+            hasRightJoint: true, rightJointDeg: 0,
+            hasTestGap: false,
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'bridge',
+            topology: 'series',
+            prompt: 'Close the switch AND place a conductor in the gap!',
+            sub: 'Both the switch and the test gap must conduct for current to flow.',
+            hasSwitch: true, switchClosed: false,
+            hasTopJoint: false, topJointDeg: 0,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: true,
+            tray: pickTray(2),
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'bridge',
+            topology: 'series',
+            prompt: 'Fix the top wire AND bridge the gap with a real conductor!',
+            sub: 'Watch out for rubber, wood, glass, and plastic insulators.',
+            hasSwitch: false, switchClosed: true,
+            hasTopJoint: true, topJointDeg: 90,
+            hasRightJoint: false, rightJointDeg: 90,
+            hasTestGap: true,
+            tray: pickTray(3),
+            goalBulbs: ['bulb-main'],
+          },
+          {
+            mode: 'bridge',
+            topology: 'series',
+            prompt: 'Diagnose & power the lab circuit: fix the wire, switch, and gap!',
+            sub: 'Complete every link in the loop so electrons can flow.',
+            hasSwitch: true, switchClosed: false,
+            hasTopJoint: false, topJointDeg: 0,
+            hasRightJoint: true, rightJointDeg: 0,
+            hasTestGap: true,
+            tray: pickTray(0),
+            goalBulbs: ['bulb-main'],
+          },
+        ];
+        return shuffle(rng, raw);
+      }
+
+      // Challenge: Dual-bulb parallel circuits + selective branch control + insulator traps!
+      const raw = [
+        {
+          mode: 'dual',
+          topology: 'parallel',
+          prompt: 'Light BOTH bulbs on the parallel circuit board!',
+          sub: 'Close both branch switches and fix any sideways main wire.',
+          swTopClosed: false, swBotClosed: false,
+          hasRightJoint: true, rightJointDeg: 0,
+          hasTestGap: false,
+          goalBulbs: ['bulb-top', 'bulb-bot'],
+        },
+        {
+          mode: 'dual',
+          topology: 'parallel',
+          prompt: 'Light ONLY the Top Bulb — keep the Bottom Bulb OFF!',
+          sub: 'In a parallel circuit, each branch switch controls its own bulb independently.',
+          swTopClosed: false, swBotClosed: true,
+          hasRightJoint: false, rightJointDeg: 90,
+          hasTestGap: false,
+          goalBulbs: ['bulb-top'],
+        },
+        {
+          mode: 'dual',
+          topology: 'parallel',
+          prompt: 'Light ONLY the Bottom Bulb — keep the Top Bulb OFF!',
+          sub: 'Close the bottom branch switch, open the top switch, and align the right wire.',
+          swTopClosed: true, swBotClosed: false,
+          hasRightJoint: true, rightJointDeg: 0,
+          hasTestGap: false,
+          goalBulbs: ['bulb-bot'],
+        },
+        {
+          mode: 'dual',
+          topology: 'parallel',
+          prompt: 'Power BOTH bulbs by bridging the main trunk with a conductor!',
+          sub: 'Beware insulator traps! A broken main trunk shuts off BOTH branches.',
+          swTopClosed: true, swBotClosed: false,
+          hasRightJoint: false, rightJointDeg: 90,
+          hasTestGap: true,
+          tray: pickTray(0),
+          goalBulbs: ['bulb-top', 'bulb-bot'],
+        },
+        {
+          mode: 'dual',
+          topology: 'parallel',
+          prompt: 'Emergency Repair: light ONLY the Top Bulb using a conductor bridge!',
+          sub: 'Place a conductor in the main gap and set the two branch switches carefully.',
+          swTopClosed: false, swBotClosed: true,
+          hasRightJoint: false, rightJointDeg: 90,
+          hasTestGap: true,
+          tray: pickTray(1),
+          goalBulbs: ['bulb-top'],
+        },
+        {
+          mode: 'dual',
+          topology: 'parallel',
+          prompt: 'Full Master Circuit: fix the wire, bridge the gap, and light BOTH bulbs!',
+          sub: 'Check every branch switch, the right wire joint, and the conductor slot.',
+          swTopClosed: false, swBotClosed: false,
+          hasRightJoint: true, rightJointDeg: 0,
+          hasTestGap: true,
+          tray: pickTray(2),
+          goalBulbs: ['bulb-top', 'bulb-bot'],
+        },
+        {
+          mode: 'dual',
+          topology: 'parallel',
+          prompt: 'Power ONLY the Bottom Bulb and fix the main wire + conductor gap!',
+          sub: 'Keep Top Switch open so only the bottom branch carries current.',
+          swTopClosed: true, swBotClosed: false,
+          hasRightJoint: true, rightJointDeg: 0,
+          hasTestGap: true,
+          tray: pickTray(3),
+          goalBulbs: ['bulb-bot'],
+        },
+        {
+          mode: 'classify',
+          topology: 'series',
+          prompt: `Lab Inspector: Test the ${iList[2].name} in the clips and classify it!`,
+          sub: 'Place the object in the gap first to verify whether current flows.',
+          hasSwitch: false, switchClosed: true,
+          hasTopJoint: false, topJointDeg: 0,
+          hasRightJoint: false, rightJointDeg: 90,
+          hasTestGap: true,
+          tray: [iList[2].id],
+          targetMatId: iList[2].id,
+        },
+      ];
+      return shuffle(rng, raw);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function renderBulbSvg(cx, cy, lit, label) {
+      return `
+        <g>
+          ${lit ? `<circle cx="${cx}" cy="${cy - 4}" r="30" fill="#fde047" opacity="0.28"/>` : ''}
+          <circle cx="${cx}" cy="${cy - 4}" r="18" fill="${lit ? '#fef08a' : '#334155'}" stroke="${lit ? '#facc15' : '#94a3b8'}" stroke-width="2.6"/>
+          <path d="M${cx - 6} ${cy + 2} Q${cx} ${cy - 10} ${cx + 6} ${cy + 2}" fill="none" stroke="${lit ? '#ea580c' : '#64748b'}" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="${cx - 9}" y="${cy + 13}" width="18" height="9" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+          <text x="${cx}" y="${cy + 36}" text-anchor="middle" font-size="11" font-weight="800" fill="${lit ? '#fde047' : '#cbd5e1'}">${label}: ${lit ? 'ON' : 'OFF'}</text>
+        </g>
+      `;
+    }
+
+    function renderSwitchSvg(cx, cy, closed, id, hintGlow) {
+      return `
+        <g class="c-interactive" data-toggle="${id}" role="button" tabindex="0" aria-label="Toggle switch ${id}, currently ${closed ? 'closed' : 'open'}">
+          <rect x="${cx - 32}" y="${cy - 26}" width="64" height="52" rx="12" fill="#1e293b" stroke="${hintGlow ? '#f59e0b' : (closed ? '#22c55e' : '#f97316')}" stroke-width="${hintGlow ? '3.5' : '2.2'}" class="c-hit-ring"/>
+          <circle cx="${cx - 18}" cy="${cy}" r="5" fill="#e2e8f0"/>
+          <circle cx="${cx + 18}" cy="${cy}" r="5" fill="#e2e8f0"/>
+          <line x1="${cx - 18}" y1="${cy}" x2="${closed ? cx + 18 : cx + 12}" y2="${closed ? cy : cy - 17}" stroke="${closed ? '#4ade80' : '#fb923c'}" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="10" font-weight="800" fill="#f8fafc">${closed ? 'CLOSED' : 'OPEN'}</text>
+        </g>
+      `;
+    }
+
+    function renderRotatorSvg(cx, cy, deg, needHoriz, id, hintGlow) {
+      const aligned = needHoriz ? (deg % 180 === 0) : (deg % 180 === 90);
+      return `
+        <g class="c-interactive" data-rotate="${id}" role="button" tabindex="0" aria-label="Rotate wire joint ${id}">
+          <circle cx="${cx}" cy="${cy}" r="24" fill="#1e293b" stroke="${hintGlow ? '#f59e0b' : (aligned ? '#22c55e' : '#f97316')}" stroke-width="${hintGlow ? '3.5' : '2.5'}" class="c-hit-ring"/>
+          <g transform="rotate(${deg} ${cx} ${cy})">
+            <line x1="${cx - 20}" y1="${cy}" x2="${cx + 20}" y2="${cy}" stroke="${aligned ? '#38bdf8' : '#fb923c'}" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="${cx}" cy="${cy}" r="4.5" fill="#f8fafc"/>
+          </g>
+          <text x="${cx}" y="${cy + 36}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#cbd5e1">Tap to turn</text>
+        </g>
+      `;
+    }
+
+    function renderCircuitSvg(st, evalRes) {
+      const anyLit = evalRes.anyLit;
+      const mat = st.placedMatId ? MATERIAL_BY_ID[st.placedMatId] : null;
+      const gapClosed = Boolean(mat && mat.isConductor);
+
+      const batterySvg = `
+        <g>
+          <rect x="24" y="88" width="44" height="76" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="36" y="79" width="20" height="9" rx="3" fill="#eab308"/>
+          <rect x="28" y="94" width="36" height="24" rx="4" fill="#ef4444"/>
+          <text x="46" y="111" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">+</text>
+          <text x="46" y="149" text-anchor="middle" font-size="18" font-weight="900" fill="#94a3b8">−</text>
+          <text x="46" y="180" text-anchor="middle" font-size="10.5" font-weight="800" fill="#cbd5e1">9V Cell</text>
+        </g>
+      `;
+
+      const gapBadgeSvg = (cx, cy) => {
+        const hintGap = showHintOverlay && st.hasTestGap && !gapClosed;
+        const label = mat ? mat.name : 'Empty Gap';
+        const stroke = hintGap ? '#f59e0b' : (mat ? (mat.isConductor ? '#22c55e' : '#ef4444') : '#94a3b8');
+        return `
+          <g>
+            <rect x="${cx - 56}" y="${cy - 20}" width="112" height="40" rx="10" fill="#1e293b" stroke="${stroke}" stroke-width="${hintGap ? '3.5' : '2.4'}" stroke-dasharray="${mat ? 'none' : '6 4'}"/>
+            <circle cx="${cx - 56}" cy="${cy}" r="5.5" fill="#cbd5e1"/>
+            <circle cx="${cx + 56}" cy="${cy}" r="5.5" fill="#cbd5e1"/>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${mat ? '#f8fafc' : '#94a3b8'}">${label}</text>
+          </g>
+        `;
+      };
+
+      if (st.topology === 'series') {
+        const lit = evalRes.litBulbs.has('bulb-main');
+        const wireColor = lit ? '#facc15' : '#64748b';
+        const topHint = showHintOverlay && st.hasTopJoint && (st.topJointDeg % 180 !== 0);
+        const rightHint = showHintOverlay && st.hasRightJoint && (st.rightJointDeg % 180 !== 90);
+        const swHint = showHintOverlay && st.hasSwitch && !st.switchClosed;
+
+        return `
+          <svg class="circuit-svg" viewBox="0 0 440 245" role="img" aria-label="Series electric circuit board">
+            <!-- Base track -->
+            <path d="M46 79 L46 46 L394 46 L394 202 L46 202 L46 164" fill="none" stroke="${wireColor}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+            ${lit ? `<path class="electron-stream" d="M46 79 L46 46 L394 46 L394 202 L46 202 L46 164" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+            ${batterySvg}
+            ${st.hasTopJoint ? renderRotatorSvg(145, 46, st.topJointDeg, true, 'topJoint', topHint) : ''}
+            ${renderBulbSvg(285, 46, lit, 'Bulb')}
+            ${st.hasRightJoint ? renderRotatorSvg(394, 124, st.rightJointDeg, false, 'rightJoint', rightHint) : ''}
+            ${st.hasSwitch ? renderSwitchSvg(312, 202, st.switchClosed, 'switchMain', swHint) : ''}
+            ${st.hasTestGap ? gapBadgeSvg(172, 202) : ''}
+          </svg>
+        `;
+      }
+
+      // Parallel dual-bulb topology
+      const topLit = evalRes.litBulbs.has('bulb-top');
+      const botLit = evalRes.litBulbs.has('bulb-bot');
+      const rSpec = rounds[currentIndex];
+      const wantTop = rSpec.goalBulbs.includes('bulb-top');
+      const wantBot = rSpec.goalBulbs.includes('bulb-bot');
+      const swTopHint = showHintOverlay && (st.swTopClosed !== wantTop);
+      const swBotHint = showHintOverlay && (st.swBotClosed !== wantBot);
+      const rightHint = showHintOverlay && st.hasRightJoint && (st.rightJointDeg % 180 !== 90);
+
+      const trunkColor = anyLit ? '#facc15' : '#64748b';
+      const topColor = topLit ? '#facc15' : '#64748b';
+      const botColor = botLit ? '#facc15' : '#64748b';
+
+      return `
+        <svg class="circuit-svg" viewBox="0 0 440 265" role="img" aria-label="Dual-bulb parallel electric circuit board">
+          <!-- Main trunk -->
+          <path d="M46 79 L46 46 L94 46 L94 134" fill="none" stroke="${trunkColor}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M394 46 L394 220 L46 220 L46 164" fill="none" stroke="${trunkColor}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+          <!-- Top branch -->
+          <path d="M94 46 L394 46" fill="none" stroke="${topColor}" stroke-width="6" stroke-linecap="round"/>
+          <!-- Bottom branch -->
+          <path d="M94 134 L394 134" fill="none" stroke="${botColor}" stroke-width="6" stroke-linecap="round"/>
+          ${topLit ? `<path class="electron-stream" d="M46 79 L46 46 L394 46 L394 220 L46 220 L46 164" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linejoin="round"/>` : ''}
+          ${botLit ? `<path class="electron-stream" d="M46 79 L46 46 L94 46 L94 134 L394 134 L394 220 L46 220 L46 164" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linejoin="round"/>` : ''}
+          ${batterySvg}
+          ${renderSwitchSvg(178, 46, st.swTopClosed, 'swTop', swTopHint)}
+          ${renderBulbSvg(306, 46, topLit, 'Top')}
+          ${renderSwitchSvg(178, 134, st.swBotClosed, 'swBot', swBotHint)}
+          ${renderBulbSvg(306, 134, botLit, 'Bottom')}
+          ${st.hasRightJoint ? renderRotatorSvg(394, 178, st.rightJointDeg, false, 'rightJoint', rightHint) : ''}
+          ${st.hasTestGap ? gapBadgeSvg(220, 220) : ''}
+        </svg>
+      `;
+    }
+
+    function updateCircuitDisplay() {
+      const r = rounds[currentIndex];
+      if (!r || !state) return;
+      const bulbIds = state.topology === 'series' ? ['bulb-main'] : ['bulb-top', 'bulb-bot'];
+      const edges = buildEdgesFromState(state);
+      const evalRes = evaluateCircuit(edges, bulbIds);
+
+      const stageEl = document.getElementById('board-stage');
+      if (stageEl) {
+        stageEl.innerHTML = renderCircuitSvg(state, evalRes);
+        bindSvgInteractions();
+      }
+
+      const statusEl = document.getElementById('circuit-status');
+      if (statusEl) {
+        if (state.topology === 'series') {
+          statusEl.textContent = evalRes.anyLit
+            ? '⚡ Current Flowing! Bulb is LIT!'
+            : 'Circuit Open — Bulb is OFF';
+          statusEl.className = 'g-pill' + (evalRes.anyLit ? ' g-pill-primary' : '');
+        } else {
+          const t = evalRes.litBulbs.has('bulb-top') ? 'ON' : 'OFF';
+          const b = evalRes.litBulbs.has('bulb-bot') ? 'ON' : 'OFF';
+          statusEl.textContent = `Top Bulb: ${t} • Bottom Bulb: ${b}`;
+          statusEl.className = 'g-pill' + (evalRes.anyLit ? ' g-pill-primary' : '');
+        }
+      }
+
+      // Update test slot display if present
+      const slotEl = document.getElementById('test-slot');
+      if (slotEl) {
+        const mat = state.placedMatId ? MATERIAL_BY_ID[state.placedMatId] : null;
+        if (mat) {
+          slotEl.classList.add('is-filled');
+          slotEl.dataset.filled = 'true';
+          slotEl.innerHTML = `${mat.svg}<span>${mat.name}</span>`;
+        } else {
+          slotEl.classList.remove('is-filled');
+          slotEl.dataset.filled = 'false';
+          slotEl.innerHTML = `<span>Test Clips Gap (Drop or Tap)</span>`;
+        }
+      }
+
+      // Sync tray used states
+      cardEl.querySelectorAll('.mat-token').forEach((btn) => {
+        btn.classList.toggle('is-used', btn.dataset.value === state.placedMatId);
+      });
+    }
+
+    function bindSvgInteractions() {
+      const stageEl = document.getElementById('board-stage');
+      if (!stageEl) return;
+
+      stageEl.querySelectorAll('[data-toggle]').forEach((el) => {
+        const act = () => {
+          if (roundSolved) return;
+          const id = el.getAttribute('data-toggle');
+          if (id === 'switchMain') state.switchClosed = !state.switchClosed;
+          if (id === 'swTop') state.swTopClosed = !state.swTopClosed;
+          if (id === 'swBot') state.swBotClosed = !state.swBotClosed;
+          playTone('pop', muted);
+          updateCircuitDisplay();
+        };
+        el.addEventListener('click', act);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            act();
+          }
+        });
+      });
+
+      stageEl.querySelectorAll('[data-rotate]').forEach((el) => {
+        const act = () => {
+          if (roundSolved) return;
+          const id = el.getAttribute('data-rotate');
+          if (id === 'topJoint') state.topJointDeg = (state.topJointDeg + 90) % 360;
+          if (id === 'rightJoint') state.rightJointDeg = (state.rightJointDeg + 90) % 360;
+          playTone('tap', muted);
+          updateCircuitDisplay();
+        };
+        el.addEventListener('click', act);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            act();
+          }
+        });
+      });
+    }
+
+    function renderRound() {
+      stopSpeech();
+      if (tapSlotController) {
+        tapSlotController.destroy();
+        tapSlotController = null;
+      }
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      roundSolved = false;
+      attemptsThisRound = 0;
+      showHintOverlay = false;
+
+      state = {
+        topology: r.topology,
+        hasSwitch: Boolean(r.hasSwitch),
+        switchClosed: Boolean(r.switchClosed),
+        hasTopJoint: Boolean(r.hasTopJoint),
+        topJointDeg: r.topJointDeg ?? 0,
+        hasRightJoint: Boolean(r.hasRightJoint),
+        rightJointDeg: r.rightJointDeg ?? 90,
+        hasTestGap: Boolean(r.hasTestGap),
+        swTopClosed: Boolean(r.swTopClosed),
+        swBotClosed: Boolean(r.swBotClosed),
+        placedMatId: null,
+        testedTarget: false,
+      };
+
+      currentPromptSpeech = `${r.prompt} ${r.sub}`;
+
+      const trayHtml = r.hasTestGap
+        ? `
+          <div class="test-dock">
+            <button type="button" class="g-slot test-slot-box" id="test-slot" data-filled="false" aria-label="Circuit test clips slot">
+              <span>Test Clips Gap (Drop or Tap)</span>
+            </button>
+          </div>
+          <div class="g-manip-tray" aria-label="Lab materials tray">
+            ${(r.tray || []).map((id) => {
+              const m = MATERIAL_BY_ID[id];
+              return `<button type="button" class="g-token mat-token" data-value="${m.id}" aria-pressed="false">${m.svg}<span>${m.name}</span></button>`;
+            }).join('')}
+          </div>
+        `
+        : '';
+
+      const actionHtml = r.mode === 'classify'
+        ? `
+          <div class="classify-row">
+            <button type="button" class="g-btn g-btn-primary" id="btn-conductor">⚡ Conductor (Lights Bulb)</button>
+            <button type="button" class="g-btn" id="btn-insulator">🛡️ Insulator (Blocks Current)</button>
+          </div>
+        `
+        : `
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Circuit</button>
+          </div>
+        `;
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">${r.prompt}</p>
+        <p class="g-subprompt">${r.sub}</p>
+
+        <div class="board-stage" id="board-stage"></div>
+
+        <div class="status-strip">
+          <span class="g-pill" id="circuit-status">Circuit Open — Bulb is OFF</span>
+        </div>
+
+        ${trayHtml}
+        ${actionHtml}
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">${
+          r.hasTestGap
+            ? 'Tap a material, then tap Test Clips (or drag it in)! Tap a filled slot to remove.'
+            : 'Tap switches or wire joints on the board, then tap Check Circuit!'
+        }</div>
+        <div class="g-actions" id="next-wrap"></div>
+      `;
+
+      if (r.hasTestGap) {
+        tapSlotController = createTapSlotController({
+          sourceSelector: '.mat-token',
+          slotSelector: '#test-slot',
+          container: cardEl,
+          onPlace(sourceEl) {
+            if (roundSolved) return;
+            const matId = sourceEl.dataset.value;
+            state.placedMatId = matId;
+            if (r.mode === 'classify' && matId === r.targetMatId) {
+              state.testedTarget = true;
+            }
+            playTone('pop', muted);
+            updateCircuitDisplay();
+          },
+          onClear() {
+            if (roundSolved) return;
+            state.placedMatId = null;
+            playTone('tap', muted);
+            updateCircuitDisplay();
+          },
+        });
+      }
+
+      updateCircuitDisplay();
+
+      if (r.mode === 'classify') {
+        document.getElementById('btn-conductor').addEventListener('click', () => handleClassify(r, true));
+        document.getElementById('btn-insulator').addEventListener('click', () => handleClassify(r, false));
+      } else {
+        document.getElementById('check-btn').addEventListener('click', () => handleCircuitCheck(r));
+      }
+    }
+
+    function markSolved(anchorEl, goodMsg, promptText) {
+      roundSolved = true;
+      if (attemptsThisRound === 1) {
+        score++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+      } else {
+        streak = 0;
+      }
+
+      const isStreak = streak >= 2;
+      playTone(isStreak ? 'streak' : 'correct', muted);
+      popEl(document.getElementById('board-stage'));
+
+      if (isStreak) {
+        streakEl.classList.add('is-hot');
+        setTimeout(() => streakEl.classList.remove('is-hot'), 420);
+        showFloatingBadge(anchorEl, `🔥 ${streak} in a row!`);
+      } else {
+        showFloatingBadge(anchorEl, 'Circuit Powered!');
+      }
+
+      const fb = document.getElementById('feedback');
+      fb.className = 'g-feedback is-good';
+      fb.textContent = goodMsg;
+
+      bridge.feedback({
+        kind: isStreak ? 'streak' : 'correct',
+        streak,
+        round: currentIndex + 1,
+        totalRounds: rounds.length,
+        prompt: promptText,
+      });
+      bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+      updateHud();
+
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) checkBtn.disabled = true;
+      const bc = document.getElementById('btn-conductor');
+      const bi = document.getElementById('btn-insulator');
+      if (bc) bc.disabled = true;
+      if (bi) bi.disabled = true;
+
+      const wrap = document.getElementById('next-wrap');
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+        currentIndex + 1 < rounds.length ? 'Next Lab Challenge →' : 'See My Results →'
+      }</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        currentIndex++;
+        renderRound();
+      });
+    }
+
+    function handleClassify(r, pickedConductor) {
+      if (roundSolved) return;
+      const fb = document.getElementById('feedback');
+      const mat = MATERIAL_BY_ID[r.targetMatId];
+
+      if (!state.testedTarget) {
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = `Test it like a scientist first! Tap or drag the ${mat.name} into the Test Clips Gap.`;
+        shakeEl(document.getElementById('test-slot'));
+        playTone('tap', muted);
+        return;
+      }
+
+      attemptsThisRound++;
+      if (pickedConductor === mat.isConductor) {
+        markSolved(
+          document.getElementById(pickedConductor ? 'btn-conductor' : 'btn-insulator'),
+          `Spot on! ${mat.fact}`,
+          r.prompt
+        );
+        return;
+      }
+
+      streak = 0;
+      updateHud();
+      const hintText = mat.isConductor
+        ? `Look closely at the bulb with ${mat.name} in the clips — it LIT UP! Materials that let current flow are Conductors.`
+        : `Look closely at the bulb with ${mat.name} in the clips — it stayed OFF! Materials that block current are Insulators.`;
+
+      if (attemptsThisRound >= 2) {
+        playTone('hint', muted);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = `Lab Hint: ${hintText}`;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        playTone('wrong', muted);
+        shakeEl(document.getElementById('board-stage'));
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.prompt,
+          hintText,
+        });
+      }
+    }
+
+    function handleCircuitCheck(r) {
+      if (roundSolved) return;
+      attemptsThisRound++;
+      const bulbIds = state.topology === 'series' ? ['bulb-main'] : ['bulb-top', 'bulb-bot'];
+      const evalRes = evaluateCircuit(buildEdgesFromState(state), bulbIds);
+
+      const expectedSet = new Set(r.goalBulbs);
+      const exactMatch =
+        evalRes.litBulbs.size === expectedSet.size &&
+        [...expectedSet].every((id) => evalRes.litBulbs.has(id));
+
+      if (exactMatch) {
+        const mat = state.placedMatId ? MATERIAL_BY_ID[state.placedMatId] : null;
+        const extra = mat ? ` ${mat.fact}` : ' Electrons now flow smoothly in a closed loop!';
+        markSolved(document.getElementById('check-btn'), `Bright work! Circuit goal complete!${extra}`, r.prompt);
+        return;
+      }
+
+      streak = 0;
+      updateHud();
+
+      // Diagnose exact remaining breaks
+      const issues = [];
+      if (state.hasTopJoint && state.topJointDeg % 180 !== 0) issues.push('the top wire joint is turned sideways');
+      if (state.hasRightJoint && state.rightJointDeg % 180 !== 90) issues.push('the right wire joint is turned sideways');
+      if (state.hasSwitch && !state.switchClosed) issues.push('the switch is still open');
+      if (state.hasTestGap) {
+        const mat = state.placedMatId ? MATERIAL_BY_ID[state.placedMatId] : null;
+        if (!mat) issues.push('the Test Clips Gap is empty');
+        else if (!mat.isConductor) issues.push(`${mat.name} is an insulator (blocks current)`);
+      }
+      if (state.topology === 'parallel') {
+        const wantTop = expectedSet.has('bulb-top');
+        const wantBot = expectedSet.has('bulb-bot');
+        if (state.swTopClosed !== wantTop) {
+          issues.push(wantTop ? 'the Top Switch needs to be CLOSED' : 'the Top Switch should be OPEN to keep Top Bulb off');
+        }
+        if (state.swBotClosed !== wantBot) {
+          issues.push(wantBot ? 'the Bottom Switch needs to be CLOSED' : 'the Bottom Switch should be OPEN to keep Bottom Bulb off');
+        }
+      }
+
+      const hintText = issues.length > 0
+        ? `Check your circuit: ${issues.join(', ')}.`
+        : 'Trace the loop from battery + to − and check every switch and wire!';
+
+      const fb = document.getElementById('feedback');
+      if (attemptsThisRound >= 2) {
+        showHintOverlay = true;
+        updateCircuitDisplay();
+        playTone('hint', muted);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = `Amber Hint: Fix the glowing amber part(s) — ${hintText}`;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        playTone('wrong', muted);
+        shakeEl(document.getElementById('board-stage'));
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.prompt,
+          hintText,
+        });
+      }
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      if (tapSlotController) {
+        tapSlotController.destroy();
+        tapSlotController = null;
+      }
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(56);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="g-summary-score">${score} / ${rounds.length} First-Try Circuits</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} • Level: ${difficulty.toUpperCase()}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Build New Circuits</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

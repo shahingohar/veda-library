@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ROOT, loadSchema, validateLibrary, validateMetaObject } from '../scripts/validate.mjs';
 import { buildCatalog } from '../scripts/build-catalog.mjs';
@@ -9,9 +9,15 @@ import { createRng, randInt, shuffle } from '../shared/worksheet-kit.js';
 test('all library items pass schema and HTML safety validation', async () => {
   const { validItems, failures } = await validateLibrary(ROOT);
   assert.deepEqual(failures, []);
-  assert.ok(validItems.length >= 12, `Expected at least 12 items, found ${validItems.length}`);
+  assert.ok(validItems.length >= 20, `Expected at least 20 items, found ${validItems.length}`);
+
+  const games = validItems.filter((i) => i.type === 'game');
+  const worksheets = validItems.filter((i) => i.type === 'worksheet');
+  assert.ok(games.length >= 14, `Expected at least 14 interactive games, found ${games.length}`);
+  assert.ok(worksheets.length >= 6, `Expected at least 6 printable worksheets, found ${worksheets.length}`);
+
   const combos = new Set(validItems.map((i) => `${i.subject}:${i.type}`));
-  for (const subject of ['math', 'literacy', 'science']) {
+  for (const subject of ['math', 'literacy', 'science', 'logic']) {
     assert.ok(
       validItems.some((i) => i.subject === subject),
       `Expected at least one ${subject} item`
@@ -23,7 +29,15 @@ test('all library items pass schema and HTML safety validation', async () => {
       `Expected at least one ${type} item`
     );
   }
-  for (const combo of ['math:worksheet', 'math:game', 'literacy:worksheet', 'literacy:game', 'science:worksheet', 'science:game']) {
+  for (const combo of [
+    'math:worksheet',
+    'math:game',
+    'literacy:worksheet',
+    'literacy:game',
+    'science:worksheet',
+    'science:game',
+    'logic:game',
+  ]) {
     assert.ok(combos.has(combo), `Expected a ${combo} item`);
   }
 });
@@ -59,18 +73,70 @@ test('buildCatalog produces sorted facets and matches committed api/catalog.json
   const onDisk = JSON.parse(await readFile(path.join(ROOT, 'api', 'catalog.json'), 'utf8'));
   assert.deepEqual(onDisk, fresh);
   assert.equal(fresh.totalItems, fresh.items.length);
-  assert.ok(fresh.totalItems >= 12);
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'math' && s.count >= 8));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'literacy' && s.count >= 2));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'science' && s.count >= 2));
-  assert.ok(fresh.items.some((i) => i.type === 'worksheet') && fresh.items.some((i) => i.type === 'game'));
+  assert.ok(fresh.totalItems >= 20, `Expected >= 20 catalog items, found ${fresh.totalItems}`);
+
+  const gameCount = fresh.items.filter((i) => i.type === 'game').length;
+  const worksheetCount = fresh.items.filter((i) => i.type === 'worksheet').length;
+  assert.ok(gameCount >= 14, `Expected >= 14 catalog games, found ${gameCount}`);
+  assert.ok(worksheetCount >= 6, `Expected >= 6 catalog worksheets, found ${worksheetCount}`);
+
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'math' && s.count >= 12));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'literacy' && s.count >= 3));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'science' && s.count >= 4));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'logic' && s.count >= 1));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'phonics'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'fractions'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'number-bonds'));
+  assert.ok(fresh.facets.topics.some((t) => t.value === 'coding'));
   assert.ok(fresh.facets.grades.some((g) => g.value === 'kindergarten'));
   assert.ok(fresh.facets.grades.some((g) => g.value === 'grade-3'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'arrays'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'mass'));
+});
+
+test('curriculum-map.json parses cleanly and references valid implemented item IDs', async () => {
+  const raw = await readFile(path.join(ROOT, 'curriculum-map.json'), 'utf8');
+  const map = JSON.parse(raw);
+  assert.ok(map && typeof map === 'object');
+  assert.ok(map.subjects && typeof map.subjects === 'object');
+  assert.ok(map.waves && typeof map.waves === 'object');
+
+  const { validItems, failures } = await validateLibrary(ROOT);
+  assert.deepEqual(failures, []);
+  const validIds = new Set(validItems.map((i) => i.id));
+
+  const implementedIds = new Set();
+  for (const waveKey of ['foundation', 'wave-1']) {
+    const wave = map.waves[waveKey];
+    assert.ok(wave && Array.isArray(wave.items) && wave.items.length > 0, `Expected ${waveKey} wave items`);
+    for (const id of wave.items) {
+      assert.ok(validIds.has(id), `curriculum-map.json waves.${waveKey} references unknown item "${id}"`);
+      implementedIds.add(id);
+    }
+  }
+  assert.ok(implementedIds.size >= 20, `Expected >= 20 implemented items in curriculum-map.json, found ${implementedIds.size}`);
+
+  for (const [subjectKey, subjectDef] of Object.entries(map.subjects)) {
+    assert.ok(Array.isArray(subjectDef.strands), `Subject "${subjectKey}" must define strands`);
+    for (const strand of subjectDef.strands) {
+      for (const id of strand.existingItems ?? []) {
+        assert.ok(validIds.has(id), `Strand "${strand.strand}" existingItems references unknown item "${id}"`);
+      }
+      for (const entry of strand.wave1Items ?? []) {
+        const id = typeof entry === 'string' ? entry : entry?.id;
+        assert.ok(id && validIds.has(id), `Strand "${strand.strand}" wave1Items references unknown item "${id}"`);
+      }
+    }
+  }
+});
+
+test('shared interactive game components exist', async () => {
+  for (const name of ['juice.js', 'speech.js', 'manipulatives.js']) {
+    const filePath = path.join(ROOT, 'shared', 'components', name);
+    await access(filePath);
+    const content = await readFile(filePath, 'utf8');
+    assert.ok(content.trim().length > 0, `Expected shared/components/${name} to be non-empty`);
+  }
 });
 
 test('seeded PRNG is deterministic across runs', () => {

@@ -1,25 +1,41 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 12,
+  "totalItems": 20,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "logic",
+        "count": 1
       },
       {
         "value": "math",
-        "count": 8
+        "count": 12
       },
       {
         "value": "science",
-        "count": 2
+        "count": 4
       }
     ],
     "topics": [
       {
         "value": "addition",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "algorithms",
+        "count": 1
+      },
+      {
+        "value": "animals",
+        "count": 1
+      },
+      {
+        "value": "area",
+        "count": 1
       },
       {
         "value": "area-models",
@@ -31,11 +47,31 @@
       },
       {
         "value": "biology",
+        "count": 2
+      },
+      {
+        "value": "circuits",
+        "count": 1
+      },
+      {
+        "value": "clocks",
+        "count": 1
+      },
+      {
+        "value": "coding",
+        "count": 1
+      },
+      {
+        "value": "coins",
         "count": 1
       },
       {
         "value": "comparing-weight",
         "count": 2
+      },
+      {
+        "value": "conductors",
+        "count": 1
       },
       {
         "value": "counting-by-tens",
@@ -51,22 +87,54 @@
       },
       {
         "value": "ecosystems",
+        "count": 2
+      },
+      {
+        "value": "electricity",
+        "count": 1
+      },
+      {
+        "value": "energy",
         "count": 1
       },
       {
         "value": "equivalent-fractions",
-        "count": 2
+        "count": 3
       },
       {
         "value": "fact-fluency",
         "count": 1
       },
       {
+        "value": "food-chains",
+        "count": 1
+      },
+      {
         "value": "fractions",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "geometry",
+        "count": 1
+      },
+      {
+        "value": "habitats",
+        "count": 1
       },
       {
         "value": "life-cycles",
+        "count": 1
+      },
+      {
+        "value": "logic",
+        "count": 1
+      },
+      {
+        "value": "long-vowels",
+        "count": 1
+      },
+      {
+        "value": "magic-e",
         "count": 1
       },
       {
@@ -79,11 +147,15 @@
       },
       {
         "value": "measurement",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "money",
+        "count": 1
       },
       {
         "value": "multiplication",
-        "count": 2
+        "count": 3
       },
       {
         "value": "number-bonds",
@@ -91,7 +163,7 @@
       },
       {
         "value": "number-lines",
-        "count": 1
+        "count": 2
       },
       {
         "value": "parentheses",
@@ -102,12 +174,16 @@
         "count": 1
       },
       {
+        "value": "perimeter",
+        "count": 1
+      },
+      {
         "value": "phonics",
-        "count": 2
+        "count": 3
       },
       {
         "value": "physical-science",
-        "count": 1
+        "count": 2
       },
       {
         "value": "plants",
@@ -115,10 +191,30 @@
       },
       {
         "value": "reading",
+        "count": 3
+      },
+      {
+        "value": "sequencing",
+        "count": 1
+      },
+      {
+        "value": "skip-counting",
         "count": 2
       },
       {
+        "value": "spatial-reasoning",
+        "count": 1
+      },
+      {
+        "value": "spelling",
+        "count": 1
+      },
+      {
         "value": "states-of-matter",
+        "count": 1
+      },
+      {
+        "value": "telling-time",
         "count": 1
       },
       {
@@ -141,29 +237,33 @@
       },
       {
         "value": "kindergarten",
-        "count": 7
+        "count": 9
       },
       {
         "value": "grade-1",
-        "count": 7
+        "count": 12
       },
       {
         "value": "grade-2",
-        "count": 6
+        "count": 11
       },
       {
         "value": "grade-3",
-        "count": 5
+        "count": 9
       },
       {
         "value": "grade-4",
-        "count": 3
+        "count": 7
+      },
+      {
+        "value": "grade-5",
+        "count": 2
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 6
+        "count": 14
       },
       {
         "value": "worksheet",
@@ -173,11 +273,11 @@
     "difficulties": [
       {
         "value": "beginner",
-        "count": 7
+        "count": 11
       },
       {
         "value": "intermediate",
-        "count": 5
+        "count": 9
       }
     ]
   }

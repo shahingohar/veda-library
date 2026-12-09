@@ -1,0 +1,26 @@
+{
+  "id": "math/clock-lab-time-game",
+  "slug": "clock-lab-time-game",
+  "subject": "math",
+  "title": "Clock Lab: Set the Time",
+  "description": "Interactive analog clock lab where learners set hour and minute hands to match digital and spoken times across o'clock, quarter-hours, and 5-minute intervals.",
+  "type": "game",
+  "topics": ["telling-time", "clocks", "measurement", "skip-counting"],
+  "grades": ["grade-1", "grade-2"],
+  "ageRange": [6, 8],
+  "skills": [
+    "Telling time to the hour and half-hour on an analog clock",
+    "Telling time to quarter-hours and 5-minute intervals",
+    "Skip-counting by 5s around a clock face",
+    "Matching analog clock hands to digital and spoken time phrases"
+  ],
+  "standards": ["CCSS.MATH.1.MD.B.3", "CCSS.MATH.2.MD.C.7"],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0.0",
+  "subject": "logic",
+  "totalItems": 1,
+  "items": [
+    {
+      "id": "logic/block-coding-maze-game",
+      "slug": "block-coding-maze-game",
+      "subject": "logic",
+      "title": "Block-Coding Rover Maze",
+      "description": "Snap directional and repeat-loop code blocks into a program queue to guide a Mars rover around craters to the goal flag.",
+      "type": "game",
+      "topics": [
+        "coding",
+        "algorithms",
+        "logic",
+        "sequencing",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Sequencing step-by-step directional algorithms on a grid",
+        "Debugging code blocks by observing animated execution",
+        "Using repeat loop blocks to write compact programs"
+      ],
+      "standards": [
+        "CSTA.1A-AP-10",
+        "CSTA.1B-AP-10"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/logic/block-coding-maze-game/index.html"
+    }
+  ]
+}

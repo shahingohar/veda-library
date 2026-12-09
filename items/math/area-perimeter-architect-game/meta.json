@@ -1,0 +1,36 @@
+{
+  "id": "math/area-perimeter-architect-game",
+  "slug": "area-perimeter-architect-game",
+  "subject": "math",
+  "title": "Area & Perimeter Architect",
+  "description": "Paint garden blueprint tiles on an interactive grid to match target area and perimeter specs with a live fence outline and visual hints.",
+  "type": "game",
+  "topics": [
+    "area",
+    "perimeter",
+    "geometry",
+    "multiplication"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [8, 10],
+  "skills": [
+    "Finding area by counting unit squares and using multiplication",
+    "Finding perimeter by measuring outer boundary edges",
+    "Building shapes with the same area and different perimeters"
+  ],
+  "standards": [
+    "CCSS.MATH.3.MD.C.7",
+    "CCSS.MATH.3.MD.D.8"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

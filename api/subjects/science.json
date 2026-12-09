@@ -1,8 +1,52 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "science",
-  "totalItems": 2,
+  "totalItems": 4,
   "items": [
+    {
+      "id": "science/food-chain-habitat-game",
+      "slug": "food-chain-habitat-game",
+      "subject": "science",
+      "title": "Food Chain & Habitat Builder",
+      "description": "Build glowing energy-flow food chains across Woodland, Ocean, Pond, and Savanna habitats by placing illustrated organisms in order from Sun to Producer to Herbivore to Predator.",
+      "type": "game",
+      "topics": [
+        "ecosystems",
+        "food-chains",
+        "habitats",
+        "biology",
+        "animals"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Tracing energy flow from the Sun to plants and animals",
+        "Identifying producers, herbivores, and predators in a food chain",
+        "Matching living organisms to their natural habitats",
+        "Sequencing 3-step and 4-step ecosystem food chains"
+      ],
+      "standards": [
+        "NGSS.K-LS1-1",
+        "NGSS.2-LS4-1",
+        "NGSS.5-LS2-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/science/food-chain-habitat-game/index.html"
+    },
     {
       "id": "science/plant-life-cycle-worksheet",
       "slug": "plant-life-cycle-worksheet",
@@ -44,6 +88,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/science/plant-life-cycle-worksheet/index.html"
+    },
+    {
+      "id": "science/snap-circuit-lab-game",
+      "slug": "snap-circuit-lab-game",
+      "subject": "science",
+      "title": "Snap Circuit Lab",
+      "description": "Close switches, align wire joints, and test everyday conductors and insulators in an animated electric circuit board to power bulbs.",
+      "type": "game",
+      "topics": [
+        "electricity",
+        "circuits",
+        "conductors",
+        "energy",
+        "physical-science"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Building a closed electrical loop so electric current can flow",
+        "Testing and classifying everyday materials as conductors or insulators",
+        "Diagnosing open switches and breaks in series and dual-bulb circuits"
+      ],
+      "standards": [
+        "NGSS.4-PS3-2",
+        "NGSS.4-PS3-4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/science/snap-circuit-lab-game/index.html"
     },
     {
       "id": "science/states-of-matter-lab-game",

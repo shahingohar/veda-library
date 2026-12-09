@@ -1,0 +1,35 @@
+{
+  "id": "math/fraction-number-line-game",
+  "slug": "fraction-number-line-game",
+  "subject": "math",
+  "title": "Fraction Number Line Jumper",
+  "description": "Slice a 0-to-1 or 0-to-2 number line into equal parts and hop a frog to land on target and equivalent fractions.",
+  "type": "game",
+  "topics": [
+    "fractions",
+    "number-lines",
+    "equivalent-fractions"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [8, 10],
+  "skills": [
+    "Partitioning a number line into equal fractional intervals",
+    "Placing proper and improper fractions on a number line",
+    "Identifying equivalent fractions at the same point on a line"
+  ],
+  "standards": [
+    "CCSS.MATH.3.NF.A.2",
+    "CCSS.MATH.4.NF.A.1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

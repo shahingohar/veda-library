@@ -1,0 +1,38 @@
+{
+  "id": "science/snap-circuit-lab-game",
+  "slug": "snap-circuit-lab-game",
+  "subject": "science",
+  "title": "Snap Circuit Lab",
+  "description": "Close switches, align wire joints, and test everyday conductors and insulators in an animated electric circuit board to power bulbs.",
+  "type": "game",
+  "topics": [
+    "electricity",
+    "circuits",
+    "conductors",
+    "energy",
+    "physical-science"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [8, 11],
+  "skills": [
+    "Building a closed electrical loop so electric current can flow",
+    "Testing and classifying everyday materials as conductors or insulators",
+    "Diagnosing open switches and breaks in series and dual-bulb circuits"
+  ],
+  "standards": [
+    "NGSS.4-PS3-2",
+    "NGSS.4-PS3-4"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

@@ -288,3 +288,302 @@ body.is-embedded .g-back {
     font-size: 16.5px;
   }
 }
+
+/* ==========================================================================
+   Engine v2 additions: difficulty tiers, streak, read-aloud, manipulatives,
+   micro-animations, confetti overlay.
+   ========================================================================== */
+
+/* Difficulty tier selector: Warm-up / Practice / Challenge */
+.g-diff-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--g-primary-soft);
+  border: 1.5px solid #c7d2fe;
+}
+
+.g-diff-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--g-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+.g-diff-btn:active {
+  transform: scale(0.96);
+}
+
+.g-diff-btn.is-active,
+.g-diff-btn[aria-pressed="true"] {
+  background: var(--g-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+}
+
+.g-diff-btn:focus-visible,
+.g-read-btn:focus-visible,
+.g-token:focus-visible,
+.g-slot:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Combo / streak pill */
+.g-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #fde68a, #fdba74);
+  border: 1.5px solid #f59e0b;
+  color: #7c2d12;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.g-streak[hidden],
+.g-streak.is-empty {
+  display: none;
+}
+
+.g-streak.is-hot {
+  animation: g-pop 380ms ease;
+}
+
+/* Read Aloud button */
+.g-read-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #99f6e4;
+  background: var(--g-accent-soft);
+  color: #0f766e;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.g-read-btn:active {
+  transform: scale(0.96);
+}
+
+.g-read-btn.is-speaking {
+  background: var(--g-accent);
+  border-color: var(--g-accent);
+  color: #ffffff;
+}
+
+.g-read-btn[hidden] {
+  display: none;
+}
+
+/* Manipulatives: tray of tokens + slots (tap-to-select then tap-to-place, or drag) */
+.g-manip-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 16px;
+  background: #f1f5f9;
+  border: 2px dashed #cbd5e1;
+}
+
+.g-token {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--g-primary);
+  background: #ffffff;
+  color: var(--g-ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  box-shadow: 0 2px 0 rgba(79, 70, 229, 0.25);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.g-token:active {
+  cursor: grabbing;
+  transform: scale(0.96);
+}
+
+.g-token.is-dragging {
+  opacity: 0.45;
+}
+
+.g-token.is-used {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.g-token.is-selected,
+.g-slot.is-selected {
+  outline: 4px solid #f59e0b;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.25);
+  transform: translateY(-2px);
+}
+
+.g-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: 2.5px dashed #94a3b8;
+  background: #ffffff;
+  color: var(--g-ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.g-slot.is-over,
+.g-slot.is-armed {
+  border-color: var(--g-primary);
+  background: var(--g-primary-soft);
+}
+
+.g-slot.is-filled {
+  border-style: solid;
+  border-color: var(--g-primary);
+  background: var(--g-primary-soft);
+}
+
+.g-slot.is-correct {
+  border-color: var(--g-good);
+  background: var(--g-good-soft);
+}
+
+.g-slot.is-wrong {
+  border-color: var(--g-bad);
+  background: var(--g-bad-soft);
+}
+
+/* Micro-animations */
+@keyframes g-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+@keyframes g-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes g-float-up {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+  15% { opacity: 1; transform: translate(-50%, -10px) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
+}
+
+.g-shake {
+  animation: g-shake 380ms ease;
+}
+
+.g-pop {
+  animation: g-pop 340ms ease;
+}
+
+.g-float-badge {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  color: #78350f;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: g-float-up 1100ms ease-out forwards;
+}
+
+/* Confetti overlay canvas */
+.g-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-shake,
+  .g-pop,
+  .g-streak.is-hot,
+  .g-float-badge {
+    animation-duration: 1ms;
+  }
+  .g-token,
+  .g-diff-btn {
+    transition: none;
+  }
+}
+
+/* Shared helpers for manipulative SVGs */
+.g-svg-wrap {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.g-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .g-diff-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}

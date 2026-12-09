@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fraction Number Line Jumper — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .target-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 0 auto 12px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 2px solid #c7d2fe;
+      max-width: 460px;
+    }
+    .frac-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+      font-weight: 900;
+      color: var(--g-primary);
+      font-size: 26px;
+      min-width: 36px;
+    }
+    .frac-bar {
+      width: 100%;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--g-primary);
+      margin: 2px 0;
+    }
+    .target-meta {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--g-ink);
+      text-align: left;
+    }
+    .target-meta small {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--g-muted);
+    }
+    .line-stage {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto 10px;
+      padding: 10px 8px 6px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+    }
+    .line-svg-host {
+      position: relative;
+      width: 100%;
+    }
+    .line-svg-host svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .frog-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0 12px;
+    }
+    .step-panel {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .step-box {
+      padding: 10px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+      text-align: center;
+    }
+    .step-box.is-highlight {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+    }
+    .step-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--g-muted);
+      margin-bottom: 8px;
+    }
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .stepper-val {
+      min-width: 64px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--g-ink);
+    }
+    .step-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 6px 12px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    @media (max-width: 540px) {
+      .step-panel {
+        grid-template-columns: 1fr;
+      }
+      .target-meta {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Fraction Number Line Jumper</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read prompt aloud">Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createNumberLineSVG, createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/fraction-number-line-game';
+    const SKILLS = [
+      'Partitioning a number line into equal fractional intervals',
+      'Placing proper and improper fractions on a number line',
+      'Identifying equivalent fractions at the same point on a line',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '4096';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '4096';
+    } catch {
+      seed = '4096';
+    }
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let roundSolved = false;
+    let attemptsThisRound = 0;
+
+    // Interactive state per round
+    let denom = 2;
+    let placedNum = 0;
+    let showHopScaffold = false;
+    let highlightDenomScaffold = false;
+    let currentPromptSpeech = '';
+
+    const WARMUP_BANK = [
+      { num: 1, den: 2, maxVal: 1, startDen: 4, label: 'one-half', note: 'Slice 0 to 1 into halves, then hop!' },
+      { num: 1, den: 3, maxVal: 1, startDen: 2, label: 'one-third', note: 'Split the line into 3 equal parts.' },
+      { num: 2, den: 3, maxVal: 1, startDen: 2, label: 'two-thirds', note: 'Hop two thirds past 0!' },
+      { num: 1, den: 4, maxVal: 1, startDen: 2, label: 'one-fourth', note: 'Slice 0 to 1 into 4 equal quarters.' },
+      { num: 3, den: 4, maxVal: 1, startDen: 2, label: 'three-fourths', note: 'Hop 3 quarters along the line!' },
+      { num: 2, den: 4, maxVal: 1, startDen: 3, label: 'two-fourths', note: 'Tip: 2/4 lands right at 1/2 too!' },
+      { num: 3, den: 3, maxVal: 1, startDen: 2, label: 'three-thirds (1 whole)', note: 'Three thirds equals 1 whole!' },
+      { num: 4, den: 4, maxVal: 1, startDen: 2, label: 'four-fourths (1 whole)', note: 'Four fourths reaches 1 whole!' },
+      { num: 2, den: 2, maxVal: 1, startDen: 3, label: 'two-halves (1 whole)', note: 'Two halves make 1 whole!' },
+    ];
+
+    const PRACTICE_BANK = [
+      { num: 2, den: 5, maxVal: 1, startDen: 2, label: 'two-fifths', note: 'Split 0 to 1 into 5 equal parts.' },
+      { num: 4, den: 5, maxVal: 1, startDen: 3, label: 'four-fifths', note: 'Count 4 fifth-sized hops from 0.' },
+      { num: 1, den: 6, maxVal: 1, startDen: 2, label: 'one-sixth', note: 'Split 0 to 1 into 6 equal parts.' },
+      { num: 5, den: 6, maxVal: 1, startDen: 3, label: 'five-sixths', note: 'One hop shy of 1 whole!' },
+      { num: 3, den: 6, maxVal: 1, startDen: 4, label: 'three-sixths', note: 'Equivalent fractions land at the exact same spot!' },
+      { num: 3, den: 8, maxVal: 1, startDen: 4, label: 'three-eighths', note: 'Slice into 8 equal parts, then hop 3 times.' },
+      { num: 5, den: 8, maxVal: 1, startDen: 4, label: 'five-eighths', note: 'Just past halfway (4/8)!' },
+      { num: 7, den: 8, maxVal: 1, startDen: 2, label: 'seven-eighths', note: 'Seven out of eight equal hops!' },
+      { num: 6, den: 8, maxVal: 1, startDen: 2, label: 'six-eighths', note: 'Lands at the same spot as 3/4!' },
+      { num: 3, den: 5, maxVal: 1, startDen: 2, label: 'three-fifths', note: 'Slice 0 to 1 into 5 equal fifths.' },
+    ];
+
+    const CHALLENGE_BANK = [
+      { num: 5, den: 4, maxVal: 2, startDen: 2, label: 'five-fourths', note: 'Improper fraction > 1! Each whole has 4 equal parts.' },
+      { num: 7, den: 4, maxVal: 2, startDen: 2, label: 'seven-fourths', note: 'Hop past 1 whole on the 0 to 2 line!' },
+      { num: 3, den: 2, maxVal: 2, startDen: 3, label: 'three-halves', note: 'Three halves is 1 and 1/2 (equivalent to 6/4)!' },
+      { num: 4, den: 3, maxVal: 2, startDen: 2, label: 'four-thirds', note: 'Each whole from 0 to 1 and 1 to 2 splits into 3 parts.' },
+      { num: 5, den: 3, maxVal: 2, startDen: 2, label: 'five-thirds', note: 'Almost 2 wholes (6/3)!' },
+      { num: 7, den: 6, maxVal: 2, startDen: 3, label: 'seven-sixths', note: 'One sixth past 1 whole!' },
+      { num: 6, den: 4, maxVal: 2, startDen: 3, label: 'six-fourths', note: 'Equivalent to 3/2 on the 0 to 2 number line!' },
+      { num: 8, den: 5, maxVal: 2, startDen: 2, label: 'eight-fifths', note: 'Count 8 fifth-sized hops starting from 0!' },
+      { num: 2, den: 4, maxVal: 1, startDen: 8, label: 'two-fourths', note: 'Equivalent fraction! Try landing on 2/4 using eighths or fourths.' },
+      { num: 2, den: 3, maxVal: 1, startDen: 6, label: 'two-thirds', note: 'Equivalent fraction! 2/3 equals 4/6 and 6/9.' },
+    ];
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const bank = level === 'warmup' ? WARMUP_BANK : level === 'challenge' ? CHALLENGE_BANK : PRACTICE_BANK;
+      return shuffle(rng, bank).slice(0, 8);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function renderFrogNumberLine(r) {
+      const width = 460;
+      const height = 136;
+      const padX = 28;
+      const usableW = width - padX * 2;
+      const totalSteps = r.maxVal * denom;
+      const safePlaced = Math.max(0, Math.min(totalSteps, placedNum));
+      const frogVal = safePlaced / denom;
+
+      // Build hop arcs when scaffold active or when frog has hopped
+      const hops = [];
+      if (showHopScaffold) {
+        const countSteps = safePlaced > 0 ? Math.min(safePlaced, 10) : Math.min(r.num, totalSteps);
+        const hopDen = safePlaced > 0 ? denom : (denom === r.den ? r.den : denom);
+        for (let i = 0; i < countSteps; i++) {
+          hops.push({
+            from: i / hopDen,
+            to: (i + 1) / hopDen,
+            label: countSteps <= 6 ? `${i + 1}/${hopDen}` : (i === countSteps - 1 ? `${countSteps}/${hopDen}` : ''),
+            color: '#d97706',
+          });
+        }
+      } else if (safePlaced > 0 && safePlaced <= 8) {
+        for (let i = 0; i < safePlaced; i++) {
+          hops.push({
+            from: i / denom,
+            to: (i + 1) / denom,
+            label: '',
+            color: '#0d9488',
+          });
+        }
+      }
+
+      const baseSvg = createNumberLineSVG({
+        min: 0,
+        max: r.maxVal,
+        denominator: denom,
+        markerValue: {
+          value: frogVal,
+          label: `${safePlaced}/${denom}`,
+          color: roundSolved ? '#16a34a' : '#4f46e5',
+        },
+        showTicks: true,
+        showLabels: true,
+        hops,
+        width,
+        height,
+        ariaLabel: `Number line from 0 to ${r.maxVal} split into ${denom} equal parts per whole. Frog is at ${safePlaced}/${denom}.`,
+      });
+
+      // Inject crisp frog badge & interactive tick tap zones right before </svg>
+      const valueToX = (v) => padX + (v / r.maxVal) * usableW;
+      const frogX = valueToX(frogVal);
+      const hitWidth = Math.max(18, usableW / Math.max(1, totalSteps));
+
+      const hitZones = [];
+      for (let s = 0; s <= totalSteps; s++) {
+        const x = valueToX(s / denom);
+        hitZones.push(
+          `<rect data-tick="${s}" x="${(x - hitWidth / 2).toFixed(2)}" y="8" width="${hitWidth.toFixed(2)}" height="${height - 16}" fill="transparent" role="button" tabindex="0" aria-label="Jump frog to ${s}/${denom}"/>`
+        );
+      }
+
+      // Cute vector frog sitting on top of the marker pill
+      const frogGroup = `
+        <g transform="translate(${frogX.toFixed(2)}, 22)" pointer-events="none">
+          <ellipse cx="0" cy="4" rx="13" ry="9" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <circle cx="-5.5" cy="-4" r="4" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/>
+          <circle cx="5.5" cy="-4" r="4" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/>
+          <circle cx="-5.5" cy="-4" r="2" fill="#ffffff"/>
+          <circle cx="5.5" cy="-4" r="2" fill="#ffffff"/>
+          <circle cx="-5" cy="-4" r="1.1" fill="#0f172a"/>
+          <circle cx="6" cy="-4" r="1.1" fill="#0f172a"/>
+          <path d="M-4 6 Q0 9.5 4 6" fill="none" stroke="#14532d" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+      `;
+
+      return baseSvg.replace('</svg>', `${frogGroup}${hitZones.join('')}</svg>`);
+    }
+
+    function updateLineVisuals() {
+      const r = rounds[currentIndex];
+      if (!r) return;
+      const totalSteps = r.maxVal * denom;
+      if (placedNum > totalSteps) placedNum = totalSteps;
+
+      const host = document.getElementById('line-svg-host');
+      if (host) {
+        host.innerHTML = renderFrogNumberLine(r);
+        host.querySelectorAll('[data-tick]').forEach((rect) => {
+          const jumpTo = () => {
+            if (roundSolved) return;
+            placedNum = Number(rect.getAttribute('data-tick'));
+            playTone('pop', muted);
+            updateLineVisuals();
+          };
+          rect.addEventListener('click', jumpTo);
+          rect.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              jumpTo();
+            }
+          });
+        });
+      }
+
+      const denomReadout = document.getElementById('denom-val');
+      const hopReadout = document.getElementById('hop-val');
+      const frogPosPill = document.getElementById('frog-pos-pill');
+      const stepDenomBox = document.getElementById('step-denom-box');
+
+      if (denomReadout) denomReadout.textContent = `${denom} parts`;
+      if (hopReadout) hopReadout.textContent = `${placedNum} / ${denom}`;
+      if (frogPosPill) {
+        frogPosPill.textContent = `Frog is at: ${placedNum}/${denom} (${placedNum} hop${placedNum === 1 ? '' : 's'} of 1/${denom})`;
+      }
+      if (stepDenomBox) {
+        stepDenomBox.classList.toggle('is-highlight', highlightDenomScaffold);
+      }
+
+      const dMinus = document.getElementById('denom-minus');
+      const dPlus = document.getElementById('denom-plus');
+      const hLeft = document.getElementById('hop-left');
+      const hRight = document.getElementById('hop-right');
+      if (dMinus) dMinus.disabled = roundSolved || denom <= 2;
+      if (dPlus) dPlus.disabled = roundSolved || denom >= 10;
+      if (hLeft) hLeft.disabled = roundSolved || placedNum <= 0;
+      if (hRight) hRight.disabled = roundSolved || placedNum >= totalSteps;
+    }
+
+    function renderRound() {
+      stopSpeech();
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      roundSolved = false;
+      attemptsThisRound = 0;
+      denom = r.startDen;
+      placedNum = 0;
+      showHopScaffold = false;
+      highlightDenomScaffold = false;
+
+      const promptText = `Jump the frog to ${r.num}/${r.den} (${r.label})!`;
+      currentPromptSpeech = `${promptText} ${r.note}`;
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">${promptText}</p>
+        <p class="g-subprompt">${r.note}</p>
+
+        <div class="target-card">
+          <div class="frac-stack" aria-label="${r.num} over ${r.den}">
+            <span>${r.num}</span>
+            <span class="frac-bar"></span>
+            <span>${r.den}</span>
+          </div>
+          <div class="target-meta">
+            Target Fraction (${r.label})
+            <small>Line range: 0 to ${r.maxVal} • Equivalent fractions count too!</small>
+          </div>
+        </div>
+
+        <div class="line-stage" id="line-stage">
+          <div class="line-svg-host" id="line-svg-host"></div>
+        </div>
+
+        <div class="frog-readout">
+          <span class="g-pill g-pill-primary" id="frog-pos-pill">Frog is at: 0/${denom}</span>
+        </div>
+
+        <div class="step-panel">
+          <div class="step-box" id="step-denom-box">
+            <div class="step-label">1. Equal Parts per Whole</div>
+            <div class="stepper-row">
+              <button type="button" class="g-btn step-btn" id="denom-minus" aria-label="Fewer equal parts">−</button>
+              <span class="stepper-val" id="denom-val">${denom} parts</span>
+              <button type="button" class="g-btn step-btn" id="denom-plus" aria-label="More equal parts">+</button>
+            </div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-label">2. Hop Frog (or tap line)</div>
+            <div class="stepper-row">
+              <button type="button" class="g-btn step-btn" id="hop-left" aria-label="Hop left">◀</button>
+              <span class="stepper-val" id="hop-val">0 / ${denom}</span>
+              <button type="button" class="g-btn step-btn" id="hop-right" aria-label="Hop right">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Frog Landing</button>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Slice the number line into equal parts, then hop or tap a tick mark!</div>
+        <div class="g-actions" id="next-wrap"></div>
+      `;
+
+      updateLineVisuals();
+
+      document.getElementById('denom-minus').addEventListener('click', () => {
+        if (roundSolved || denom <= 2) return;
+        const approxRatio = placedNum / denom;
+        denom--;
+        placedNum = Math.round(approxRatio * denom);
+        playTone('tap', muted);
+        updateLineVisuals();
+      });
+
+      document.getElementById('denom-plus').addEventListener('click', () => {
+        if (roundSolved || denom >= 10) return;
+        const approxRatio = placedNum / denom;
+        denom++;
+        placedNum = Math.round(approxRatio * denom);
+        playTone('tap', muted);
+        updateLineVisuals();
+      });
+
+      document.getElementById('hop-left').addEventListener('click', () => {
+        if (roundSolved || placedNum <= 0) return;
+        placedNum--;
+        playTone('pop', muted);
+        updateLineVisuals();
+      });
+
+      document.getElementById('hop-right').addEventListener('click', () => {
+        if (roundSolved || placedNum >= r.maxVal * denom) return;
+        placedNum++;
+        playTone('pop', muted);
+        updateLineVisuals();
+      });
+
+      document.getElementById('check-btn').addEventListener('click', () => checkLanding(r, promptText));
+    }
+
+    function checkLanding(r, promptText) {
+      if (roundSolved) return;
+      const fb = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      const stage = document.getElementById('line-stage');
+
+      attemptsThisRound++;
+
+      // Exact integer cross-multiplication equivalence check (zero floating-point drift!)
+      const isEquivalent = placedNum * r.den === r.num * denom;
+
+      if (isEquivalent) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 2;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(stage);
+        updateLineVisuals();
+
+        if (isStreak) {
+          streakEl.classList.add('is-hot');
+          setTimeout(() => streakEl.classList.remove('is-hot'), 420);
+          showFloatingBadge(checkBtn, `🔥 ${streak} in a row!`);
+        } else {
+          showFloatingBadge(checkBtn, 'Bullseye Hop!');
+        }
+
+        const eqNote = denom !== r.den
+          ? ` Bonus: ${placedNum}/${denom} is equivalent to ${r.num}/${r.den}!`
+          : '';
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Ribbit! Exact match at ${placedNum}/${denom}!${eqNote}`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: promptText,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+
+        checkBtn.disabled = true;
+
+        const wrap = document.getElementById('next-wrap');
+        wrap.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+          currentIndex + 1 < rounds.length ? 'Next Fraction →' : 'See My Results →'
+        }</button>`;
+        document.getElementById('next-btn').addEventListener('click', () => {
+          currentIndex++;
+          renderRound();
+        });
+        return;
+      }
+
+      // Wrong attempt: reset streak & apply 2-step visual scaffold
+      streak = 0;
+      updateHud();
+
+      const lhs = placedNum * r.den;
+      const rhs = r.num * denom;
+      const canHitOnCurrentDenom = (r.num * denom) % r.den === 0;
+      const direction = lhs < rhs
+        ? `too far LEFT (smaller than ${r.num}/${r.den}) — hop farther right!`
+        : `too far RIGHT (bigger than ${r.num}/${r.den}) — hop back left!`;
+
+      showHopScaffold = true;
+
+      if (attemptsThisRound >= 2) {
+        highlightDenomScaffold = true;
+        updateLineVisuals();
+        const hintText = `Hint: Split each whole into ${r.den} equal parts, then hop ${r.num} time${r.num === 1 ? '' : 's'} from 0 to land on ${r.num}/${r.den}!`;
+        playTone('hint', muted);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: promptText,
+          hintText,
+        });
+      } else {
+        updateLineVisuals();
+        shakeEl(stage);
+        playTone('wrong', muted);
+        const hintText = !canHitOnCurrentDenom
+          ? `Your frog is at ${placedNum}/${denom} (${direction}) Tip: ${r.num}/${r.den} does not land evenly on ${denom} parts — change Equal Parts!`
+          : `Watch the hop arcs! ${placedNum}/${denom} is ${direction}`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: promptText,
+          hintText,
+        });
+      }
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(56);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="g-summary-score">${score} / ${rounds.length} First-Try Landings</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} • Level: ${difficulty.toUpperCase()}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Jump New Fractions</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

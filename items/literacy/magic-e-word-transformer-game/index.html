@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magic-E Word Transformer — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .me-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .me-picture-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 18px;
+      background: linear-gradient(135deg, #f5f3ff, #fffbeb);
+      border: 2px solid #ddd6fe;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .me-pic-frame {
+      width: 108px;
+      height: 108px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      flex-shrink: 0;
+    }
+    .me-clue-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: 280px;
+      text-align: center;
+    }
+    .me-clue-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.35;
+    }
+    .me-machine {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 12px 10px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      position: relative;
+    }
+    .me-machine.is-magic-on {
+      background: linear-gradient(180deg, #faf5ff 0%, #f8fafc 100%);
+      border-color: #a855f7;
+    }
+    .me-arc-wrap {
+      width: 100%;
+      max-width: 300px;
+      height: 46px;
+      margin: 0 auto 2px;
+    }
+    .me-arc-wrap svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    @keyframes me-dash-flow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .me-magic-path {
+      stroke-dasharray: 6 4;
+      animation: me-dash-flow 700ms linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .me-magic-path { animation: none; }
+    }
+    .me-slots-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0 10px;
+    }
+    .me-letter-box {
+      width: 62px;
+      height: 66px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+      color: #0f172a;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      position: relative;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+    .me-letter-box.is-vowel {
+      border-color: #6366f1;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+    .me-letter-box.is-vowel.is-long {
+      border-color: #9333ea;
+      background: #f3e8ff;
+      color: #6b21a8;
+      box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.22);
+    }
+    .me-letter-box.g-slot {
+      min-width: 62px;
+      min-height: 66px;
+      padding: 0;
+      font-size: 30px;
+    }
+    .me-letter-box.is-magic-slot {
+      border-style: dashed;
+      border-color: #c084fc;
+      background: #faf5ff;
+      color: #c084fc;
+      cursor: pointer;
+    }
+    .me-letter-box.is-magic-slot.is-on {
+      border-style: solid;
+      border-color: #9333ea;
+      background: linear-gradient(135deg, #9333ea, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 3px 12px rgba(147, 51, 234, 0.35);
+      transform: translateY(-2px);
+    }
+    .me-wand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .me-wand-badge.is-long {
+      background: linear-gradient(135deg, #f3e8ff, #fef3c7);
+      border: 1.5px solid #c084fc;
+      color: #6b21a8;
+    }
+    .me-wand-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 2.5px solid #9333ea;
+      background: #ffffff;
+      color: #6b21a8;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(147, 51, 234, 0.25);
+      transition: transform 90ms ease, background 140ms ease, color 140ms ease;
+    }
+    .me-wand-btn.is-on {
+      background: linear-gradient(135deg, #9333ea, #4f46e5);
+      color: #ffffff;
+      border-color: #6b21a8;
+    }
+    .me-wand-btn.is-suggest {
+      outline: 4px solid #f59e0b;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.25);
+    }
+    .me-wand-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .me-tile-tray {
+      margin: 10px 0 12px;
+    }
+    .me-tray-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--g-muted);
+      margin-bottom: 6px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .me-token-suggest {
+      outline: 4px solid #f59e0b !important;
+      background: #fffbeb !important;
+      border-color: #f59e0b !important;
+    }
+    @media (max-width: 400px) {
+      .me-letter-box,
+      .me-letter-box.g-slot {
+        width: 54px;
+        min-width: 54px;
+        height: 60px;
+        min-height: 60px;
+        font-size: 26px;
+      }
+      .me-slots-row {
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Magic-E Word Transformer</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="me-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read word aloud">🔊 Hear Word</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, speakText, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar, createTapSlotController } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/magic-e-word-transformer-game';
+    const TOTAL_ROUNDS = 8;
+    const SKILLS = [
+      'Distinguishing short vowel CVC words from long vowel CVCe words',
+      'Applying the silent Magic-E rule to make vowels say their name',
+      'Matching long and short vowel sounds to pictured words',
+      'Building and spelling CVC and CVCe words with letter tiles',
+    ];
+
+    const VOWEL_SHORT_EXAMPLE = {
+      a: 'short a (as in apple)',
+      i: 'short i (as in igloo)',
+      o: 'short o (as in octopus)',
+      u: 'short u (as in umbrella)',
+    };
+
+    const WORD_PAIRS = [
+      {
+        cvc: {
+          word: 'cap',
+          letters: ['c', 'a', 'p'],
+          magicE: false,
+          clue: 'A baseball hat you wear on your head',
+          speech: 'cap. Put on your baseball cap.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Baseball cap">
+            <path d="M18 56 C18 30, 34 22, 50 22 C66 22, 74 34, 74 56 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.6"/>
+            <path d="M46 22 C49 34, 49 46, 48 56" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+            <circle cx="46" cy="21" r="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+            <path d="M16 56 L84 56 C86 64, 72 67, 52 64 L16 60 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.4"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'cape',
+          letters: ['c', 'a', 'p'],
+          magicE: true,
+          clue: 'A flowing hero cloth worn on the shoulders',
+          speech: 'cape. The superhero wears a red cape.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Superhero cape">
+            <path d="M34 22 L62 22 L80 76 C64 82, 32 82, 16 76 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.6"/>
+            <path d="M38 24 L26 76" fill="none" stroke="#fca5a5" stroke-width="2.5" opacity="0.7"/>
+            <path d="M58 24 L70 76" fill="none" stroke="#b91c1c" stroke-width="2.5" opacity="0.6"/>
+            <path d="M33 20 Q48 29 63 20 L60 28 Q48 35 36 28 Z" fill="#facc15" stroke="#a16207" stroke-width="2.2"/>
+            <polygon points="48,40 50.8,47 58,47.5 52.5,52 54.2,59 48,55 41.8,59 43.5,52 38,47.5 45.2,47" fill="#fef08a"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'kit',
+          letters: ['k', 'i', 't'],
+          magicE: false,
+          clue: 'A handy box that holds tools or bandages',
+          speech: 'kit. Open the first-aid kit.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="First-aid kit box">
+            <path d="M35 30 L35 20 C35 17, 38 16, 41 16 L55 16 C58 16, 61 17, 61 20 L61 30" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <rect x="14" y="30" width="68" height="48" rx="9" fill="#ef4444" stroke="#991b1b" stroke-width="2.6"/>
+            <rect x="42" y="40" width="12" height="28" rx="2.5" fill="#ffffff"/>
+            <rect x="34" y="48" width="28" height="12" rx="2.5" fill="#ffffff"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'kite',
+          letters: ['k', 'i', 't'],
+          magicE: true,
+          clue: 'A colorful diamond toy that flies in the wind',
+          speech: 'kite. Fly the kite high in the sky.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Flying kite">
+            <path d="M46 62 C50 74, 65 72, 74 84" fill="none" stroke="#64748b" stroke-width="2.6" stroke-dasharray="4 3"/>
+            <polygon points="46,12 72,38 46,64 20,38" fill="#f43f5e" stroke="#881337" stroke-width="2.4"/>
+            <polygon points="46,12 72,38 46,38" fill="#facc15"/>
+            <polygon points="46,38 72,38 46,64" fill="#38bdf8"/>
+            <polygon points="20,38 46,38 46,64" fill="#22c55e"/>
+            <line x1="46" y1="12" x2="46" y2="64" stroke="#ffffff" stroke-width="2.2"/>
+            <line x1="20" y1="38" x2="72" y2="38" stroke="#ffffff" stroke-width="2.2"/>
+            <polygon points="56,72 64,68 62,77" fill="#f59e0b"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'hop',
+          letters: ['h', 'o', 'p'],
+          magicE: false,
+          clue: 'What a bunny does to jump across the grass',
+          speech: 'hop. Watch the little bunny hop.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Bunny hopping">
+            <path d="M16 74 Q42 28 66 52" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+            <polygon points="68,54 58,52 65,44" fill="#0d9488"/>
+            <ellipse cx="66" cy="64" rx="14" ry="11" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/>
+            <circle cx="76" cy="54" r="9" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/>
+            <ellipse cx="73" cy="39" rx="3.5" ry="9" transform="rotate(-10 73 39)" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+            <ellipse cx="80" cy="40" rx="3.5" ry="9" transform="rotate(10 80 40)" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+            <circle cx="79" cy="52" r="1.8" fill="#0f172a"/>
+            <circle cx="52" cy="64" r="4.5" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'hope',
+          letters: ['h', 'o', 'p'],
+          magicE: true,
+          clue: 'Wishing on a bright star for something good',
+          speech: 'hope. Wish on a star with hope.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Shining rainbow and wishing star for hope">
+            <path d="M14 68 A34 34 0 0 1 82 68" fill="none" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
+            <path d="M22 68 A26 26 0 0 1 74 68" fill="none" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
+            <path d="M30 68 A18 18 0 0 1 66 68" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+            <polygon points="48,14 51.8,24 62,24.8 54,31.2 56.5,41 48,35.4 39.5,41 42,31.2 34,24.8 44.2,24" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+            <circle cx="24" cy="24" r="3" fill="#a855f7"/>
+            <circle cx="74" cy="22" r="3" fill="#ec4899"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'cub',
+          letters: ['c', 'u', 'b'],
+          magicE: false,
+          clue: 'A cute baby bear',
+          speech: 'cub. Look at the baby bear cub.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Baby bear cub">
+            <circle cx="26" cy="28" r="11" fill="#b45309" stroke="#78350f" stroke-width="2.4"/>
+            <circle cx="70" cy="28" r="11" fill="#b45309" stroke="#78350f" stroke-width="2.4"/>
+            <circle cx="26" cy="28" r="5.5" fill="#fde68a"/>
+            <circle cx="70" cy="28" r="5.5" fill="#fde68a"/>
+            <circle cx="48" cy="52" r="26" fill="#d97706" stroke="#78350f" stroke-width="2.6"/>
+            <ellipse cx="48" cy="60" rx="12" ry="9" fill="#fef3c7"/>
+            <circle cx="38" cy="47" r="3.2" fill="#1e293b"/>
+            <circle cx="58" cy="47" r="3.2" fill="#1e293b"/>
+            <ellipse cx="48" cy="56" rx="5" ry="3.5" fill="#451a03"/>
+            <path d="M43 63 Q48 67 53 63" fill="none" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'cube',
+          letters: ['c', 'u', 'b'],
+          magicE: true,
+          clue: 'A 3D square block shape with 6 flat faces',
+          speech: 'cube. Stack the square block cube.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="3D cube block">
+            <polygon points="48,14 80,32 48,50 16,32" fill="#818cf8" stroke="#312e81" stroke-width="2.4"/>
+            <polygon points="16,32 48,50 48,84 16,66" fill="#4f46e5" stroke="#312e81" stroke-width="2.4"/>
+            <polygon points="80,32 48,50 48,84 80,66" fill="#6366f1" stroke="#312e81" stroke-width="2.4"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'tap',
+          letters: ['t', 'a', 'p'],
+          magicE: false,
+          clue: 'A sink faucet where water pours out',
+          speech: 'tap. Turn on the water tap.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Water faucet tap">
+            <rect x="28" y="18" width="24" height="7" rx="3.5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+            <rect x="37" y="25" width="6" height="10" fill="#64748b"/>
+            <path d="M16 36 L58 36 C68 36, 72 42, 72 52 L72 56 L58 56 L58 49 L16 49 Z" fill="#94a3b8" stroke="#334155" stroke-width="2.4"/>
+            <path d="M65 62 C65 62, 57 73, 57 78 C57 82.5, 60.5 86, 65 86 C69.5 86, 73 82.5, 73 78 C73 73, 65 62, 65 62 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2.2"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'tape',
+          letters: ['t', 'a', 'p'],
+          magicE: true,
+          clue: 'A sticky roll used to stick paper together',
+          speech: 'tape. Use sticky tape to fix the paper.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Roll of sticky tape">
+            <path d="M52 68 L84 68 L80 56 L52 56 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2.2"/>
+            <circle cx="42" cy="48" r="28" fill="#fde047" stroke="#a16207" stroke-width="2.6"/>
+            <circle cx="42" cy="48" r="14" fill="#ffffff" stroke="#a16207" stroke-width="2.4"/>
+            <circle cx="42" cy="48" r="9" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.6"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'bit',
+          letters: ['b', 'i', 't'],
+          magicE: false,
+          clue: 'One tiny little piece of a cookie',
+          speech: 'bit. Just a tiny little bit of cookie.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Tiny cookie bit">
+            <circle cx="34" cy="54" r="22" fill="#d97706" stroke="#78350f" stroke-width="2.4"/>
+            <circle cx="27" cy="46" r="3" fill="#451a03"/>
+            <circle cx="40" cy="50" r="3" fill="#451a03"/>
+            <circle cx="32" cy="62" r="3" fill="#451a03"/>
+            <path d="M58 34 L72 48" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="75,51 65,49 72,42" fill="#4f46e5"/>
+            <circle cx="77" cy="60" r="7" fill="#d97706" stroke="#78350f" stroke-width="2.2"/>
+            <circle cx="76" cy="59" r="1.8" fill="#451a03"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'bite',
+          letters: ['b', 'i', 't'],
+          magicE: true,
+          clue: 'Taking a big chomp out of a crunchy apple',
+          speech: 'bite. Take a big crunchy bite of the apple.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Apple with a bite taken out">
+            <path d="M46 24 C47 16, 52 13, 56 13" fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="56" cy="20" rx="9" ry="5" transform="rotate(-20 56 20)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+            <path d="M46 28 C30 22, 16 34, 18 54 C20 72, 34 80, 44 77 C46 76, 46 76, 48 77 C58 80, 68 74, 72 64 C62 63, 58 55, 62 48 C58 42, 62 34, 68 32 C61 25, 53 25, 46 28 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+            <path d="M68 32 C61 36, 58 43, 62 48 C57 54, 61 63, 72 64" fill="none" stroke="#fef3c7" stroke-width="4" stroke-linecap="round"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'tub',
+          letters: ['t', 'u', 'b'],
+          magicE: false,
+          clue: 'A cozy bath filled with soap bubbles',
+          speech: 'tub. Splash in the warm bubble tub.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Bubble bathtub">
+            <circle cx="32" cy="36" r="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="48" cy="31" r="12" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="64" cy="37" r="9" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="58" cy="18" r="5" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.6"/>
+            <path d="M14 44 L82 44 L76 68 C74 75, 66 78, 56 78 L40 78 C30 78, 22 75, 20 68 Z" fill="#ffffff" stroke="#475569" stroke-width="2.8"/>
+            <rect x="11" y="40" width="74" height="7" rx="3.5" fill="#cbd5e1" stroke="#475569" stroke-width="2.2"/>
+            <line x1="28" y1="78" x2="25" y2="85" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+            <line x1="68" y1="78" x2="71" y2="85" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'tube',
+          letters: ['t', 'u', 'b'],
+          magicE: true,
+          clue: 'A squeezable toothpaste or paint container',
+          speech: 'tube. Squeeze the toothpaste tube.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Toothpaste tube">
+            <g transform="rotate(-30 48 48)">
+              <polygon points="16,32 62,36 62,60 16,64" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+              <rect x="12" y="31" width="7" height="34" rx="2" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+              <rect x="62" y="41" width="12" height="14" rx="2" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>
+              <path d="M76 48 Q84 40 88 48 Q84 56 76 48" fill="#5eead4" stroke="#0d9488" stroke-width="2"/>
+              <line x1="27" y1="48" x2="54" y2="48" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'pin',
+          letters: ['p', 'i', 'n'],
+          magicE: false,
+          clue: 'A sharp little tack used on a bulletin board',
+          speech: 'pin. Stick the red push pin on the board.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Red push pin">
+            <g transform="rotate(35 48 48)">
+              <line x1="48" y1="58" x2="48" y2="84" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+              <rect x="30" y="50" width="36" height="10" rx="5" fill="#ef4444" stroke="#991b1b" stroke-width="2.4"/>
+              <rect x="38" y="28" width="20" height="24" fill="#f87171" stroke="#991b1b" stroke-width="2.4"/>
+              <rect x="33" y="20" width="30" height="10" rx="5" fill="#ef4444" stroke="#991b1b" stroke-width="2.4"/>
+            </g>
+          </svg>`,
+        },
+        cvce: {
+          word: 'pine',
+          letters: ['p', 'i', 'n'],
+          magicE: true,
+          clue: 'A tall green evergreen forest tree',
+          speech: 'pine. Look up at the tall green pine tree.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Green pine tree">
+            <rect x="42" y="68" width="12" height="18" rx="2" fill="#92400e" stroke="#451a03" stroke-width="2.2"/>
+            <polygon points="48,10 68,36 28,36" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>
+            <polygon points="48,26 74,54 22,54" fill="#16a34a" stroke="#15803d" stroke-width="2.2"/>
+            <polygon points="48,42 78,72 18,72" fill="#15803d" stroke="#14532d" stroke-width="2.2"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'fin',
+          letters: ['f', 'i', 'n'],
+          magicE: false,
+          clue: 'The triangle part on top of a fish or dolphin',
+          speech: 'fin. A dolphin fin pops above the water.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Fish fin in ocean waves">
+            <path d="M36 62 C36 36, 48 18, 66 18 C58 34, 58 48, 66 62 Z" fill="#64748b" stroke="#1e293b" stroke-width="2.6"/>
+            <path d="M10 64 Q24 54 38 64 T66 64 T88 64 L88 82 L10 82 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2.4"/>
+            <path d="M16 74 Q32 68 48 74 T82 74" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'fine',
+          letters: ['f', 'i', 'n'],
+          magicE: true,
+          clue: 'A gold-star ribbon for doing great and feeling okay!',
+          speech: 'fine. Everything is sunny and fine.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Gold star ribbon for feeling fine">
+            <polygon points="34,58 26,86 40,78 44,86 48,62" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+            <polygon points="62,58 70,86 56,78 52,86 48,62" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+            <circle cx="48" cy="40" r="24" fill="#facc15" stroke="#b45309" stroke-width="2.8"/>
+            <circle cx="48" cy="40" r="18" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/>
+            <polygon points="48,25 51.5,34 61,34.8 53.8,41 56,50 48,45 40,50 42.2,41 35,34.8 44.5,34" fill="#f59e0b"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'cut',
+          letters: ['c', 'u', 't'],
+          magicE: false,
+          clue: 'What scissors do along a paper line',
+          speech: 'cut. Use craft scissors to cut the paper.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Scissors cutting paper">
+            <line x1="14" y1="48" x2="84" y2="48" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 5"/>
+            <line x1="42" y1="48" x2="78" y2="28" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+            <line x1="42" y1="48" x2="78" y2="68" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="28" cy="34" r="11" fill="none" stroke="#ef4444" stroke-width="5"/>
+            <circle cx="28" cy="62" r="11" fill="none" stroke="#ef4444" stroke-width="5"/>
+            <circle cx="44" cy="48" r="3.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'cute',
+          letters: ['c', 'u', 't'],
+          magicE: true,
+          clue: 'An adorable little puppy with a wagging smile',
+          speech: 'cute. What a cute smiling puppy.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Cute smiling puppy">
+            <ellipse cx="22" cy="50" rx="10" ry="18" transform="rotate(14 22 50)" fill="#92400e" stroke="#451a03" stroke-width="2.2"/>
+            <ellipse cx="74" cy="50" rx="10" ry="18" transform="rotate(-14 74 50)" fill="#92400e" stroke="#451a03" stroke-width="2.2"/>
+            <circle cx="48" cy="52" r="24" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>
+            <circle cx="38" cy="48" r="3.5" fill="#1e293b"/>
+            <circle cx="58" cy="48" r="3.5" fill="#1e293b"/>
+            <circle cx="33" cy="56" r="4" fill="#fda4af" opacity="0.7"/>
+            <circle cx="63" cy="56" r="4" fill="#fda4af" opacity="0.7"/>
+            <ellipse cx="48" cy="55" rx="5" ry="3.5" fill="#1e293b"/>
+            <path d="M42 62 Q48 67 54 62" fill="none" stroke="#451a03" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M74 20 C74 16, 80 15, 81 19 C82 15, 88 16, 88 20 C88 25, 81 30, 81 30 C81 30, 74 25, 74 20 Z" fill="#f43f5e"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'rob',
+          letters: ['r', 'o', 'b'],
+          magicE: false,
+          clue: 'A sneaky masked raccoon taking a cookie jar snack',
+          speech: 'rob. The sneaky raccoon tries to rob the cookie jar.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Masked raccoon sneaking a cookie">
+            <polygon points="24,26 36,34 26,42" fill="#64748b" stroke="#1e293b" stroke-width="2.2"/>
+            <polygon points="72,26 60,34 70,42" fill="#64748b" stroke="#1e293b" stroke-width="2.2"/>
+            <ellipse cx="48" cy="52" rx="26" ry="22" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/>
+            <path d="M24 48 C30 40, 42 42, 48 48 C54 42, 66 40, 72 48 C68 58, 56 58, 48 52 C40 58, 28 58, 24 48 Z" fill="#1e293b"/>
+            <circle cx="37" cy="49" r="3" fill="#ffffff"/>
+            <circle cx="59" cy="49" r="3" fill="#ffffff"/>
+            <ellipse cx="48" cy="60" rx="5" ry="3.5" fill="#0f172a"/>
+            <circle cx="76" cy="70" r="10" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+            <circle cx="74" cy="68" r="1.8" fill="#451a03"/>
+            <circle cx="79" cy="72" r="1.8" fill="#451a03"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'robe',
+          letters: ['r', 'o', 'b'],
+          magicE: true,
+          clue: 'A warm cozy coat you wear after a bath',
+          speech: 'robe. Put on your cozy purple robe.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Cozy purple bathrobe">
+            <path d="M32 18 L64 18 L82 40 L72 50 L64 42 L68 82 L28 82 L32 42 L24 50 L14 40 Z" fill="#a855f7" stroke="#6b21a8" stroke-width="2.6"/>
+            <path d="M38 18 L48 44 L58 18" fill="#f3e8ff" stroke="#6b21a8" stroke-width="2.2"/>
+            <rect x="30" y="50" width="36" height="7" rx="3" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+            <path d="M48 57 L42 70 M48 57 L54 70" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+          </svg>`,
+        },
+      },
+      {
+        cvc: {
+          word: 'can',
+          letters: ['c', 'a', 'n'],
+          magicE: false,
+          clue: 'A shiny round tin container for soup or beans',
+          speech: 'can. Pick up the silver soup can.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Silver soup can">
+            <rect x="26" y="22" width="44" height="54" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/>
+            <ellipse cx="48" cy="22" rx="22" ry="7" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+            <ellipse cx="48" cy="76" rx="22" ry="7" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+            <rect x="27" y="34" width="42" height="28" fill="#ef4444"/>
+            <circle cx="48" cy="48" r="8" fill="#fef08a"/>
+          </svg>`,
+        },
+        cvce: {
+          word: 'cane',
+          letters: ['c', 'a', 'n'],
+          magicE: true,
+          clue: 'A curved red-and-white striped candy treat',
+          speech: 'cane. A sweet striped candy cane.',
+          svg: `<svg viewBox="0 0 96 96" width="88" height="88" aria-label="Striped candy cane">
+            <path d="M58 82 L58 34 C58 18, 34 18, 34 34" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/>
+            <path d="M58 82 L58 34 C58 18, 34 18, 34 34" fill="none" stroke="#ef4444" stroke-width="15" stroke-dasharray="9 9" stroke-linecap="butt"/>
+            <path d="M58 82 L58 34 C58 18, 34 18, 34 34" fill="none" stroke="#991b1b" stroke-width="2.4" stroke-linecap="round" opacity="0.35"/>
+          </svg>`,
+        },
+      },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'practice';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '5120';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    // Current round state
+    let slotLetters = ['', '', ''];
+    let slotSourceIds = [null, null, null];
+    let magicOn = false;
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let showStep2Guide = false;
+    let tapController = null;
+
+    function buildRounds(roundSeed, diffLevel) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}:${diffLevel}`);
+      const selectedPairs = shuffle(rng, WORD_PAIRS).slice(0, TOTAL_ROUNDS);
+      // Balanced mix: 4 CVCe (Magic-E ON) + 4 CVC (Magic-E OFF) shuffled
+      const targetsMagic = shuffle(rng, [true, true, true, true, false, false, false, false]);
+
+      return selectedPairs.map((pair, i) => {
+        const wantMagic = targetsMagic[i];
+        const target = wantMagic ? pair.cvce : pair.cvc;
+        const twin = wantMagic ? pair.cvc : pair.cvce;
+
+        // Build challenge letter tiles: 3 target letters + 2 distractor letters
+        const extraConsonants = ['m', 's', 'l', 'd', 'n', 'r', 't', 'p', 'b', 'k'].filter(
+          (ch) => !target.letters.includes(ch)
+        );
+        const extraVowels = ['a', 'i', 'o', 'u'].filter((v) => v !== target.letters[1]);
+        const challengeBank = shuffle(rng, [
+          { uid: `t0-${i}`, ch: target.letters[0] },
+          { uid: `t1-${i}`, ch: target.letters[1] },
+          { uid: `t2-${i}`, ch: target.letters[2] },
+          { uid: `d0-${i}`, ch: shuffle(rng, extraVowels)[0] },
+          { uid: `d1-${i}`, ch: shuffle(rng, extraConsonants)[0] },
+        ]);
+
+        return {
+          target,
+          twin,
+          challengeBank,
+          // Warm-up starts with the opposite Magic-E state so the kid always makes an active choice or sees the toggle
+          initialMagic: diffLevel === 'warmup' ? !wantMagic : false,
+        };
+      });
+    }
+
+    function getPromptSpeechText() {
+      if (currentIndex >= rounds.length) {
+        return `Fantastic reading! You scored ${score} out of ${rounds.length} in Magic-E Word Transformer.`;
+      }
+      const r = rounds[currentIndex];
+      return `Build the word: ${r.target.speech}`;
+    }
+
+    bindReadAloudButton(readBtn, getPromptSpeechText, () => muted);
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        startSession(seed);
+      },
+    });
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.classList.remove('is-empty');
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.classList.add('is-empty');
+        streakEl.textContent = '';
+      }
+    }
+
+    function renderMagicArcSvg(isOn, vowelChar) {
+      if (!isOn) {
+        return `<svg viewBox="0 0 300 46" aria-hidden="true">
+          <text x="150" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748b" font-family="system-ui, sans-serif">
+            Tap Magic-E to send vowel magic! ✨
+          </text>
+        </svg>`;
+      }
+      const vUpper = vowelChar ? vowelChar.toUpperCase() : 'VOWEL';
+      return `<svg viewBox="0 0 300 46" aria-hidden="true">
+        <path class="me-magic-path" d="M 244 40 Q 178 -4 114 36" fill="none" stroke="#9333ea" stroke-width="3.5" stroke-linecap="round"/>
+        <polygon points="108,39 119,37 113,28" fill="#9333ea"/>
+        <circle cx="178" cy="11" r="4" fill="#f59e0b"/>
+        <text x="178" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7e22ce" font-family="system-ui, sans-serif">
+          Long ${vUpper} says its name!
+        </text>
+      </svg>`;
+    }
+
+    function getCurrentWord() {
+      const base = slotLetters.join('');
+      return magicOn ? `${base}e` : base;
+    }
+
+    function renderMachineAndTray() {
+      const r = rounds[currentIndex];
+      if (!r) return;
+
+      const machineEl = document.getElementById('machine-box');
+      const arcWrap = document.getElementById('arc-wrap');
+      const slotsRow = document.getElementById('slots-row');
+      const badgeEl = document.getElementById('sound-badge');
+      const wandBtn = document.getElementById('wand-btn');
+      const trayWrap = document.getElementById('tile-tray-wrap');
+
+      machineEl.classList.toggle('is-magic-on', magicOn);
+      arcWrap.innerHTML = renderMagicArcSvg(magicOn, slotLetters[1]);
+
+      const vowel = slotLetters[1];
+      if (vowel) {
+        if (magicOn) {
+          badgeEl.className = 'me-wand-badge is-long';
+          badgeEl.textContent = `✨ Magic-E ON: short "${vowel}" → LONG "${vowel.toUpperCase()}" says its name!`;
+        } else {
+          badgeEl.className = 'me-wand-badge';
+          badgeEl.textContent = `Magic-E OFF: ${VOWEL_SHORT_EXAMPLE[vowel] || `short ${vowel}`}`;
+        }
+      } else {
+        badgeEl.className = 'me-wand-badge';
+        badgeEl.textContent = magicOn
+          ? '✨ Magic-E ON (waiting for a vowel!)'
+          : 'Place a vowel to hear the sound!';
+      }
+
+      const suggestMagicToggle = !roundSolved && showStep2Guide && magicOn !== r.target.magicE;
+      wandBtn.className = `me-wand-btn ${magicOn ? 'is-on' : ''} ${suggestMagicToggle ? 'is-suggest' : ''}`;
+      wandBtn.setAttribute('aria-pressed', String(magicOn));
+      wandBtn.disabled = roundSolved;
+      wandBtn.innerHTML = magicOn
+        ? '✨ Magic-E Wand: ON (Tap to Turn OFF)'
+        : '🪄 Magic-E Wand: OFF (Tap to Snap ON!)';
+
+      // Render 4 letter slots
+      const renderBaseSlot = (idx) => {
+        const ch = slotLetters[idx];
+        const isVowel = idx === 1;
+        const isEditable =
+          (level === 'practice' && idx === 1) || (level === 'challenge');
+        const classes = ['me-letter-box'];
+        if (isVowel) classes.push('is-vowel');
+        if (isVowel && magicOn && ch) classes.push('is-long');
+
+        if (isEditable) {
+          classes.push('g-slot');
+          if (ch) classes.push('is-filled');
+          return `<button type="button" class="${classes.join(' ')}" data-slot-idx="${idx}" data-filled="${ch ? 'true' : 'false'}" aria-label="Letter slot ${idx + 1}: ${ch || 'empty'}" ${roundSolved ? 'disabled' : ''}>${ch || '?'}</button>`;
+        }
+        return `<div class="${classes.join(' ')}" aria-label="Letter ${ch}">${ch}</div>`;
+      };
+
+      const magicSlotClass = `me-letter-box is-magic-slot ${magicOn ? 'is-on' : ''}`;
+      slotsRow.innerHTML = `
+        ${renderBaseSlot(0)}
+        ${renderBaseSlot(1)}
+        ${renderBaseSlot(2)}
+        <button type="button" class="${magicSlotClass}" id="magic-slot-btn" aria-label="Magic-E slot, currently ${magicOn ? 'on' : 'off'}" ${roundSolved ? 'disabled' : ''}>
+          ${magicOn ? 'e' : '+e'}
+        </button>
+      `;
+
+      document.getElementById('magic-slot-btn').addEventListener('click', toggleMagicE);
+
+      // Render tile tray for Practice (vowel picker) or Challenge (full letter tiles)
+      if (level === 'warmup') {
+        trayWrap.innerHTML = '';
+      } else if (level === 'practice') {
+        const vowels = ['a', 'i', 'o', 'u'];
+        const suggestVowel = !roundSolved && showStep2Guide && slotLetters[1] !== r.target.letters[1]
+          ? r.target.letters[1]
+          : null;
+        trayWrap.innerHTML = `
+          <div class="me-tray-label">Choose the Middle Vowel</div>
+          <div class="g-manip-tray">
+            ${vowels
+              .map((v) => {
+                const isSelected = slotLetters[1] === v;
+                const isSug = suggestVowel === v;
+                return `<button type="button" class="g-token ${isSelected ? 'is-selected' : ''} ${isSug ? 'me-token-suggest' : ''}" data-pick-vowel="${v}" aria-pressed="${isSelected}" ${roundSolved ? 'disabled' : ''}>${v}</button>`;
+              })
+              .join('')}
+          </div>
+        `;
+        trayWrap.querySelectorAll('[data-pick-vowel]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (roundSolved) return;
+            slotLetters[1] = btn.getAttribute('data-pick-vowel');
+            playTone('pop', muted);
+            renderMachineAndTray();
+          });
+        });
+        // Tapping the vowel slot clears it
+        const vSlot = slotsRow.querySelector('[data-slot-idx="1"]');
+        if (vSlot) {
+          vSlot.addEventListener('click', () => {
+            if (roundSolved || !slotLetters[1]) return;
+            slotLetters[1] = '';
+            playTone('tap', muted);
+            renderMachineAndTray();
+          });
+        }
+      } else {
+        // Challenge: full letter tiles with tap-or-drag via createTapSlotController
+        const usedIds = new Set(slotSourceIds.filter(Boolean));
+        // Suggest the first target letter that is missing/wrong
+        let suggestChar = null;
+        if (!roundSolved && showStep2Guide) {
+          for (let i = 0; i < 3; i++) {
+            if (slotLetters[i] !== r.target.letters[i]) {
+              suggestChar = r.target.letters[i];
+              break;
+            }
+          }
+        }
+        trayWrap.innerHTML = `
+          <div class="me-tray-label">Tap a letter tile, then tap a box (or drag it in!)</div>
+          <div class="g-manip-tray">
+            ${r.challengeBank
+              .map((tile) => {
+                const used = usedIds.has(tile.uid);
+                const isSug = !used && suggestChar && tile.ch === suggestChar;
+                return `<button type="button" class="g-token ${used ? 'is-used' : ''} ${isSug ? 'me-token-suggest' : ''}" data-source-id="${tile.uid}" data-value="${tile.ch}" aria-label="Letter tile ${tile.ch}" ${used || roundSolved ? 'disabled' : ''}>${tile.ch}</button>`;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+    }
+
+    function toggleMagicE() {
+      if (roundSolved) return;
+      magicOn = !magicOn;
+      playTone('pop', muted);
+      renderMachineAndTray();
+      const machineEl = document.getElementById('machine-box');
+      if (magicOn) popEl(machineEl);
+    }
+
+    function setupChallengeController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+      if (level !== 'challenge') return;
+
+      tapController = createTapSlotController({
+        container: cardEl,
+        sourceSelector: '[data-source-id]',
+        slotSelector: '[data-slot-idx]',
+        onPlace(sourceEl, slotEl) {
+          if (roundSolved) return;
+          const idx = Number(slotEl.getAttribute('data-slot-idx'));
+          const uid = sourceEl.getAttribute('data-source-id');
+          const ch = sourceEl.getAttribute('data-value');
+          if (!uid || !ch || Number.isNaN(idx)) return;
+          slotLetters[idx] = ch;
+          slotSourceIds[idx] = uid;
+          playTone('pop', muted);
+          renderMachineAndTray();
+        },
+        onClear(slotEl) {
+          if (roundSolved) return;
+          const idx = Number(slotEl.getAttribute('data-slot-idx'));
+          if (Number.isNaN(idx) || !slotLetters[idx]) return;
+          slotLetters[idx] = '';
+          slotSourceIds[idx] = null;
+          playTone('tap', muted);
+          renderMachineAndTray();
+        },
+      });
+    }
+
+    function renderRound() {
+      updateHud();
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      attemptsThisRound = 0;
+      roundSolved = false;
+      showStep2Guide = false;
+      magicOn = r.initialMagic;
+
+      if (level === 'warmup') {
+        slotLetters = [...r.target.letters];
+        slotSourceIds = [null, null, null];
+      } else if (level === 'practice') {
+        slotLetters = [r.target.letters[0], '', r.target.letters[2]];
+        slotSourceIds = [null, null, null];
+      } else {
+        slotLetters = ['', '', ''];
+        slotSourceIds = [null, null, null];
+      }
+
+      const promptMap = {
+        warmup: 'Does this word need Magic-E? Snap the Magic-E wand ON or OFF!',
+        practice: 'Pick the right vowel and set Magic-E to spell the picture!',
+        challenge: 'Build the full word with letter tiles + Magic-E!',
+      };
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">${promptMap[level]}</p>
+        <div class="me-picture-card">
+          <div class="me-pic-frame">${r.target.svg}</div>
+          <div class="me-clue-col">
+            <p class="me-clue-text">${r.target.clue}</p>
+            <button type="button" class="g-read-btn" id="hear-word-btn" aria-label="Hear target word">🔊 Say Word</button>
+          </div>
+        </div>
+
+        <div class="me-machine" id="machine-box">
+          <div class="me-arc-wrap" id="arc-wrap"></div>
+          <div class="me-slots-row" id="slots-row"></div>
+          <div><span class="me-wand-badge" id="sound-badge"></span></div>
+        </div>
+
+        <div style="text-align:center;margin-bottom:10px;">
+          <button type="button" class="me-wand-btn" id="wand-btn"></button>
+        </div>
+
+        <div class="me-tile-tray" id="tile-tray-wrap"></div>
+
+        <div class="g-actions" id="action-row">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Word</button>
+        </div>
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Listen to the vowel sound — is it short or long?</div>
+      `;
+
+      const hearWordBtn = document.getElementById('hear-word-btn');
+      bindReadAloudButton(hearWordBtn, () => r.target.speech, () => muted);
+
+      document.getElementById('wand-btn').addEventListener('click', toggleMagicE);
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+
+      renderMachineAndTray();
+      setupChallengeController();
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (roundSolved) return;
+      const r = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      const machineEl = document.getElementById('machine-box');
+
+      if (slotLetters.some((ch) => !ch)) {
+        playTone('wrong', muted);
+        shakeEl(machineEl);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = 'Fill in every letter box first, then press Check Word!';
+        return;
+      }
+
+      attemptsThisRound++;
+      const built = getCurrentWord();
+
+      if (built === r.target.word) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(machineEl);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(machineEl, `🔥 ${streak}x Streak!`);
+        } else if (attemptsThisRound === 1) {
+          showFloatingBadge(machineEl, `✨ ${r.target.word.toUpperCase()}!`);
+        }
+
+        const v = r.target.letters[1];
+        const explain = r.target.magicE
+          ? `Magic! "${r.twin.word}" + silent e becomes "${r.target.word}" — the long ${v.toUpperCase()} says its name!`
+          : `Nice reading! "${r.target.word}" has a ${VOWEL_SHORT_EXAMPLE[v]} — no Magic-E needed!`;
+        fb.className = 'g-feedback is-good';
+        fb.textContent = explain;
+
+        speakText(r.target.word, { muted, rate: 0.88 });
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Spell ${r.target.word}`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        renderMachineAndTray();
+
+        const actionRow = document.getElementById('action-row');
+        actionRow.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+          currentIndex + 1 >= rounds.length ? 'See My Results →' : 'Next Word →'
+        }</button>`;
+        document.getElementById('next-btn').addEventListener('click', () => {
+          stopSpeech();
+          currentIndex++;
+          renderRound();
+        });
+        bridge.reportHeight();
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      streak = 0;
+      updateHud();
+      shakeEl(machineEl);
+
+      const v = r.target.letters[1];
+      let hintMsg = '';
+      const baseMatches = slotLetters.join('') === r.target.letters.join('');
+      if (baseMatches && magicOn !== r.target.magicE) {
+        hintMsg = r.target.magicE
+          ? `You spelled "${built}", which has a ${VOWEL_SHORT_EXAMPLE[v]}. Snap Magic-E ON so the vowel says its name "${v.toUpperCase()}"!`
+          : `You spelled "${built}" with a long ${v.toUpperCase()}. Turn Magic-E OFF for the ${VOWEL_SHORT_EXAMPLE[v]}!`;
+      } else if (slotLetters[1] !== v) {
+        hintMsg = `Listen to the middle vowel sound — try the vowel "${v}" (${r.target.magicE ? `long ${v.toUpperCase()} with Magic-E` : VOWEL_SHORT_EXAMPLE[v]})!`;
+      } else {
+        hintMsg = `Almost! Check the first and last letters to match "${r.target.clue.toLowerCase()}".`;
+      }
+
+      if (attemptsThisRound === 1) {
+        playTone('wrong', muted);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Spell ${r.target.word}`,
+          hintText: hintMsg,
+        });
+      } else {
+        showStep2Guide = true;
+        playTone('hint', muted);
+        const guideMsg = `Hint highlighted in gold! ${hintMsg}`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = guideMsg;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Spell ${r.target.word}`,
+          hintText: guideMsg,
+        });
+        renderMachineAndTray();
+      }
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Word Wizard Complete!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Words)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

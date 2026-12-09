@@ -1,0 +1,26 @@
+{
+  "id": "math/coin-shop-change-game",
+  "slug": "coin-shop-change-game",
+  "subject": "math",
+  "title": "Coin Shop: Count & Pay",
+  "description": "Tactile coin counter shop where learners tap illustrated pennies, nickels, dimes, and quarters onto a checkout tray to pay exact item prices using skip-counting.",
+  "type": "game",
+  "topics": ["money", "coins", "addition", "skip-counting"],
+  "grades": ["grade-1", "grade-2"],
+  "ageRange": [6, 8],
+  "skills": [
+    "Identifying pennies, nickels, dimes, and quarters and their values",
+    "Skip-counting by 25s, 10s, 5s, and 1s to find coin totals",
+    "Combining coins to pay an exact price up to 99 cents",
+    "Finding efficient coin combinations with the fewest coins"
+  ],
+  "standards": ["CCSS.MATH.2.MD.C.8"],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

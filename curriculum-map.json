@@ -1,0 +1,443 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-09",
+  "description": "Elementary K-5 curriculum standards map for veda-library: tracks shipped foundation items, Wave 1 interactive games, and planned Wave 2-3 coverage gaps.",
+  "subjects": {
+    "math": {
+      "label": "Mathematics",
+      "strands": [
+        {
+          "strand": "Counting, Number Bonds & Operations (K-1)",
+          "grades": ["kindergarten", "grade-1"],
+          "standards": [
+            "CCSS.MATH.K.OA.A.3",
+            "CCSS.MATH.K.OA.A.4",
+            "CCSS.MATH.1.OA.C.6"
+          ],
+          "existingItems": [
+            "math/number-bonds-to-10-worksheet",
+            "math/number-bonds-to-10-game"
+          ],
+          "wave1Items": [],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "math/place-value-blocks-game",
+              "type": "game",
+              "grades": ["grade-1", "grade-2"],
+              "standards": ["CCSS.MATH.1.NBT.B.2", "CCSS.MATH.2.NBT.A.1"],
+              "mechanic": "Base-ten rods and unit cubes regrouping tray (trade 10 ones for 1 ten)"
+            }
+          ]
+        },
+        {
+          "strand": "Measurement, Mass, Time & Money (K-2)",
+          "grades": ["kindergarten", "grade-1", "grade-2"],
+          "standards": [
+            "CCSS.MATH.K.MD.A.2",
+            "CCSS.MATH.1.MD.B.3",
+            "CCSS.MATH.2.MD.C.7",
+            "CCSS.MATH.2.MD.C.8"
+          ],
+          "existingItems": [
+            "math/balance-scale-mass-worksheet",
+            "math/balance-scale-mass-game"
+          ],
+          "wave1Items": [
+            {
+              "id": "math/clock-lab-time-game",
+              "type": "game",
+              "grades": ["grade-1", "grade-2"],
+              "standards": ["CCSS.MATH.1.MD.B.3", "CCSS.MATH.2.MD.C.7"],
+              "mechanic": "Interactive analog clock lab where learners set hour/minute hands and match digital times"
+            },
+            {
+              "id": "math/coin-shop-change-game",
+              "type": "game",
+              "grades": ["grade-1", "grade-2"],
+              "standards": ["CCSS.MATH.2.MD.C.8", "CCSS.MATH.2.NBT.B.5"],
+              "mechanic": "Tactile coin counter shop: place pennies, nickels, dimes, and quarters onto the counter to pay exact totals or make change"
+            }
+          ],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "math/ruler-measurement-lab-game",
+              "type": "game",
+              "grades": ["grade-1", "grade-2", "grade-3"],
+              "standards": ["CCSS.MATH.2.MD.A.1", "CCSS.MATH.3.MD.B.4"],
+              "mechanic": "Align an interactive inch/centimeter ruler to objects including broken-ruler offsets"
+            }
+          ]
+        },
+        {
+          "strand": "Multiplication, Division & Area/Perimeter (Grades 2-4)",
+          "grades": ["grade-2", "grade-3", "grade-4"],
+          "standards": [
+            "CCSS.MATH.3.OA.A.1",
+            "CCSS.MATH.3.OA.B.5",
+            "CCSS.MATH.3.MD.C.7",
+            "CCSS.MATH.3.MD.D.8",
+            "CCSS.MATH.4.MD.A.3"
+          ],
+          "existingItems": [
+            "math/multiplication-arrays-worksheet",
+            "math/multiplication-arrays-game"
+          ],
+          "wave1Items": [
+            {
+              "id": "math/area-perimeter-architect-game",
+              "type": "game",
+              "grades": ["grade-3", "grade-4"],
+              "standards": ["CCSS.MATH.3.MD.C.7", "CCSS.MATH.3.MD.D.8", "CCSS.MATH.4.MD.A.3"],
+              "mechanic": "Blueprint tile architect: paint or lay unit squares on a grid to satisfy simultaneous area and perimeter specs"
+            }
+          ],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "math/division-fair-share-game",
+              "type": "game",
+              "grades": ["grade-3", "grade-4"],
+              "standards": ["CCSS.MATH.3.OA.A.2", "CCSS.MATH.4.NBT.B.6"],
+              "mechanic": "Deal manipulatives into equal groups with visual remainders"
+            }
+          ]
+        },
+        {
+          "strand": "Fractions & Number Lines (Grades 2-5)",
+          "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+          "standards": [
+            "CCSS.MATH.3.NF.A.1",
+            "CCSS.MATH.3.NF.A.2",
+            "CCSS.MATH.3.NF.A.3",
+            "CCSS.MATH.4.NF.A.1",
+            "CCSS.MATH.4.NF.A.2"
+          ],
+          "existingItems": [
+            "math/fractions-visual-bars-worksheet",
+            "math/fractions-visual-bars-game"
+          ],
+          "wave1Items": [
+            {
+              "id": "math/fraction-number-line-game",
+              "type": "game",
+              "grades": ["grade-3", "grade-4", "grade-5"],
+              "standards": ["CCSS.MATH.3.NF.A.2", "CCSS.MATH.3.NF.A.3", "CCSS.MATH.4.NF.A.2"],
+              "mechanic": "Partition and place pins on interactive 0-to-2 fraction number lines, comparing and matching equivalent fractions"
+            }
+          ],
+          "plannedGaps": [
+            {
+              "wave": 3,
+              "suggestedId": "math/decimal-hundredths-grid-game",
+              "type": "game",
+              "grades": ["grade-4", "grade-5"],
+              "standards": ["CCSS.MATH.4.NF.C.6", "CCSS.MATH.5.NBT.A.3"],
+              "mechanic": "Shade tenths and hundredths grids linked to decimal place-value dials"
+            }
+          ]
+        },
+        {
+          "strand": "Geometry, Angles & Coordinate Plane (Grades 3-5)",
+          "grades": ["grade-3", "grade-4", "grade-5"],
+          "standards": ["CCSS.MATH.4.G.A.1", "CCSS.MATH.4.MD.C.6", "CCSS.MATH.5.G.A.1"],
+          "existingItems": [],
+          "wave1Items": [],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "math/protractor-angle-lab-game",
+              "type": "game",
+              "grades": ["grade-4", "grade-5"],
+              "standards": ["CCSS.MATH.4.MD.C.6", "CCSS.MATH.4.G.A.1"],
+              "mechanic": "Rotate laser beam / protractor rays to build acute, right, obtuse, and exact-degree angles"
+            },
+            {
+              "wave": 3,
+              "suggestedId": "math/coordinate-treasure-map-game",
+              "type": "game",
+              "grades": ["grade-5"],
+              "standards": ["CCSS.MATH.5.G.A.1", "CCSS.MATH.5.G.A.2"],
+              "mechanic": "Plot ordered pairs (x, y) on Quadrant I to steer a rover to checkpoints"
+            }
+          ]
+        }
+      ]
+    },
+    "literacy": {
+      "label": "Literacy & Language Arts",
+      "strands": [
+        {
+          "strand": "Phonics, Decoding & Word Structure (Pre-K to Grade 2)",
+          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
+          "standards": [
+            "CCSS.ELA-LITERACY.RF.K.2.D",
+            "CCSS.ELA-LITERACY.RF.K.3.A",
+            "CCSS.ELA-LITERACY.RF.1.2.C",
+            "CCSS.ELA-LITERACY.RF.1.3.C",
+            "CCSS.ELA-LITERACY.RF.2.3.A"
+          ],
+          "existingItems": [
+            "literacy/cvc-phonics-blending-worksheet",
+            "literacy/cvc-phonics-blending-game"
+          ],
+          "wave1Items": [
+            {
+              "id": "literacy/magic-e-word-transformer-game",
+              "type": "game",
+              "grades": ["kindergarten", "grade-1", "grade-2"],
+              "standards": ["CCSS.ELA-LITERACY.RF.1.3.C", "CCSS.ELA-LITERACY.RF.2.3.A"],
+              "mechanic": "Tap/place a sparkling silent-e tile onto CVC words (cap->cape, kit->kite) to transform short vowels into long vowels with visual + Read Aloud feedback"
+            }
+          ],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "literacy/digraph-blend-train-game",
+              "type": "game",
+              "grades": ["grade-1", "grade-2"],
+              "standards": ["CCSS.ELA-LITERACY.RF.1.3.A", "CCSS.ELA-LITERACY.RF.2.3.B"],
+              "mechanic": "Snap consonant digraphs (sh, ch, th, wh) and vowel teams onto word train cars"
+            }
+          ]
+        },
+        {
+          "strand": "Morphology, Sentence Craft & Vocabulary (Grades 2-5)",
+          "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+          "standards": [
+            "CCSS.ELA-LITERACY.RF.3.3.A",
+            "CCSS.ELA-LITERACY.L.3.1",
+            "CCSS.ELA-LITERACY.L.4.4.B"
+          ],
+          "existingItems": [],
+          "wave1Items": [],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "literacy/prefix-suffix-factory-game",
+              "type": "game",
+              "grades": ["grade-3", "grade-4", "grade-5"],
+              "standards": ["CCSS.ELA-LITERACY.RF.3.3.A", "CCSS.ELA-LITERACY.L.4.4.B"],
+              "mechanic": "Combine prefix, root, and suffix tiles on an assembly belt to match target meanings"
+            },
+            {
+              "wave": 3,
+              "suggestedId": "literacy/sentence-builder-studio-game",
+              "type": "game",
+              "grades": ["grade-2", "grade-3", "grade-4"],
+              "standards": ["CCSS.ELA-LITERACY.L.2.1.F", "CCSS.ELA-LITERACY.L.3.1.I"],
+              "mechanic": "Arrange clause & punctuation magnetic tiles to repair run-ons and fragments"
+            }
+          ]
+        }
+      ]
+    },
+    "science": {
+      "label": "Science & Engineering",
+      "strands": [
+        {
+          "strand": "Life Science: Plants, Habitats & Food Chains (K-5)",
+          "grades": ["kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "standards": [
+            "NGSS.K-LS1-1",
+            "NGSS.1-LS1-1",
+            "NGSS.2-LS2-1",
+            "NGSS.2-LS4-1",
+            "NGSS.5-LS2-1"
+          ],
+          "existingItems": [
+            "science/plant-life-cycle-worksheet"
+          ],
+          "wave1Items": [
+            {
+              "id": "science/food-chain-habitat-game",
+              "type": "game",
+              "grades": ["grade-1", "grade-2", "grade-3"],
+              "standards": ["NGSS.K-LS1-1", "NGSS.2-LS4-1", "NGSS.5-LS2-1"],
+              "mechanic": "Place Sun -> Producer -> Consumer -> Apex/Decomposer organism tiles into a living habitat chain and watch energy flow animate"
+            }
+          ],
+          "plannedGaps": [
+            {
+              "wave": 3,
+              "suggestedId": "science/water-cycle-weather-lab-game",
+              "type": "game",
+              "grades": ["grade-3", "grade-4", "grade-5"],
+              "standards": ["NGSS.3-ESS2-1", "NGSS.5-ESS2-1"],
+              "mechanic": "Control sun warmth and wind over an ocean-mountain scene to trigger evaporation, condensation, and precipitation"
+            }
+          ]
+        },
+        {
+          "strand": "Physical Science: Matter, Energy & Circuits (Grades 2-5)",
+          "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+          "standards": [
+            "NGSS.2-PS1-1",
+            "NGSS.2-PS1-4",
+            "NGSS.4-PS3-2",
+            "NGSS.4-PS3-4",
+            "NGSS.5-PS1-1"
+          ],
+          "existingItems": [
+            "science/states-of-matter-lab-game"
+          ],
+          "wave1Items": [
+            {
+              "id": "science/snap-circuit-lab-game",
+              "type": "game",
+              "grades": ["grade-3", "grade-4", "grade-5"],
+              "standards": ["NGSS.4-PS3-2", "NGSS.4-PS3-4"],
+              "mechanic": "Snap wires, switches, bulbs, and conductors/insulators onto a circuit breadboard to close loops and watch electrons light the bulb"
+            }
+          ],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "science/simple-machines-ramp-lab-game",
+              "type": "game",
+              "grades": ["grade-3", "grade-4", "grade-5"],
+              "standards": ["NGSS.3-PS2-1", "NGSS.3-PS2-2"],
+              "mechanic": "Adjust lever fulcrums and ramp angles to lift cargo with balanced forces"
+            }
+          ]
+        }
+      ]
+    },
+    "logic": {
+      "label": "Logic & Computational Thinking",
+      "strands": [
+        {
+          "strand": "Sequencing, Loops & Spatial Algorithms (Grades 1-5)",
+          "grades": ["grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "standards": [
+            "CSTA.1A-AP-10",
+            "CSTA.1B-AP-10",
+            "CSTA.1B-AP-15"
+          ],
+          "existingItems": [],
+          "wave1Items": [
+            {
+              "id": "logic/block-coding-maze-game",
+              "type": "game",
+              "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+              "standards": ["CSTA.1A-AP-10", "CSTA.1B-AP-10", "CSTA.1B-AP-15"],
+              "mechanic": "Assemble directional command blocks and repeat loops, press Run to step a robot through a grid maze with live step highlighting and debugging"
+            }
+          ],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "logic/pattern-sequence-detective-game",
+              "type": "game",
+              "grades": ["kindergarten", "grade-1", "grade-2"],
+              "standards": ["CCSS.MATH.K.G.A.2", "CSTA.1A-AP-08"],
+              "mechanic": "Complete AB, AAB, ABC, and growing visual/number patterns on a tile rail"
+            },
+            {
+              "wave": 3,
+              "suggestedId": "logic/venn-sorting-lab-game",
+              "type": "game",
+              "grades": ["grade-2", "grade-3", "grade-4"],
+              "standards": ["CSTA.1B-DA-06", "CCSS.MATH.3.G.A.1"],
+              "mechanic": "Place multi-attribute shapes/creatures into overlapping Venn rings"
+            }
+          ]
+        }
+      ]
+    },
+    "social-studies": {
+      "label": "Social Studies & Geography",
+      "strands": [
+        {
+          "strand": "Maps, Compass Directions & Communities (K-5)",
+          "grades": ["kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "standards": [
+            "C3.D2.Geo.1.K-2",
+            "C3.D2.Geo.2.3-5",
+            "C3.D2.His.1.K-2"
+          ],
+          "existingItems": [],
+          "wave1Items": [],
+          "plannedGaps": [
+            {
+              "wave": 2,
+              "suggestedId": "social-studies/compass-map-explorer-game",
+              "type": "game",
+              "grades": ["grade-1", "grade-2", "grade-3"],
+              "standards": ["C3.D2.Geo.1.K-2", "C3.D2.Geo.2.3-5"],
+              "mechanic": "Use a live compass rose (N/S/E/W + NE/NW/SE/SW) and map legend/scale to navigate a town island"
+            },
+            {
+              "wave": 3,
+              "suggestedId": "social-studies/timeline-builder-game",
+              "type": "game",
+              "grades": ["grade-3", "grade-4", "grade-5"],
+              "standards": ["C3.D2.His.1.K-2", "C3.D2.His.1.3-5"],
+              "mechanic": "Sequence historical milestones and inventions onto an interactive decade/century rail"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "waves": {
+    "foundation": {
+      "status": "shipped",
+      "count": 12,
+      "items": [
+        "literacy/cvc-phonics-blending-game",
+        "literacy/cvc-phonics-blending-worksheet",
+        "math/balance-scale-mass-game",
+        "math/balance-scale-mass-worksheet",
+        "math/fractions-visual-bars-game",
+        "math/fractions-visual-bars-worksheet",
+        "math/multiplication-arrays-game",
+        "math/multiplication-arrays-worksheet",
+        "math/number-bonds-to-10-game",
+        "math/number-bonds-to-10-worksheet",
+        "science/plant-life-cycle-worksheet",
+        "science/states-of-matter-lab-game"
+      ]
+    },
+    "wave-1": {
+      "status": "in-progress",
+      "count": 8,
+      "items": [
+        "math/clock-lab-time-game",
+        "math/coin-shop-change-game",
+        "literacy/magic-e-word-transformer-game",
+        "science/food-chain-habitat-game",
+        "math/area-perimeter-architect-game",
+        "math/fraction-number-line-game",
+        "science/snap-circuit-lab-game",
+        "logic/block-coding-maze-game"
+      ]
+    },
+    "wave-2": {
+      "status": "planned",
+      "items": [
+        "math/place-value-blocks-game",
+        "math/ruler-measurement-lab-game",
+        "math/division-fair-share-game",
+        "math/protractor-angle-lab-game",
+        "literacy/digraph-blend-train-game",
+        "literacy/prefix-suffix-factory-game",
+        "science/simple-machines-ramp-lab-game",
+        "logic/pattern-sequence-detective-game",
+        "social-studies/compass-map-explorer-game"
+      ]
+    },
+    "wave-3": {
+      "status": "planned",
+      "items": [
+        "math/decimal-hundredths-grid-game",
+        "math/coordinate-treasure-map-game",
+        "literacy/sentence-builder-studio-game",
+        "science/water-cycle-weather-lab-game",
+        "logic/venn-sorting-lab-game",
+        "social-studies/timeline-builder-game"
+      ]
+    }
+  }
+}

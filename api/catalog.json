@@ -1,26 +1,42 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 12,
+  "totalItems": 20,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "logic",
+        "count": 1
       },
       {
         "value": "math",
-        "count": 8
+        "count": 12
       },
       {
         "value": "science",
-        "count": 2
+        "count": 4
       }
     ],
     "topics": [
       {
         "value": "addition",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "algorithms",
+        "count": 1
+      },
+      {
+        "value": "animals",
+        "count": 1
+      },
+      {
+        "value": "area",
+        "count": 1
       },
       {
         "value": "area-models",
@@ -32,11 +48,31 @@
       },
       {
         "value": "biology",
+        "count": 2
+      },
+      {
+        "value": "circuits",
+        "count": 1
+      },
+      {
+        "value": "clocks",
+        "count": 1
+      },
+      {
+        "value": "coding",
+        "count": 1
+      },
+      {
+        "value": "coins",
         "count": 1
       },
       {
         "value": "comparing-weight",
         "count": 2
+      },
+      {
+        "value": "conductors",
+        "count": 1
       },
       {
         "value": "counting-by-tens",
@@ -52,22 +88,54 @@
       },
       {
         "value": "ecosystems",
+        "count": 2
+      },
+      {
+        "value": "electricity",
+        "count": 1
+      },
+      {
+        "value": "energy",
         "count": 1
       },
       {
         "value": "equivalent-fractions",
-        "count": 2
+        "count": 3
       },
       {
         "value": "fact-fluency",
         "count": 1
       },
       {
+        "value": "food-chains",
+        "count": 1
+      },
+      {
         "value": "fractions",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "geometry",
+        "count": 1
+      },
+      {
+        "value": "habitats",
+        "count": 1
       },
       {
         "value": "life-cycles",
+        "count": 1
+      },
+      {
+        "value": "logic",
+        "count": 1
+      },
+      {
+        "value": "long-vowels",
+        "count": 1
+      },
+      {
+        "value": "magic-e",
         "count": 1
       },
       {
@@ -80,11 +148,15 @@
       },
       {
         "value": "measurement",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "money",
+        "count": 1
       },
       {
         "value": "multiplication",
-        "count": 2
+        "count": 3
       },
       {
         "value": "number-bonds",
@@ -92,7 +164,7 @@
       },
       {
         "value": "number-lines",
-        "count": 1
+        "count": 2
       },
       {
         "value": "parentheses",
@@ -103,12 +175,16 @@
         "count": 1
       },
       {
+        "value": "perimeter",
+        "count": 1
+      },
+      {
         "value": "phonics",
-        "count": 2
+        "count": 3
       },
       {
         "value": "physical-science",
-        "count": 1
+        "count": 2
       },
       {
         "value": "plants",
@@ -116,10 +192,30 @@
       },
       {
         "value": "reading",
+        "count": 3
+      },
+      {
+        "value": "sequencing",
+        "count": 1
+      },
+      {
+        "value": "skip-counting",
         "count": 2
       },
       {
+        "value": "spatial-reasoning",
+        "count": 1
+      },
+      {
+        "value": "spelling",
+        "count": 1
+      },
+      {
         "value": "states-of-matter",
+        "count": 1
+      },
+      {
+        "value": "telling-time",
         "count": 1
       },
       {
@@ -142,29 +238,33 @@
       },
       {
         "value": "kindergarten",
-        "count": 7
+        "count": 9
       },
       {
         "value": "grade-1",
-        "count": 7
+        "count": 12
       },
       {
         "value": "grade-2",
-        "count": 6
+        "count": 11
       },
       {
         "value": "grade-3",
-        "count": 5
+        "count": 9
       },
       {
         "value": "grade-4",
-        "count": 3
+        "count": 7
+      },
+      {
+        "value": "grade-5",
+        "count": 2
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 6
+        "count": 14
       },
       {
         "value": "worksheet",
@@ -174,11 +274,11 @@
     "difficulties": [
       {
         "value": "beginner",
-        "count": 7
+        "count": 11
       },
       {
         "value": "intermediate",
-        "count": 5
+        "count": 9
       }
     ]
   },
@@ -270,6 +370,132 @@
       "url": "items/literacy/cvc-phonics-blending-worksheet/index.html"
     },
     {
+      "id": "literacy/magic-e-word-transformer-game",
+      "slug": "magic-e-word-transformer-game",
+      "subject": "literacy",
+      "title": "Magic-E Word Transformer",
+      "description": "Interactive phonics machine where learners snap a sparkling silent-e tile onto CVC words (cap to cape, kit to kite) to transform short vowels into long vowels.",
+      "type": "game",
+      "topics": [
+        "phonics",
+        "magic-e",
+        "long-vowels",
+        "reading",
+        "spelling"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Distinguishing short vowel CVC words from long vowel CVCe words",
+        "Applying the silent Magic-E rule to make vowels say their name",
+        "Matching long and short vowel sounds to pictured words",
+        "Building and spelling CVC and CVCe words with letter tiles"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.1.3.C"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/magic-e-word-transformer-game/index.html"
+    },
+    {
+      "id": "logic/block-coding-maze-game",
+      "slug": "block-coding-maze-game",
+      "subject": "logic",
+      "title": "Block-Coding Rover Maze",
+      "description": "Snap directional and repeat-loop code blocks into a program queue to guide a Mars rover around craters to the goal flag.",
+      "type": "game",
+      "topics": [
+        "coding",
+        "algorithms",
+        "logic",
+        "sequencing",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Sequencing step-by-step directional algorithms on a grid",
+        "Debugging code blocks by observing animated execution",
+        "Using repeat loop blocks to write compact programs"
+      ],
+      "standards": [
+        "CSTA.1A-AP-10",
+        "CSTA.1B-AP-10"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/logic/block-coding-maze-game/index.html"
+    },
+    {
+      "id": "math/area-perimeter-architect-game",
+      "slug": "area-perimeter-architect-game",
+      "subject": "math",
+      "title": "Area & Perimeter Architect",
+      "description": "Paint garden blueprint tiles on an interactive grid to match target area and perimeter specs with a live fence outline and visual hints.",
+      "type": "game",
+      "topics": [
+        "area",
+        "perimeter",
+        "geometry",
+        "multiplication"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        8,
+        10
+      ],
+      "skills": [
+        "Finding area by counting unit squares and using multiplication",
+        "Finding perimeter by measuring outer boundary edges",
+        "Building shapes with the same area and different perimeters"
+      ],
+      "standards": [
+        "CCSS.MATH.3.MD.C.7",
+        "CCSS.MATH.3.MD.D.8"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/area-perimeter-architect-game/index.html"
+    },
+    {
       "id": "math/balance-scale-mass-game",
       "slug": "balance-scale-mass-game",
       "subject": "math",
@@ -348,6 +574,126 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/math/balance-scale-mass-worksheet/index.html"
+    },
+    {
+      "id": "math/clock-lab-time-game",
+      "slug": "clock-lab-time-game",
+      "subject": "math",
+      "title": "Clock Lab: Set the Time",
+      "description": "Interactive analog clock lab where learners set hour and minute hands to match digital and spoken times across o'clock, quarter-hours, and 5-minute intervals.",
+      "type": "game",
+      "topics": [
+        "telling-time",
+        "clocks",
+        "measurement",
+        "skip-counting"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Telling time to the hour and half-hour on an analog clock",
+        "Telling time to quarter-hours and 5-minute intervals",
+        "Skip-counting by 5s around a clock face",
+        "Matching analog clock hands to digital and spoken time phrases"
+      ],
+      "standards": [
+        "CCSS.MATH.1.MD.B.3",
+        "CCSS.MATH.2.MD.C.7"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/clock-lab-time-game/index.html"
+    },
+    {
+      "id": "math/coin-shop-change-game",
+      "slug": "coin-shop-change-game",
+      "subject": "math",
+      "title": "Coin Shop: Count & Pay",
+      "description": "Tactile coin counter shop where learners tap illustrated pennies, nickels, dimes, and quarters onto a checkout tray to pay exact item prices using skip-counting.",
+      "type": "game",
+      "topics": [
+        "money",
+        "coins",
+        "addition",
+        "skip-counting"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Identifying pennies, nickels, dimes, and quarters and their values",
+        "Skip-counting by 25s, 10s, 5s, and 1s to find coin totals",
+        "Combining coins to pay an exact price up to 99 cents",
+        "Finding efficient coin combinations with the fewest coins"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.C.8"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/coin-shop-change-game/index.html"
+    },
+    {
+      "id": "math/fraction-number-line-game",
+      "slug": "fraction-number-line-game",
+      "subject": "math",
+      "title": "Fraction Number Line Jumper",
+      "description": "Slice a 0-to-1 or 0-to-2 number line into equal parts and hop a frog to land on target and equivalent fractions.",
+      "type": "game",
+      "topics": [
+        "fractions",
+        "number-lines",
+        "equivalent-fractions"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        8,
+        10
+      ],
+      "skills": [
+        "Partitioning a number line into equal fractional intervals",
+        "Placing proper and improper fractions on a number line",
+        "Identifying equivalent fractions at the same point on a line"
+      ],
+      "standards": [
+        "CCSS.MATH.3.NF.A.2",
+        "CCSS.MATH.4.NF.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/fraction-number-line-game/index.html"
     },
     {
       "id": "math/fractions-visual-bars-game",
@@ -597,6 +943,50 @@
       "url": "items/math/number-bonds-to-10-worksheet/index.html"
     },
     {
+      "id": "science/food-chain-habitat-game",
+      "slug": "food-chain-habitat-game",
+      "subject": "science",
+      "title": "Food Chain & Habitat Builder",
+      "description": "Build glowing energy-flow food chains across Woodland, Ocean, Pond, and Savanna habitats by placing illustrated organisms in order from Sun to Producer to Herbivore to Predator.",
+      "type": "game",
+      "topics": [
+        "ecosystems",
+        "food-chains",
+        "habitats",
+        "biology",
+        "animals"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Tracing energy flow from the Sun to plants and animals",
+        "Identifying producers, herbivores, and predators in a food chain",
+        "Matching living organisms to their natural habitats",
+        "Sequencing 3-step and 4-step ecosystem food chains"
+      ],
+      "standards": [
+        "NGSS.K-LS1-1",
+        "NGSS.2-LS4-1",
+        "NGSS.5-LS2-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/science/food-chain-habitat-game/index.html"
+    },
+    {
       "id": "science/plant-life-cycle-worksheet",
       "slug": "plant-life-cycle-worksheet",
       "subject": "science",
@@ -637,6 +1027,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/science/plant-life-cycle-worksheet/index.html"
+    },
+    {
+      "id": "science/snap-circuit-lab-game",
+      "slug": "snap-circuit-lab-game",
+      "subject": "science",
+      "title": "Snap Circuit Lab",
+      "description": "Close switches, align wire joints, and test everyday conductors and insulators in an animated electric circuit board to power bulbs.",
+      "type": "game",
+      "topics": [
+        "electricity",
+        "circuits",
+        "conductors",
+        "energy",
+        "physical-science"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Building a closed electrical loop so electric current can flow",
+        "Testing and classifying everyday materials as conductors or insulators",
+        "Diagnosing open switches and breaks in series and dual-bulb circuits"
+      ],
+      "standards": [
+        "NGSS.4-PS3-2",
+        "NGSS.4-PS3-4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/science/snap-circuit-lab-game/index.html"
     },
     {
       "id": "science/states-of-matter-lab-game",

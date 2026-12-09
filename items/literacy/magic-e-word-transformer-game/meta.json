@@ -1,0 +1,26 @@
+{
+  "id": "literacy/magic-e-word-transformer-game",
+  "slug": "magic-e-word-transformer-game",
+  "subject": "literacy",
+  "title": "Magic-E Word Transformer",
+  "description": "Interactive phonics machine where learners snap a sparkling silent-e tile onto CVC words (cap to cape, kit to kite) to transform short vowels into long vowels.",
+  "type": "game",
+  "topics": ["phonics", "magic-e", "long-vowels", "reading", "spelling"],
+  "grades": ["kindergarten", "grade-1", "grade-2"],
+  "ageRange": [5, 8],
+  "skills": [
+    "Distinguishing short vowel CVC words from long vowel CVCe words",
+    "Applying the silent Magic-E rule to make vowels say their name",
+    "Matching long and short vowel sounds to pictured words",
+    "Building and spelling CVC and CVCe words with letter tiles"
+  ],
+  "standards": ["CCSS.ELA-LITERACY.RF.1.3.C"],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Chain &amp; Habitat Builder — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .fc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .fc-habitat-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border: 2px solid transparent;
+    }
+    .fc-habitat-banner.is-woodland {
+      background: linear-gradient(135deg, #ecfdf5, #dcfce7);
+      border-color: #86efac;
+      color: #14532d;
+    }
+    .fc-habitat-banner.is-ocean {
+      background: linear-gradient(135deg, #e0f2fe, #cffafe);
+      border-color: #7dd3fc;
+      color: #0c4a6e;
+    }
+    .fc-habitat-banner.is-pond {
+      background: linear-gradient(135deg, #f0fdfa, #ecfccb);
+      border-color: #5eead4;
+      color: #134e4a;
+    }
+    .fc-habitat-banner.is-savanna {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border-color: #fcd34d;
+      color: #78350f;
+    }
+    .fc-hab-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .fc-hab-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+    .fc-chain-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+    .fc-slot-col {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 142px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .fc-slot-step {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--g-muted);
+      text-align: center;
+    }
+    .fc-slot {
+      width: 100%;
+      min-height: 114px;
+      padding: 8px 6px;
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.2;
+    }
+    .fc-slot.is-locked {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: #fffbeb;
+      cursor: default;
+    }
+    .fc-slot-placeholder {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .fc-slot-hint {
+      font-size: 11px;
+      font-weight: 800;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 2px 6px;
+      border-radius: 8px;
+      margin-top: 2px;
+    }
+    .fc-arrow {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      transition: transform 250ms ease, color 250ms ease;
+    }
+    .fc-arrow.is-lit {
+      color: #f59e0b;
+      transform: scale(1.22);
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.65));
+    }
+    @keyframes fc-pulse-arrow {
+      0%, 100% { transform: translateX(0) scale(1.15); }
+      50% { transform: translateX(3px) scale(1.28); }
+    }
+    .fc-arrow.is-lit svg {
+      animation: fc-pulse-arrow 900ms ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fc-arrow.is-lit svg { animation: none; }
+    }
+    .fc-tray-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--g-muted);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .fc-card-token {
+      width: 96px;
+      min-height: 98px;
+      padding: 6px 4px;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.15;
+      text-align: center;
+    }
+    .fc-card-token.is-suggest {
+      outline: 4px solid #f59e0b;
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+    .fc-org-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--g-ink);
+    }
+    .fc-org-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+    @media (max-width: 540px) {
+      .fc-chain-row {
+        flex-direction: column;
+        gap: 4px;
+      }
+      .fc-slot-col {
+        width: 100%;
+        max-width: 280px;
+      }
+      .fc-slot {
+        min-height: 68px;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 8px 12px;
+        text-align: left;
+      }
+      .fc-arrow {
+        transform: rotate(90deg);
+      }
+      .fc-arrow.is-lit {
+        transform: rotate(90deg) scale(1.2);
+      }
+      .fc-card-token {
+        width: 88px;
+        min-height: 92px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Food Chain &amp; Habitat Builder</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="fc-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar, createTapSlotController } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/food-chain-habitat-game';
+    const TOTAL_ROUNDS = 8;
+    const SKILLS = [
+      'Tracing energy flow from the Sun to plants and animals',
+      'Identifying producers, herbivores, and predators in a food chain',
+      'Matching living organisms to their natural habitats',
+      'Sequencing 3-step and 4-step ecosystem food chains',
+    ];
+
+    const ROLE_LABELS = ['1. Energy Source', '2. Producer (Plant)', '3. Plant-Eater', '4. Predator'];
+
+    const ORGANISMS = {
+      sun: {
+        id: 'sun',
+        name: 'Sun',
+        role: 'Energy Source',
+        habitat: 'all',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+            <line x1="32" y1="5" x2="32" y2="13"/><line x1="32" y1="51" x2="32" y2="59"/>
+            <line x1="5" y1="32" x2="13" y2="32"/><line x1="51" y1="32" x2="59" y2="32"/>
+            <line x1="13" y1="13" x2="19" y2="19"/><line x1="45" y1="45" x2="51" y2="51"/>
+            <line x1="51" y1="13" x2="45" y2="19"/><line x1="19" y1="45" x2="13" y2="51"/>
+          </g>
+          <circle cx="32" cy="32" r="15" fill="#facc15" stroke="#d97706" stroke-width="2.5"/>
+          <circle cx="27" cy="30" r="2" fill="#92400e"/><circle cx="37" cy="30" r="2" fill="#92400e"/>
+          <path d="M27 36 Q32 40 37 36" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      acorn: {
+        id: 'acorn',
+        name: 'Oak Acorns',
+        role: 'Producer',
+        habitat: 'woodland',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <ellipse cx="46" cy="22" rx="11" ry="6" transform="rotate(-25 46 22)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <path d="M28 14 Q30 18 30 22" fill="none" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M16 32 C16 48, 24 54, 30 56 C36 54, 44 48, 44 32 Z" fill="#d97706" stroke="#78350f" stroke-width="2.2"/>
+          <path d="M13 32 C13 21, 21 19, 30 19 C39 19, 47 21, 47 32 Z" fill="#92400e" stroke="#451a03" stroke-width="2.2"/>
+        </svg>`,
+      },
+      squirrel: {
+        id: 'squirrel',
+        name: 'Squirrel',
+        role: 'Plant-Eater',
+        habitat: 'woodland',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M26 48 C10 46, 8 24, 18 16 C25 11, 31 19, 25 27 C21 32, 23 40, 29 42" fill="#b45309" stroke="#78350f" stroke-width="2.2"/>
+          <ellipse cx="36" cy="44" rx="13" ry="11" fill="#d97706" stroke="#78350f" stroke-width="2.2"/>
+          <circle cx="44" cy="28" r="10" fill="#d97706" stroke="#78350f" stroke-width="2.2"/>
+          <polygon points="39,20 42,12 46,20" fill="#b45309" stroke="#78350f" stroke-width="1.8"/>
+          <circle cx="47" cy="27" r="2.2" fill="#0f172a"/>
+          <circle cx="53" cy="30" r="2" fill="#451a03"/>
+        </svg>`,
+      },
+      fox: {
+        id: 'fox',
+        name: 'Red Fox',
+        role: 'Predator',
+        habitat: 'woodland',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <polygon points="14,12 27,26 16,32" fill="#ea580c" stroke="#9a3412" stroke-width="2.2"/>
+          <polygon points="50,12 37,26 48,32" fill="#ea580c" stroke="#9a3412" stroke-width="2.2"/>
+          <polygon points="14,28 50,28 32,54" fill="#f97316" stroke="#9a3412" stroke-width="2.2"/>
+          <polygon points="16,34 28,44 32,53 20,44" fill="#ffffff"/>
+          <polygon points="48,34 36,44 32,53 44,44" fill="#ffffff"/>
+          <circle cx="24" cy="33" r="2.4" fill="#0f172a"/>
+          <circle cx="40" cy="33" r="2.4" fill="#0f172a"/>
+          <circle cx="32" cy="51" r="3.4" fill="#0f172a"/>
+        </svg>`,
+      },
+      berries: {
+        id: 'berries',
+        name: 'Wild Berries',
+        role: 'Producer',
+        habitat: 'woodland',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <ellipse cx="22" cy="22" rx="11" ry="6" transform="rotate(28 22 22)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <ellipse cx="42" cy="22" rx="11" ry="6" transform="rotate(-28 42 22)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <circle cx="24" cy="38" r="10" fill="#7c3aed" stroke="#4c1d95" stroke-width="2"/>
+          <circle cx="40" cy="38" r="10" fill="#9333ea" stroke="#4c1d95" stroke-width="2"/>
+          <circle cx="32" cy="48" r="10" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/>
+          <circle cx="21" cy="35" r="2.5" fill="#ddd6fe"/>
+          <circle cx="37" cy="35" r="2.5" fill="#ddd6fe"/>
+          <circle cx="29" cy="45" r="2.5" fill="#ddd6fe"/>
+        </svg>`,
+      },
+      mouse: {
+        id: 'mouse',
+        name: 'Field Mouse',
+        role: 'Plant-Eater',
+        habitat: 'woodland',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M16 46 Q6 42 10 32" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="38" cy="22" r="9" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+          <circle cx="38" cy="22" r="5" fill="#fbcfe8"/>
+          <ellipse cx="34" cy="42" rx="18" ry="12" fill="#cbd5e1" stroke="#475569" stroke-width="2.2"/>
+          <circle cx="45" cy="39" r="2.2" fill="#0f172a"/>
+          <circle cx="53" cy="42" r="3" fill="#f472b6"/>
+        </svg>`,
+      },
+      owl: {
+        id: 'owl',
+        name: 'Barn Owl',
+        role: 'Predator',
+        habitat: 'woodland',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <ellipse cx="32" cy="38" rx="18" ry="20" fill="#a16207" stroke="#713f12" stroke-width="2.2"/>
+          <ellipse cx="32" cy="44" rx="11" ry="11" fill="#fef3c7"/>
+          <circle cx="24" cy="26" r="8" fill="#ffffff" stroke="#713f12" stroke-width="2"/>
+          <circle cx="40" cy="26" r="8" fill="#ffffff" stroke="#713f12" stroke-width="2"/>
+          <circle cx="24" cy="26" r="3.5" fill="#0f172a"/>
+          <circle cx="40" cy="26" r="3.5" fill="#0f172a"/>
+          <polygon points="32,29 28,36 36,36" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+        </svg>`,
+      },
+      kelp: {
+        id: 'kelp',
+        name: 'Kelp',
+        role: 'Producer',
+        habitat: 'ocean',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M22 56 Q16 40 24 28 Q30 18 22 10" fill="none" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>
+          <path d="M36 56 Q44 42 36 28 Q29 16 38 8" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M48 56 Q42 42 50 28" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="16" cy="34" rx="6" ry="3" fill="#4ade80"/>
+          <ellipse cx="43" cy="24" rx="6" ry="3" fill="#4ade80"/>
+        </svg>`,
+      },
+      urchin: {
+        id: 'urchin',
+        name: 'Sea Urchin',
+        role: 'Plant-Eater',
+        habitat: 'ocean',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <g stroke="#581c87" stroke-width="3" stroke-linecap="round">
+            <line x1="32" y1="8" x2="32" y2="56"/><line x1="8" y1="32" x2="56" y2="32"/>
+            <line x1="14" y1="14" x2="50" y2="50"/><line x1="50" y1="14" x2="14" y2="50"/>
+            <line x1="20" y1="10" x2="44" y2="54"/><line x1="44" y1="10" x2="20" y2="54"/>
+          </g>
+          <circle cx="32" cy="32" r="14" fill="#7e22ce" stroke="#3b0764" stroke-width="2.4"/>
+          <circle cx="28" cy="28" r="2.2" fill="#e9d5ff"/>
+          <circle cx="36" cy="35" r="2.2" fill="#e9d5ff"/>
+        </svg>`,
+      },
+      otter: {
+        id: 'otter',
+        name: 'Sea Otter',
+        role: 'Predator',
+        habitat: 'ocean',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M8 48 Q20 42 32 48 T56 48 L56 58 L8 58 Z" fill="#38bdf8" opacity="0.65"/>
+          <ellipse cx="34" cy="42" rx="18" ry="11" fill="#78350f" stroke="#451a03" stroke-width="2.2"/>
+          <circle cx="24" cy="28" r="11" fill="#92400e" stroke="#451a03" stroke-width="2.2"/>
+          <ellipse cx="24" cy="31" rx="7" ry="5" fill="#fde68a"/>
+          <circle cx="20" cy="26" r="2" fill="#0f172a"/><circle cx="28" cy="26" r="2" fill="#0f172a"/>
+          <ellipse cx="24" cy="30" rx="2.6" ry="1.8" fill="#1e293b"/>
+        </svg>`,
+      },
+      algae: {
+        id: 'algae',
+        name: 'Ocean Algae',
+        role: 'Producer',
+        habitat: 'ocean',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <circle cx="32" cy="32" r="24" fill="#cffafe" stroke="#0891b2" stroke-width="2.2"/>
+          <circle cx="23" cy="25" r="6" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/>
+          <circle cx="40" cy="24" r="5" fill="#10b981" stroke="#047857" stroke-width="1.8"/>
+          <circle cx="31" cy="37" r="7" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>
+          <circle cx="44" cy="40" r="4.5" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/>
+          <circle cx="20" cy="42" r="4" fill="#10b981" stroke="#047857" stroke-width="1.6"/>
+        </svg>`,
+      },
+      krill: {
+        id: 'krill',
+        name: 'Krill',
+        role: 'Plant-Eater',
+        habitat: 'ocean',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M46 28 Q56 20 58 14 M46 32 Q56 32 58 26" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 40 C16 26, 30 22, 46 28 C48 36, 42 42, 30 40 C24 39, 22 44, 14 48 Z" fill="#fb7185" stroke="#be123c" stroke-width="2.2"/>
+          <circle cx="42" cy="30" r="2.2" fill="#0f172a"/>
+          <path d="M26 40 L24 48 M32 40 L31 48 M38 39 L38 47" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      whale: {
+        id: 'whale',
+        name: 'Blue Whale',
+        role: 'Predator',
+        habitat: 'ocean',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M36 16 Q32 8 27 12 M36 16 Q40 8 45 12" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M12 42 C12 24, 28 20, 44 26 C52 29, 54 38, 48 44 L18 46 C14 46, 12 44, 12 42 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.2"/>
+          <path d="M48 40 L58 32 L56 46 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <path d="M14 40 Q28 45 40 42" fill="none" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="22" cy="34" r="2.4" fill="#ffffff"/><circle cx="22" cy="34" r="1.2" fill="#0f172a"/>
+        </svg>`,
+      },
+      pondgrass: {
+        id: 'pondgrass',
+        name: 'Pond Grass',
+        role: 'Producer',
+        habitat: 'pond',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M16 54 Q14 32 10 18 Q22 30 24 54 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <path d="M28 54 Q30 26 32 12 Q38 28 38 54 Z" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+          <path d="M40 54 Q46 32 54 18 Q48 36 48 54 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+          <rect x="10" y="51" width="44" height="6" rx="3" fill="#15803d"/>
+        </svg>`,
+      },
+      grasshopper: {
+        id: 'grasshopper',
+        name: 'Grasshopper',
+        role: 'Plant-Eater',
+        habitat: 'pond',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M24 38 L34 22 L42 46" fill="none" stroke="#15803d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="32" cy="38" rx="18" ry="8" fill="#84cc16" stroke="#3f6212" stroke-width="2.2"/>
+          <circle cx="48" cy="34" r="7" fill="#84cc16" stroke="#3f6212" stroke-width="2.2"/>
+          <circle cx="50" cy="33" r="2.2" fill="#0f172a"/>
+          <path d="M51 28 L58 20 M49 27 L54 18" stroke="#3f6212" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      frog: {
+        id: 'frog',
+        name: 'Green Frog',
+        role: 'Predator',
+        habitat: 'pond',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <ellipse cx="32" cy="42" rx="20" ry="14" fill="#22c55e" stroke="#15803d" stroke-width="2.4"/>
+          <ellipse cx="32" cy="47" rx="13" ry="7" fill="#bbf7d0"/>
+          <circle cx="22" cy="24" r="7" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>
+          <circle cx="42" cy="24" r="7" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>
+          <circle cx="22" cy="24" r="3.5" fill="#ffffff"/><circle cx="22" cy="24" r="1.8" fill="#0f172a"/>
+          <circle cx="42" cy="24" r="3.5" fill="#ffffff"/><circle cx="42" cy="24" r="1.8" fill="#0f172a"/>
+          <path d="M23 39 Q32 44 41 39" fill="none" stroke="#14532d" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      duckweed: {
+        id: 'duckweed',
+        name: 'Duckweed',
+        role: 'Producer',
+        habitat: 'pond',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <ellipse cx="32" cy="38" rx="24" ry="14" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+          <ellipse cx="22" cy="36" rx="9" ry="6" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <ellipse cx="38" cy="34" rx="10" ry="6" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+          <ellipse cx="32" cy="43" rx="8" ry="5" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+        </svg>`,
+      },
+      minnow: {
+        id: 'minnow',
+        name: 'Minnow',
+        role: 'Plant-Eater',
+        habitat: 'pond',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <polygon points="10,22 22,32 10,42" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>
+          <ellipse cx="36" cy="32" rx="18" ry="11" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.2"/>
+          <path d="M28 22 L38 15 L38 24 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
+          <circle cx="46" cy="30" r="2.4" fill="#0f172a"/>
+          <path d="M35 28 Q32 32 35 36" fill="none" stroke="#0369a1" stroke-width="1.8"/>
+        </svg>`,
+      },
+      heron: {
+        id: 'heron',
+        name: 'Blue Heron',
+        role: 'Predator',
+        habitat: 'pond',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <line x1="28" y1="44" x2="26" y2="58" stroke="#64748b" stroke-width="2.4"/>
+          <line x1="36" y1="44" x2="38" y2="58" stroke="#64748b" stroke-width="2.4"/>
+          <ellipse cx="30" cy="38" rx="14" ry="9" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2.2"/>
+          <path d="M36 33 Q42 22 38 16" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="38" cy="16" r="6" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+          <polygon points="43,15 58,18 43,20" fill="#f59e0b" stroke="#b45309" stroke-width="1.6"/>
+          <circle cx="39" cy="15" r="1.8" fill="#0f172a"/>
+        </svg>`,
+      },
+      savannagrass: {
+        id: 'savannagrass',
+        name: 'Savanna Grass',
+        role: 'Producer',
+        habitat: 'savanna',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M16 54 Q14 34 10 20 Q22 32 24 54 Z" fill="#eab308" stroke="#a16207" stroke-width="2"/>
+          <path d="M28 54 Q30 24 33 12 Q39 28 38 54 Z" fill="#ca8a04" stroke="#854d0e" stroke-width="2"/>
+          <path d="M40 54 Q46 34 54 20 Q48 38 48 54 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <rect x="10" y="51" width="44" height="6" rx="3" fill="#a16207"/>
+        </svg>`,
+      },
+      zebra: {
+        id: 'zebra',
+        name: 'Zebra',
+        role: 'Plant-Eater',
+        habitat: 'savanna',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <rect x="20" y="42" width="5" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+          <rect x="38" y="42" width="5" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+          <ellipse cx="32" cy="37" rx="16" ry="10" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+          <path d="M26 28 L28 45 M32 27 L34 46 M38 29 L39 45" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="47" cy="24" rx="9" ry="7" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+          <circle cx="50" cy="23" r="2" fill="#0f172a"/>
+        </svg>`,
+      },
+      lion: {
+        id: 'lion',
+        name: 'Lion',
+        role: 'Predator',
+        habitat: 'savanna',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <circle cx="32" cy="34" r="22" fill="#b45309" stroke="#78350f" stroke-width="2.4"/>
+          <circle cx="20" cy="18" r="6" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <circle cx="44" cy="18" r="6" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <circle cx="32" cy="34" r="15" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+          <circle cx="26" cy="31" r="2.3" fill="#0f172a"/><circle cx="38" cy="31" r="2.3" fill="#0f172a"/>
+          <polygon points="32,35 28,39 36,39" fill="#78350f"/>
+          <path d="M27 42 Q32 45 37 42" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      acacia: {
+        id: 'acacia',
+        name: 'Acacia Leaves',
+        role: 'Producer',
+        habitat: 'savanna',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <rect x="29" y="34" width="6" height="22" rx="2" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+          <path d="M32 36 L20 28 M32 36 L44 28" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="32" cy="22" rx="24" ry="9" fill="#65a30d" stroke="#3f6212" stroke-width="2.2"/>
+          <ellipse cx="32" cy="18" rx="16" ry="6" fill="#84cc16"/>
+        </svg>`,
+      },
+      gazelle: {
+        id: 'gazelle',
+        name: 'Gazelle',
+        role: 'Plant-Eater',
+        habitat: 'savanna',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <path d="M40 16 Q38 8 33 8 M46 16 Q48 8 53 8" fill="none" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="20" y="42" width="4" height="14" rx="2" fill="#d97706"/>
+          <rect x="36" y="42" width="4" height="14" rx="2" fill="#d97706"/>
+          <ellipse cx="30" cy="38" rx="14" ry="9" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <circle cx="43" cy="22" r="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <circle cx="46" cy="21" r="2" fill="#0f172a"/>
+        </svg>`,
+      },
+      cheetah: {
+        id: 'cheetah',
+        name: 'Cheetah',
+        role: 'Predator',
+        habitat: 'savanna',
+        svg: `<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+          <circle cx="19" cy="20" r="6" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <circle cx="45" cy="20" r="6" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <circle cx="32" cy="35" r="18" fill="#facc15" stroke="#a16207" stroke-width="2.2"/>
+          <circle cx="22" cy="28" r="2" fill="#451a03"/><circle cx="42" cy="28" r="2" fill="#451a03"/>
+          <circle cx="26" cy="33" r="2.4" fill="#0f172a"/><circle cx="38" cy="33" r="2.4" fill="#0f172a"/>
+          <path d="M26 36 L24 44 M38 36 L40 44" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="32,37 29,41 35,41" fill="#451a03"/>
+        </svg>`,
+      },
+    };
+
+    const HABITATS = {
+      woodland: {
+        id: 'woodland',
+        label: 'Woodland Forest',
+        emoji: '🌲',
+        desc: 'Shady trees, acorns, and woodland critters',
+      },
+      ocean: {
+        id: 'ocean',
+        label: 'Ocean Reef',
+        emoji: '🌊',
+        desc: 'Salty waves, seaweed forests, and marine life',
+      },
+      pond: {
+        id: 'pond',
+        label: 'Freshwater Pond',
+        emoji: '🪷',
+        desc: 'Calm pond water, reeds, bugs, and frogs',
+      },
+      savanna: {
+        id: 'savanna',
+        label: 'Sunny Savanna',
+        emoji: '🌾',
+        desc: 'Warm golden grasslands and swift wildlife',
+      },
+    };
+
+    const CHAINS = [
+      {
+        id: 'woodland-oak',
+        habitat: 'woodland',
+        steps: ['sun', 'acorn', 'squirrel', 'fox'],
+        fact: 'Sunlight grows oak acorns, squirrels eat acorns, and red foxes hunt squirrels!',
+        distractor: 'otter',
+      },
+      {
+        id: 'woodland-berries',
+        habitat: 'woodland',
+        steps: ['sun', 'berries', 'mouse', 'owl'],
+        fact: 'Wild berries grow in sunlight, field mice nibble berries, and barn owls hunt mice!',
+        distractor: 'whale',
+      },
+      {
+        id: 'ocean-kelp',
+        habitat: 'ocean',
+        steps: ['sun', 'kelp', 'urchin', 'otter'],
+        fact: 'Sunlight powers kelp, sea urchins graze on kelp, and sea otters eat sea urchins!',
+        distractor: 'lion',
+      },
+      {
+        id: 'ocean-algae',
+        habitat: 'ocean',
+        steps: ['sun', 'algae', 'krill', 'whale'],
+        fact: 'Tiny ocean algae use sunlight, krill eat algae, and blue whales gulp krill!',
+        distractor: 'fox',
+      },
+      {
+        id: 'pond-frog',
+        habitat: 'pond',
+        steps: ['sun', 'pondgrass', 'grasshopper', 'frog'],
+        fact: 'Pond grass grows in sunlight, grasshoppers munch grass, and green frogs catch grasshoppers!',
+        distractor: 'cheetah',
+      },
+      {
+        id: 'pond-heron',
+        habitat: 'pond',
+        steps: ['sun', 'duckweed', 'minnow', 'heron'],
+        fact: 'Duckweed grows on sunny water, minnows nibble duckweed, and blue herons catch minnows!',
+        distractor: 'squirrel',
+      },
+      {
+        id: 'savanna-lion',
+        habitat: 'savanna',
+        steps: ['sun', 'savannagrass', 'zebra', 'lion'],
+        fact: 'Sunlight grows savanna grass, zebras graze on grass, and lions hunt zebras!',
+        distractor: 'frog',
+      },
+      {
+        id: 'savanna-cheetah',
+        habitat: 'savanna',
+        steps: ['sun', 'acacia', 'gazelle', 'cheetah'],
+        fact: 'Acacia trees use sunlight, gazelles eat acacia leaves, and cheetahs chase gazelles!',
+        distractor: 'urchin',
+      },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'practice';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '7168';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    // Current round state
+    let placed = []; // array of organism ids or null
+    let slotStates = []; // '', 'correct', 'wrong'
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let showSlotHints = false;
+    let tapController = null;
+
+    function buildRounds(roundSeed, diffLevel) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}:${diffLevel}`);
+      return shuffle(rng, CHAINS).slice(0, TOTAL_ROUNDS).map((chain) => {
+        const expected = diffLevel === 'warmup' ? chain.steps.slice(0, 3) : [...chain.steps];
+        let trayIds;
+        if (diffLevel === 'warmup') {
+          // Sun is locked in slot 0; player places Producer and Plant-Eater
+          trayIds = shuffle(rng, expected.slice(1));
+        } else if (diffLevel === 'practice') {
+          trayIds = shuffle(rng, [...expected]);
+        } else {
+          // Challenge: add 1 distractor from another habitat
+          trayIds = shuffle(rng, [...expected, chain.distractor]);
+        }
+        return {
+          chain,
+          habitat: HABITATS[chain.habitat],
+          expected,
+          trayIds,
+          sunLocked: diffLevel === 'warmup',
+        };
+      });
+    }
+
+    function getPromptSpeechText() {
+      if (currentIndex >= rounds.length) {
+        return `Awesome science explorer! You scored ${score} out of ${rounds.length} in Food Chain Builder.`;
+      }
+      const r = rounds[currentIndex];
+      const extra = level === 'challenge' ? ' Watch out for one organism from a different habitat!' : '';
+      return `${r.habitat.label} habitat. Build the food chain in order from the Sun to plants to animals.${extra}`;
+    }
+
+    bindReadAloudButton(readBtn, getPromptSpeechText, () => muted);
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        startSession(seed);
+      },
+    });
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.classList.remove('is-empty');
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.classList.add('is-empty');
+        streakEl.textContent = '';
+      }
+    }
+
+    function renderChainAndTray() {
+      const r = rounds[currentIndex];
+      if (!r) return;
+
+      const chainRow = document.getElementById('chain-row');
+      const trayEl = document.getElementById('card-tray');
+      const checkBtn = document.getElementById('check-btn');
+      const clearBtn = document.getElementById('clear-btn');
+
+      // Find first wrong/empty slot for step-2 suggestion
+      let suggestedOrgId = null;
+      if (!roundSolved && showSlotHints) {
+        for (let i = 0; i < r.expected.length; i++) {
+          if (placed[i] !== r.expected[i]) {
+            suggestedOrgId = r.expected[i];
+            break;
+          }
+        }
+      }
+
+      const slotHtml = [];
+      for (let i = 0; i < r.expected.length; i++) {
+        const orgId = placed[i];
+        const org = orgId ? ORGANISMS[orgId] : null;
+        const isLocked = r.sunLocked && i === 0;
+        const st = slotStates[i];
+        const cls = ['g-slot', 'fc-slot'];
+        if (isLocked) cls.push('is-locked');
+        else if (org) cls.push('is-filled');
+        if (st === 'correct' || roundSolved) cls.push('is-correct');
+        if (st === 'wrong') cls.push('is-wrong');
+
+        const hintOrg = ORGANISMS[r.expected[i]];
+        const hintLine =
+          !roundSolved && showSlotHints && placed[i] !== r.expected[i]
+            ? `<span class="fc-slot-hint">Try: ${hintOrg.name}</span>`
+            : '';
+
+        const inner = org
+          ? `${org.svg}<div><div class="fc-org-name">${org.name}</div><div class="fc-org-tag">${org.role}</div>${hintLine}</div>`
+          : `<div><div class="fc-slot-placeholder">${ROLE_LABELS[i].replace(/^\d+\.\s*/, '')}</div>${hintLine}</div>`;
+
+        slotHtml.push(`
+          <div class="fc-slot-col">
+            <div class="fc-slot-step">${ROLE_LABELS[i]}</div>
+            <button
+              type="button"
+              class="${cls.join(' ')}"
+              ${isLocked ? '' : `data-slot-idx="${i}"`}
+              data-filled="${org && !isLocked ? 'true' : 'false'}"
+              aria-label="${ROLE_LABELS[i]}: ${org ? org.name : 'empty slot'}"
+              ${isLocked || roundSolved ? 'disabled' : ''}
+            >${inner}</button>
+          </div>
+        `);
+
+        if (i < r.expected.length - 1) {
+          slotHtml.push(`
+            <div class="fc-arrow ${roundSolved ? 'is-lit' : ''}" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22">
+                <path d="M4 12 H18 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          `);
+        }
+      }
+      chainRow.innerHTML = slotHtml.join('');
+
+      const usedSet = new Set(placed.filter(Boolean));
+      trayEl.innerHTML = r.trayIds
+        .map((oid) => {
+          const org = ORGANISMS[oid];
+          const used = usedSet.has(oid);
+          const isSug = !used && suggestedOrgId === oid;
+          return `<button
+            type="button"
+            class="g-token fc-card-token ${used ? 'is-used' : ''} ${isSug ? 'is-suggest' : ''}"
+            data-org-id="${oid}"
+            data-value="${oid}"
+            aria-label="${org.name} card"
+            ${used || roundSolved ? 'disabled' : ''}
+          >
+            ${org.svg}
+            <span class="fc-org-name">${org.name}</span>
+          </button>`;
+        })
+        .join('');
+
+      if (clearBtn) {
+        const hasUnlockedPlaced = placed.some((val, idx) => val && !(r.sunLocked && idx === 0));
+        clearBtn.disabled = roundSolved || !hasUnlockedPlaced;
+      }
+      if (checkBtn) checkBtn.disabled = roundSolved;
+    }
+
+    function setupController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+
+      tapController = createTapSlotController({
+        container: cardEl,
+        sourceSelector: '[data-org-id]',
+        slotSelector: '[data-slot-idx]',
+        onPlace(sourceEl, slotEl) {
+          if (roundSolved) return;
+          const idx = Number(slotEl.getAttribute('data-slot-idx'));
+          const oid = sourceEl.getAttribute('data-org-id');
+          if (Number.isNaN(idx) || !oid) return;
+          // Remove oid from any other slot if somehow duplicated
+          placed = placed.map((v) => (v === oid ? null : v));
+          placed[idx] = oid;
+          slotStates[idx] = '';
+          playTone('pop', muted);
+          renderChainAndTray();
+        },
+        onClear(slotEl) {
+          if (roundSolved) return;
+          const idx = Number(slotEl.getAttribute('data-slot-idx'));
+          if (Number.isNaN(idx) || !placed[idx]) return;
+          placed[idx] = null;
+          slotStates[idx] = '';
+          playTone('tap', muted);
+          renderChainAndTray();
+        },
+      });
+    }
+
+    function renderRound() {
+      updateHud();
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      placed = r.expected.map((_, idx) => (r.sunLocked && idx === 0 ? 'sun' : null));
+      slotStates = r.expected.map(() => '');
+      attemptsThisRound = 0;
+      roundSolved = false;
+      showSlotHints = false;
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">Build the energy-flow food chain!</p>
+        <div class="fc-habitat-banner is-${r.habitat.id}">
+          <div>
+            <h2 class="fc-hab-title">${r.habitat.emoji} ${r.habitat.label}</h2>
+            <p class="fc-hab-sub">${r.habitat.desc}${
+              level === 'challenge' ? ' · Careful: 1 card is from another habitat!' : ''
+            }</p>
+          </div>
+          <span class="g-pill" style="flex-shrink:0">${r.expected.length} Steps</span>
+        </div>
+
+        <div class="fc-chain-row" id="chain-row"></div>
+
+        <div class="fc-tray-title">Tap a card then tap a slot (or drag it in!). Tap a filled slot to remove it.</div>
+        <div class="g-manip-tray" id="card-tray"></div>
+
+        <div class="g-actions" id="action-row">
+          <button type="button" class="g-btn" id="clear-btn">Clear Slots</button>
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Food Chain</button>
+        </div>
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Follow the energy: Sun → Plant → Plant-Eater${r.expected.length === 4 ? ' → Predator' : ''}!</div>
+      `;
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        if (roundSolved) return;
+        placed = r.expected.map((_, idx) => (r.sunLocked && idx === 0 ? 'sun' : null));
+        slotStates = r.expected.map(() => '');
+        playTone('tap', muted);
+        renderChainAndTray();
+      });
+
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+
+      renderChainAndTray();
+      setupController();
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (roundSolved) return;
+      const r = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      const chainRow = document.getElementById('chain-row');
+
+      if (placed.some((v) => !v)) {
+        playTone('wrong', muted);
+        shakeEl(chainRow);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = 'Fill every energy slot before checking your food chain!';
+        return;
+      }
+
+      attemptsThisRound++;
+      let allCorrect = true;
+      let wrongHabitatOrg = null;
+
+      for (let i = 0; i < r.expected.length; i++) {
+        if (placed[i] === r.expected[i]) {
+          slotStates[i] = 'correct';
+        } else {
+          slotStates[i] = 'wrong';
+          allCorrect = false;
+          const org = ORGANISMS[placed[i]];
+          if (org && org.habitat !== 'all' && org.habitat !== r.habitat.id) {
+            wrongHabitatOrg = org;
+          }
+        }
+      }
+
+      if (allCorrect) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(chainRow);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(chainRow, `🔥 ${streak}x Streak!`);
+        } else if (attemptsThisRound === 1) {
+          showFloatingBadge(chainRow, '⚡ Energy Flowing!');
+        }
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Energy flows! ${r.chain.fact}`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Build ${r.habitat.label} food chain`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        renderChainAndTray();
+
+        const actionRow = document.getElementById('action-row');
+        actionRow.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+          currentIndex + 1 >= rounds.length ? 'See My Results →' : 'Next Habitat →'
+        }</button>`;
+        document.getElementById('next-btn').addEventListener('click', () => {
+          stopSpeech();
+          currentIndex++;
+          renderRound();
+        });
+        bridge.reportHeight();
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      streak = 0;
+      updateHud();
+      shakeEl(chainRow);
+
+      let hintMsg = '';
+      if (wrongHabitatOrg) {
+        const home = HABITATS[wrongHabitatOrg.habitat]?.label || wrongHabitatOrg.habitat;
+        hintMsg = `Oops! ${wrongHabitatOrg.name} lives in the ${home}, not the ${r.habitat.label}! Tap its slot to swap it out.`;
+      } else if (placed[0] !== 'sun') {
+        hintMsg = 'Every food chain begins with energy from the Sun in Slot 1!';
+      } else if (placed[1] !== r.expected[1]) {
+        hintMsg = 'Slot 2 needs a Producer — a plant that uses sunlight to make its own food!';
+      } else {
+        hintMsg = 'Check the animal order: the plant-eater goes before the predator that eats it!';
+      }
+
+      if (attemptsThisRound === 1) {
+        playTone('wrong', muted);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Build ${r.habitat.label} food chain`,
+          hintText: hintMsg,
+        });
+      } else {
+        showSlotHints = true;
+        playTone('hint', muted);
+        const guideMsg = `Clues shown on the red slots! Tap a red slot to clear it and place the glowing card.`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = guideMsg;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Build ${r.habitat.label} food chain`,
+          hintText: guideMsg,
+        });
+      }
+
+      renderChainAndTray();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Ecosystem Explorer Complete!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Order)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>
