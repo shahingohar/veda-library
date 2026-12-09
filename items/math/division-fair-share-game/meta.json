@@ -1,0 +1,40 @@
+{
+  "id": "math/division-fair-share-game",
+  "slug": "division-fair-share-game",
+  "subject": "math",
+  "title": "Division Fair-Share",
+  "description": "Picnic fair-share division game where learners deal illustrated treats equally into baskets, spot leftovers in the Remainder Tray, and verify with multiplication.",
+  "type": "game",
+  "topics": [
+    "division",
+    "equal-groups",
+    "remainders",
+    "multiplication"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [
+    8,
+    10
+  ],
+  "skills": [
+    "Modeling division by dealing objects into equal-sized groups",
+    "Connecting division facts with related multiplication equations",
+    "Identifying and interpreting remainders smaller than the divisor",
+    "Verifying division with remainders using groups times share plus remainder"
+  ],
+  "standards": [
+    "CCSS.MATH.3.OA.A.2",
+    "CCSS.MATH.4.NBT.B.6"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

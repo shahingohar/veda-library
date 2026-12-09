@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compass &amp; Map Explorer — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .cm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cm-mission {
+      background: linear-gradient(135deg, #ecfeff 0%, #fef9c3 100%);
+      border: 2px solid #67e8f9;
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .cm-mission-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #0e7490;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    .cm-mission-text {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .cm-map-frame {
+      position: relative;
+      background: linear-gradient(135deg, #bae6fd 0%, #dbeafe 26%, #dcfce7 26%, #bbf7d0 85%, #fef08a 100%);
+      border: 3px solid #0284c7;
+      border-radius: 18px;
+      padding: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .cm-map-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 4px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+
+    .cm-scale-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #38bdf8;
+      color: #0369a1;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .cm-grid-stage {
+      position: relative;
+      width: 100%;
+    }
+
+    .cm-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cm-cell {
+      appearance: none;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-height: 54px;
+      padding: 3px 2px;
+      border-radius: 11px;
+      border: 2px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .cm-cell.is-water {
+      background: rgba(224, 242, 254, 0.78);
+      border-color: rgba(2, 132, 199, 0.25);
+    }
+
+    .cm-cell:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .cm-cell:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .cm-cell:disabled {
+      cursor: default;
+    }
+
+    .cm-cell.is-start {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+    }
+
+    .cm-cell.is-goal-flag {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.34);
+    }
+
+    .cm-cell.is-selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.28);
+    }
+
+    .cm-cell.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.32);
+    }
+
+    .cm-cell.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .cm-cell.is-hint-step {
+      border-color: #f59e0b;
+      background: #fef3c7;
+    }
+
+    .cm-cell-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cm-cell-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cm-cell-name {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.05;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cm-pin-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 11px;
+      line-height: 1;
+      padding: 1px 4px;
+      border-radius: 999px;
+      font-weight: 900;
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .cm-pin-badge.is-flag {
+      background: #d97706;
+    }
+
+    .cm-path-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    @keyframes cm-walk {
+      from { stroke-dashoffset: 18; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .cm-footstep-line {
+      stroke-dasharray: 5 5;
+      animation: cm-walk 700ms linear infinite;
+    }
+
+    /* Interactive Compass Rose Panel */
+    .cm-compass-panel {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .cm-compass-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .cm-compass-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 74px));
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto;
+    }
+
+    .cm-dir-btn {
+      min-height: 48px;
+      min-width: 52px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .cm-dir-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .cm-dir-btn.is-active {
+      background: #0e7490;
+      border-color: #0e7490;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(14, 116, 144, 0.35);
+    }
+
+    .cm-dir-btn.is-suggest {
+      outline: 4px solid #f59e0b;
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .cm-dir-btn.is-spacer {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cm-dial-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cm-dial-svg {
+      width: 68px;
+      height: 68px;
+      display: block;
+    }
+
+    .cm-needle-g {
+      transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Compact Map Legend */
+    .cm-legend {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .cm-legend-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .cm-legend-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .cm-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .cm-legend-chip svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .cm-hint-banner {
+      margin: 6px 0 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      .cm-cell {
+        min-height: 52px;
+        border-radius: 9px;
+      }
+      .cm-cell-icon {
+        width: 24px;
+        height: 24px;
+      }
+      .cm-cell-name {
+        font-size: 8.5px;
+      }
+      .cm-compass-grid {
+        grid-template-columns: repeat(3, minmax(0, 68px));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cm-footstep-line,
+      .cm-needle-g {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Compass &amp; Map Explorer</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="cm-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read map mission aloud">🔊 Read Clue</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'social-studies/compass-map-explorer-game';
+    const SKILLS = [
+      'Using cardinal directions (North, South, East, West) on a map grid',
+      'Following multi-step directional paths and reading map distance scales',
+      'Identifying intercardinal directions (NE, NW, SE, SW) on a compass rose',
+      'Interpreting landmark symbols using an illustrated map legend',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // 12 crisp SVG landmarks placed on a geometrically balanced 5x5 grid.
+    const LANDMARKS = [
+      { id: 'lighthouse', name: 'Lighthouse', short: 'Light', col: 0, row: 0, water: true, legendClue: 'tall red-and-white tower on the rocky coast', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="14,10 22,10 25,32 11,32" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/><rect x="13" y="16" width="10" height="5" fill="#ef4444"/><rect x="12" y="25" width="12" height="4" fill="#ef4444"/><rect x="14" y="6" width="8" height="5" rx="1" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/><polygon points="18,2 24,6 12,6" fill="#dc2626"/></svg>` },
+      { id: 'windmill', name: 'Windmill', short: 'Mill', col: 2, row: 0, water: false, legendClue: 'spinning wooden blades on the north hill', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="14,14 22,14 25,32 11,32" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><line x1="8" y1="6" x2="28" y2="24" stroke="#334155" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="6" x2="8" y2="24" stroke="#334155" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="15" r="3.5" fill="#ef4444"/></svg>` },
+      { id: 'volcano', name: 'Volcano', short: 'Volcano', col: 4, row: 0, water: false, legendClue: 'steep mountain peak with glowing lava', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="4,32 14,12 22,12 32,32" fill="#78716c" stroke="#44403c" stroke-width="2"/><path d="M14 12 Q18 16 22 12 L24 17 Q18 20 12 17 Z" fill="#ef4444"/><circle cx="18" cy="7" r="3" fill="#fb923c"/><circle cx="22" cy="5" r="2" fill="#fde047"/></svg>` },
+      { id: 'school', name: 'School', short: 'School', col: 1, row: 1, water: false, legendClue: 'brick schoolhouse with a bell tower', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="15" width="24" height="17" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><polygon points="4,15 18,6 32,15" fill="#b91c1c"/><rect x="15" y="23" width="6" height="9" fill="#fef08a"/><rect x="9" y="18" width="4" height="4" fill="#bae6fd"/><rect x="23" y="18" width="4" height="4" fill="#bae6fd"/></svg>` },
+      { id: 'waterfall', name: 'Waterfall', short: 'Falls', col: 3, row: 1, water: false, legendClue: 'rushing blue cascade tumbling over cliffs', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="8" width="10" height="24" rx="2" fill="#78716c"/><rect x="22" y="10" width="8" height="22" rx="2" fill="#78716c"/><rect x="13" y="8" width="10" height="22" fill="#38bdf8"/><line x1="16" y1="10" x2="16" y2="28" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3 2"/><line x1="20" y1="12" x2="20" y2="28" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3 2"/><ellipse cx="18" cy="30" rx="10" ry="3.5" fill="#7dd3fc"/></svg>` },
+      { id: 'harbor', name: 'Harbor', short: 'Harbor', col: 0, row: 2, water: true, legendClue: 'busy sailboat bay on the west shore', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 28 Q12 24 20 28 T32 28" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/><polygon points="8,24 28,24 24,29 12,29" fill="#b45309"/><polygon points="18,6 28,21 18,21" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><polygon points="16,10 9,21 16,21" fill="#fde047"/></svg>` },
+      { id: 'park', name: 'Park', short: 'Park', col: 2, row: 2, water: false, legendClue: 'green trees in the heart of Harbor Island', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="16" y="21" width="4" height="11" fill="#78350f"/><circle cx="18" cy="14" r="9" fill="#22c55e" stroke="#15803d" stroke-width="2"/><circle cx="11" cy="19" r="5" fill="#16a34a"/><circle cx="25" cy="19" r="5" fill="#16a34a"/></svg>` },
+      { id: 'station', name: 'Train Station', short: 'Train', col: 4, row: 2, water: false, legendClue: 'rail depot on the eastern edge of town', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="10" width="24" height="16" rx="4" fill="#4f46e5" stroke="#312e81" stroke-width="2"/><rect x="10" y="13" width="7" height="6" rx="1" fill="#bae6fd"/><rect x="19" y="13" width="7" height="6" rx="1" fill="#bae6fd"/><circle cx="12" cy="28" r="3" fill="#334155"/><circle cx="24" cy="28" r="3" fill="#334155"/></svg>` },
+      { id: 'library', name: 'Library', short: 'Library', col: 1, row: 3, water: false, legendClue: 'quiet book house full of stories', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="10" width="11" height="18" rx="2" fill="#6366f1" stroke="#312e81" stroke-width="2"/><rect x="19" y="10" width="11" height="18" rx="2" fill="#818cf8" stroke="#312e81" stroke-width="2"/><line x1="18" y1="10" x2="18" y2="28" stroke="#fef08a" stroke-width="2.5"/></svg>` },
+      { id: 'bakery', name: 'Bakery', short: 'Bakery', col: 3, row: 3, water: false, legendClue: 'warm cupcake shop with sweet treats', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="10,20 26,20 23,31 13,31" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><path d="M8 20 C8 12 28 12 28 20 Z" fill="#f472b6" stroke="#be185d" stroke-width="2"/><circle cx="18" cy="10" r="3" fill="#ef4444"/></svg>` },
+      { id: 'bridge', name: 'Bridge', short: 'Bridge', col: 0, row: 4, water: true, legendClue: 'red arched span crossing the southern cove', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 26 Q18 10 32 26" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><line x1="4" y1="26" x2="32" y2="26" stroke="#b91c1c" stroke-width="3"/><line x1="12" y1="19" x2="12" y2="26" stroke="#b91c1c" stroke-width="2"/><line x1="24" y1="19" x2="24" y2="26" stroke="#b91c1c" stroke-width="2"/></svg>` },
+      { id: 'museum', name: 'Museum', short: 'Museum', col: 2, row: 4, water: false, legendClue: 'columned hall displaying ancient fossils', svg: `<svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="4,14 18,6 32,14" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><rect x="6" y="28" width="24" height="4" fill="#64748b"/><rect x="9" y="14" width="3.5" height="14" fill="#94a3b8"/><rect x="16.2" y="14" width="3.5" height="14" fill="#94a3b8"/><rect x="23.5" y="14" width="3.5" height="14" fill="#94a3b8"/></svg>` },
+    ];
+
+    const LANDMARK_BY_ID = Object.fromEntries(LANDMARKS.map((l) => [l.id, l]));
+    const LANDMARK_BY_POS = Object.fromEntries(LANDMARKS.map((l) => [`${l.col},${l.row}`, l]));
+
+    const DIR_META = {
+      N:  { label: 'North',     short: 'N',  dc: 0,  dr: -1, angle: 0 },
+      NE: { label: 'Northeast', short: 'NE', dc: 1,  dr: -1, angle: 45 },
+      E:  { label: 'East',      short: 'E',  dc: 1,  dr: 0,  angle: 90 },
+      SE: { label: 'Southeast', short: 'SE', dc: 1,  dr: 1,  angle: 135 },
+      S:  { label: 'South',     short: 'S',  dc: 0,  dr: 1,  angle: 180 },
+      SW: { label: 'Southwest', short: 'SW', dc: -1, dr: 1,  angle: 225 },
+      W:  { label: 'West',      short: 'W',  dc: -1, dr: 0,  angle: 270 },
+      NW: { label: 'Northwest', short: 'NW', dc: -1, dr: -1, angle: 315 },
+    };
+
+    function traceSteps(startCol, startRow, legs) {
+      const pts = [{ col: startCol, row: startRow }];
+      let c = startCol;
+      let r = startRow;
+      for (const leg of legs) {
+        const d = DIR_META[leg.dir];
+        for (let i = 0; i < leg.steps; i++) {
+          c += d.dc;
+          r += d.dr;
+          pts.push({ col: c, row: r });
+        }
+      }
+      return pts;
+    }
+
+    // Verified Warm-up rounds (single cardinal step/direction N/S/E/W)
+    const WARMUP_ROUNDS = [
+      { kind: 'navigate', startId: 'park', legs: [{ dir: 'N', steps: 2 }], prompt: 'Start at the Park. Travel 2 blocks North — tap where you land!' },
+      { kind: 'navigate', startId: 'park', legs: [{ dir: 'E', steps: 2 }], prompt: 'Start at the Park. Travel 2 blocks East — tap where you land!' },
+      { kind: 'navigate', startId: 'park', legs: [{ dir: 'S', steps: 2 }], prompt: 'Start at the Park. Travel 2 blocks South — tap where you land!' },
+      { kind: 'navigate', startId: 'park', legs: [{ dir: 'W', steps: 2 }], prompt: 'Start at the Park. Travel 2 blocks West — tap where you land!' },
+      { kind: 'compass', fromId: 'park', toId: 'windmill', answerDir: 'N', prompt: 'Which direction is the Windmill from the Park? Tap the Compass Rose!' },
+      { kind: 'compass', fromId: 'harbor', toId: 'bridge', answerDir: 'S', prompt: 'Which direction is the Bridge from the Harbor? Tap the Compass Rose!' },
+      { kind: 'compass', fromId: 'school', toId: 'waterfall', answerDir: 'E', prompt: 'Which direction is the Waterfall from the School? Tap the Compass Rose!' },
+      { kind: 'compass', fromId: 'bakery', toId: 'library', answerDir: 'W', prompt: 'Which direction is the Library from the Bakery? Tap the Compass Rose!' },
+    ];
+
+    // Verified Practice rounds (2-step cardinal paths & legend clues)
+    const PRACTICE_ROUNDS = [
+      { kind: 'navigate', startId: 'library', legs: [{ dir: 'N', steps: 2 }, { dir: 'E', steps: 2 }], prompt: 'Start at the Library. Travel 2 blocks North, then 2 blocks East — tap where you land!' },
+      { kind: 'navigate', startId: 'lighthouse', legs: [{ dir: 'S', steps: 2 }, { dir: 'E', steps: 2 }], prompt: 'Start at the Lighthouse. Go 2 blocks South, then 2 blocks East — tap your stop!' },
+      { kind: 'navigate', startId: 'volcano', legs: [{ dir: 'W', steps: 2 }, { dir: 'S', steps: 2 }], prompt: 'Start at the Volcano. Go 2 blocks West, then 2 blocks South — tap where you land!' },
+      { kind: 'navigate', startId: 'bridge', legs: [{ dir: 'E', steps: 2 }, { dir: 'N', steps: 4 }], prompt: 'Start at the Bridge. Travel 2 blocks East, then 4 blocks North — tap where you land!' },
+      { kind: 'navigate', startId: 'school', legs: [{ dir: 'S', steps: 2 }, { dir: 'E', steps: 2 }], prompt: 'Legend Clue: Start at the School. Go 2 blocks South, then 2 blocks East to reach the sweet cupcake shop!' },
+      { kind: 'compass', fromId: 'museum', toId: 'windmill', answerDir: 'N', prompt: 'Which direction is the Windmill from the Museum? Tap the Compass Rose!' },
+      { kind: 'compass', fromId: 'lighthouse', toId: 'volcano', answerDir: 'E', prompt: 'Which direction is the Volcano from the Lighthouse? Tap the Compass Rose!' },
+      { kind: 'compass', fromId: 'station', toId: 'harbor', answerDir: 'W', prompt: 'Which direction is the Harbor from the Train Station? Tap the Compass Rose!' },
+    ];
+
+    // Verified Challenge rounds (intercardinal NE/NW/SE/SW & scale distance "1 block = 1 mile")
+    const CHALLENGE_ROUNDS = [
+      { kind: 'compass', fromId: 'park', toId: 'lighthouse', answerDir: 'NW', prompt: 'Intercardinal Bearing: Which direction is the Lighthouse from the Park?' },
+      { kind: 'compass', fromId: 'park', toId: 'volcano', answerDir: 'NE', prompt: 'Intercardinal Bearing: Which direction is the Volcano from the Park?' },
+      { kind: 'compass', fromId: 'park', toId: 'bridge', answerDir: 'SW', prompt: 'Intercardinal Bearing: Which direction is the Bridge from the Park?' },
+      { kind: 'compass', fromId: 'park', toId: 'bakery', answerDir: 'SE', prompt: 'Intercardinal Bearing: Which direction is the Bakery from the Park?' },
+      { kind: 'compass', fromId: 'library', toId: 'waterfall', answerDir: 'NE', prompt: 'Intercardinal Bearing: Which direction is the Waterfall from the Library?' },
+      { kind: 'navigate', startId: 'lighthouse', legs: [{ dir: 'S', steps: 4 }, { dir: 'E', steps: 2 }], prompt: 'Scale (1 block = 1 mile): Start at the Lighthouse. Travel 4 miles South, then 2 miles East!' },
+      { kind: 'navigate', startId: 'bakery', legs: [{ dir: 'NW', steps: 2 }], prompt: 'Diagonal Trek: Start at the Bakery. Travel 2 miles Northwest — tap where you land!' },
+      { kind: 'navigate', startId: 'bridge', legs: [{ dir: 'NE', steps: 3 }], prompt: 'Diagonal Trek: Start at the Bridge. Travel 3 miles Northeast — tap where you land!' },
+    ];
+
+    function getSeedFromUrl() {
+      try {
+        const s = new URLSearchParams(window.location.search).get('seed');
+        return s ? Number(s) || s : randomSeed();
+      } catch {
+        return randomSeed();
+      }
+    }
+
+    let seed = getSeedFromUrl();
+    let rng = createRng(seed);
+    let difficulty = 'warmup';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showHint = false;
+    let pickedCell = null; // { col, row }
+    let pickedDir = null;  // 'N' | 'NE' | ...
+    let needleAngle = 0;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const gameCard = document.getElementById('game-card');
+
+    function buildRounds(level, rand) {
+      const bank = level === 'warmup'
+        ? WARMUP_ROUNDS
+        : level === 'practice'
+          ? PRACTICE_ROUNDS
+          : CHALLENGE_ROUNDS;
+      return shuffle(rand, bank).slice(0, TOTAL_ROUNDS).map((r) => {
+        if (r.kind === 'navigate') {
+          const start = LANDMARK_BY_ID[r.startId];
+          const path = traceSteps(start.col, start.row, r.legs);
+          const end = path[path.length - 1];
+          return { ...r, start, path, targetCol: end.col, targetRow: end.row };
+        }
+        return {
+          ...r,
+          from: LANDMARK_BY_ID[r.fromId],
+          to: LANDMARK_BY_ID[r.toId],
+        };
+      });
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    bindReadAloudButton(
+      readBtn,
+      () => (rounds[roundIdx] ? rounds[roundIdx].prompt : 'Compass and Map Explorer'),
+      () => muted,
+      { rate: 0.92 }
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      seed = newSeed;
+      rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showHint = false;
+      pickedCell = null;
+      pickedDir = null;
+      needleAngle = 0;
+      updateHud();
+      renderRound();
+    }
+
+    function buildPathOverlaySvg(r) {
+      // Normalized 0..500 viewBox where cell (c, r) center is (c*100 + 50, r*100 + 50)
+      const cx = (c) => c * 100 + 50;
+      const cy = (row) => row * 100 + 50;
+
+      if (r.kind === 'navigate') {
+        if (solvedThisRound) {
+          const pts = r.path.map((p) => `${cx(p.col)},${cy(p.row)}`).join(' ');
+          const dots = r.path.slice(1).map((p, idx) => {
+            const isLast = idx === r.path.length - 2;
+            return `<circle cx="${cx(p.col)}" cy="${cy(p.row)}" r="${isLast ? 11 : 6}" fill="${isLast ? '#16a34a' : '#2563eb'}" stroke="#ffffff" stroke-width="2.5"/>`;
+          }).join('');
+          return `<svg class="cm-path-overlay" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true">
+            <polyline class="cm-footstep-line" points="${pts}" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            ${dots}
+          </svg>`;
+        }
+        if (showHint && r.path.length >= 2) {
+          // Hint draws only the FIRST step so the learner finishes the trek!
+          const p0 = r.path[0];
+          const p1 = r.path[1];
+          return `<svg class="cm-path-overlay" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true">
+            <line class="cm-footstep-line" x1="${cx(p0.col)}" y1="${cy(p0.row)}" x2="${cx(p1.col)}" y2="${cy(p1.row)}" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="${cx(p1.col)}" cy="${cy(p1.row)}" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+          </svg>`;
+        }
+        return '';
+      }
+
+      // Compass round: draw guiding bearing line on hint or solve
+      if (solvedThisRound || showHint) {
+        const x1 = cx(r.from.col);
+        const y1 = cy(r.from.row);
+        const x2 = cx(r.to.col);
+        const y2 = cy(r.to.row);
+        const stroke = solvedThisRound ? '#16a34a' : '#d97706';
+        return `<svg class="cm-path-overlay" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true">
+          <line class="cm-footstep-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="7" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return '';
+    }
+
+    function buildCompassDialSvg(angle) {
+      return `<svg class="cm-dial-svg" viewBox="0 0 80 80" role="img" aria-label="Compass rose needle pointing ${angle} degrees" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="35" fill="#ffffff" stroke="#0e7490" stroke-width="3.5"/>
+        <circle cx="40" cy="40" r="29" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+        <text x="40" y="19" text-anchor="middle" font-size="10" font-weight="900" fill="#dc2626" font-family="system-ui">N</text>
+        <text x="40" y="69" text-anchor="middle" font-size="9" font-weight="800" fill="#475569" font-family="system-ui">S</text>
+        <text x="64" y="43" text-anchor="middle" font-size="9" font-weight="800" fill="#475569" font-family="system-ui">E</text>
+        <text x="16" y="43" text-anchor="middle" font-size="9" font-weight="800" fill="#475569" font-family="system-ui">W</text>
+        <g class="cm-needle-g" transform="rotate(${angle} 40 40)">
+          <polygon points="40,14 45,40 35,40" fill="#ef4444"/>
+          <polygon points="40,66 45,40 35,40" fill="#64748b"/>
+          <circle cx="40" cy="40" r="4.5" fill="#0f172a"/>
+        </g>
+      </svg>`;
+    }
+
+    function getHintText(r) {
+      if (r.kind === 'navigate') {
+        const firstLeg = r.legs[0];
+        const dName = DIR_META[firstLeg.dir].label;
+        return `Compass Reminder: North is UP, South is DOWN, East is RIGHT, West is LEFT. Start at ${r.start.name} and count ${firstLeg.steps} block${firstLeg.steps > 1 ? 's' : ''} ${dName} first!`;
+      }
+      const d = DIR_META[r.answerDir];
+      const vHint = d.dr < 0 ? 'UP (North)' : d.dr > 0 ? 'DOWN (South)' : '';
+      const hHint = d.dc > 0 ? 'RIGHT (East)' : d.dc < 0 ? 'LEFT (West)' : '';
+      const combo = [vHint, hHint].filter(Boolean).join(' and ');
+      return `Look from the blue Start pin (${r.from.name}) toward the gold Flag (${r.to.name}): move ${combo}!`;
+    }
+
+    function renderRound() {
+      const r = rounds[roundIdx];
+      const showIntercardinal = difficulty === 'challenge';
+
+      const cellsHtml = [];
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 5; col++) {
+          const lm = LANDMARK_BY_POS[`${col},${row}`] || null;
+          const isWater = lm ? lm.water : (col === 0 && (row === 1 || row === 3));
+          const isStart = (r.kind === 'navigate' && r.start.col === col && r.start.row === row) ||
+            (r.kind === 'compass' && r.from.col === col && r.from.row === row);
+          const isGoalFlag = r.kind === 'compass' && r.to.col === col && r.to.row === row;
+          const isPicked = pickedCell && pickedCell.col === col && pickedCell.row === row;
+          const isCorrectCell = solvedThisRound && r.kind === 'navigate' && r.targetCol === col && r.targetRow === row;
+          const isWrongCell = !solvedThisRound && isPicked && r.kind === 'navigate' && attemptsThisRound > 0 && !(r.targetCol === col && r.targetRow === row);
+          const isHintStep = showHint && !solvedThisRound && r.kind === 'navigate' && r.path.length >= 2 && r.path[1].col === col && r.path[1].row === row;
+
+          const classes = [
+            'cm-cell',
+            isWater ? 'is-water' : '',
+            isStart ? 'is-start' : '',
+            isGoalFlag ? 'is-goal-flag' : '',
+            isPicked && !solvedThisRound ? 'is-selected' : '',
+            isCorrectCell ? 'is-correct' : '',
+            isWrongCell ? 'is-wrong' : '',
+            isHintStep ? 'is-hint-step' : '',
+          ].filter(Boolean).join(' ');
+
+          const label = lm ? lm.name : `Grid column ${col + 1}, row ${row + 1}`;
+          const pinHtml = isStart
+            ? `<span class="cm-pin-badge" title="Start">GO</span>`
+            : isGoalFlag
+              ? `<span class="cm-pin-badge is-flag" title="Target">★</span>`
+              : '';
+
+          cellsHtml.push(`
+            <button
+              type="button"
+              class="${classes}"
+              data-col="${col}"
+              data-row="${row}"
+              aria-label="${label}"
+              ${r.kind === 'compass' || solvedThisRound ? 'disabled' : ''}
+            >
+              ${pinHtml}
+              ${lm ? `<span class="cm-cell-icon">${lm.svg}</span><span class="cm-cell-name">${lm.short}</span>` : `<span style="font-size:10px;color:#94a3b8;font-weight:700;">·</span>`}
+            </button>
+          `);
+        }
+      }
+
+      const dirBtn = (code) => {
+        if (!showIntercardinal && code.length === 2) {
+          return `<span class="cm-dir-btn is-spacer" aria-hidden="true"></span>`;
+        }
+        const active = pickedDir === code;
+        const suggest = showHint && r.kind === 'compass' && r.answerDir === code;
+        return `<button type="button" class="cm-dir-btn ${active ? 'is-active' : ''} ${suggest ? 'is-suggest' : ''}" data-dir="${code}" aria-label="${DIR_META[code].label}" ${solvedThisRound || r.kind !== 'compass' ? 'disabled' : ''}>${code}</button>`;
+      };
+
+      const compassPanelHtml = r.kind === 'compass'
+        ? `<div class="cm-compass-panel" id="compass-panel">
+            <div class="cm-compass-title">Interactive Compass Rose — Tap the Direction</div>
+            <div class="cm-compass-grid">
+              ${dirBtn('NW')} ${dirBtn('N')} ${dirBtn('NE')}
+              ${dirBtn('W')} <div class="cm-dial-cell">${buildCompassDialSvg(needleAngle)}</div> ${dirBtn('E')}
+              ${dirBtn('SW')} ${dirBtn('S')} ${dirBtn('SE')}
+            </div>
+          </div>`
+        : `<div class="cm-compass-panel" style="padding:8px 10px;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+              ${buildCompassDialSvg(0)}
+              <div style="text-align:left;font-size:13px;font-weight:800;color:#334155;line-height:1.4;">
+                <div>↑ <strong>N</strong> = North &nbsp;&bull;&nbsp; ↓ <strong>S</strong> = South</div>
+                <div>→ <strong>E</strong> = East &nbsp;&bull;&nbsp; ← <strong>W</strong> = West</div>
+                ${showIntercardinal ? '<div style="color:#0e7490;">↗ NE &bull; ↖ NW &bull; ↘ SE &bull; ↙ SW</div>' : ''}
+              </div>
+            </div>
+          </div>`;
+
+      // Show relevant landmarks in the legend so kids can identify icons easily
+      const legendItems = LANDMARKS.slice(0, 6);
+      const legendItems2 = LANDMARKS.slice(6);
+
+      const canCheck = !solvedThisRound && ((r.kind === 'navigate' && Boolean(pickedCell)) || (r.kind === 'compass' && Boolean(pickedDir)));
+
+      gameCard.innerHTML = `
+        <div class="cm-mission">
+          <span class="cm-mission-tag">${r.kind === 'navigate' ? '🧭 Map Trek' : '🧭 Compass Bearing'}</span>
+          <p class="cm-mission-text">${r.prompt}</p>
+        </div>
+
+        <div class="cm-map-frame" id="map-frame">
+          <div class="cm-map-banner">
+            <span>🏝️ Harbor Island Map</span>
+            <span class="cm-scale-pill">📏 Scale: 1 block = 1 mile</span>
+          </div>
+          <div class="cm-grid-stage">
+            <div class="cm-grid">${cellsHtml.join('')}</div>
+            ${buildPathOverlaySvg(r)}
+          </div>
+        </div>
+
+        ${compassPanelHtml}
+
+        ${showHint ? `<div class="cm-hint-banner" role="note">🧭 Explorer Hint: ${getHintText(r)}</div>` : ''}
+
+        <div class="cm-legend">
+          <div class="cm-legend-title">Map Legend</div>
+          <div class="cm-legend-chips">
+            ${[...legendItems, ...legendItems2].map((lm) => `<span class="cm-legend-chip">${lm.svg}<span>${lm.name}</span></span>`).join('')}
+          </div>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          ${r.kind === 'navigate' ? 'Tap the destination square on Harbor Island, then press Check Expedition!' : 'Tap the direction on the Compass Rose, then press Check Bearing!'}
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn" ${canCheck ? '' : 'disabled'} ${solvedThisRound ? 'hidden' : ''}>
+            ${r.kind === 'navigate' ? '👣 Check Expedition' : '🧭 Check Bearing'}
+          </button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" ${solvedThisRound ? '' : 'hidden'}>
+            ${roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Expedition →'}
+          </button>
+        </div>
+      `;
+
+      if (r.kind === 'navigate' && !solvedThisRound) {
+        gameCard.querySelectorAll('.cm-cell').forEach((cell) => {
+          cell.addEventListener('click', () => {
+            if (solvedThisRound) return;
+            pickedCell = { col: Number(cell.dataset.col), row: Number(cell.dataset.row) };
+            playTone('pop', muted);
+            renderRound();
+          });
+        });
+      }
+
+      if (r.kind === 'compass' && !solvedThisRound) {
+        gameCard.querySelectorAll('.cm-dir-btn[data-dir]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (solvedThisRound) return;
+            pickedDir = btn.dataset.dir;
+            needleAngle = DIR_META[pickedDir].angle;
+            playTone('pop', muted);
+            renderRound();
+          });
+        });
+      }
+
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) checkBtn.addEventListener('click', handleCheck);
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', advanceRound);
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      let isCorrect = false;
+      if (r.kind === 'navigate' && pickedCell) {
+        isCorrect = pickedCell.col === r.targetCol && pickedCell.row === r.targetRow;
+      } else if (r.kind === 'compass' && pickedDir) {
+        isCorrect = pickedDir === r.answerDir;
+      }
+
+      if (isCorrect) {
+        solvedThisRound = true;
+        score += 1;
+        streak = attemptsThisRound === 0 ? streak + 1 : 1;
+        if (streak > bestStreak) bestStreak = streak;
+        updateHud();
+        renderRound();
+
+        const mapFrame = document.getElementById('map-frame');
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.className = 'g-feedback is-good';
+        if (r.kind === 'navigate') {
+          const dest = LANDMARK_BY_POS[`${r.targetCol},${r.targetRow}`];
+          const destName = dest ? `the ${dest.name}` : 'your destination';
+          feedbackEl.textContent = `Spot on! Follow the footsteps straight to ${destName}!`;
+        } else {
+          feedbackEl.textContent = `Exact bearing! The ${r.to.name} is ${DIR_META[r.answerDir].label} (${r.answerDir}) of the ${r.from.name}!`;
+        }
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(mapFrame, `🧭 ${streak}x Streak!`);
+          launchConfetti(32);
+          bridge.feedback({ kind: 'streak', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.prompt });
+        } else {
+          playTone('correct', muted);
+          popEl(mapFrame);
+          showFloatingBadge(mapFrame, '✓ Great Navigation!');
+          bridge.feedback({ kind: 'correct', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.prompt });
+        }
+
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showHint = true;
+        renderRound();
+
+        const mapFrame = document.getElementById('map-frame');
+        const feedbackEl = document.getElementById('feedback');
+        playTone('hint', muted);
+        shakeEl(mapFrame);
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = 'Almost there, explorer! Follow the glowing yellow guide on the map and try once more.';
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: getHintText(r),
+        });
+      } else {
+        solvedThisRound = true;
+        showHint = true;
+        if (r.kind === 'navigate') {
+          pickedCell = { col: r.targetCol, row: r.targetRow };
+        } else {
+          pickedDir = r.answerDir;
+          needleAngle = DIR_META[r.answerDir].angle;
+        }
+        renderRound();
+
+        const feedbackEl = document.getElementById('feedback');
+        playTone('wrong', muted);
+        feedbackEl.className = 'g-feedback is-bad';
+        if (r.kind === 'navigate') {
+          const dest = LANDMARK_BY_POS[`${r.targetCol},${r.targetRow}`];
+          const destName = dest ? `the ${dest.name}` : `column ${r.targetCol + 1}, row ${r.targetRow + 1}`;
+          feedbackEl.textContent = `Look at the traced footsteps: the route leads to ${destName}!`;
+        } else {
+          feedbackEl.textContent = `The ${r.to.name} is ${DIR_META[r.answerDir].label} (${r.answerDir}) of the ${r.from.name}!`;
+        }
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: getHintText(r),
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) renderSummary();
+      else loadRound();
+    }
+
+    function renderSummary() {
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Harbor Island Explored!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">🧭 Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

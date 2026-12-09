@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruler Measurement Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .rm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rm-prompt-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 12px;
+      background: linear-gradient(135deg, #f0fdfa, #eef2ff);
+      border: 2px solid #99f6e4;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .rm-prompt-text {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .rm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+    }
+
+    .rm-badge.is-broken {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .rm-badge.is-aligned {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .rm-bench {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .rm-bench svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #ruler-group {
+      cursor: grab;
+    }
+
+    #ruler-group.is-dragging {
+      cursor: grabbing;
+    }
+
+    .rm-ruler-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .rm-move-btn {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rm-move-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .rm-move-btn:active:not(:disabled) { transform: scale(0.96); }
+    .rm-move-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .rm-move-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    .rm-answer-panel {
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rm-answer-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--g-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .rm-stepper-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .rm-step-btn {
+      min-width: 52px;
+      min-height: 48px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .rm-step-btn:hover:not(:disabled) { background: #e0e7ff; }
+    .rm-step-btn:active:not(:disabled) { transform: scale(0.95); }
+    .rm-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .rm-step-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    .rm-readout {
+      min-width: 112px;
+      min-height: 52px;
+      padding: 6px 16px;
+      border-radius: 14px;
+      border: 2.5px solid #0f172a;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 24px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .rm-readout.is-good {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .rm-readout.is-bad {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    @media (max-width: 440px) {
+      .rm-prompt-text { font-size: 15px; }
+      .rm-move-btn { padding: 8px 10px; font-size: 13px; }
+      .rm-step-btn { min-width: 48px; padding: 8px 10px; font-size: 15px; }
+      .rm-readout { min-width: 96px; font-size: 21px; padding: 6px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Ruler Measurement Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill" id="score-pill">Score: 0</span>
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-label="Toggle sound" aria-pressed="false">&#128266;</button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section class="g-card">
+      <div class="rm-toolbar">
+        <div id="diff-bar"></div>
+        <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">
+          <span aria-hidden="true">&#128264;</span> Read Aloud
+        </button>
+      </div>
+
+      <div id="play-view">
+        <div class="rm-prompt-box" id="prompt-box"></div>
+
+        <div class="rm-bench">
+          <svg id="workbench-svg" viewBox="0 0 600 248" role="img" aria-label="Measurement workbench with object and movable ruler" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="bench-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+              </pattern>
+              <linearGradient id="ruler-acrylic" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0.94"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="600" height="248" fill="url(#bench-grid)" rx="10"/>
+            <g id="object-layer"></g>
+            <g id="ruler-group"></g>
+            <g id="scaffold-layer"></g>
+          </svg>
+        </div>
+
+        <div class="rm-ruler-controls">
+          <button type="button" class="rm-move-btn" id="move-left-btn" aria-label="Move ruler left">&#9664; Slide Left</button>
+          <button type="button" class="rm-move-btn" id="align-btn" aria-label="Align ruler to object start">Snap to Edge</button>
+          <button type="button" class="rm-move-btn" id="move-right-btn" aria-label="Move ruler right">Slide Right &#9654;</button>
+        </div>
+
+        <div class="rm-answer-panel">
+          <div class="rm-answer-label" id="answer-label">Enter the exact length</div>
+          <div class="rm-stepper-row" id="stepper-row">
+            <button type="button" class="rm-step-btn" id="sub-1-btn" aria-label="Subtract 1">&minus;1</button>
+            <button type="button" class="rm-step-btn" id="sub-half-btn" aria-label="Subtract one half" hidden>&minus;&frac12;</button>
+            <div class="rm-readout" id="answer-readout" aria-live="polite">0 cm</div>
+            <button type="button" class="rm-step-btn" id="add-half-btn" aria-label="Add one half" hidden>+&frac12;</button>
+            <button type="button" class="rm-step-btn" id="add-1-btn" aria-label="Add 1">+1</button>
+          </div>
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Measurement</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Round &#8594;</button>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="g-summary" id="summary-view" hidden></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/ruler-measurement-lab-game';
+    const SKILLS = [
+      'Aligning the zero mark of a ruler with the edge of an object',
+      'Measuring lengths accurately in centimeters and whole or half inches',
+      'Measuring length from a non-zero starting mark on a broken ruler by subtracting',
+      'Using unit count-on hops to verify object length',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialUrlSeed = urlParams.get('seed');
+
+    let difficulty = 'warmup';
+    let seed = initialUrlSeed || randomSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+
+    // Per-round state
+    let rulerZeroX = 110; // SVG x-coordinate where ruler value 0 sits
+    let guessVal = 0;
+    let attempts = 0;
+    let resolved = false;
+    let scaffoldStage = 0; // 0 = none, 1 = alignment drop lines, 2 = count-on hops + equation
+
+    // Drag state on persistent SVG
+    let isDragging = false;
+    let dragPointerId = null;
+    let dragStartClientX = 0;
+    let dragStartRulerZeroX = 0;
+
+    // DOM refs
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const playView = document.getElementById('play-view');
+    const summaryView = document.getElementById('summary-view');
+    const promptBox = document.getElementById('prompt-box');
+    const workbenchSvg = document.getElementById('workbench-svg');
+    const objectLayer = document.getElementById('object-layer');
+    const rulerGroup = document.getElementById('ruler-group');
+    const scaffoldLayer = document.getElementById('scaffold-layer');
+    const moveLeftBtn = document.getElementById('move-left-btn');
+    const alignBtn = document.getElementById('align-btn');
+    const moveRightBtn = document.getElementById('move-right-btn');
+    const sub1Btn = document.getElementById('sub-1-btn');
+    const subHalfBtn = document.getElementById('sub-half-btn');
+    const addHalfBtn = document.getElementById('add-half-btn');
+    const add1Btn = document.getElementById('add-1-btn');
+    const answerReadout = document.getElementById('answer-readout');
+    const answerLabel = document.getElementById('answer-label');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackEl = document.getElementById('feedback');
+
+    const OBJECT_CATALOG = [
+      { id: 'crayon', name: 'crayon', color: '#ef4444' },
+      { id: 'pencil', name: 'pencil', color: '#f59e0b' },
+      { id: 'leaf', name: 'leaf', color: '#16a34a' },
+      { id: 'paintbrush', name: 'paintbrush', color: '#4f46e5' },
+      { id: 'key', name: 'brass key', color: '#ca8a04' },
+      { id: 'paperclip', name: 'paperclip', color: '#0284c7' },
+      { id: 'car', name: 'toy car', color: '#dc2626' },
+      { id: 'bookmark', name: 'bookmark', color: '#9333ea' },
+      { id: 'feather', name: 'feather', color: '#0d9488' },
+      { id: 'straw', name: 'striped straw', color: '#ec4899' },
+    ];
+
+    function formatMeasure(val, unit) {
+      const whole = Math.floor(val + 1e-6);
+      const frac = val - whole;
+      const fracStr = Math.abs(frac - 0.5) < 0.05 ? '\u00BD' : '';
+      const numStr = whole === 0 && fracStr ? fracStr : `${whole}${fracStr}`;
+      return `${numStr} ${unit}`;
+    }
+
+    function formatMeasureSpoken(val, unit) {
+      const unitWord = unit === 'cm' ? 'centimeters' : 'inches';
+      const whole = Math.floor(val + 1e-6);
+      const hasHalf = Math.abs(val - whole - 0.5) < 0.05;
+      if (hasHalf) return `${whole} and a half ${unitWord}`;
+      return `${whole} ${unitWord}`;
+    }
+
+    function formatTickNum(val) {
+      const rounded = Math.round(val * 2) / 2;
+      const whole = Math.floor(rounded + 1e-6);
+      if (Math.abs(rounded - whole - 0.5) < 0.05) {
+        return whole === 0 ? '\u00BD' : `${whole}\u00BD`;
+      }
+      return String(Math.round(rounded));
+    }
+
+    // Draw crisp inline SVG object spanning strictly x=0 to x=w (centered vertically around y=56)
+    function renderObjectSVG(objId, w, color) {
+      const yMid = 62;
+      switch (objId) {
+        case 'crayon': {
+          const tip = Math.min(26, w * 0.2);
+          const bodyW = w - tip;
+          return `
+            <rect x="0" y="${yMid - 14}" width="${bodyW}" height="28" rx="4" fill="${color}" stroke="#7f1d1d" stroke-width="2"/>
+            <rect x="${bodyW * 0.22}" y="${yMid - 14}" width="${bodyW * 0.56}" height="28" fill="#fca5a5" opacity="0.55"/>
+            <line x1="${bodyW * 0.26}" y1="${yMid - 14}" x2="${bodyW * 0.26}" y2="${yMid + 14}" stroke="#1e293b" stroke-width="3"/>
+            <line x1="${bodyW * 0.74}" y1="${yMid - 14}" x2="${bodyW * 0.74}" y2="${yMid + 14}" stroke="#1e293b" stroke-width="3"/>
+            <polygon points="${bodyW},${yMid - 13} ${w},${yMid - 3} ${w},${yMid + 3} ${bodyW},${yMid + 13}" fill="${color}" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+          `;
+        }
+        case 'pencil': {
+          const eraser = 18;
+          const ferrule = 10;
+          const tip = Math.min(28, w * 0.2);
+          const woodStart = w - tip;
+          return `
+            <rect x="0" y="${yMid - 11}" width="${eraser}" height="22" rx="4" fill="#fb7185" stroke="#9f1239" stroke-width="1.8"/>
+            <rect x="${eraser - 2}" y="${yMid - 11}" width="${ferrule}" height="22" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+            <rect x="${eraser + ferrule - 2}" y="${yMid - 11}" width="${woodStart - eraser - ferrule + 2}" height="22" fill="#facc15" stroke="#a16207" stroke-width="1.8"/>
+            <line x1="${eraser + ferrule}" y1="${yMid - 3}" x2="${woodStart}" y2="${yMid - 3}" stroke="#ca8a04" stroke-width="1.2"/>
+            <line x1="${eraser + ferrule}" y1="${yMid + 4}" x2="${woodStart}" y2="${yMid + 4}" stroke="#ca8a04" stroke-width="1.2"/>
+            <polygon points="${woodStart},${yMid - 11} ${w},${yMid} ${woodStart},${yMid + 11}" fill="#fed7aa" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="${w - tip * 0.34},${yMid - 3.6} ${w},${yMid} ${w - tip * 0.34},${yMid + 3.6}" fill="#1e293b"/>
+          `;
+        }
+        case 'leaf': {
+          const stem = Math.min(24, w * 0.14);
+          return `
+            <line x1="0" y1="${yMid + 2}" x2="${stem + 4}" y2="${yMid}" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+            <path d="M ${stem} ${yMid} Q ${(stem + w) * 0.45} ${yMid - 30} ${w} ${yMid} Q ${(stem + w) * 0.45} ${yMid + 30} ${stem} ${yMid} Z" fill="#22c55e" stroke="#166534" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="${stem + 4}" y1="${yMid}" x2="${w - 8}" y2="${yMid}" stroke="#bbf7d0" stroke-width="2" stroke-linecap="round"/>
+            <line x1="${stem + (w - stem) * 0.3}" y1="${yMid}" x2="${stem + (w - stem) * 0.44}" y2="${yMid - 11}" stroke="#bbf7d0" stroke-width="1.6"/>
+            <line x1="${stem + (w - stem) * 0.55}" y1="${yMid}" x2="${stem + (w - stem) * 0.68}" y2="${yMid + 10}" stroke="#bbf7d0" stroke-width="1.6"/>
+          `;
+        }
+        case 'paintbrush': {
+          const bristle = Math.min(34, w * 0.2);
+          const band = 14;
+          const handleEnd = w - bristle - band;
+          return `
+            <path d="M 0 ${yMid} Q 4 ${yMid - 8} 18 ${yMid - 8} L ${handleEnd} ${yMid - 10} L ${handleEnd} ${yMid + 10} L 18 ${yMid + 8} Q 4 ${yMid + 8} 0 ${yMid} Z" fill="#4f46e5" stroke="#312e81" stroke-width="1.8"/>
+            <rect x="${handleEnd}" y="${yMid - 11}" width="${band}" height="22" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+            <path d="M ${handleEnd + band} ${yMid - 11} Q ${w - bristle * 0.3} ${yMid - 15} ${w} ${yMid} Q ${w - bristle * 0.3} ${yMid + 15} ${handleEnd + band} ${yMid + 11} Z" fill="#d97706" stroke="#78350f" stroke-width="1.8"/>
+            <path d="M ${w - bristle * 0.45} ${yMid - 8} Q ${w - 2} ${yMid} ${w - bristle * 0.45} ${yMid + 8} L ${w} ${yMid} Z" fill="#0ea5e9"/>
+          `;
+        }
+        case 'key': {
+          const headR = 18;
+          return `
+            <rect x="${headR * 1.5}" y="${yMid - 5}" width="${w - headR * 1.5}" height="10" rx="3" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+            <rect x="${w - 30}" y="${yMid + 5}" width="8" height="12" rx="1.5" fill="#eab308" stroke="#854d0e" stroke-width="1.8"/>
+            <rect x="${w - 16}" y="${yMid + 5}" width="8" height="15" rx="1.5" fill="#eab308" stroke="#854d0e" stroke-width="1.8"/>
+            <circle cx="${headR}" cy="${yMid}" r="${headR}" fill="#facc15" stroke="#854d0e" stroke-width="2.2"/>
+            <circle cx="${headR - 4}" cy="${yMid}" r="6" fill="#f8fafc" stroke="#854d0e" stroke-width="1.8"/>
+          `;
+        }
+        case 'paperclip': {
+          return `
+            <rect x="2" y="${yMid - 14}" width="${w - 4}" height="28" rx="14" fill="none" stroke="#0284c7" stroke-width="5"/>
+            <rect x="14" y="${yMid - 7}" width="${Math.max(24, w - 28)}" height="14" rx="7" fill="none" stroke="#0369a1" stroke-width="3.6"/>
+          `;
+        }
+        case 'car': {
+          return `
+            <path d="M 4 ${yMid + 12} L 4 ${yMid - 4} Q 8 ${yMid - 12} ${w * 0.24} ${yMid - 12} L ${w * 0.36} ${yMid - 28} L ${w * 0.68} ${yMid - 28} L ${w * 0.8} ${yMid - 12} Q ${w - 4} ${yMid - 11} ${w - 1} ${yMid - 2} L ${w - 1} ${yMid + 12} Z" fill="#ef4444" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="${w * 0.38},${yMid - 24} ${w * 0.65},${yMid - 24} ${w * 0.74},${yMid - 12} ${w * 0.29},${yMid - 12}" fill="#bae6fd" stroke="#0369a1" stroke-width="1.5"/>
+            <circle cx="${w * 0.23}" cy="${yMid + 14}" r="11" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="${w * 0.23}" cy="${yMid + 14}" r="4.5" fill="#cbd5e1"/>
+            <circle cx="${w * 0.77}" cy="${yMid + 14}" r="11" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="${w * 0.77}" cy="${yMid + 14}" r="4.5" fill="#cbd5e1"/>
+          `;
+        }
+        case 'bookmark': {
+          return `
+            <polygon points="0,${yMid - 16} ${w},${yMid - 16} ${w - 14},${yMid} ${w},${yMid + 16} 0,${yMid + 16}" fill="#a855f7" stroke="#581c87" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="14" cy="${yMid}" r="4.5" fill="#f8fafc" stroke="#581c87" stroke-width="1.5"/>
+            <line x1="28" y1="${yMid - 5}" x2="${Math.max(36, w - 26)}" y2="${yMid - 5}" stroke="#f3e8ff" stroke-width="3" stroke-linecap="round"/>
+            <line x1="28" y1="${yMid + 5}" x2="${Math.max(36, w - 36)}" y2="${yMid + 5}" stroke="#f3e8ff" stroke-width="3" stroke-linecap="round"/>
+          `;
+        }
+        case 'feather': {
+          return `
+            <path d="M 0 ${yMid + 4} Q ${w * 0.3} ${yMid - 26} ${w} ${yMid - 2} Q ${w * 0.55} ${yMid + 26} 18 ${yMid + 6} Z" fill="#14b8a6" stroke="#115e59" stroke-width="2"/>
+            <path d="M 0 ${yMid + 4} Q ${w * 0.45} ${yMid - 2} ${w - 4} ${yMid - 2}" fill="none" stroke="#f0fdfa" stroke-width="2.4" stroke-linecap="round"/>
+          `;
+        }
+        default: {
+          // striped straw
+          let stripes = '';
+          for (let sx = 12; sx < w - 8; sx += 20) {
+            stripes += `<line x1="${sx}" y1="${yMid - 8}" x2="${sx + 8}" y2="${yMid + 8}" stroke="#ffffff" stroke-width="5"/>`;
+          }
+          return `
+            <rect x="0" y="${yMid - 8}" width="${w}" height="16" rx="4" fill="#ec4899" stroke="#9d174d" stroke-width="2"/>
+            ${stripes}
+            <rect x="0" y="${yMid - 8}" width="${w}" height="16" rx="4" fill="none" stroke="#9d174d" stroke-width="2"/>
+          `;
+        }
+      }
+    }
+
+    function generateRounds(level, sessionSeed) {
+      const rng = createRng(sessionSeed);
+      const objs = shuffle(rng, [...OBJECT_CATALOG]);
+      const list = [];
+
+      if (level === 'warmup') {
+        // Whole cm (3..11 cm), ruler pre-aligned at 0
+        const lengths = shuffle(rng, [3, 4, 5, 6, 7, 8, 9, 10, 11]).slice(0, TOTAL_ROUNDS);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const obj = objs[i % objs.length];
+          const length = lengths[i];
+          const pxPerUnit = 38;
+          const objLeftX = 76;
+          list.push({
+            obj,
+            unit: 'cm',
+            length,
+            pxPerUnit,
+            minTick: 0,
+            maxTick: 12,
+            broken: false,
+            allowHalf: false,
+            objLeftX,
+            initialStartOnRuler: 0,
+            promptText: `Measure the ${obj.name} in centimeters! The ruler is aligned at 0.`,
+          });
+        }
+      } else if (level === 'practice') {
+        // Mix of whole cm and whole inches, ruler starts misaligned!
+        const cmLengths = shuffle(rng, [4, 5, 6, 7, 8, 9, 10]);
+        const inLengths = shuffle(rng, [2, 3, 4, 5, 6]);
+        let cmI = 0;
+        let inI = 0;
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const obj = objs[i % objs.length];
+          const isInch = i % 2 === 1;
+          const unit = isInch ? 'in' : 'cm';
+          const length = isInch ? inLengths[inI++ % inLengths.length] : cmLengths[cmI++ % cmLengths.length];
+          const pxPerUnit = isInch ? 66 : 38;
+          const maxTick = isInch ? 7 : 12;
+          const objLeftX = isInch ? 102 : 112;
+          // Start ruler misaligned by 1 or 2 units left or right
+          const offsetChoices = isInch ? [0.5, 1, 1.5, -0.5] : [1, 1.5, 2, -1];
+          const initialStartOnRuler = pick(rng, offsetChoices);
+          list.push({
+            obj,
+            unit,
+            length,
+            pxPerUnit,
+            minTick: 0,
+            maxTick,
+            broken: false,
+            allowHalf: false,
+            objLeftX,
+            initialStartOnRuler,
+            promptText: `Slide the ruler to align 0 with the left edge of the ${obj.name}, then enter its length in ${unit === 'cm' ? 'centimeters' : 'inches'}.`,
+          });
+        }
+      } else {
+        // Challenge: 4 half-inch movable ruler rounds + 4 Broken Ruler rounds (starting at 2 or 3)!
+        const halfInches = shuffle(rng, [2.5, 3.5, 4.5, 5.5]);
+        const brokenSpecs = shuffle(rng, [
+          { unit: 'cm', minTick: 2, length: 5 },
+          { unit: 'cm', minTick: 3, length: 6 },
+          { unit: 'cm', minTick: 2, length: 7 },
+          { unit: 'in', minTick: 2, length: 3.5 },
+          { unit: 'in', minTick: 3, length: 2.5 },
+          { unit: 'cm', minTick: 3, length: 4.5 },
+        ]);
+        let hI = 0;
+        let bI = 0;
+
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const obj = objs[i % objs.length];
+          if (i % 2 === 0) {
+            // Half-inch movable ruler
+            const length = halfInches[hI++ % halfInches.length];
+            const pxPerUnit = 66;
+            const objLeftX = 96;
+            const initialStartOnRuler = pick(rng, [0.5, 1, -0.5]);
+            list.push({
+              obj,
+              unit: 'in',
+              length,
+              pxPerUnit,
+              minTick: 0,
+              maxTick: 7,
+              broken: false,
+              allowHalf: true,
+              objLeftX,
+              initialStartOnRuler,
+              promptText: `Align 0 with the ${obj.name} and measure to the nearest half-inch!`,
+            });
+          } else {
+            // Broken ruler starting at 2 or 3!
+            const spec = brokenSpecs[bI++ % brokenSpecs.length];
+            const isInch = spec.unit === 'in';
+            const pxPerUnit = isInch ? 66 : 38;
+            const maxTick = isInch ? spec.minTick + 6 : spec.minTick + 10;
+            const objLeftX = isInch ? 114 : 112;
+            // Start aligned cleanly at minTick (or +1 on later rounds) so kids read end - start!
+            const startTick = i >= 5 ? spec.minTick + 1 : spec.minTick;
+            list.push({
+              obj,
+              unit: spec.unit,
+              length: spec.length,
+              pxPerUnit,
+              minTick: spec.minTick,
+              maxTick,
+              broken: true,
+              allowHalf: true,
+              objLeftX,
+              initialStartOnRuler: startTick,
+              promptText: `Broken Ruler! The ruler starts at ${spec.minTick}. Measure the ${obj.name} in ${spec.unit === 'cm' ? 'centimeters' : 'inches'} by finding the difference (end minus start)!`,
+            });
+          }
+        }
+      }
+      return list;
+    }
+
+    function getStartOnRuler(r) {
+      return (r.objLeftX - rulerZeroX) / r.pxPerUnit;
+    }
+
+    function clampRulerZeroX(r, candidateZeroX) {
+      // Ensure object left edge stays inside [minTick - 1.5, maxTick - length] and ruler stays visible
+      const minStart = r.broken ? r.minTick : -1.5;
+      const maxStart = r.maxTick - r.length;
+      // startOnRuler = (objLeftX - zeroX) / pxPerUnit => zeroX = objLeftX - start * pxPerUnit
+      const maxZero = r.objLeftX - minStart * r.pxPerUnit;
+      const minZero = r.objLeftX - maxStart * r.pxPerUnit;
+      return Math.max(minZero, Math.min(maxZero, candidateZeroX));
+    }
+
+    function buildRulerMarkup(r) {
+      const topY = 122;
+      const rulerH = 82;
+      const startX = r.minTick * r.pxPerUnit;
+      const endX = r.maxTick * r.pxPerUnit;
+      const padRight = 18;
+      const padLeft = r.broken ? 12 : 18;
+
+      let bodyPath = '';
+      if (r.broken) {
+        const lx = startX - padLeft;
+        const rx = endX + padRight;
+        // Jagged broken left edge
+        bodyPath = `<path d="M ${lx} ${topY} L ${rx} ${topY} Q ${rx + 6} ${topY} ${rx + 6} ${topY + 6} L ${rx + 6} ${topY + rulerH - 6} Q ${rx + 6} ${topY + rulerH} ${rx} ${topY + rulerH} L ${lx - 4} ${topY + rulerH} L ${lx + 6} ${topY + rulerH * 0.72} L ${lx - 5} ${topY + rulerH * 0.48} L ${lx + 5} ${topY + rulerH * 0.24} Z" fill="url(#ruler-acrylic)" stroke="#b45309" stroke-width="2.4" stroke-linejoin="round"/>`;
+      } else {
+        const lx = startX - padLeft;
+        const w = endX - startX + padLeft + padRight;
+        bodyPath = `<rect x="${lx}" y="${topY}" width="${w}" height="${rulerH}" rx="7" fill="url(#ruler-acrylic)" stroke="#b45309" stroke-width="2.4"/>`;
+      }
+
+      // Grip handle strip near bottom of ruler
+      const midX = (startX + endX) / 2;
+      const grip = `
+        <rect x="${midX - 54}" y="${topY + rulerH - 22}" width="108" height="16" rx="8" fill="#d97706" opacity="0.22"/>
+        <text x="${midX}" y="${topY + rulerH - 10}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350f" font-family="system-ui, sans-serif">&#8596; DRAG RULER</text>
+      `;
+
+      const unitTag = `<text x="${endX + 4}" y="${topY + 46}" text-anchor="end" font-size="12" font-weight="900" fill="#92400e" font-family="system-ui, sans-serif">${r.unit}</text>`;
+
+      // Ticks
+      const ticks = [];
+      const subSteps = r.unit === 'in' ? 4 : 2;
+      const totalSub = (r.maxTick - r.minTick) * subSteps;
+      for (let s = 0; s <= totalSub; s++) {
+        const val = r.minTick + s / subSteps;
+        const x = val * r.pxPerUnit;
+        const isWhole = s % subSteps === 0;
+        const isHalf = !isWhole && s % (subSteps / 2) === 0;
+        const tickLen = isWhole ? 26 : isHalf ? 18 : 11;
+        const sw = isWhole ? 2.4 : isHalf ? 1.8 : 1.2;
+        const stroke = isWhole ? '#0f172a' : '#475569';
+        ticks.push(`<line x1="${x.toFixed(1)}" y1="${topY}" x2="${x.toFixed(1)}" y2="${topY + tickLen}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`);
+        if (isWhole) {
+          ticks.push(`<text x="${x.toFixed(1)}" y="${topY + 44}" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a" font-family="system-ui, sans-serif">${Math.round(val)}</text>`);
+        }
+      }
+
+      return `${bodyPath}${ticks.join('')}${unitTag}${grip}`;
+    }
+
+    function renderScaffold(r) {
+      if (scaffoldStage === 0) {
+        scaffoldLayer.innerHTML = '';
+        return;
+      }
+
+      const leftX = r.objLeftX;
+      const rightX = r.objLeftX + r.length * r.pxPerUnit;
+      const startVal = getStartOnRuler(r);
+      const endVal = startVal + r.length;
+
+      let markup = `
+        <line x1="${leftX}" y1="24" x2="${leftX}" y2="152" stroke="#4f46e5" stroke-width="2.6" stroke-dasharray="6 4"/>
+        <line x1="${rightX}" y1="24" x2="${rightX}" y2="152" stroke="#0d9488" stroke-width="2.6" stroke-dasharray="6 4"/>
+        <circle cx="${leftX}" cy="122" r="5" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="${rightX}" cy="122" r="5" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
+        <rect x="${leftX - 28}" y="6" width="56" height="20" rx="10" fill="#4f46e5"/>
+        <text x="${leftX}" y="20" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${formatTickNum(startVal)}</text>
+        <rect x="${rightX - 28}" y="6" width="56" height="20" rx="10" fill="#0d9488"/>
+        <text x="${rightX}" y="20" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${formatTickNum(endVal)}</text>
+      `;
+
+      if (scaffoldStage >= 2) {
+        // Draw unit count-on hops from leftX to rightX
+        const wholeSteps = Math.floor(r.length);
+        const hasHalf = Math.abs(r.length - wholeSteps - 0.5) < 0.05;
+        let curX = leftX;
+        const hopBaseY = 119;
+        for (let i = 0; i < wholeSteps; i++) {
+          const nextX = curX + r.pxPerUnit;
+          const midX = (curX + nextX) / 2;
+          markup += `
+            <path d="M ${curX.toFixed(1)} ${hopBaseY} Q ${midX.toFixed(1)} ${hopBaseY - 22} ${nextX.toFixed(1)} ${hopBaseY}" fill="none" stroke="#d97706" stroke-width="2.6"/>
+            <text x="${midX.toFixed(1)}" y="${hopBaseY - 14}" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e" font-family="system-ui, sans-serif">+1</text>
+          `;
+          curX = nextX;
+        }
+        if (hasHalf) {
+          const nextX = curX + r.pxPerUnit * 0.5;
+          const midX = (curX + nextX) / 2;
+          markup += `
+            <path d="M ${curX.toFixed(1)} ${hopBaseY} Q ${midX.toFixed(1)} ${hopBaseY - 18} ${nextX.toFixed(1)} ${hopBaseY}" fill="none" stroke="#db2777" stroke-width="2.6"/>
+            <text x="${midX.toFixed(1)}" y="${hopBaseY - 12}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#9d174d" font-family="system-ui, sans-serif">+\u00BD</text>
+          `;
+        }
+
+        // Equation banner along bottom of workbench
+        const eqText =
+          Math.abs(startVal) < 0.05
+            ? `0 to ${formatTickNum(endVal)} = ${formatMeasure(r.length, r.unit)}`
+            : `${formatTickNum(endVal)} \u2212 ${formatTickNum(startVal)} = ${formatMeasure(r.length, r.unit)}`;
+        markup += `
+          <rect x="170" y="214" width="260" height="26" rx="13" fill="#0f172a"/>
+          <text x="300" y="232" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fef08a" font-family="system-ui, sans-serif">${eqText}</text>
+        `;
+      }
+
+      scaffoldLayer.innerHTML = markup;
+    }
+
+    function updateRulerTransform() {
+      const r = rounds[roundIdx];
+      if (!r) return;
+      rulerGroup.setAttribute('transform', `translate(${rulerZeroX.toFixed(2)}, 0)`);
+      renderPromptBadge(r);
+      if (scaffoldStage > 0) renderScaffold(r);
+    }
+
+    function renderPromptBadge(r) {
+      const startVal = getStartOnRuler(r);
+      const alignedZero = !r.broken && Math.abs(startVal) < 0.08;
+      let badgeHtml = '';
+      if (r.broken) {
+        badgeHtml = `<span class="rm-badge is-broken">&#9888; Broken Ruler (starts at ${r.minTick})</span>`;
+      } else if (alignedZero) {
+        badgeHtml = `<span class="rm-badge is-aligned">&#10003; Aligned at 0 ${r.unit}</span>`;
+      } else {
+        badgeHtml = `<span class="rm-badge">Slide 0 to the left edge</span>`;
+      }
+
+      const unitFull = r.unit === 'cm' ? 'centimeters (cm)' : 'inches (in)';
+      promptBox.innerHTML = `
+        <p class="rm-prompt-text">How long is the <strong>${r.obj.name}</strong> in ${unitFull}?</p>
+        ${badgeHtml}
+      `;
+    }
+
+    function renderAnswerUI(r) {
+      answerReadout.textContent = formatMeasure(guessVal, r.unit);
+      answerReadout.classList.remove('is-good', 'is-bad');
+      if (resolved) {
+        answerReadout.classList.add(Math.abs(guessVal - r.length) < 0.05 ? 'is-good' : 'is-bad');
+      }
+
+      subHalfBtn.hidden = !r.allowHalf;
+      addHalfBtn.hidden = !r.allowHalf;
+      answerLabel.textContent = r.allowHalf
+        ? `Enter length (nearest half-${r.unit === 'in' ? 'inch' : 'cm'})`
+        : `Enter length in ${r.unit === 'in' ? 'inches' : 'centimeters'}`;
+
+      const maxGuess = r.unit === 'in' ? 7 : 12;
+      sub1Btn.disabled = resolved || guessVal < 1;
+      subHalfBtn.disabled = resolved || guessVal < 0.5;
+      addHalfBtn.disabled = resolved || guessVal + 0.5 > maxGuess;
+      add1Btn.disabled = resolved || guessVal + 1 > maxGuess;
+
+      moveLeftBtn.disabled = resolved;
+      moveRightBtn.disabled = resolved;
+      alignBtn.disabled = resolved;
+      alignBtn.textContent = r.broken ? `Align to ${r.minTick}` : 'Align to 0';
+
+      checkBtn.hidden = resolved;
+      nextBtn.hidden = !resolved;
+      nextBtn.textContent = roundIdx === TOTAL_ROUNDS - 1 ? 'See Results \u2192' : 'Next Round \u2192';
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      const pct = Math.round(((resolved ? roundIdx + 1 : roundIdx) / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (streak >= 2) {
+        streakPill.textContent = `\uD83D\uDD25 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+        streakPill.classList.toggle('is-hot', streak >= 3);
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function setFeedback(kind, text) {
+      feedbackEl.className = `g-feedback ${kind}`;
+      feedbackEl.textContent = text;
+    }
+
+    function loadRound(idx) {
+      roundIdx = idx;
+      const r = rounds[idx];
+      attempts = 0;
+      resolved = false;
+      scaffoldStage = 0;
+      guessVal = 0;
+      isDragging = false;
+      dragPointerId = null;
+      rulerGroup.classList.remove('is-dragging');
+
+      rulerZeroX = clampRulerZeroX(r, r.objLeftX - r.initialStartOnRuler * r.pxPerUnit);
+
+      // Render static object and ruler inside persistent SVG
+      const objW = r.length * r.pxPerUnit;
+      objectLayer.innerHTML = `<g transform="translate(${r.objLeftX}, 0)">${renderObjectSVG(r.obj.id, objW, r.obj.color)}</g>`;
+      rulerGroup.innerHTML = buildRulerMarkup(r);
+      scaffoldLayer.innerHTML = '';
+
+      updateRulerTransform();
+      renderAnswerUI(r);
+      setFeedback('is-empty', '');
+      updateHud();
+      bridge.reportHeight();
+    }
+
+    function nudgeRuler(deltaUnits) {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+      // Moving ruler RIGHT increases rulerZeroX
+      const nextZero = clampRulerZeroX(r, rulerZeroX + deltaUnits * r.pxPerUnit);
+      // Snap cleanly to 0.5-unit increments relative to objLeftX
+      const rawStart = (r.objLeftX - nextZero) / r.pxPerUnit;
+      const snappedStart = Math.round(rawStart * 2) / 2;
+      rulerZeroX = clampRulerZeroX(r, r.objLeftX - snappedStart * r.pxPerUnit);
+      playTone('tap', muted);
+      updateRulerTransform();
+    }
+
+    function alignRulerToStart() {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+      rulerZeroX = clampRulerZeroX(r, r.objLeftX - r.minTick * r.pxPerUnit);
+      playTone('pop', muted);
+      updateRulerTransform();
+    }
+
+    function adjustGuess(delta) {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+      const maxGuess = r.unit === 'in' ? 7 : 12;
+      const next = Math.round((guessVal + delta) * 2) / 2;
+      if (next < 0 || next > maxGuess) return;
+      guessVal = next;
+      playTone('tap', muted);
+      renderAnswerUI(r);
+    }
+
+    function handleCheck() {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+
+      if (guessVal <= 0) {
+        playTone('hint', muted);
+        shakeEl(answerReadout);
+        setFeedback('is-hint', 'Use the + buttons to enter the length you measured!');
+        return;
+      }
+
+      if (Math.abs(guessVal - r.length) < 0.05) {
+        resolved = true;
+        scaffoldStage = 2;
+        score++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        popEl(answerReadout);
+        showFloatingBadge(answerReadout, isHot ? `${streak}x Streak!` : '+1 Star!');
+        if (isHot) launchConfetti(34);
+
+        const startVal = Math.round(getStartOnRuler(r) * 2) / 2;
+        const endVal = startVal + r.length;
+        const explain =
+          Math.abs(startVal) < 0.05
+            ? `Exact! The ${r.obj.name} measures ${formatMeasure(r.length, r.unit)}!`
+            : `Spot on! From ${formatTickNum(startVal)} to ${formatTickNum(endVal)} is ${formatMeasure(r.length, r.unit)}!`;
+        setFeedback('is-good', explain);
+        renderScaffold(r);
+        renderAnswerUI(r);
+        updateHud();
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.promptText,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      attempts++;
+      streak = 0;
+      const startVal = Math.round(getStartOnRuler(r) * 2) / 2;
+      const endVal = startVal + r.length;
+
+      if (attempts === 1) {
+        scaffoldStage = 1;
+        playTone('hint', muted);
+        shakeEl(answerReadout);
+        renderScaffold(r);
+
+        let hintMsg = '';
+        if (!r.broken && Math.abs(startVal) >= 0.08) {
+          hintMsg = `Look at the alignment lines! Try sliding the ruler so 0 lines up with the left edge, or subtract ${formatTickNum(endVal)} \u2212 ${formatTickNum(startVal)}.`;
+        } else if (r.broken) {
+          hintMsg = `Look at both alignment lines! The ${r.obj.name} starts at ${formatTickNum(startVal)} and ends at ${formatTickNum(endVal)}. Count the units between them!`;
+        } else {
+          hintMsg = `Follow the glowing alignment lines down to the ruler ticks — from ${formatTickNum(startVal)} to ${formatTickNum(endVal)}. Try again!`;
+        }
+
+        setFeedback('is-hint', hintMsg);
+        updateHud();
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.promptText,
+          hintText: hintMsg,
+        });
+        return;
+      }
+
+      // 2nd wrong attempt: snap ruler to crisp tick if needed, show count-on hops + exact subtraction equation!
+      const snappedStart = r.broken
+        ? Math.max(r.minTick, Math.round(startVal))
+        : 0;
+      rulerZeroX = clampRulerZeroX(r, r.objLeftX - snappedStart * r.pxPerUnit);
+      const actualStart = Math.round(getStartOnRuler(r) * 2) / 2;
+      resolved = true;
+      scaffoldStage = 2;
+      updateRulerTransform();
+      renderScaffold(r);
+      renderAnswerUI(r);
+      updateHud();
+
+      playTone('wrong', muted);
+      const finalEnd = actualStart + r.length;
+      const explain =
+        Math.abs(actualStart) < 0.05
+          ? `The ${r.obj.name} goes from 0 to ${formatTickNum(finalEnd)}, so it is ${formatMeasure(r.length, r.unit)}.`
+          : `From ${formatTickNum(actualStart)} to ${formatTickNum(finalEnd)}: ${formatTickNum(finalEnd)} \u2212 ${formatTickNum(actualStart)} = ${formatMeasure(r.length, r.unit)}.`;
+      setFeedback('is-bad', explain);
+
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.promptText,
+        hintText: explain,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+    }
+
+    function showSummary() {
+      stopSpeech();
+      playView.hidden = true;
+      summaryView.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '\u2B50'.repeat(stars) + '\u2606'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      const praise =
+        stars === 3
+          ? 'Precision Measurement Pro!'
+          : stars === 2
+          ? 'Great Ruler Skills!'
+          : 'Nice Measuring — Keep Practicing!';
+
+      summaryView.innerHTML = `
+        <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+        <h2 style="margin:0 0 6px;font-size:22px;">${praise}</h2>
+        <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+        <p style="margin:0 0 12px;color:var(--g-muted);font-size:14px;">
+          Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong> &middot; Best Streak: <strong>${bestStreak}</strong>
+        </p>
+        <div class="g-skill-chips">
+          ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+        </div>
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(difficulty, randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextDiff, nextSeed) {
+      stopSpeech();
+      difficulty = nextDiff;
+      seed = nextSeed;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      rounds = generateRounds(difficulty, seed);
+      playView.hidden = false;
+      summaryView.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound(0);
+    }
+
+    // Persistent SVG pointer drag with pointer capture
+    workbenchSvg.addEventListener('pointerdown', (e) => {
+      if (resolved) return;
+      const target = e.target instanceof Element ? e.target.closest('#ruler-group') : null;
+      if (!target) return;
+      isDragging = true;
+      dragPointerId = e.pointerId;
+      dragStartClientX = e.clientX;
+      dragStartRulerZeroX = rulerZeroX;
+      rulerGroup.classList.add('is-dragging');
+      try {
+        workbenchSvg.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore in synthetic events
+      }
+    });
+
+    workbenchSvg.addEventListener('pointermove', (e) => {
+      if (!isDragging || e.pointerId !== dragPointerId || resolved) return;
+      const r = rounds[roundIdx];
+      const rect = workbenchSvg.getBoundingClientRect();
+      if (!rect.width) return;
+      const dxSvg = ((e.clientX - dragStartClientX) * 600) / rect.width;
+      rulerZeroX = clampRulerZeroX(r, dragStartRulerZeroX + dxSvg);
+      updateRulerTransform();
+    });
+
+    function finishDrag(e) {
+      if (!isDragging || e.pointerId !== dragPointerId) return;
+      isDragging = false;
+      dragPointerId = null;
+      rulerGroup.classList.remove('is-dragging');
+      try {
+        workbenchSvg.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+      // Gently snap ruler to nearest 0.5 unit mark for crisp reading
+      const r = rounds[roundIdx];
+      if (r) {
+        const rawStart = (r.objLeftX - rulerZeroX) / r.pxPerUnit;
+        const snappedStart = Math.round(rawStart * 2) / 2;
+        rulerZeroX = clampRulerZeroX(r, r.objLeftX - snappedStart * r.pxPerUnit);
+        updateRulerTransform();
+      }
+    }
+
+    workbenchSvg.addEventListener('pointerup', finishDrag);
+    workbenchSvg.addEventListener('pointercancel', finishDrag);
+    workbenchSvg.addEventListener('lostpointercapture', finishDrag);
+
+    // Button listeners
+    moveLeftBtn.addEventListener('click', () => nudgeRuler(-0.5));
+    moveRightBtn.addEventListener('click', () => nudgeRuler(0.5));
+    alignBtn.addEventListener('click', alignRulerToStart);
+
+    sub1Btn.addEventListener('click', () => adjustGuess(-1));
+    subHalfBtn.addEventListener('click', () => adjustGuess(-0.5));
+    addHalfBtn.addEventListener('click', () => adjustGuess(0.5));
+    add1Btn.addEventListener('click', () => adjustGuess(1));
+
+    checkBtn.addEventListener('click', handleCheck);
+
+    nextBtn.addEventListener('click', () => {
+      stopSpeech();
+      if (roundIdx + 1 >= TOTAL_ROUNDS) showSummary();
+      else loadRound(roundIdx + 1);
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? '\uD83D\uDD07' : '\uD83D\uDD0A';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        startSession(nextLevel, randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => (rounds[roundIdx] ? rounds[roundIdx].promptText : 'Ruler Measurement Lab'),
+      () => muted
+    );
+
+    bridge.ready();
+    startSession(difficulty, seed);
+  </script>
+</body>
+</html>

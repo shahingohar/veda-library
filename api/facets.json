@@ -1,23 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 20,
+  "totalItems": 29,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 3
+        "count": 5
       },
       {
         "value": "logic",
-        "count": 1
+        "count": 2
       },
       {
         "value": "math",
-        "count": 12
+        "count": 16
       },
       {
         "value": "science",
-        "count": 4
+        "count": 5
+      },
+      {
+        "value": "social-studies",
+        "count": 1
       }
     ],
     "topics": [
@@ -26,7 +30,15 @@
         "count": 3
       },
       {
+        "value": "algebraic-thinking",
+        "count": 1
+      },
+      {
         "value": "algorithms",
+        "count": 1
+      },
+      {
+        "value": "angles",
         "count": 1
       },
       {
@@ -46,8 +58,16 @@
         "count": 2
       },
       {
+        "value": "base-ten",
+        "count": 1
+      },
+      {
         "value": "biology",
         "count": 2
+      },
+      {
+        "value": "blends",
+        "count": 1
       },
       {
         "value": "circuits",
@@ -70,6 +90,10 @@
         "count": 2
       },
       {
+        "value": "compass",
+        "count": 1
+      },
+      {
         "value": "conductors",
         "count": 1
       },
@@ -82,8 +106,20 @@
         "count": 2
       },
       {
+        "value": "digraphs",
+        "count": 1
+      },
+      {
+        "value": "directions",
+        "count": 1
+      },
+      {
         "value": "distributive-property",
         "count": 2
+      },
+      {
+        "value": "division",
+        "count": 1
       },
       {
         "value": "ecosystems",
@@ -95,6 +131,14 @@
       },
       {
         "value": "energy",
+        "count": 2
+      },
+      {
+        "value": "engineering",
+        "count": 1
+      },
+      {
+        "value": "equal-groups",
         "count": 1
       },
       {
@@ -110,15 +154,27 @@
         "count": 1
       },
       {
-        "value": "fractions",
-        "count": 3
-      },
-      {
-        "value": "geometry",
+        "value": "forces",
         "count": 1
       },
       {
+        "value": "fractions",
+        "count": 4
+      },
+      {
+        "value": "geography",
+        "count": 1
+      },
+      {
+        "value": "geometry",
+        "count": 2
+      },
+      {
         "value": "habitats",
+        "count": 1
+      },
+      {
+        "value": "length",
         "count": 1
       },
       {
@@ -127,7 +183,7 @@
       },
       {
         "value": "logic",
-        "count": 1
+        "count": 2
       },
       {
         "value": "long-vowels",
@@ -142,20 +198,32 @@
         "count": 2
       },
       {
+        "value": "map-skills",
+        "count": 1
+      },
+      {
+        "value": "maps",
+        "count": 1
+      },
+      {
         "value": "mass",
         "count": 2
       },
       {
         "value": "measurement",
-        "count": 3
+        "count": 5
       },
       {
         "value": "money",
         "count": 1
       },
       {
+        "value": "morphology",
+        "count": 1
+      },
+      {
         "value": "multiplication",
-        "count": 3
+        "count": 4
       },
       {
         "value": "number-bonds",
@@ -166,6 +234,10 @@
         "count": 2
       },
       {
+        "value": "number-sense",
+        "count": 1
+      },
+      {
         "value": "parentheses",
         "count": 1
       },
@@ -174,27 +246,63 @@
         "count": 1
       },
       {
+        "value": "patterns",
+        "count": 1
+      },
+      {
         "value": "perimeter",
         "count": 1
       },
       {
         "value": "phonics",
-        "count": 3
+        "count": 4
       },
       {
         "value": "physical-science",
         "count": 2
       },
       {
+        "value": "physics",
+        "count": 1
+      },
+      {
+        "value": "place-value",
+        "count": 1
+      },
+      {
         "value": "plants",
         "count": 1
       },
       {
+        "value": "prefixes",
+        "count": 1
+      },
+      {
+        "value": "protractor",
+        "count": 1
+      },
+      {
         "value": "reading",
-        "count": 3
+        "count": 5
+      },
+      {
+        "value": "regrouping",
+        "count": 1
+      },
+      {
+        "value": "remainders",
+        "count": 1
+      },
+      {
+        "value": "rulers",
+        "count": 1
       },
       {
         "value": "sequencing",
+        "count": 2
+      },
+      {
+        "value": "simple-machines",
         "count": 1
       },
       {
@@ -207,10 +315,14 @@
       },
       {
         "value": "spelling",
-        "count": 1
+        "count": 2
       },
       {
         "value": "states-of-matter",
+        "count": 1
+      },
+      {
+        "value": "suffixes",
         "count": 1
       },
       {
@@ -226,6 +338,10 @@
         "count": 2
       },
       {
+        "value": "vocabulary",
+        "count": 1
+      },
+      {
         "value": "word-families",
         "count": 2
       }
@@ -237,33 +353,33 @@
       },
       {
         "value": "kindergarten",
-        "count": 9
+        "count": 10
       },
       {
         "value": "grade-1",
-        "count": 12
+        "count": 17
       },
       {
         "value": "grade-2",
-        "count": 11
+        "count": 16
       },
       {
         "value": "grade-3",
-        "count": 9
+        "count": 14
       },
       {
         "value": "grade-4",
-        "count": 7
+        "count": 11
       },
       {
         "value": "grade-5",
-        "count": 2
+        "count": 5
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 14
+        "count": 23
       },
       {
         "value": "worksheet",
@@ -273,11 +389,11 @@
     "difficulties": [
       {
         "value": "beginner",
-        "count": 11
+        "count": 16
       },
       {
         "value": "intermediate",
-        "count": 9
+        "count": 13
       }
     ]
   }

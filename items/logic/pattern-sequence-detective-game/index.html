@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pattern Sequence Detective — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pd-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pd-case-header {
+      background: linear-gradient(135deg, #fef3c7 0%, #eef2ff 100%);
+      border: 2px solid #fcd34d;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .pd-case-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #78350f;
+      color: #fef3c7;
+      margin-bottom: 5px;
+    }
+
+    .pd-case-prompt {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .pd-rail-wrap {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 14px 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .pd-rail {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .pd-tile {
+      width: 100%;
+      max-width: 78px;
+      aspect-ratio: 1 / 1;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+      position: relative;
+    }
+
+    .pd-tile svg {
+      width: 100%;
+      height: 100%;
+      max-width: 52px;
+      max-height: 52px;
+      display: block;
+    }
+
+    .pd-tile.g-slot {
+      min-width: 0;
+      border: 2.5px dashed #6366f1;
+      background: #eef2ff;
+      color: #4f46e5;
+      cursor: pointer;
+    }
+
+    .pd-tile.g-slot.is-armed,
+    .pd-tile.g-slot.is-over {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.22);
+    }
+
+    .pd-tile.g-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #ffffff;
+    }
+
+    .pd-tile.g-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .pd-tile.g-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .pd-num-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1e293b;
+      line-height: 1;
+    }
+
+    .pd-scaffold-svg {
+      width: 100%;
+      height: 48px;
+      display: block;
+      margin-top: 6px;
+    }
+
+    .pd-rule-note {
+      margin-top: 6px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pd-tray-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 4px 0;
+    }
+
+    .pd-choice-token {
+      min-width: 64px;
+      min-height: 60px;
+      padding: 6px 10px;
+      border-radius: 14px;
+    }
+
+    .pd-choice-token svg {
+      width: 42px;
+      height: 42px;
+      display: block;
+    }
+
+    .pd-choice-token.is-suggest {
+      outline: 4px solid #f59e0b;
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    @media (max-width: 420px) {
+      .pd-rail {
+        gap: 4px;
+      }
+      .pd-tile {
+        border-radius: 10px;
+        min-height: 46px;
+        padding: 3px;
+      }
+      .pd-num-val {
+        font-size: 17px;
+      }
+      .pd-choice-token {
+        min-width: 56px;
+        min-height: 54px;
+        padding: 5px 8px;
+      }
+      .pd-choice-token svg {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Pattern Sequence Detective</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="pd-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read detective clue aloud">🔊 Read Clue</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'logic/pattern-sequence-detective-game';
+    const SKILLS = [
+      'Identifying repeating pattern cores (AB, AABB, ABC, AAB, ABB, ABCD)',
+      'Finding missing elements at the end or middle of a visual sequence',
+      'Discovering growing number rules and rotating geometric sequences',
+      'Using visual core brackets and jump arrows to verify pattern logic',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Distinct shape + color pairs (colorblind-safe!).
+    const SHAPES = {
+      redCircle: {
+        label: 'Red Circle',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="22" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><circle cx="23" cy="22" r="5" fill="#fca5a5" opacity="0.7"/></svg>`,
+      },
+      blueSquare: {
+        label: 'Blue Square',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="10" y="10" width="40" height="40" rx="6" fill="#3b82f6" stroke="#1e40af" stroke-width="3"/><rect x="16" y="16" width="12" height="6" rx="2" fill="#93c5fd" opacity="0.8"/></svg>`,
+      },
+      amberTriangle: {
+        label: 'Amber Triangle',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><polygon points="30,8 52,50 8,50" fill="#f59e0b" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/></svg>`,
+      },
+      greenStar: {
+        label: 'Green Star',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><polygon points="30,6 37,22 54,23 41,34 45,52 30,42 15,52 19,34 6,23 23,22" fill="#22c55e" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/></svg>`,
+      },
+      purpleDiamond: {
+        label: 'Purple Diamond',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><polygon points="30,6 52,30 30,54 8,30" fill="#a855f7" stroke="#6b21a8" stroke-width="3" stroke-linejoin="round"/></svg>`,
+      },
+      tealHex: {
+        label: 'Teal Hexagon',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><polygon points="18,9 42,9 54,30 42,51 18,51 6,30" fill="#14b8a6" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/></svg>`,
+      },
+      arrowUp: {
+        label: 'Arrow Up',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/><path d="M30 14 L44 30 L35 30 L35 45 L25 45 L25 30 L16 30 Z" fill="#4f46e5"/></svg>`,
+      },
+      arrowRight: {
+        label: 'Arrow Right',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/><g transform="rotate(90 30 30)"><path d="M30 14 L44 30 L35 30 L35 45 L25 45 L25 30 L16 30 Z" fill="#0d9488"/></g></svg>`,
+      },
+      arrowDown: {
+        label: 'Arrow Down',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/><g transform="rotate(180 30 30)"><path d="M30 14 L44 30 L35 30 L35 45 L25 45 L25 30 L16 30 Z" fill="#f59e0b"/></g></svg>`,
+      },
+      arrowLeft: {
+        label: 'Arrow Left',
+        svg: `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5"/><g transform="rotate(270 30 30)"><path d="M30 14 L44 30 L35 30 L35 45 L25 45 L25 30 L16 30 Z" fill="#ec4899"/></g></svg>`,
+      },
+    };
+
+    const MAGNIFYING_SVG = `<svg viewBox="0 0 60 60" aria-hidden="true">
+      <circle cx="26" cy="26" r="15" fill="#ffffff" stroke="#4f46e5" stroke-width="3.5"/>
+      <line x1="37" y1="37" x2="50" y2="50" stroke="#4f46e5" stroke-width="5" stroke-linecap="round"/>
+      <text x="26" y="32" text-anchor="middle" font-size="20" font-weight="900" fill="#4f46e5" font-family="system-ui">?</text>
+    </svg>`;
+
+    const SHAPE_POOL = ['redCircle', 'blueSquare', 'amberTriangle', 'greenStar', 'purpleDiamond', 'tealHex'];
+
+    function buildWarmupRounds(rand) {
+      const templates = [
+        { type: 'repeat', corePattern: [0, 1], coreLen: 2, name: 'AB Pattern', missing: [5] },
+        { type: 'repeat', corePattern: [0, 1], coreLen: 2, name: 'AB Pattern', missing: [5] },
+        { type: 'repeat', corePattern: [0, 0, 1, 1], coreLen: 4, name: 'AABB Pattern', missing: [5] },
+        { type: 'repeat', corePattern: [0, 0, 1, 1], coreLen: 4, name: 'AABB Pattern', missing: [5] },
+        { type: 'repeat', corePattern: [0, 1, 2], coreLen: 3, name: 'ABC Pattern', missing: [5] },
+        { type: 'repeat', corePattern: [0, 1, 2], coreLen: 3, name: 'ABC Pattern', missing: [5] },
+        { type: 'repeat', corePattern: [0, 1], coreLen: 2, name: 'AB Pattern', missing: [5] },
+        { type: 'repeat', corePattern: [0, 1, 2], coreLen: 3, name: 'ABC Pattern', missing: [5] },
+      ];
+      return shuffle(rand, templates).map((tpl) => {
+        const picked = shuffle(rand, SHAPE_POOL);
+        const seq = Array.from({ length: 6 }, (_, i) => picked[tpl.corePattern[i % tpl.coreLen]]);
+        const needed = new Set(tpl.missing.map((idx) => seq[idx]));
+        const choices = shuffle(rand, [
+          ...needed,
+          ...picked.filter((s) => !needed.has(s)).slice(0, 4 - needed.size),
+        ]);
+        return {
+          mode: 'shape',
+          name: tpl.name,
+          seq,
+          coreLen: tpl.coreLen,
+          missing: tpl.missing,
+          choices,
+          prompt: 'Find the missing mystery tile at the end of the clue rail!',
+          ruleDesc: `Repeating core (${tpl.name}): ${seq.slice(0, tpl.coreLen).map((k) => SHAPES[k].label).join(' → ')}.`,
+        };
+      });
+    }
+
+    function buildPracticeRounds(rand) {
+      const templates = [
+        { corePattern: [0, 0, 1], coreLen: 3, name: 'AAB Pattern', missing: [3] },
+        { corePattern: [0, 1, 1], coreLen: 3, name: 'ABB Pattern', missing: [4] },
+        { corePattern: [0, 1, 2, 3], coreLen: 4, name: 'ABCD Pattern', missing: [5] },
+        { corePattern: [0, 1, 2], coreLen: 3, name: 'ABC Pattern', missing: [2] },
+        { corePattern: [0, 0, 1], coreLen: 3, name: 'AAB Pattern', missing: [4, 5] },
+        { corePattern: [0, 1, 1], coreLen: 3, name: 'ABB Pattern', missing: [4, 5] },
+        { corePattern: [0, 1, 2], coreLen: 3, name: 'ABC Pattern', missing: [3, 5] },
+        { corePattern: [0, 1, 2, 3], coreLen: 4, name: 'ABCD Pattern', missing: [4, 5] },
+      ];
+      return shuffle(rand, templates).map((tpl) => {
+        const picked = shuffle(rand, SHAPE_POOL);
+        const seq = Array.from({ length: 6 }, (_, i) => picked[tpl.corePattern[i % tpl.coreLen]]);
+        const usedUnique = [...new Set(seq)];
+        const extras = picked.filter((s) => !usedUnique.includes(s));
+        const choices = shuffle(rand, [...usedUnique, ...extras].slice(0, 4));
+        // Guarantee all missing answers are in choices
+        for (const mIdx of tpl.missing) {
+          if (!choices.includes(seq[mIdx])) {
+            choices[0] = seq[mIdx];
+          }
+        }
+        return {
+          mode: 'shape',
+          name: tpl.name,
+          seq,
+          coreLen: tpl.coreLen,
+          missing: tpl.missing,
+          choices: shuffle(rand, choices),
+          prompt: tpl.missing.length === 2
+            ? 'Two tiles are missing! Snap both mystery clues into the rail.'
+            : 'A clue is missing in the middle of the pattern! Crack the rule.',
+          ruleDesc: `Core unit (${tpl.name}) repeats every ${tpl.coreLen} tiles: ${seq.slice(0, tpl.coreLen).map((k) => SHAPES[k].label).join(' → ')}.`,
+        };
+      });
+    }
+
+    function buildChallengeRounds(rand) {
+      const bank = [
+        { mode: 'number', name: 'Skip-Count +2', seq: [2, 4, 6, 8, 10, 12], jumps: ['+2', '+2', '+2', '+2', '+2'], missing: [5], distractors: [11, 13, 14], ruleDesc: 'Each number grows by +2 (10 + 2 = 12).' },
+        { mode: 'number', name: 'Skip-Count +3', seq: [3, 6, 9, 12, 15, 18], jumps: ['+3', '+3', '+3', '+3', '+3'], missing: [4], distractors: [14, 16, 17], ruleDesc: 'Add +3 every jump (12 + 3 = 15).' },
+        { mode: 'number', name: 'Skip-Count +5', seq: [5, 10, 15, 20, 25, 30], jumps: ['+5', '+5', '+5', '+5', '+5'], missing: [4, 5], distractors: [22, 35], ruleDesc: 'Count by fives (+5): 20 → 25 → 30.' },
+        { mode: 'number', name: 'Growing Step (+1, +2, +3...)', seq: [1, 2, 4, 7, 11, 16], jumps: ['+1', '+2', '+3', '+4', '+5'], missing: [5], distractors: [14, 15, 17], ruleDesc: 'The jump increases by 1 each time: +1, +2, +3, +4, so next is +5 (11 + 5 = 16)!' },
+        { mode: 'number', name: 'Count Back -2', seq: [20, 18, 16, 14, 12, 10], jumps: ['-2', '-2', '-2', '-2', '-2'], missing: [5], distractors: [8, 11, 9], ruleDesc: 'Subtract 2 each step: 12 - 2 = 10.' },
+        { mode: 'number', name: 'Skip-Count +4', seq: [4, 8, 12, 16, 20, 24], jumps: ['+4', '+4', '+4', '+4', '+4'], missing: [3], distractors: [14, 15, 18], ruleDesc: 'Add +4 each jump: 12 + 4 = 16.' },
+        { mode: 'rotate', name: 'Clockwise 90° Turn', seq: ['arrowUp', 'arrowRight', 'arrowDown', 'arrowLeft', 'arrowUp', 'arrowRight'], coreLen: 4, missing: [5], choices: ['arrowUp', 'arrowRight', 'arrowDown', 'arrowLeft'], ruleDesc: 'The arrow rotates 90° clockwise each tile: Up → Right → Down → Left → Up → Right!' },
+        { mode: 'rotate', name: 'Clockwise 90° Turn', seq: ['arrowRight', 'arrowDown', 'arrowLeft', 'arrowUp', 'arrowRight', 'arrowDown'], coreLen: 4, missing: [4, 5], choices: ['arrowUp', 'arrowRight', 'arrowDown', 'arrowLeft'], ruleDesc: 'Each tile turns 90° clockwise: Right → Down → Left → Up → Right → Down!' },
+      ];
+
+      return shuffle(rand, bank).slice(0, TOTAL_ROUNDS).map((item) => {
+        if (item.mode === 'number') {
+          const answers = [...new Set(item.missing.map((idx) => item.seq[idx]))];
+          const choices = shuffle(rand, [...answers, ...item.distractors].slice(0, 4));
+          return {
+            ...item,
+            choices,
+            prompt: item.missing.length === 2
+              ? 'Crack the growing number rule and place both missing numbers!'
+              : 'Detective Challenge: Discover the number rule and fill the mystery slot!',
+          };
+        }
+        return {
+          ...item,
+          choices: shuffle(rand, item.choices),
+          prompt: 'Watch how the arrow turns each step! Place the missing rotation tile(s).',
+        };
+      });
+    }
+
+    function getSeedFromUrl() {
+      try {
+        const s = new URLSearchParams(window.location.search).get('seed');
+        return s ? Number(s) || s : randomSeed();
+      } catch {
+        return randomSeed();
+      }
+    }
+
+    let seed = getSeedFromUrl();
+    let rng = createRng(seed);
+    let difficulty = 'warmup';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showScaffold = false;
+    let slotAnswers = {};
+    let tapCtrl = null;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const gameCard = document.getElementById('game-card');
+
+    function buildRounds(level, rand) {
+      if (level === 'warmup') return buildWarmupRounds(rand);
+      if (level === 'practice') return buildPracticeRounds(rand);
+      return buildChallengeRounds(rand);
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    bindReadAloudButton(
+      readBtn,
+      () => (rounds[roundIdx] ? rounds[roundIdx].prompt : 'Pattern Sequence Detective'),
+      () => muted,
+      { rate: 0.92 }
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function destroyTapController() {
+      if (tapCtrl) {
+        tapCtrl.destroy();
+        tapCtrl = null;
+      }
+    }
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      seed = newSeed;
+      rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showScaffold = false;
+      slotAnswers = {};
+      updateHud();
+      renderRound();
+    }
+
+    function renderTileContent(r, val) {
+      if (r.mode === 'number') {
+        return `<span class="pd-num-val">${val}</span>`;
+      }
+      return SHAPES[val] ? SHAPES[val].svg : '';
+    }
+
+    function buildScaffoldSvg(r) {
+      // Draws repeating core brackets under tiles OR jump arrows (+2, +3...) between number tiles!
+      const W = 420;
+      const cellW = W / 6;
+
+      if (r.mode === 'number' && Array.isArray(r.jumps)) {
+        const arcs = r.jumps.map((jmp, i) => {
+          const x1 = cellW * (i + 0.5);
+          const x2 = cellW * (i + 1.5);
+          const mid = (x1 + x2) / 2;
+          return `
+            <path d="M ${x1.toFixed(1)} 10 Q ${mid.toFixed(1)} 36 ${x2.toFixed(1)} 10" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+            <polygon points="${x2.toFixed(1)},8 ${(x2 - 5).toFixed(1)},15 ${(x2 + 1).toFixed(1)},16" fill="#d97706"/>
+            <rect x="${(mid - 15).toFixed(1)}" y="24" width="30" height="17" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="${mid.toFixed(1)}" y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e" font-family="system-ui">${jmp}</text>
+          `;
+        }).join('');
+        return `<svg class="pd-scaffold-svg" viewBox="0 0 ${W} 46" role="img" aria-label="Number jump arrows showing pattern rule" xmlns="http://www.w3.org/2000/svg">${arcs}</svg>`;
+      }
+
+      // Repeating core brackets: e.g. [0..coreLen-1], [coreLen..2*coreLen-1]
+      const coreLen = r.coreLen || 2;
+      const colors = ['#4f46e5', '#0d9488', '#d97706'];
+      const brackets = [];
+      for (let start = 0; start < 6; start += coreLen) {
+        const end = Math.min(6, start + coreLen);
+        const x1 = start * cellW + 6;
+        const x2 = end * cellW - 6;
+        const mid = (x1 + x2) / 2;
+        const c = colors[Math.floor(start / coreLen) % colors.length];
+        const groupNum = Math.floor(start / coreLen) + 1;
+        brackets.push(`
+          <path d="M ${x1.toFixed(1)} 4 L ${x1.toFixed(1)} 18 L ${x2.toFixed(1)} 18 L ${x2.toFixed(1)} 4" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="${mid.toFixed(1)}" y="36" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}" font-family="system-ui">Core #${groupNum}</text>
+        `);
+      }
+      return `<svg class="pd-scaffold-svg" viewBox="0 0 ${W} 44" role="img" aria-label="Repeating core unit brackets" xmlns="http://www.w3.org/2000/svg">${brackets.join('')}</svg>`;
+    }
+
+    function allSlotsFilled(r) {
+      return r.missing.every((idx) => slotAnswers[idx] !== undefined && slotAnswers[idx] !== null);
+    }
+
+    function renderRound() {
+      destroyTapController();
+      const r = rounds[roundIdx];
+      const missingSet = new Set(r.missing);
+      const neededValues = new Set(r.missing.map((idx) => String(r.seq[idx])));
+
+      const railHtml = r.seq.map((val, idx) => {
+        if (!missingSet.has(idx)) {
+          const ariaTxt = r.mode === 'number' ? `Number ${val}` : (SHAPES[val]?.label || val);
+          return `<div class="pd-tile" aria-label="Position ${idx + 1}: ${ariaTxt}">${renderTileContent(r, val)}</div>`;
+        }
+        const placed = slotAnswers[idx];
+        const filled = placed !== undefined && placed !== null;
+        return `<button type="button" class="pd-tile g-slot ${filled ? 'is-filled' : ''}" data-slot-idx="${idx}" data-filled="${filled ? 'true' : 'false'}" aria-label="Mystery slot at position ${idx + 1}">
+          ${filled ? renderTileContent(r, placed) : MAGNIFYING_SVG}
+        </button>`;
+      }).join('');
+
+      const trayHtml = r.choices.map((val) => {
+        const strVal = String(val);
+        const ariaTxt = r.mode === 'number' ? `Tile ${val}` : (SHAPES[val]?.label || val);
+        const suggest = showScaffold && neededValues.has(strVal);
+        return `<button type="button" class="g-token pd-choice-token ${suggest ? 'is-suggest' : ''}" data-value="${strVal}" aria-label="${ariaTxt}" aria-pressed="false">
+          ${renderTileContent(r, val)}
+        </button>`;
+      }).join('');
+
+      gameCard.innerHTML = `
+        <div class="pd-case-header">
+          <span class="pd-case-tag">🔍 Case File #${roundIdx + 1} &bull; ${r.name}</span>
+          <p class="pd-case-prompt">${r.prompt}</p>
+        </div>
+
+        <div class="pd-rail-wrap" id="clue-rail-wrap">
+          <div class="pd-rail" id="clue-rail">${railHtml}</div>
+          ${showScaffold ? buildScaffoldSvg(r) : ''}
+          ${showScaffold ? `<div class="pd-rule-note" role="note">🔎 Detective Hint: Look at the ${r.mode === 'number' ? 'jump arrows' : 'repeating core brackets'} above!</div>` : ''}
+        </div>
+
+        <div class="pd-tray-title">Evidence Tray — Tap a tile, then tap a ? slot (or drag!)</div>
+        <div class="g-manip-tray">${trayHtml}</div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Place the missing tile${r.missing.length > 1 ? 's' : ''} onto the clue rail, then press Check Pattern!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn" ${allSlotsFilled(r) && !solvedThisRound ? '' : 'disabled'}>🔍 Check Pattern</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Case &rarr;</button>
+        </div>
+      `;
+
+      tapCtrl = createTapSlotController({
+        sourceSelector: '.pd-choice-token',
+        slotSelector: '.g-slot',
+        container: gameCard,
+        onPlace(srcEl, slotEl) {
+          if (solvedThisRound) return;
+          const idx = Number(slotEl.dataset.slotIdx);
+          const raw = srcEl.dataset.value;
+          slotAnswers[idx] = r.mode === 'number' ? Number(raw) : raw;
+          playTone('pop', muted);
+          syncSlotsUI();
+        },
+        onClear(slotEl) {
+          if (solvedThisRound) return;
+          const idx = Number(slotEl.dataset.slotIdx);
+          delete slotAnswers[idx];
+          playTone('tap', muted);
+          syncSlotsUI();
+        },
+      });
+
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+      document.getElementById('next-btn').addEventListener('click', advanceRound);
+      bridge.reportHeight();
+    }
+
+    function syncSlotsUI() {
+      const r = rounds[roundIdx];
+      gameCard.querySelectorAll('.g-slot').forEach((slotEl) => {
+        const idx = Number(slotEl.dataset.slotIdx);
+        const placed = slotAnswers[idx];
+        const filled = placed !== undefined && placed !== null;
+        slotEl.innerHTML = filled ? renderTileContent(r, placed) : MAGNIFYING_SVG;
+        slotEl.classList.toggle('is-filled', filled);
+        slotEl.classList.remove('is-wrong', 'is-correct');
+        slotEl.dataset.filled = filled ? 'true' : 'false';
+      });
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) checkBtn.disabled = !allSlotsFilled(r) || solvedThisRound;
+    }
+
+    function handleCheck() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      const allRight = r.missing.every((idx) => String(slotAnswers[idx]) === String(r.seq[idx]));
+
+      const railWrap = document.getElementById('clue-rail-wrap');
+      const feedbackEl = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      if (allRight) {
+        solvedThisRound = true;
+        score += 1;
+        streak = attemptsThisRound === 0 ? streak + 1 : 1;
+        if (streak > bestStreak) bestStreak = streak;
+
+        gameCard.querySelectorAll('.g-slot').forEach((el) => {
+          el.classList.add('is-correct');
+          popEl(el);
+        });
+
+        feedbackEl.className = 'g-feedback is-good';
+        feedbackEl.textContent = `Case cracked! ${r.ruleDesc}`;
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Case →';
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(railWrap, `🔍 ${streak}x Streak!`);
+          launchConfetti(32);
+          bridge.feedback({ kind: 'streak', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.name });
+        } else {
+          playTone('correct', muted);
+          showFloatingBadge(railWrap, '✓ Pattern Cracked!');
+          bridge.feedback({ kind: 'correct', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.name });
+        }
+
+        updateHud();
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold!
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showScaffold = true;
+        playTone('hint', muted);
+        shakeEl(railWrap);
+
+        if (!railWrap.querySelector('.pd-scaffold-svg')) {
+          railWrap.insertAdjacentHTML('beforeend', buildScaffoldSvg(r));
+          railWrap.insertAdjacentHTML(
+            'beforeend',
+            `<div class="pd-rule-note" role="note">🔎 Detective Hint: Look at the ${r.mode === 'number' ? 'jump arrows' : 'repeating core brackets'} above!</div>`
+          );
+        }
+
+        gameCard.querySelectorAll('.g-slot').forEach((el) => {
+          const idx = Number(el.dataset.slotIdx);
+          if (String(slotAnswers[idx]) !== String(r.seq[idx])) el.classList.add('is-wrong');
+          else el.classList.add('is-correct');
+        });
+
+        const neededValues = new Set(r.missing.map((idx) => String(r.seq[idx])));
+        gameCard.querySelectorAll('.pd-choice-token').forEach((btn) => {
+          if (neededValues.has(btn.dataset.value)) btn.classList.add('is-suggest');
+        });
+
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = 'Good eye, detective — check the visual clue brackets and try once more!';
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.name,
+          hintText: r.ruleDesc,
+        });
+        bridge.reportHeight();
+      } else {
+        solvedThisRound = true;
+        for (const idx of r.missing) {
+          slotAnswers[idx] = r.seq[idx];
+        }
+        syncSlotsUI();
+        gameCard.querySelectorAll('.g-slot').forEach((el) => el.classList.add('is-correct'));
+        playTone('wrong', muted);
+
+        feedbackEl.className = 'g-feedback is-bad';
+        feedbackEl.textContent = `Solved for you! ${r.ruleDesc}`;
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Case →';
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.name,
+          hintText: r.ruleDesc,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) renderSummary();
+      else loadRound();
+    }
+
+    function renderSummary() {
+      destroyTapController();
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Master Pattern Detective!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">🔍 Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

@@ -1,24 +1,28 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 20,
+  "totalItems": 29,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 3
+        "count": 5
       },
       {
         "value": "logic",
-        "count": 1
+        "count": 2
       },
       {
         "value": "math",
-        "count": 12
+        "count": 16
       },
       {
         "value": "science",
-        "count": 4
+        "count": 5
+      },
+      {
+        "value": "social-studies",
+        "count": 1
       }
     ],
     "topics": [
@@ -27,7 +31,15 @@
         "count": 3
       },
       {
+        "value": "algebraic-thinking",
+        "count": 1
+      },
+      {
         "value": "algorithms",
+        "count": 1
+      },
+      {
+        "value": "angles",
         "count": 1
       },
       {
@@ -47,8 +59,16 @@
         "count": 2
       },
       {
+        "value": "base-ten",
+        "count": 1
+      },
+      {
         "value": "biology",
         "count": 2
+      },
+      {
+        "value": "blends",
+        "count": 1
       },
       {
         "value": "circuits",
@@ -71,6 +91,10 @@
         "count": 2
       },
       {
+        "value": "compass",
+        "count": 1
+      },
+      {
         "value": "conductors",
         "count": 1
       },
@@ -83,8 +107,20 @@
         "count": 2
       },
       {
+        "value": "digraphs",
+        "count": 1
+      },
+      {
+        "value": "directions",
+        "count": 1
+      },
+      {
         "value": "distributive-property",
         "count": 2
+      },
+      {
+        "value": "division",
+        "count": 1
       },
       {
         "value": "ecosystems",
@@ -96,6 +132,14 @@
       },
       {
         "value": "energy",
+        "count": 2
+      },
+      {
+        "value": "engineering",
+        "count": 1
+      },
+      {
+        "value": "equal-groups",
         "count": 1
       },
       {
@@ -111,15 +155,27 @@
         "count": 1
       },
       {
-        "value": "fractions",
-        "count": 3
-      },
-      {
-        "value": "geometry",
+        "value": "forces",
         "count": 1
       },
       {
+        "value": "fractions",
+        "count": 4
+      },
+      {
+        "value": "geography",
+        "count": 1
+      },
+      {
+        "value": "geometry",
+        "count": 2
+      },
+      {
         "value": "habitats",
+        "count": 1
+      },
+      {
+        "value": "length",
         "count": 1
       },
       {
@@ -128,7 +184,7 @@
       },
       {
         "value": "logic",
-        "count": 1
+        "count": 2
       },
       {
         "value": "long-vowels",
@@ -143,20 +199,32 @@
         "count": 2
       },
       {
+        "value": "map-skills",
+        "count": 1
+      },
+      {
+        "value": "maps",
+        "count": 1
+      },
+      {
         "value": "mass",
         "count": 2
       },
       {
         "value": "measurement",
-        "count": 3
+        "count": 5
       },
       {
         "value": "money",
         "count": 1
       },
       {
+        "value": "morphology",
+        "count": 1
+      },
+      {
         "value": "multiplication",
-        "count": 3
+        "count": 4
       },
       {
         "value": "number-bonds",
@@ -167,6 +235,10 @@
         "count": 2
       },
       {
+        "value": "number-sense",
+        "count": 1
+      },
+      {
         "value": "parentheses",
         "count": 1
       },
@@ -175,27 +247,63 @@
         "count": 1
       },
       {
+        "value": "patterns",
+        "count": 1
+      },
+      {
         "value": "perimeter",
         "count": 1
       },
       {
         "value": "phonics",
-        "count": 3
+        "count": 4
       },
       {
         "value": "physical-science",
         "count": 2
       },
       {
+        "value": "physics",
+        "count": 1
+      },
+      {
+        "value": "place-value",
+        "count": 1
+      },
+      {
         "value": "plants",
         "count": 1
       },
       {
+        "value": "prefixes",
+        "count": 1
+      },
+      {
+        "value": "protractor",
+        "count": 1
+      },
+      {
         "value": "reading",
-        "count": 3
+        "count": 5
+      },
+      {
+        "value": "regrouping",
+        "count": 1
+      },
+      {
+        "value": "remainders",
+        "count": 1
+      },
+      {
+        "value": "rulers",
+        "count": 1
       },
       {
         "value": "sequencing",
+        "count": 2
+      },
+      {
+        "value": "simple-machines",
         "count": 1
       },
       {
@@ -208,10 +316,14 @@
       },
       {
         "value": "spelling",
-        "count": 1
+        "count": 2
       },
       {
         "value": "states-of-matter",
+        "count": 1
+      },
+      {
+        "value": "suffixes",
         "count": 1
       },
       {
@@ -227,6 +339,10 @@
         "count": 2
       },
       {
+        "value": "vocabulary",
+        "count": 1
+      },
+      {
         "value": "word-families",
         "count": 2
       }
@@ -238,33 +354,33 @@
       },
       {
         "value": "kindergarten",
-        "count": 9
+        "count": 10
       },
       {
         "value": "grade-1",
-        "count": 12
+        "count": 17
       },
       {
         "value": "grade-2",
-        "count": 11
+        "count": 16
       },
       {
         "value": "grade-3",
-        "count": 9
+        "count": 14
       },
       {
         "value": "grade-4",
-        "count": 7
+        "count": 11
       },
       {
         "value": "grade-5",
-        "count": 2
+        "count": 5
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 14
+        "count": 23
       },
       {
         "value": "worksheet",
@@ -274,11 +390,11 @@
     "difficulties": [
       {
         "value": "beginner",
-        "count": 11
+        "count": 16
       },
       {
         "value": "intermediate",
-        "count": 9
+        "count": 13
       }
     ]
   },
@@ -370,6 +486,48 @@
       "url": "items/literacy/cvc-phonics-blending-worksheet/index.html"
     },
     {
+      "id": "literacy/digraph-blend-train-game",
+      "slug": "digraph-blend-train-game",
+      "subject": "literacy",
+      "title": "Digraph & Blend Word Train",
+      "description": "Couple digraph and consonant blend cars onto an animated steam train to spell illustrated words across Warm-up, Practice, and Challenge tiers.",
+      "type": "game",
+      "topics": [
+        "phonics",
+        "digraphs",
+        "blends",
+        "reading",
+        "spelling"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Hearing and spelling consonant digraphs (sh, ch, th, wh, ph, ck, ng)",
+        "Blending initial consonant clusters (bl, cl, cr, dr, fl, fr, gr, sl, st, tr)",
+        "Coupling onset and rime word chunks to read and spell words",
+        "Identifying beginning and ending digraph sounds in everyday words"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.1.3.A",
+        "CCSS.ELA-LITERACY.RF.2.3.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/digraph-blend-train-game/index.html"
+    },
+    {
       "id": "literacy/magic-e-word-transformer-game",
       "slug": "magic-e-word-transformer-game",
       "subject": "literacy",
@@ -410,6 +568,49 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/literacy/magic-e-word-transformer-game/index.html"
+    },
+    {
+      "id": "literacy/prefix-suffix-factory-game",
+      "slug": "prefix-suffix-factory-game",
+      "subject": "literacy",
+      "title": "Prefix & Suffix Word Factory",
+      "description": "Snap prefixes, root words, and suffixes onto an animated factory conveyor belt to build real English words matching target definitions.",
+      "type": "game",
+      "topics": [
+        "vocabulary",
+        "morphology",
+        "prefixes",
+        "suffixes",
+        "reading"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Building words with common prefixes (un-, re-, pre-, dis-, mis-)",
+        "Adding suffixes (-ful, -less, -able, -er, -ness) to change word meaning",
+        "Combining prefixes, root words, and suffixes into multi-part words",
+        "Decoding unfamiliar vocabulary by analyzing morpheme meanings"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.3.3.A",
+        "CCSS.ELA-LITERACY.L.4.4.B"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/prefix-suffix-factory-game/index.html"
     },
     {
       "id": "logic/block-coding-maze-game",
@@ -454,6 +655,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/logic/block-coding-maze-game/index.html"
+    },
+    {
+      "id": "logic/pattern-sequence-detective-game",
+      "slug": "pattern-sequence-detective-game",
+      "subject": "logic",
+      "title": "Pattern Sequence Detective",
+      "description": "Examine colorful shape, rotation, and growing number clue rails, then snap the missing mystery tiles into place to crack each sequence rule.",
+      "type": "game",
+      "topics": [
+        "patterns",
+        "logic",
+        "sequencing",
+        "algebraic-thinking"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Identifying repeating pattern cores (AB, AABB, ABC, AAB, ABB, ABCD)",
+        "Finding missing elements at the end or middle of a visual sequence",
+        "Discovering growing number rules and rotating geometric sequences",
+        "Using visual core brackets and jump arrows to verify pattern logic"
+      ],
+      "standards": [
+        "CCSS.MATH.K.G.A.2",
+        "CSTA.1A-AP-08"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/logic/pattern-sequence-detective-game/index.html"
     },
     {
       "id": "math/area-perimeter-architect-game",
@@ -655,6 +898,47 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/coin-shop-change-game/index.html"
+    },
+    {
+      "id": "math/division-fair-share-game",
+      "slug": "division-fair-share-game",
+      "subject": "math",
+      "title": "Division Fair-Share",
+      "description": "Picnic fair-share division game where learners deal illustrated treats equally into baskets, spot leftovers in the Remainder Tray, and verify with multiplication.",
+      "type": "game",
+      "topics": [
+        "division",
+        "equal-groups",
+        "remainders",
+        "multiplication"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        8,
+        10
+      ],
+      "skills": [
+        "Modeling division by dealing objects into equal-sized groups",
+        "Connecting division facts with related multiplication equations",
+        "Identifying and interpreting remainders smaller than the divisor",
+        "Verifying division with remainders using groups times share plus remainder"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.A.2",
+        "CCSS.MATH.4.NBT.B.6"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/division-fair-share-game/index.html"
     },
     {
       "id": "math/fraction-number-line-game",
@@ -943,6 +1227,130 @@
       "url": "items/math/number-bonds-to-10-worksheet/index.html"
     },
     {
+      "id": "math/place-value-blocks-game",
+      "slug": "place-value-blocks-game",
+      "subject": "math",
+      "title": "Place Value Block Trader",
+      "description": "Interactive Base-10 place value mat where learners build 2- and 3-digit numbers with 100-flats, 10-rods, and 1-cubes and trade 10 ones for 1 ten.",
+      "type": "game",
+      "topics": [
+        "place-value",
+        "base-ten",
+        "regrouping",
+        "number-sense"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Representing 2-digit and 3-digit numbers with Base-10 hundreds, tens, and ones blocks",
+        "Writing and reading numbers in expanded form (hundreds + tens + ones)",
+        "Regrouping and trading 10 ones into 1 ten and 10 tens into 1 hundred",
+        "Comparing modeled place-value totals against target numbers"
+      ],
+      "standards": [
+        "CCSS.MATH.1.NBT.B.2",
+        "CCSS.MATH.2.NBT.A.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/place-value-blocks-game/index.html"
+    },
+    {
+      "id": "math/protractor-angle-lab-game",
+      "slug": "protractor-angle-lab-game",
+      "subject": "math",
+      "title": "Protractor Angle Explorer",
+      "description": "Interactive semicircle protractor lab where learners rotate a laser ray to construct benchmark, 5-degree, complementary, and supplementary angles and classify them as acute, right, obtuse, or straight.",
+      "type": "game",
+      "topics": [
+        "angles",
+        "geometry",
+        "protractor",
+        "measurement"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Reading degree measurements on a 0 to 180 degree semicircle protractor",
+        "Constructing angles of specified measures in 5-degree and 10-degree increments",
+        "Classifying angles as acute, right, obtuse, or straight",
+        "Finding missing complementary (90 degree) and supplementary (180 degree) angles"
+      ],
+      "standards": [
+        "CCSS.MATH.4.MD.C.6",
+        "CCSS.MATH.4.G.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/protractor-angle-lab-game/index.html"
+    },
+    {
+      "id": "math/ruler-measurement-lab-game",
+      "slug": "ruler-measurement-lab-game",
+      "subject": "math",
+      "title": "Ruler Measurement Lab",
+      "description": "Hands-on measurement workbench where learners slide a transparent centimeter or inch ruler to align and measure illustrated objects, including half-inches and broken-ruler offsets.",
+      "type": "game",
+      "topics": [
+        "measurement",
+        "length",
+        "rulers",
+        "fractions"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Aligning the zero mark of a ruler with the edge of an object",
+        "Measuring lengths accurately in centimeters and whole or half inches",
+        "Measuring length from a non-zero starting mark on a broken ruler by subtracting",
+        "Using unit count-on hops to verify object length"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.A.1",
+        "CCSS.MATH.3.MD.B.4"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/ruler-measurement-lab-game/index.html"
+    },
+    {
       "id": "science/food-chain-habitat-game",
       "slug": "food-chain-habitat-game",
       "subject": "science",
@@ -1029,6 +1437,49 @@
       "url": "items/science/plant-life-cycle-worksheet/index.html"
     },
     {
+      "id": "science/simple-machines-ramp-lab-game",
+      "slug": "simple-machines-ramp-lab-game",
+      "subject": "science",
+      "title": "Simple Machines & Ramp Lab",
+      "description": "Adjust inclined plane ramp lengths and slide lever fulcrums on animated physics benches to lift heavy cargo using real mechanical advantage and torque.",
+      "type": "game",
+      "topics": [
+        "forces",
+        "simple-machines",
+        "physics",
+        "energy",
+        "engineering"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Exploring how longer inclined planes reduce effort force via mechanical advantage",
+        "Positioning a lever fulcrum to balance or lift heavy loads using torque",
+        "Reading live force gauges in Newtons to meet engineering constraints",
+        "Testing physical predictions through interactive simple-machine simulations"
+      ],
+      "standards": [
+        "NGSS.3-PS2-1",
+        "NGSS.3-PS2-2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/science/simple-machines-ramp-lab-game/index.html"
+    },
+    {
       "id": "science/snap-circuit-lab-game",
       "slug": "snap-circuit-lab-game",
       "subject": "science",
@@ -1112,6 +1563,49 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/science/states-of-matter-lab-game/index.html"
+    },
+    {
+      "id": "social-studies/compass-map-explorer-game",
+      "slug": "compass-map-explorer-game",
+      "subject": "social-studies",
+      "title": "Compass & Map Explorer",
+      "description": "Navigate Harbor Island with animated footsteps and a live interactive compass rose using cardinal directions, intercardinal bearings, map legends, and distance scales.",
+      "type": "game",
+      "topics": [
+        "maps",
+        "compass",
+        "geography",
+        "directions",
+        "map-skills"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Using cardinal directions (North, South, East, West) on a map grid",
+        "Following multi-step directional paths and reading map distance scales",
+        "Identifying intercardinal directions (NE, NW, SE, SW) on a compass rose",
+        "Interpreting landmark symbols using an illustrated map legend"
+      ],
+      "standards": [
+        "C3.D2.Geo.1.K-2",
+        "C3.D2.Geo.2.3-5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/social-studies/compass-map-explorer-game/index.html"
     }
   ]
 }

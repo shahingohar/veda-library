@@ -1,0 +1,42 @@
+{
+  "id": "science/simple-machines-ramp-lab-game",
+  "slug": "simple-machines-ramp-lab-game",
+  "subject": "science",
+  "title": "Simple Machines & Ramp Lab",
+  "description": "Adjust inclined plane ramp lengths and slide lever fulcrums on animated physics benches to lift heavy cargo using real mechanical advantage and torque.",
+  "type": "game",
+  "topics": [
+    "forces",
+    "simple-machines",
+    "physics",
+    "energy",
+    "engineering"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    8,
+    11
+  ],
+  "skills": [
+    "Exploring how longer inclined planes reduce effort force via mechanical advantage",
+    "Positioning a lever fulcrum to balance or lift heavy loads using torque",
+    "Reading live force gauges in Newtons to meet engineering constraints",
+    "Testing physical predictions through interactive simple-machine simulations"
+  ],
+  "standards": [
+    "NGSS.3-PS2-1",
+    "NGSS.3-PS2-2"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

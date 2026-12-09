@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Division Fair-Share — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .df-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .df-prompt-box {
+      background: linear-gradient(135deg, #fffbeb, #f0fdfa);
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .df-equation-chip {
+      display: inline-block;
+      font-size: 24px;
+      font-weight: 900;
+      color: #4f46e5;
+      background: #ffffff;
+      border: 2px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 3px 16px;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .df-story {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+
+    .df-tray {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .df-tray.is-remainder-ready {
+      background: #fffbeb;
+      border-style: solid;
+      border-color: #f59e0b;
+    }
+
+    .df-tray.is-empty-done {
+      background: #f0fdf4;
+      border-style: solid;
+      border-color: #22c55e;
+    }
+
+    .df-tray.is-warn-pulse {
+      background: #fef3c7;
+      border-style: solid;
+      border-color: #d97706;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .df-tray-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .df-tray-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .df-tray-count {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .df-tray-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      min-height: 30px;
+      align-items: center;
+    }
+
+    .df-deal-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .df-baskets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .df-baskets-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 440px; margin-left: auto; margin-right: auto; }
+    .df-baskets-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .df-baskets-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .df-basket {
+      display: flex;
+      flex-direction: column;
+      border-radius: 15px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      overflow: hidden;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .df-basket.is-unequal {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+
+    .df-basket.is-fair {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .df-basket-tap {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 8px 6px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      min-height: 86px;
+      touch-action: manipulation;
+      width: 100%;
+    }
+
+    .df-basket-tap:disabled { cursor: default; }
+    .df-basket-tap:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; border-radius: 12px; }
+
+    .df-basket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .df-basket-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #312e81;
+      font-size: 13px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .df-basket-treats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      min-height: 44px;
+      width: 100%;
+      padding: 4px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .df-basket-foot {
+      display: flex;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .df-mini-btn {
+      flex: 1;
+      min-height: 48px;
+      border: 0;
+      background: transparent;
+      color: #334155;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .df-mini-btn + .df-mini-btn {
+      border-left: 1px solid #e2e8f0;
+    }
+
+    .df-mini-btn:hover:not(:disabled) { background: #e2e8f0; }
+    .df-mini-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+    .df-mini-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
+
+    .df-mult-banner {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #eef2ff;
+      border: 2px solid #818cf8;
+      color: #312e81;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .df-confirm-panel {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .df-input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .df-input-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .df-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .df-step-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .df-step-btn:active:not(:disabled) { transform: scale(0.94); }
+    .df-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .df-step-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    .df-step-val {
+      min-width: 56px;
+      min-height: 48px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 2.5px solid #0f172a;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 22px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 520px) {
+      .df-baskets-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .df-baskets-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 390px) {
+      .df-baskets-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .df-equation-chip { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Division Fair-Share</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill" id="score-pill">Score: 0</span>
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-label="Toggle sound" aria-pressed="false">&#128266;</button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section class="g-card">
+      <div class="df-toolbar">
+        <div id="diff-bar"></div>
+        <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">
+          <span aria-hidden="true">&#128264;</span> Read Aloud
+        </button>
+      </div>
+
+      <div id="play-view">
+        <div class="df-prompt-box" id="prompt-box"></div>
+
+        <div class="df-tray" id="treat-tray" role="region" aria-label="Treat pile and remainder tray">
+          <div class="df-tray-head">
+            <span class="df-tray-title" id="tray-title">Treat Pile</span>
+            <span class="df-tray-count" id="tray-count">0 left</span>
+          </div>
+          <div class="df-tray-items" id="tray-items"></div>
+        </div>
+
+        <div class="df-deal-row">
+          <button type="button" class="g-btn g-btn-accent" id="deal-round-btn">Deal 1 to Each</button>
+          <button type="button" class="g-btn" id="reset-table-btn">Reset Table</button>
+        </div>
+
+        <div class="df-baskets-grid" id="baskets-grid" role="region" aria-label="Fair share baskets"></div>
+
+        <div class="df-mult-banner" id="mult-banner" hidden></div>
+
+        <div class="df-confirm-panel" id="confirm-panel">
+          <div class="df-input-group">
+            <span class="df-input-label">Each Basket Gets</span>
+            <div class="df-stepper">
+              <button type="button" class="df-step-btn" id="q-minus" aria-label="Decrease each basket gets">&minus;</button>
+              <span class="df-step-val" id="q-val" aria-live="polite">0</span>
+              <button type="button" class="df-step-btn" id="q-plus" aria-label="Increase each basket gets">+</button>
+            </div>
+          </div>
+
+          <div class="df-input-group" id="rem-group">
+            <span class="df-input-label">Remainder</span>
+            <div class="df-stepper">
+              <button type="button" class="df-step-btn" id="r-minus" aria-label="Decrease remainder">&minus;</button>
+              <span class="df-step-val" id="r-val" aria-live="polite">0</span>
+              <button type="button" class="df-step-btn" id="r-plus" aria-label="Increase remainder">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Fair Share</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Round &#8594;</button>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="g-summary" id="summary-view" hidden></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/division-fair-share-game';
+    const SKILLS = [
+      'Modeling division by dealing objects into equal-sized groups',
+      'Connecting division facts with related multiplication equations',
+      'Identifying and interpreting remainders smaller than the divisor',
+      'Verifying division with remainders using groups times share plus remainder',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialUrlSeed = urlParams.get('seed');
+
+    let difficulty = 'warmup';
+    let seed = initialUrlSeed || randomSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+
+    // Per-round state
+    let baskets = [];
+    let remaining = 0;
+    let guessQ = 0;
+    let guessR = 0;
+    let attempts = 0;
+    let resolved = false;
+    let highlightIssue = null; // 'unequal' | 'remainder' | 'count' | null
+
+    // DOM refs
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const playView = document.getElementById('play-view');
+    const summaryView = document.getElementById('summary-view');
+    const promptBox = document.getElementById('prompt-box');
+    const treatTray = document.getElementById('treat-tray');
+    const trayTitle = document.getElementById('tray-title');
+    const trayCount = document.getElementById('tray-count');
+    const trayItems = document.getElementById('tray-items');
+    const dealRoundBtn = document.getElementById('deal-round-btn');
+    const resetTableBtn = document.getElementById('reset-table-btn');
+    const basketsGrid = document.getElementById('baskets-grid');
+    const multBanner = document.getElementById('mult-banner');
+    const qMinus = document.getElementById('q-minus');
+    const qVal = document.getElementById('q-val');
+    const qPlus = document.getElementById('q-plus');
+    const remGroup = document.getElementById('rem-group');
+    const rMinus = document.getElementById('r-minus');
+    const rVal = document.getElementById('r-val');
+    const rPlus = document.getElementById('r-plus');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackEl = document.getElementById('feedback');
+
+    const TREAT_THEMES = [
+      { id: 'strawberry', plural: 'strawberries', container: 'baskets', singular: 'basket' },
+      { id: 'cookie', plural: 'cookies', container: 'plates', singular: 'plate' },
+      { id: 'star', plural: 'golden stars', container: 'jars', singular: 'jar' },
+      { id: 'gem', plural: 'gems', container: 'pouches', singular: 'pouch' },
+    ];
+
+    function renderTreatSvg(themeId, size = 20) {
+      if (themeId === 'strawberry') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 22 C7 19 4 13 5 9 C6 6 9 5 12 6 C15 5 18 6 19 9 C20 13 17 19 12 22 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+          <path d="M8 6 Q12 2 16 6 Q12 8 8 6 Z" fill="#22c55e" stroke="#166534" stroke-width="1.2"/>
+          <circle cx="9.5" cy="11.5" r="1" fill="#fef08a"/>
+          <circle cx="14.5" cy="11.5" r="1" fill="#fef08a"/>
+          <circle cx="12" cy="15.5" r="1" fill="#fef08a"/>
+        </svg>`;
+      }
+      if (themeId === 'cookie') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" fill="#d97706" stroke="#78350f" stroke-width="1.6"/>
+          <circle cx="9" cy="9.5" r="1.5" fill="#451a03"/>
+          <circle cx="15" cy="10" r="1.4" fill="#451a03"/>
+          <circle cx="11.5" cy="15" r="1.6" fill="#451a03"/>
+          <circle cx="15.5" cy="15" r="1.2" fill="#451a03"/>
+        </svg>`;
+      }
+      if (themeId === 'star') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,2 14.9,8.5 22,9.2 16.6,13.9 18.2,21 12,17.2 5.8,21 7.4,13.9 2,9.2 9.1,8.5" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      // gem
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="7,4 17,4 22,10 12,21 2,10" fill="#38bdf8" stroke="#0369a1" stroke-width="1.6" stroke-linejoin="round"/>
+        <polyline points="2,10 22,10" stroke="#bae6fd" stroke-width="1.3"/>
+        <polyline points="7,4 10,10 12,21 14,10 17,4" fill="none" stroke="#bae6fd" stroke-width="1.2"/>
+      </svg>`;
+    }
+
+    function generateRounds(level, sessionSeed) {
+      const rng = createRng(sessionSeed);
+      const list = [];
+      const usedKeys = new Set();
+
+      const addUnique = (candidates) => {
+        const shuffled = shuffle(rng, candidates);
+        for (const c of shuffled) {
+          if (list.length >= TOTAL_ROUNDS) break;
+          const key = `${c.total}/${c.groups}`;
+          if (usedKeys.has(key)) continue;
+          usedKeys.add(key);
+          const theme = TREAT_THEMES[list.length % TREAT_THEMES.length];
+          const quotient = Math.floor(c.total / c.groups);
+          const remainder = c.total % c.groups;
+          const hasRem = remainder > 0;
+          list.push({
+            total: c.total,
+            groups: c.groups,
+            quotient,
+            remainder,
+            showRemainderInput: level === 'challenge',
+            theme,
+            promptText:
+              level === 'challenge'
+                ? `Share ${c.total} ${theme.plural} equally among ${c.groups} ${theme.container}. Find how many each gets and the remainder!`
+                : `Share ${c.total} ${theme.plural} equally among ${c.groups} ${theme.container}. How many does each get?`,
+          });
+        }
+      };
+
+      if (level === 'warmup') {
+        // Exact division within 36, 2..5 groups
+        const pool = [
+          { total: 8, groups: 2 },
+          { total: 12, groups: 3 },
+          { total: 12, groups: 4 },
+          { total: 15, groups: 3 },
+          { total: 15, groups: 5 },
+          { total: 16, groups: 4 },
+          { total: 18, groups: 3 },
+          { total: 20, groups: 4 },
+          { total: 20, groups: 5 },
+          { total: 24, groups: 4 },
+          { total: 25, groups: 5 },
+          { total: 30, groups: 5 },
+          { total: 14, groups: 2 },
+          { total: 21, groups: 3 },
+        ];
+        addUnique(pool);
+      } else if (level === 'practice') {
+        // Exact division within 64, 3..8 groups
+        const pool = [
+          { total: 24, groups: 6 },
+          { total: 28, groups: 4 },
+          { total: 32, groups: 8 },
+          { total: 35, groups: 5 },
+          { total: 36, groups: 6 },
+          { total: 40, groups: 8 },
+          { total: 42, groups: 6 },
+          { total: 42, groups: 7 },
+          { total: 45, groups: 5 },
+          { total: 48, groups: 6 },
+          { total: 48, groups: 8 },
+          { total: 49, groups: 7 },
+          { total: 54, groups: 6 },
+          { total: 56, groups: 7 },
+          { total: 56, groups: 8 },
+          { total: 63, groups: 7 },
+          { total: 64, groups: 8 },
+        ];
+        addUnique(pool);
+      } else {
+        // Challenge: Division with remainders (1 <= rem < groups, total up to 47)
+        const pool = [
+          { total: 14, groups: 3 }, // 4 R 2
+          { total: 17, groups: 4 }, // 4 R 1
+          { total: 19, groups: 3 }, // 6 R 1
+          { total: 22, groups: 5 }, // 4 R 2
+          { total: 23, groups: 4 }, // 5 R 3
+          { total: 26, groups: 4 }, // 6 R 2
+          { total: 27, groups: 5 }, // 5 R 2
+          { total: 29, groups: 5 }, // 5 R 4
+          { total: 31, groups: 6 }, // 5 R 1
+          { total: 33, groups: 5 }, // 6 R 3
+          { total: 34, groups: 6 }, // 5 R 4
+          { total: 38, groups: 6 }, // 6 R 2
+          { total: 41, groups: 6 }, // 6 R 5
+          { total: 45, groups: 7 }, // 6 R 3
+          { total: 46, groups: 7 }, // 6 R 4
+        ];
+        addUnique(pool);
+      }
+
+      return list;
+    }
+
+    function areBasketsEqual() {
+      if (baskets.length === 0) return true;
+      const first = baskets[0];
+      return baskets.every((n) => n === first);
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      const pct = Math.round(((resolved ? roundIdx + 1 : roundIdx) / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (streak >= 2) {
+        streakPill.textContent = `\uD83D\uDD25 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+        streakPill.classList.toggle('is-hot', streak >= 3);
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function setFeedback(kind, text) {
+      feedbackEl.className = `g-feedback ${kind}`;
+      feedbackEl.textContent = text;
+    }
+
+    function formatMultEquation(r) {
+      if (r.remainder > 0) {
+        return `Check with multiplication: ${r.groups} \u00D7 ${r.quotient} + ${r.remainder} = ${r.total}`;
+      }
+      return `Check with multiplication: ${r.groups} \u00D7 ${r.quotient} = ${r.total}`;
+    }
+
+    function renderRound() {
+      const r = rounds[roundIdx];
+      if (!r) return;
+
+      const eqSuffix = r.showRemainderInput ? '? R ?' : '?';
+      promptBox.innerHTML = `
+        <div class="df-equation-chip">${r.total} &divide; ${r.groups} = ${eqSuffix}</div>
+        <p class="df-story">${r.promptText}</p>
+      `;
+
+      // Tray / Remainder Tray
+      const isRemainderZone = remaining > 0 && remaining < r.groups;
+      treatTray.className = 'df-tray';
+      if (highlightIssue === 'remainder') {
+        treatTray.classList.add('is-warn-pulse');
+      } else if (remaining === 0) {
+        treatTray.classList.add('is-empty-done');
+      } else if (isRemainderZone) {
+        treatTray.classList.add('is-remainder-ready');
+      }
+
+      if (remaining === 0) {
+        trayTitle.textContent = r.showRemainderInput ? 'Remainder Tray (All Shared!)' : 'Treat Pile (All Shared!)';
+      } else if (isRemainderZone) {
+        trayTitle.textContent = 'Remainder Tray (Leftovers!)';
+      } else {
+        trayTitle.textContent = 'Treat Pile — Ready to Deal';
+      }
+      trayCount.textContent = `${remaining} left`;
+
+      // Render SVG treats inside tray (compact size when large counts)
+      const treatSize = r.total > 40 ? 17 : 20;
+      const svgIcon = renderTreatSvg(r.theme.id, treatSize);
+      if (remaining === 0) {
+        trayItems.innerHTML = `<span style="font-size:13px;font-weight:700;color:#15803d;">0 ${r.theme.plural} left in tray</span>`;
+      } else {
+        trayItems.innerHTML = svgIcon.repeat(remaining);
+      }
+
+      // Deal buttons
+      dealRoundBtn.textContent = `Deal 1 to Each (+${r.groups})`;
+      dealRoundBtn.disabled = resolved || remaining < r.groups;
+      resetTableBtn.disabled = resolved || remaining === r.total;
+
+      // Baskets grid columns
+      const colClass = r.groups === 2 ? 'cols-2' : r.groups === 3 || r.groups === 6 ? 'cols-3' : 'cols-4';
+      basketsGrid.className = `df-baskets-grid ${colClass}`;
+      basketsGrid.innerHTML = '';
+
+      const equalNow = areBasketsEqual();
+      const fairComplete = equalNow && remaining < r.groups;
+      const basketIcon = renderTreatSvg(r.theme.id, r.quotient > 7 ? 15 : 18);
+
+      baskets.forEach((cnt, idx) => {
+        const card = document.createElement('div');
+        card.className = 'df-basket';
+        if (highlightIssue === 'unequal' && !equalNow) {
+          card.classList.add('is-unequal');
+        } else if (resolved || (fairComplete && cnt > 0)) {
+          card.classList.add('is-fair');
+        }
+
+        const tapBtn = document.createElement('button');
+        tapBtn.type = 'button';
+        tapBtn.className = 'df-basket-tap';
+        tapBtn.disabled = resolved || remaining <= 0;
+        tapBtn.setAttribute('aria-label', `Add 1 to ${r.theme.singular} ${idx + 1} (currently ${cnt})`);
+        tapBtn.innerHTML = `
+          <div class="df-basket-head">
+            <span>#${idx + 1}</span>
+            <span class="df-basket-badge">${cnt}</span>
+          </div>
+          <div class="df-basket-treats">
+            ${cnt > 0 ? basketIcon.repeat(cnt) : '<span style="font-size:11.5px;color:#94a3b8;font-weight:700;">Tap to add</span>'}
+          </div>
+        `;
+        tapBtn.addEventListener('click', () => dealOneToBasket(idx));
+        card.appendChild(tapBtn);
+
+        const foot = document.createElement('div');
+        foot.className = 'df-basket-foot';
+
+        const subB = document.createElement('button');
+        subB.type = 'button';
+        subB.className = 'df-mini-btn';
+        subB.textContent = '\u22121';
+        subB.setAttribute('aria-label', `Remove 1 from group ${idx + 1}`);
+        subB.disabled = resolved || cnt <= 0;
+        subB.addEventListener('click', () => returnOneFromBasket(idx));
+
+        const addB = document.createElement('button');
+        addB.type = 'button';
+        addB.className = 'df-mini-btn';
+        addB.textContent = '+1';
+        addB.setAttribute('aria-label', `Add 1 to group ${idx + 1}`);
+        addB.disabled = resolved || remaining <= 0;
+        addB.addEventListener('click', () => dealOneToBasket(idx));
+
+        foot.appendChild(subB);
+        foot.appendChild(addB);
+        card.appendChild(foot);
+        basketsGrid.appendChild(card);
+      });
+
+      // Multiplication check banner (shown when resolved)
+      if (resolved) {
+        multBanner.hidden = false;
+        multBanner.textContent = formatMultEquation(r);
+      } else {
+        multBanner.hidden = true;
+      }
+
+      // Confirmation steppers
+      qVal.textContent = String(guessQ);
+      rVal.textContent = String(guessR);
+      remGroup.hidden = !r.showRemainderInput;
+
+      qMinus.disabled = resolved || guessQ <= 0;
+      qPlus.disabled = resolved || guessQ >= 12;
+      rMinus.disabled = resolved || guessR <= 0;
+      rPlus.disabled = resolved || guessR >= r.groups;
+
+      checkBtn.hidden = resolved;
+      nextBtn.hidden = !resolved;
+      nextBtn.textContent = roundIdx === TOTAL_ROUNDS - 1 ? 'See Results \u2192' : 'Next Round \u2192';
+      updateHud();
+    }
+
+    function dealOneToEach() {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+      if (remaining < r.groups) return;
+      for (let i = 0; i < r.groups; i++) {
+        baskets[i]++;
+      }
+      remaining -= r.groups;
+      highlightIssue = null;
+      playTone('pop', muted);
+      renderRound();
+      popEl(basketsGrid);
+    }
+
+    function dealOneToBasket(idx) {
+      if (resolved || remaining <= 0) return;
+      baskets[idx]++;
+      remaining--;
+      highlightIssue = null;
+      playTone('pop', muted);
+      renderRound();
+    }
+
+    function returnOneFromBasket(idx) {
+      if (resolved || baskets[idx] <= 0) return;
+      baskets[idx]--;
+      remaining++;
+      highlightIssue = null;
+      playTone('tap', muted);
+      renderRound();
+    }
+
+    function resetTable() {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+      baskets = Array(r.groups).fill(0);
+      remaining = r.total;
+      highlightIssue = null;
+      playTone('tap', muted);
+      renderRound();
+    }
+
+    function loadRound(idx) {
+      roundIdx = idx;
+      const r = rounds[idx];
+      baskets = Array(r.groups).fill(0);
+      remaining = r.total;
+      guessQ = 0;
+      guessR = 0;
+      attempts = 0;
+      resolved = false;
+      highlightIssue = null;
+      setFeedback('is-empty', '');
+      renderRound();
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+
+      const equalNow = areBasketsEqual();
+      const perBasket = baskets[0] || 0;
+      const tableIsFair =
+        equalNow &&
+        remaining >= 0 &&
+        remaining < r.groups &&
+        r.groups * perBasket + remaining === r.total;
+
+      const enteredRem = r.showRemainderInput ? guessR : 0;
+      const numbersMatch =
+        guessQ === r.quotient &&
+        enteredRem === r.remainder &&
+        r.groups * guessQ + enteredRem === r.total &&
+        enteredRem >= 0 &&
+        enteredRem < r.groups;
+
+      if (tableIsFair && numbersMatch) {
+        resolved = true;
+        highlightIssue = null;
+        score++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        popEl(basketsGrid);
+        showFloatingBadge(basketsGrid, isHot ? `${streak}x Streak!` : '+1 Star!');
+        if (isHot) launchConfetti(34);
+
+        const ansStr = r.remainder > 0 ? `${r.quotient} R ${r.remainder}` : `${r.quotient}`;
+        setFeedback('is-good', `Fair share complete! ${r.total} \u00F7 ${r.groups} = ${ansStr}!`);
+        renderRound();
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.promptText,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      attempts++;
+      streak = 0;
+
+      if (attempts === 1) {
+        playTone('hint', muted);
+        let hintMsg = '';
+
+        if (!equalNow) {
+          highlightIssue = 'unequal';
+          const minC = Math.min(...baskets);
+          const maxC = Math.max(...baskets);
+          hintMsg = `Not fair yet! One group has ${maxC} and another has ${minC}. Make every group equal!`;
+          shakeEl(basketsGrid);
+        } else if (remaining >= r.groups) {
+          highlightIssue = 'remainder';
+          hintMsg = `You still have ${remaining} leftovers — that's enough to deal 1 more to each of the ${r.groups} ${r.theme.container}!`;
+          shakeEl(treatTray);
+        } else {
+          highlightIssue = 'count';
+          hintMsg = r.showRemainderInput
+            ? `Your ${r.theme.container} are fair! Count how many are in 1 group (${perBasket}) and check the Remainder Tray (${remaining} left).`
+            : `Your ${r.theme.container} are fair! Count the ${r.theme.plural} inside one group and update "Each Basket Gets".`;
+          shakeEl(document.getElementById('confirm-panel'));
+        }
+
+        setFeedback('is-hint', hintMsg);
+        renderRound();
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.promptText,
+          hintText: hintMsg,
+        });
+        return;
+      }
+
+      // 2nd wrong attempt: auto-deal fair share + show multiplication check!
+      baskets = Array(r.groups).fill(r.quotient);
+      remaining = r.remainder;
+      guessQ = r.quotient;
+      guessR = r.remainder;
+      resolved = true;
+      highlightIssue = null;
+
+      playTone('wrong', muted);
+      const ansStr = r.remainder > 0 ? `${r.quotient} R ${r.remainder}` : `${r.quotient}`;
+      const explain = `${r.total} \u00F7 ${r.groups} = ${ansStr} because ${r.groups} \u00D7 ${r.quotient}${r.remainder > 0 ? ` + ${r.remainder}` : ''} = ${r.total}.`;
+      setFeedback('is-bad', explain);
+      renderRound();
+      popEl(multBanner);
+
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.promptText,
+        hintText: explain,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+    }
+
+    function showSummary() {
+      stopSpeech();
+      playView.hidden = true;
+      summaryView.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '\u2B50'.repeat(stars) + '\u2606'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      const praise =
+        stars === 3
+          ? 'Fair-Share Division Champion!'
+          : stars === 2
+          ? 'Awesome Equal-Groups Sharing!'
+          : 'Great Practice — Keep Sharing!';
+
+      summaryView.innerHTML = `
+        <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+        <h2 style="margin:0 0 6px;font-size:22px;">${praise}</h2>
+        <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+        <p style="margin:0 0 12px;color:var(--g-muted);font-size:14px;">
+          Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong> &middot; Best Streak: <strong>${bestStreak}</strong>
+        </p>
+        <div class="g-skill-chips">
+          ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+        </div>
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(difficulty, randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextDiff, nextSeed) {
+      stopSpeech();
+      difficulty = nextDiff;
+      seed = nextSeed;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      rounds = generateRounds(difficulty, seed);
+      playView.hidden = false;
+      summaryView.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound(0);
+    }
+
+    // Events
+    dealRoundBtn.addEventListener('click', dealOneToEach);
+    resetTableBtn.addEventListener('click', resetTable);
+
+    qMinus.addEventListener('click', () => {
+      if (resolved || guessQ <= 0) return;
+      guessQ--;
+      playTone('tap', muted);
+      renderRound();
+    });
+    qPlus.addEventListener('click', () => {
+      if (resolved || guessQ >= 12) return;
+      guessQ++;
+      playTone('tap', muted);
+      renderRound();
+    });
+    rMinus.addEventListener('click', () => {
+      if (resolved || guessR <= 0) return;
+      guessR--;
+      playTone('tap', muted);
+      renderRound();
+    });
+    rPlus.addEventListener('click', () => {
+      const r = rounds[roundIdx];
+      if (resolved || !r || guessR >= r.groups) return;
+      guessR++;
+      playTone('tap', muted);
+      renderRound();
+    });
+
+    checkBtn.addEventListener('click', handleCheck);
+    nextBtn.addEventListener('click', () => {
+      stopSpeech();
+      if (roundIdx + 1 >= TOTAL_ROUNDS) showSummary();
+      else loadRound(roundIdx + 1);
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? '\uD83D\uDD07' : '\uD83D\uDD0A';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        startSession(nextLevel, randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => (rounds[roundIdx] ? rounds[roundIdx].promptText : 'Division Fair-Share'),
+      () => muted
+    );
+
+    bridge.ready();
+    startSession(difficulty, seed);
+  </script>
+</body>
+</html>

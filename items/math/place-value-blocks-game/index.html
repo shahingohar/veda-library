@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Place Value Block Trader — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pv-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pv-target-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 14px;
+      background: linear-gradient(135deg, #eef2ff, #f0fdfa);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .pv-target-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e1b4b;
+      line-height: 1.3;
+    }
+
+    .pv-target-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: #4f46e5;
+      background: #ffffff;
+      border: 2.5px solid #4f46e5;
+      border-radius: 14px;
+      padding: 4px 18px;
+      box-shadow: 0 2px 0 rgba(79, 70, 229, 0.22);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .pv-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+    }
+
+    .pv-trade-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      min-height: 0;
+    }
+
+    .pv-trade-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2.5px solid #d97706;
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #78350f;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25), 0 3px 0 #b45309;
+      animation: pv-glow 1.2s ease-in-out infinite alternate;
+    }
+
+    .pv-trade-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pv-trade-btn:focus-visible {
+      outline: 3px solid #4f46e5;
+      outline-offset: 2px;
+    }
+
+    @keyframes pv-glow {
+      from { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28), 0 3px 0 #b45309; }
+      to { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.45), 0 3px 0 #b45309; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pv-trade-btn { animation: none; }
+    }
+
+    .pv-mat {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pv-mat.is-two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .pv-col {
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      border: 2px solid var(--g-border);
+      background: #f8fafc;
+      overflow: hidden;
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .pv-col.col-h { border-color: #c7d2fe; background: #f5f7ff; }
+    .pv-col.col-t { border-color: #99f6e4; background: #f0fdfa; }
+    .pv-col.col-o { border-color: #fde68a; background: #fffbeb; }
+
+    .pv-col.is-hint-col {
+      border-color: #d97706;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+      background: #fef3c7;
+    }
+
+    .pv-col.is-good-col {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+    }
+
+    .pv-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 8px 10px;
+      font-weight: 800;
+      font-size: 13px;
+      border-bottom: 1.5px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .pv-col.col-h .pv-col-head { background: #e0e7ff; color: #312e81; }
+    .pv-col.col-t .pv-col-head { background: #ccfbf1; color: #115e59; }
+    .pv-col.col-o .pv-col-head { background: #fef3c7; color: #92400e; }
+
+    .pv-col-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--g-ink);
+      font-size: 14px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+
+    .pv-col-hint-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #92400e;
+      background: #fde68a;
+      padding: 3px 6px;
+      text-align: center;
+      border-bottom: 1px solid #f59e0b;
+    }
+
+    .pv-blocks-area {
+      flex: 1;
+      min-height: 126px;
+      padding: 8px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .pv-empty-note {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+      align-self: center;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .pv-block-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 2px;
+      margin: 0;
+      cursor: pointer;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform 100ms ease, opacity 100ms ease;
+    }
+
+    .pv-block-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .pv-block-btn:active {
+      transform: scale(0.92);
+    }
+
+    .pv-block-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 1px;
+    }
+
+    .pv-col-controls {
+      display: flex;
+      gap: 4px;
+      padding: 6px;
+      border-top: 1.5px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .pv-add-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 80ms ease, filter 100ms ease;
+    }
+
+    .pv-add-btn:active:not(:disabled) { transform: scale(0.95); }
+    .pv-add-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pv-add-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    .pv-add-btn.is-h { background: #4f46e5; color: #ffffff; }
+    .pv-add-btn.is-t { background: #0d9488; color: #ffffff; }
+    .pv-add-btn.is-o { background: #d97706; color: #ffffff; }
+
+    .pv-sub-btn {
+      min-width: 44px;
+      min-height: 48px;
+      padding: 6px;
+      border-radius: 11px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pv-sub-btn:active:not(:disabled) { transform: scale(0.95); }
+    .pv-sub-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .pv-sub-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    .pv-expanded-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      font-size: 15px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .pv-expanded-bar.is-hint {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .pv-expanded-bar.is-good {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .pv-part-h { color: #4338ca; }
+    .pv-part-t { color: #0f766e; }
+    .pv-part-o { color: #b45309; }
+
+    .pv-regroup-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 400px;
+      margin: 10px auto 4px;
+    }
+
+    .pv-choice-btn {
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .pv-choice-btn:hover:not(:disabled) { border-color: #4f46e5; background: #eef2ff; }
+    .pv-choice-btn:active:not(:disabled) { transform: scale(0.96); }
+    .pv-choice-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    .pv-choice-btn.is-selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    .pv-choice-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .pv-choice-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .pv-tip {
+      font-size: 12.5px;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 0 0 6px;
+    }
+
+    @media (max-width: 440px) {
+      .pv-mat { gap: 5px; }
+      .pv-col-head { padding: 6px 6px; font-size: 11.5px; }
+      .pv-col-controls { padding: 4px; gap: 3px; }
+      .pv-add-btn { font-size: 12.5px; padding: 6px 2px; }
+      .pv-sub-btn { min-width: 36px; padding: 4px; font-size: 16px; }
+      .pv-target-num { font-size: 26px; padding: 3px 14px; }
+      .pv-target-label { font-size: 14.5px; }
+      .pv-blocks-area { min-height: 112px; padding: 6px 4px; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Place Value Block Trader</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill" id="score-pill">Score: 0</span>
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-label="Toggle sound" aria-pressed="false">&#128266;</button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section class="g-card" id="game-card">
+      <div class="pv-toolbar">
+        <div id="diff-bar"></div>
+        <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">
+          <span aria-hidden="true">&#128264;</span> Read Aloud
+        </button>
+      </div>
+
+      <div id="play-view">
+        <div class="pv-target-banner" id="target-banner"></div>
+
+        <div class="pv-trade-bar" id="trade-bar"></div>
+
+        <div class="pv-mat" id="pv-mat" role="region" aria-label="Base-10 place value mat"></div>
+
+        <p class="pv-tip" id="mat-tip">Tap + buttons to add blocks, or tap any block on the mat to remove it.</p>
+
+        <div class="pv-expanded-bar" id="expanded-bar" hidden></div>
+
+        <div class="pv-regroup-choices" id="regroup-choices" hidden></div>
+
+        <div class="g-actions" id="action-row">
+          <button type="button" class="g-btn" id="clear-btn">Clear Mat</button>
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Blocks</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Round &#8594;</button>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="g-summary" id="summary-view" hidden></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/place-value-blocks-game';
+    const SKILLS = [
+      'Representing 2-digit and 3-digit numbers with Base-10 hundreds, tens, and ones blocks',
+      'Writing and reading numbers in expanded form (hundreds + tens + ones)',
+      'Regrouping and trading 10 ones into 1 ten and 10 tens into 1 hundred',
+      'Comparing modeled place-value totals against target numbers',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Read seed from URL if provided
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialUrlSeed = urlParams.get('seed');
+
+    let difficulty = 'warmup';
+    let seed = initialUrlSeed || randomSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+
+    // Per-round state
+    let hundreds = 0;
+    let tens = 0;
+    let ones = 0;
+    let attempts = 0;
+    let resolved = false;
+    let selectedChoice = null;
+    let hintMode = 0; // 0 = none, 1 = expanded breakdown, 2 = column highlight / revealed
+    let adjustedDiffs = null;
+
+    // DOM refs
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const playView = document.getElementById('play-view');
+    const summaryView = document.getElementById('summary-view');
+    const targetBanner = document.getElementById('target-banner');
+    const tradeBar = document.getElementById('trade-bar');
+    const pvMat = document.getElementById('pv-mat');
+    const matTip = document.getElementById('mat-tip');
+    const expandedBar = document.getElementById('expanded-bar');
+    const regroupChoicesEl = document.getElementById('regroup-choices');
+    const clearBtn = document.getElementById('clear-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackEl = document.getElementById('feedback');
+
+    // Crisp inline SVGs for Base-10 blocks
+    function svgHundredFlat() {
+      let lines = '';
+      for (let i = 1; i < 10; i++) {
+        const p = i * 4;
+        lines += `<line x1="${p}" y1="0" x2="${p}" y2="40" stroke="#a5b4fc" stroke-width="0.6"/>`;
+        lines += `<line x1="0" y1="${p}" x2="40" y2="${p}" stroke="#a5b4fc" stroke-width="0.6"/>`;
+      }
+      return `<svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+        <rect x="1" y="1" width="40" height="40" rx="3" fill="#4f46e5" stroke="#312e81" stroke-width="1.5"/>
+        <g transform="translate(1,1)">${lines}</g>
+        <rect x="1" y="1" width="40" height="40" rx="3" fill="none" stroke="#312e81" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    function svgTenRod() {
+      let lines = '';
+      for (let i = 1; i < 10; i++) {
+        const y = i * 4.4;
+        lines += `<line x1="1" y1="${y.toFixed(1)}" x2="11" y2="${y.toFixed(1)}" stroke="#99f6e4" stroke-width="0.8"/>`;
+      }
+      return `<svg width="13" height="46" viewBox="0 0 13 46" aria-hidden="true">
+        <rect x="1" y="1" width="11" height="44" rx="2.5" fill="#0d9488" stroke="#115e59" stroke-width="1.4"/>
+        ${lines}
+      </svg>`;
+    }
+
+    function svgOneCube() {
+      return `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="15" height="15" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+        <rect x="3.5" y="3.5" width="5" height="4" rx="1" fill="#fef3c7" opacity="0.7"/>
+      </svg>`;
+    }
+
+    function numberToWords(n) {
+      const onesW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+      const teensW = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+      const tensW = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+      if (n < 10) return onesW[n];
+      if (n < 20) return teensW[n - 10];
+      if (n < 100) {
+        const t = Math.floor(n / 10);
+        const o = n % 10;
+        return o ? `${tensW[t]}-${onesW[o]}` : tensW[t];
+      }
+      const h = Math.floor(n / 100);
+      const rem = n % 100;
+      return rem ? `${onesW[h]} hundred ${numberToWords(rem)}` : `${onesW[h]} hundred`;
+    }
+
+    function currentTotal() {
+      return hundreds * 100 + tens * 10 + ones;
+    }
+
+    function formatExpanded(h, t, o, showHundreds) {
+      const parts = [];
+      if (showHundreds) parts.push(`<span class="pv-part-h">${h * 100}</span>`);
+      parts.push(`<span class="pv-part-t">${t * 10}</span>`);
+      parts.push(`<span class="pv-part-o">${o}</span>`);
+      return `${parts.join(' + ')} = <strong>${h * 100 + t * 10 + o}</strong>`;
+    }
+
+    function formatExpandedPlain(h, t, o, showHundreds) {
+      const parts = [];
+      if (showHundreds) parts.push(String(h * 100));
+      parts.push(String(t * 10));
+      parts.push(String(o));
+      return `${parts.join(' + ')} = ${h * 100 + t * 10 + o}`;
+    }
+
+    function buildRegroupDistractors(target, startH, startT, startO, rng) {
+      const set = new Set([target]);
+      // Classic place-value misconceptions: concatenating digits, forgetting the carried 10, off by 10
+      const candidates = [
+        target - 10,
+        target + 10,
+        target - 1,
+        target + 1,
+        Number(`${startH || ''}${startT}${startO}`),
+        startH * 100 + startT * 10 + (startO % 10),
+        (startH + 1) * 100 + (startT % 10) * 10 + (startO % 10),
+      ].filter((v) => Number.isFinite(v) && v > 0 && v < 10000 && v !== target);
+
+      for (const c of shuffle(rng, candidates)) {
+        if (set.size >= 4) break;
+        set.add(c);
+      }
+      while (set.size < 4) {
+        const delta = pick(rng, [-20, -10, -2, 2, 10, 20]);
+        const v = target + delta;
+        if (v > 0) set.add(v);
+      }
+      return shuffle(rng, [...set]);
+    }
+
+    function generateRounds(level, sessionSeed) {
+      const rng = createRng(sessionSeed);
+      const list = [];
+      const usedTargets = new Set();
+
+      const pickUnique = (min, max) => {
+        for (let tries = 0; tries < 80; tries++) {
+          const val = randInt(rng, min, max);
+          if (!usedTargets.has(val)) {
+            usedTargets.add(val);
+            return val;
+          }
+        }
+        return randInt(rng, min, max);
+      };
+
+      if (level === 'warmup') {
+        // 8 rounds of 2-digit numbers (11..59), progressing from simpler to higher
+        const ranges = [
+          [11, 19],
+          [21, 29],
+          [20, 39],
+          [31, 45],
+          [35, 49],
+          [40, 55],
+          [42, 59],
+          [25, 59],
+        ];
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const [lo, hi] = ranges[i];
+          const target = pickUnique(lo, hi);
+          list.push({
+            kind: 'build',
+            showHundreds: false,
+            target,
+            startH: 0,
+            startT: 0,
+            startO: 0,
+            promptText: `Build the number ${target} (${numberToWords(target)}) with tens and ones blocks.`,
+          });
+        }
+      } else if (level === 'practice') {
+        // 2-digit and 3-digit numbers up to 250, including zeros in tens/ones
+        const specs = [
+          () => pickUnique(46, 89),
+          () => pickUnique(112, 148),
+          () => pickUnique(101, 109), // zero in tens!
+          () => pickUnique(152, 189),
+          () => pickUnique(120, 190) - (pickUnique(120, 190) % 10) || 130,
+          () => pickUnique(161, 219),
+          () => pickUnique(201, 209), // zero in tens!
+          () => pickUnique(215, 250),
+        ];
+        // Clean round 5 to always be a crisp multiple of 10 between 120..240
+        specs[4] = () => {
+          const mult = pick(rng, [120, 130, 140, 160, 170, 210, 230, 240]);
+          usedTargets.add(mult);
+          return mult;
+        };
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const target = specs[i]();
+          list.push({
+            kind: 'build',
+            showHundreds: true,
+            target,
+            startH: 0,
+            startT: 0,
+            startO: 0,
+            promptText: `Build the number ${target} (${numberToWords(target)}) using hundreds, tens, and ones blocks.`,
+          });
+        }
+      } else {
+        // Challenge: 3-digit numbers up to 499 + regrouping/trading puzzles!
+        // Alternating: regroup, build, regroup, build, regroup, build, regroup, build-with-regroup
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          if (i % 2 === 0) {
+            // Regrouping puzzle: pre-loaded unbundled blocks!
+            const useHundredsTrade = i >= 4;
+            const startH = useHundredsTrade ? randInt(rng, 1, 2) : randInt(rng, 0, 3);
+            const startT = useHundredsTrade ? randInt(rng, 10, 13) : randInt(rng, 1, 7);
+            const startO = randInt(rng, 11, 17);
+            const target = startH * 100 + startT * 10 + startO;
+            const partsDesc = [];
+            if (startH > 0) partsDesc.push(`${startH} hundred${startH === 1 ? '' : 's'}`);
+            partsDesc.push(`${startT} ten${startT === 1 ? '' : 's'}`);
+            partsDesc.push(`${startO} ones`);
+            const desc = partsDesc.join(', ');
+            list.push({
+              kind: 'regroup',
+              showHundreds: true,
+              target,
+              startH,
+              startT,
+              startO,
+              choices: buildRegroupDistractors(target, startH, startT, startO, rng),
+              desc,
+              promptText: `Regroup ${desc}! Bundle groups of 10 on the mat, then pick the total number.`,
+            });
+          } else {
+            // 3-digit build up to 499 (some with pre-loaded unbundled start to trade & finish)
+            const target = pickUnique(235, 499);
+            const withStarter = i === 7;
+            const startH = withStarter ? Math.max(1, Math.floor(target / 100) - 1) : 0;
+            const startT = withStarter ? Math.max(0, Math.floor((target % 100) / 10) - 1) : 0;
+            const startO = withStarter ? 12 : 0;
+            const starterTotal = startH * 100 + startT * 10 + startO;
+            const validStarter = withStarter && starterTotal < target;
+            list.push({
+              kind: 'build',
+              showHundreds: true,
+              target,
+              startH: validStarter ? startH : 0,
+              startT: validStarter ? startT : 0,
+              startO: validStarter ? startO : 0,
+              promptText: validStarter
+                ? `Trade the blocks on the mat and add more to build ${target} (${numberToWords(target)})!`
+                : `Build ${target} (${numberToWords(target)}) with hundreds, tens, and ones blocks.`,
+            });
+          }
+        }
+      }
+      return list;
+    }
+
+    function getPromptSpeechText() {
+      const r = rounds[roundIdx];
+      if (!r) return 'Place Value Block Trader';
+      return r.promptText;
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      const pct = Math.round(((resolved ? roundIdx + 1 : roundIdx) / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (streak >= 2) {
+        streakPill.textContent = `\uD83D\uDD25 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+        streakPill.classList.toggle('is-hot', streak >= 3);
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function setFeedback(kind, text) {
+      feedbackEl.className = `g-feedback ${kind}`;
+      feedbackEl.textContent = text;
+    }
+
+    function getColumnDiffs(r) {
+      const targetH = Math.floor(r.target / 100);
+      const targetT = Math.floor((r.target % 100) / 10);
+      const targetO = r.target % 10;
+      return {
+        hDiff: targetH - hundreds,
+        tDiff: targetT - tens,
+        oDiff: targetO - ones,
+        targetH,
+        targetT,
+        targetO,
+      };
+    }
+
+    function renderTradeBar(r) {
+      tradeBar.innerHTML = '';
+      if (resolved) return;
+
+      if (ones >= 10) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pv-trade-btn';
+        btn.id = 'bundle-ones-btn';
+        btn.innerHTML = '&#10024; Bundle 10 Ones &#8594; 1 Ten!';
+        btn.addEventListener('click', () => {
+          ones -= 10;
+          tens += 1;
+          playTone('pop', muted);
+          renderRoundBody();
+          const tensCol = pvMat.querySelector('.col-t');
+          popEl(tensCol);
+          showFloatingBadge(tensCol, '+1 Ten!');
+          if (r.kind === 'regroup') {
+            setFeedback('is-good', ones >= 10 || tens >= 10
+              ? 'Awesome trade! Keep bundling any column with 10 or more.'
+              : 'Nice trade! Every column is under 10 — now tap the total below!');
+          }
+        });
+        tradeBar.appendChild(btn);
+      }
+
+      if (r.showHundreds && tens >= 10) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pv-trade-btn';
+        btn.id = 'bundle-tens-btn';
+        btn.innerHTML = '&#10024; Bundle 10 Tens &#8594; 1 Hundred!';
+        btn.addEventListener('click', () => {
+          tens -= 10;
+          hundreds += 1;
+          playTone('pop', muted);
+          renderRoundBody();
+          const hCol = pvMat.querySelector('.col-h');
+          popEl(hCol);
+          showFloatingBadge(hCol, '+1 Hundred!');
+          if (r.kind === 'regroup') {
+            setFeedback('is-good', ones >= 10 || tens >= 10
+              ? 'Great trade! Keep bundling any column with 10 or more.'
+              : 'Cleanly bundled! Now pick the total number below!');
+          }
+        });
+        tradeBar.appendChild(btn);
+      }
+    }
+
+    function renderMat(r) {
+      const diffs = getColumnDiffs(r);
+      pvMat.className = `pv-mat ${r.showHundreds ? '' : 'is-two-col'}`;
+      pvMat.innerHTML = '';
+
+      const cols = [];
+      if (r.showHundreds) {
+        cols.push({
+          key: 'h',
+          cls: 'col-h',
+          title: 'Hundreds',
+          addLabel: '+100',
+          count: hundreds,
+          max: 9,
+          diff: diffs.hDiff,
+          svgFn: svgHundredFlat,
+          unitName: 'hundred flat',
+        });
+      }
+      cols.push({
+        key: 't',
+        cls: 'col-t',
+        title: 'Tens',
+        addLabel: '+10',
+        count: tens,
+        max: 19,
+        diff: diffs.tDiff,
+        svgFn: svgTenRod,
+        unitName: 'ten rod',
+      });
+      cols.push({
+        key: 'o',
+        cls: 'col-o',
+        title: 'Ones',
+        addLabel: '+1',
+        count: ones,
+        max: 19,
+        diff: diffs.oDiff,
+        svgFn: svgOneCube,
+        unitName: 'one cube',
+      });
+
+      const editable = !resolved && r.kind === 'build';
+
+      const activeDiffs = adjustedDiffs || diffs;
+
+      for (const col of cols) {
+        const colEl = document.createElement('div');
+        colEl.className = `pv-col ${col.cls}`;
+        const savedDiff = col.key === 'h' ? activeDiffs.hDiff : col.key === 't' ? activeDiffs.tDiff : activeDiffs.oDiff;
+
+        const needsColumnHint = hintMode >= 2 && r.kind === 'build' && savedDiff !== 0;
+        const isGoodCol = resolved && (!adjustedDiffs || savedDiff === 0);
+        if (needsColumnHint) colEl.classList.add('is-hint-col');
+        else if (isGoodCol) colEl.classList.add('is-good-col');
+
+        const head = document.createElement('div');
+        head.className = 'pv-col-head';
+        head.innerHTML = `<span>${col.title}</span><span class="pv-col-count" data-col-count="${col.key}">${col.count}</span>`;
+        colEl.appendChild(head);
+
+        if (needsColumnHint) {
+          const hintTag = document.createElement('div');
+          hintTag.className = 'pv-col-hint-tag';
+          const absD = Math.abs(savedDiff);
+          hintTag.textContent = resolved
+            ? (savedDiff > 0 ? `Needed +${absD}` : `Needed \u2212${absD}`)
+            : (savedDiff > 0 ? `Add ${absD} more` : `Remove ${absD}`);
+          colEl.appendChild(hintTag);
+        } else if (col.count >= 10 && !resolved && (col.key === 'o' || (col.key === 't' && r.showHundreds))) {
+          const hintTag = document.createElement('div');
+          hintTag.className = 'pv-col-hint-tag';
+          hintTag.textContent = '10+ blocks! Trade!';
+          colEl.appendChild(hintTag);
+        }
+
+        const area = document.createElement('div');
+        area.className = 'pv-blocks-area';
+        if (col.count === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'pv-empty-note';
+          empty.textContent = editable ? `Tap ${col.addLabel}` : '0';
+          area.appendChild(empty);
+        } else {
+          for (let i = 0; i < col.count; i++) {
+            const blkBtn = document.createElement('button');
+            blkBtn.type = 'button';
+            blkBtn.className = 'pv-block-btn';
+            blkBtn.innerHTML = col.svgFn();
+            blkBtn.disabled = !editable;
+            blkBtn.setAttribute(
+              'aria-label',
+              editable ? `Remove 1 ${col.unitName}` : `${col.unitName}`
+            );
+            if (editable) {
+              blkBtn.addEventListener('click', () => removeBlock(col.key));
+            }
+            area.appendChild(blkBtn);
+          }
+        }
+        colEl.appendChild(area);
+
+        if (r.kind === 'build') {
+          const controls = document.createElement('div');
+          controls.className = 'pv-col-controls';
+
+          const subBtn = document.createElement('button');
+          subBtn.type = 'button';
+          subBtn.className = 'pv-sub-btn';
+          subBtn.textContent = '\u2212';
+          subBtn.setAttribute('aria-label', `Remove 1 ${col.unitName}`);
+          subBtn.disabled = resolved || col.count <= 0;
+          subBtn.addEventListener('click', () => removeBlock(col.key));
+
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = `pv-add-btn is-${col.key}`;
+          addBtn.textContent = col.addLabel;
+          addBtn.setAttribute('aria-label', `Add ${col.addLabel}`);
+          addBtn.disabled = resolved || col.count >= col.max;
+          addBtn.addEventListener('click', () => addBlock(col.key));
+
+          controls.appendChild(subBtn);
+          controls.appendChild(addBtn);
+          colEl.appendChild(controls);
+        }
+
+        pvMat.appendChild(colEl);
+      }
+    }
+
+    function addBlock(colKey) {
+      if (resolved) return;
+      if (colKey === 'h' && hundreds < 9) hundreds++;
+      else if (colKey === 't' && tens < 19) tens++;
+      else if (colKey === 'o' && ones < 19) ones++;
+      else return;
+      playTone('pop', muted);
+      renderRoundBody();
+    }
+
+    function removeBlock(colKey) {
+      if (resolved) return;
+      if (colKey === 'h' && hundreds > 0) hundreds--;
+      else if (colKey === 't' && tens > 0) tens--;
+      else if (colKey === 'o' && ones > 0) ones--;
+      else return;
+      playTone('tap', muted);
+      renderRoundBody();
+    }
+
+    function renderExpandedBar(r) {
+      if (r.kind === 'build') {
+        if (hintMode === 0 && !resolved) {
+          expandedBar.hidden = true;
+          return;
+        }
+        expandedBar.hidden = false;
+        const total = currentTotal();
+        if (resolved) {
+          expandedBar.className = 'pv-expanded-bar is-good';
+          expandedBar.innerHTML = `Expanded form: ${formatExpanded(hundreds, tens, ones, r.showHundreds)}`;
+        } else {
+          expandedBar.className = 'pv-expanded-bar is-hint';
+          expandedBar.innerHTML = `Your mat: ${formatExpanded(hundreds, tens, ones, r.showHundreds)} &nbsp;|&nbsp; Target: <strong>${r.target}</strong>`;
+        }
+      } else {
+        // Regroup mode: show expanded breakdown once bundled or on hint/resolved
+        const bundled = ones < 10 && tens < 10;
+        if (!bundled && hintMode === 0 && !resolved) {
+          expandedBar.hidden = true;
+          return;
+        }
+        expandedBar.hidden = false;
+        expandedBar.className = resolved ? 'pv-expanded-bar is-good' : 'pv-expanded-bar is-hint';
+        if (resolved) {
+          expandedBar.innerHTML = `Regrouped: ${formatExpanded(hundreds, tens, ones, true)}`;
+        } else if (bundled) {
+          expandedBar.innerHTML = `Bundled blocks: <span class="pv-part-h">${hundreds}H</span> &middot; <span class="pv-part-t">${tens}T</span> &middot; <span class="pv-part-o">${ones}O</span> &rarr; Pick the total!`;
+        } else {
+          expandedBar.innerHTML = `Hint: ${r.startH * 100} + ${r.startT * 10} + ${r.startO} — tap the glowing Bundle button!`;
+        }
+      }
+    }
+
+    function renderRegroupChoices(r) {
+      if (r.kind !== 'regroup') {
+        regroupChoicesEl.hidden = true;
+        regroupChoicesEl.innerHTML = '';
+        return;
+      }
+      regroupChoicesEl.hidden = false;
+      regroupChoicesEl.innerHTML = '';
+
+      for (const val of r.choices) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pv-choice-btn';
+        btn.textContent = String(val);
+        btn.dataset.choice = String(val);
+        if (selectedChoice === val && !resolved) {
+          btn.classList.add('is-selected');
+        }
+        if (resolved) {
+          btn.disabled = true;
+          if (val === r.target) btn.classList.add('is-correct');
+          else if (val === selectedChoice) btn.classList.add('is-wrong');
+        }
+        btn.addEventListener('click', () => {
+          if (resolved) return;
+          selectedChoice = val;
+          playTone('tap', muted);
+          renderRegroupChoices(r);
+        });
+        regroupChoicesEl.appendChild(btn);
+      }
+    }
+
+    function renderRoundBody() {
+      const r = rounds[roundIdx];
+      if (!r) return;
+
+      if (r.kind === 'build') {
+        targetBanner.innerHTML = `
+          <div class="pv-target-label">Build this number on the mat:</div>
+          <div class="pv-target-num" id="target-number">${r.target}</div>
+          <div style="width:100%;font-size:13.5px;font-weight:700;color:#475569;">"${numberToWords(r.target)}"</div>
+        `;
+        matTip.textContent =
+          r.startO >= 10
+            ? 'Tap the glowing Bundle button to trade 10 ones, then add blocks to reach the target!'
+            : 'Tap + buttons to add blocks, or tap any block on the mat to remove it.';
+        clearBtn.hidden = resolved;
+        checkBtn.textContent = 'Check Blocks';
+      } else {
+        targetBanner.innerHTML = `
+          <span class="pv-mode-badge">&#9889; Regrouping Trader</span>
+          <div class="pv-target-label">${r.desc} = <span style="color:#4f46e5;">?</span></div>
+          <div style="width:100%;font-size:13px;font-weight:600;color:#475569;">Tap the glowing Bundle button(s), then pick the total!</div>
+        `;
+        matTip.textContent = 'Trade every group of 10 into the next column, then choose the matching number.';
+        clearBtn.hidden = true;
+        checkBtn.textContent = 'Check Answer';
+      }
+
+      renderTradeBar(r);
+      renderMat(r);
+      renderExpandedBar(r);
+      renderRegroupChoices(r);
+
+      checkBtn.hidden = resolved;
+      nextBtn.hidden = !resolved;
+      nextBtn.textContent = roundIdx === TOTAL_ROUNDS - 1 ? 'See Results \u2192' : 'Next Round \u2192';
+      updateHud();
+    }
+
+    function loadRound(idx) {
+      roundIdx = idx;
+      const r = rounds[idx];
+      hundreds = r.startH;
+      tens = r.startT;
+      ones = r.startO;
+      attempts = 0;
+      resolved = false;
+      selectedChoice = null;
+      hintMode = 0;
+      adjustedDiffs = null;
+      setFeedback('is-empty', '');
+      renderRoundBody();
+      bridge.reportHeight();
+    }
+
+    function handleCorrect(r, anchorEl) {
+      resolved = true;
+      score++;
+      streak++;
+      if (streak > bestStreak) bestStreak = streak;
+
+      const isHot = streak >= 3;
+      playTone(isHot ? 'streak' : 'correct', muted);
+      popEl(anchorEl);
+      showFloatingBadge(anchorEl, isHot ? `${streak}x Streak!` : '+1 Star!');
+      if (isHot) launchConfetti(34);
+
+      const expText = formatExpandedPlain(hundreds, tens, ones, r.showHundreds);
+      setFeedback('is-good', `Spot on! ${expText}!`);
+
+      bridge.feedback({
+        kind: isHot ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.promptText,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      renderRoundBody();
+    }
+
+    function handleCheck() {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+
+      if (r.kind === 'build') {
+        const total = currentTotal();
+        const needsBundle = ones >= 10 || (r.showHundreds && tens >= 10);
+
+        if (total === r.target && needsBundle) {
+          playTone('hint', muted);
+          setFeedback(
+            'is-hint',
+            `You have ${r.target} in all! Tap the glowing Bundle button so each column has fewer than 10.`
+          );
+          popEl(tradeBar);
+          bridge.feedback({
+            kind: 'hint',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.promptText,
+            hintText: 'Bundle 10 blocks into the next place-value column.',
+          });
+          return;
+        }
+
+        if (total === r.target && !needsBundle) {
+          handleCorrect(r, pvMat);
+          return;
+        }
+
+        attempts++;
+        streak = 0;
+        const diffs = getColumnDiffs(r);
+
+        if (attempts === 1) {
+          hintMode = 1;
+          playTone('hint', muted);
+          shakeEl(pvMat);
+          const dir = total < r.target ? 'too low — add more blocks' : 'too high — remove some blocks';
+          const hintMsg = `Your blocks make ${formatExpandedPlain(hundreds, tens, ones, r.showHundreds)}, which is ${dir} to reach ${r.target}. Try again!`;
+          setFeedback('is-hint', hintMsg);
+          bridge.feedback({
+            kind: 'hint',
+            streak: 0,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.promptText,
+            hintText: hintMsg,
+          });
+          renderRoundBody();
+          return;
+        }
+
+        // 2nd wrong attempt: highlight columns that needed adjustment and reveal target blocks
+        hintMode = 2;
+        adjustedDiffs = diffs;
+        const adjustCols = [];
+        if (r.showHundreds && diffs.hDiff !== 0) adjustCols.push('Hundreds');
+        if (diffs.tDiff !== 0) adjustCols.push('Tens');
+        if (diffs.oDiff !== 0) adjustCols.push('Ones');
+
+        hundreds = diffs.targetH;
+        tens = diffs.targetT;
+        ones = diffs.targetO;
+        resolved = true;
+
+        playTone('wrong', muted);
+        const colList = adjustCols.length ? ` (${adjustCols.join(' & ')} needed adjusting)` : '';
+        setFeedback(
+          'is-bad',
+          `Here is ${r.target}${colList}: ${formatExpandedPlain(hundreds, tens, ones, r.showHundreds)}.`
+        );
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.promptText,
+          hintText: `${r.target} = ${formatExpandedPlain(hundreds, tens, ones, r.showHundreds)}`,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        renderRoundBody();
+        popEl(pvMat);
+      } else {
+        // Regroup puzzle mode
+        if (selectedChoice === null) {
+          playTone('hint', muted);
+          setFeedback('is-hint', 'First bundle the blocks, then tap one of the 4 number choices!');
+          shakeEl(regroupChoicesEl);
+          return;
+        }
+
+        if (selectedChoice === r.target) {
+          // Ensure mat displays cleanly bundled state on win
+          hundreds = Math.floor(r.target / 100);
+          tens = Math.floor((r.target % 100) / 10);
+          ones = r.target % 10;
+          handleCorrect(r, regroupChoicesEl);
+          return;
+        }
+
+        attempts++;
+        streak = 0;
+
+        if (attempts === 1) {
+          hintMode = 1;
+          playTone('hint', muted);
+          shakeEl(regroupChoicesEl);
+          const unbundled = ones >= 10 || tens >= 10;
+          const hintMsg = unbundled
+            ? `Tap the glowing Bundle button(s) first! Trading 10 ones for 1 ten shows the exact total.`
+            : `Look at your bundled columns: ${hundreds} hundred${hundreds === 1 ? '' : 's'} + ${tens} ten${tens === 1 ? '' : 's'} + ${ones} ones. Try again!`;
+          setFeedback('is-hint', hintMsg);
+          bridge.feedback({
+            kind: 'hint',
+            streak: 0,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.promptText,
+            hintText: hintMsg,
+          });
+          renderRoundBody();
+          return;
+        }
+
+        // 2nd wrong attempt: auto-bundle to reveal exact answer
+        hintMode = 2;
+        hundreds = Math.floor(r.target / 100);
+        tens = Math.floor((r.target % 100) / 10);
+        ones = r.target % 10;
+        resolved = true;
+        playTone('wrong', muted);
+        setFeedback(
+          'is-bad',
+          `${r.desc} regroups to ${formatExpandedPlain(hundreds, tens, ones, true)}!`
+        );
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.promptText,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        renderRoundBody();
+      }
+    }
+
+    function showSummary() {
+      stopSpeech();
+      playView.hidden = true;
+      summaryView.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '\u2B50'.repeat(stars) + '\u2606'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      const praise =
+        stars === 3
+          ? 'Master Block Trader!'
+          : stars === 2
+          ? 'Strong Place Value Builder!'
+          : 'Great Practice — Keep Trading!';
+
+      summaryView.innerHTML = `
+        <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+        <h2 style="margin:0 0 6px;font-size:22px;">${praise}</h2>
+        <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+        <p style="margin:0 0 12px;color:var(--g-muted);font-size:14px;">
+          Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong> &middot; Best Streak: <strong>${bestStreak}</strong>
+        </p>
+        <div class="g-skill-chips">
+          ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+        </div>
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(difficulty, randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextDiff, nextSeed) {
+      stopSpeech();
+      difficulty = nextDiff;
+      seed = nextSeed;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      rounds = generateRounds(difficulty, seed);
+      playView.hidden = false;
+      summaryView.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound(0);
+    }
+
+    // Controls
+    clearBtn.addEventListener('click', () => {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+      hundreds = r.startH;
+      tens = r.startT;
+      ones = r.startO;
+      playTone('tap', muted);
+      renderRoundBody();
+    });
+
+    checkBtn.addEventListener('click', handleCheck);
+
+    nextBtn.addEventListener('click', () => {
+      stopSpeech();
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound(roundIdx + 1);
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? '\uD83D\uDD07' : '\uD83D\uDD0A';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        startSession(nextLevel, randomSeed());
+      },
+    });
+
+    bindReadAloudButton(readBtn, getPromptSpeechText, () => muted);
+
+    // Boot
+    bridge.ready();
+    startSession(difficulty, seed);
+  </script>
+</body>
+</html>

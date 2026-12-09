@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 12,
+  "totalItems": 16,
   "items": [
     {
       "id": "math/area-perimeter-architect-game",
@@ -203,6 +203,47 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/coin-shop-change-game/index.html"
+    },
+    {
+      "id": "math/division-fair-share-game",
+      "slug": "division-fair-share-game",
+      "subject": "math",
+      "title": "Division Fair-Share",
+      "description": "Picnic fair-share division game where learners deal illustrated treats equally into baskets, spot leftovers in the Remainder Tray, and verify with multiplication.",
+      "type": "game",
+      "topics": [
+        "division",
+        "equal-groups",
+        "remainders",
+        "multiplication"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        8,
+        10
+      ],
+      "skills": [
+        "Modeling division by dealing objects into equal-sized groups",
+        "Connecting division facts with related multiplication equations",
+        "Identifying and interpreting remainders smaller than the divisor",
+        "Verifying division with remainders using groups times share plus remainder"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.A.2",
+        "CCSS.MATH.4.NBT.B.6"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/division-fair-share-game/index.html"
     },
     {
       "id": "math/fraction-number-line-game",
@@ -489,6 +530,130 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/math/number-bonds-to-10-worksheet/index.html"
+    },
+    {
+      "id": "math/place-value-blocks-game",
+      "slug": "place-value-blocks-game",
+      "subject": "math",
+      "title": "Place Value Block Trader",
+      "description": "Interactive Base-10 place value mat where learners build 2- and 3-digit numbers with 100-flats, 10-rods, and 1-cubes and trade 10 ones for 1 ten.",
+      "type": "game",
+      "topics": [
+        "place-value",
+        "base-ten",
+        "regrouping",
+        "number-sense"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Representing 2-digit and 3-digit numbers with Base-10 hundreds, tens, and ones blocks",
+        "Writing and reading numbers in expanded form (hundreds + tens + ones)",
+        "Regrouping and trading 10 ones into 1 ten and 10 tens into 1 hundred",
+        "Comparing modeled place-value totals against target numbers"
+      ],
+      "standards": [
+        "CCSS.MATH.1.NBT.B.2",
+        "CCSS.MATH.2.NBT.A.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/place-value-blocks-game/index.html"
+    },
+    {
+      "id": "math/protractor-angle-lab-game",
+      "slug": "protractor-angle-lab-game",
+      "subject": "math",
+      "title": "Protractor Angle Explorer",
+      "description": "Interactive semicircle protractor lab where learners rotate a laser ray to construct benchmark, 5-degree, complementary, and supplementary angles and classify them as acute, right, obtuse, or straight.",
+      "type": "game",
+      "topics": [
+        "angles",
+        "geometry",
+        "protractor",
+        "measurement"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Reading degree measurements on a 0 to 180 degree semicircle protractor",
+        "Constructing angles of specified measures in 5-degree and 10-degree increments",
+        "Classifying angles as acute, right, obtuse, or straight",
+        "Finding missing complementary (90 degree) and supplementary (180 degree) angles"
+      ],
+      "standards": [
+        "CCSS.MATH.4.MD.C.6",
+        "CCSS.MATH.4.G.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/protractor-angle-lab-game/index.html"
+    },
+    {
+      "id": "math/ruler-measurement-lab-game",
+      "slug": "ruler-measurement-lab-game",
+      "subject": "math",
+      "title": "Ruler Measurement Lab",
+      "description": "Hands-on measurement workbench where learners slide a transparent centimeter or inch ruler to align and measure illustrated objects, including half-inches and broken-ruler offsets.",
+      "type": "game",
+      "topics": [
+        "measurement",
+        "length",
+        "rulers",
+        "fractions"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Aligning the zero mark of a ruler with the edge of an object",
+        "Measuring lengths accurately in centimeters and whole or half inches",
+        "Measuring length from a non-zero starting mark on a broken ruler by subtracting",
+        "Using unit count-on hops to verify object length"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.A.1",
+        "CCSS.MATH.3.MD.B.4"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/ruler-measurement-lab-game/index.html"
     }
   ]
 }

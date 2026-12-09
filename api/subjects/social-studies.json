@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0",
+  "subject": "social-studies",
+  "totalItems": 1,
+  "items": [
+    {
+      "id": "social-studies/compass-map-explorer-game",
+      "slug": "compass-map-explorer-game",
+      "subject": "social-studies",
+      "title": "Compass & Map Explorer",
+      "description": "Navigate Harbor Island with animated footsteps and a live interactive compass rose using cardinal directions, intercardinal bearings, map legends, and distance scales.",
+      "type": "game",
+      "topics": [
+        "maps",
+        "compass",
+        "geography",
+        "directions",
+        "map-skills"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Using cardinal directions (North, South, East, West) on a map grid",
+        "Following multi-step directional paths and reading map distance scales",
+        "Identifying intercardinal directions (NE, NW, SE, SW) on a compass rose",
+        "Interpreting landmark symbols using an illustrated map legend"
+      ],
+      "standards": [
+        "C3.D2.Geo.1.K-2",
+        "C3.D2.Geo.2.3-5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/social-studies/compass-map-explorer-game/index.html"
+    }
+  ]
+}

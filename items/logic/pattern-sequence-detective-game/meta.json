@@ -1,0 +1,41 @@
+{
+  "id": "logic/pattern-sequence-detective-game",
+  "slug": "pattern-sequence-detective-game",
+  "subject": "logic",
+  "title": "Pattern Sequence Detective",
+  "description": "Examine colorful shape, rotation, and growing number clue rails, then snap the missing mystery tiles into place to crack each sequence rule.",
+  "type": "game",
+  "topics": [
+    "patterns",
+    "logic",
+    "sequencing",
+    "algebraic-thinking"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    5,
+    8
+  ],
+  "skills": [
+    "Identifying repeating pattern cores (AB, AABB, ABC, AAB, ABB, ABCD)",
+    "Finding missing elements at the end or middle of a visual sequence",
+    "Discovering growing number rules and rotating geometric sequences",
+    "Using visual core brackets and jump arrows to verify pattern logic"
+  ],
+  "standards": [
+    "CCSS.MATH.K.G.A.2",
+    "CSTA.1A-AP-08"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

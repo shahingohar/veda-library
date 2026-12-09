@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prefix &amp; Suffix Word Factory — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pf-order-ticket {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      position: relative;
+    }
+
+    .pf-order-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #92400e;
+      background: #fde68a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .pf-order-meaning {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .pf-order-meaning strong {
+      color: #4f46e5;
+    }
+
+    .pf-order-context {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .pf-factory-bay {
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      border: 2px solid #94a3b8;
+      border-radius: 18px;
+      padding: 14px 10px 12px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pf-header-gears {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .pf-bay-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pf-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      color: #475569;
+      transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+    }
+
+    .pf-stamp.is-approved {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      transform: rotate(-3deg) scale(1.06);
+    }
+
+    .pf-stamp.is-rejected {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .pf-slots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px 0 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .pf-plus {
+      font-size: 20px;
+      font-weight: 900;
+      color: #64748b;
+      user-select: none;
+    }
+
+    .pf-station {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .pf-station-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    .pf-slot-box {
+      min-width: 82px;
+      min-height: 58px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pf-slot-box.is-prefix {
+      border-color: #6366f1;
+      color: #3730a3;
+    }
+
+    .pf-slot-box.is-root {
+      border-color: #d97706;
+      color: #92400e;
+    }
+
+    .pf-slot-box.is-suffix {
+      border-color: #0d9488;
+      color: #0f766e;
+    }
+
+    .pf-slot-box.is-locked {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #94a3b8;
+      cursor: default;
+    }
+
+    .pf-slot-box.is-fixed-root {
+      border: 2.5px solid #d97706;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      color: #78350f;
+      box-shadow: 0 2px 0 rgba(217, 119, 6, 0.25);
+    }
+
+    .pf-belt-svg {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+
+    @keyframes pf-belt-move {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes pf-gear-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .pf-factory-bay.is-running .pf-belt-tread {
+      animation: pf-belt-move 420ms linear infinite;
+    }
+
+    .pf-factory-bay.is-running .pf-roller {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pf-gear-spin 700ms linear infinite;
+    }
+
+    .pf-readout {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    .pf-readout span.is-prefix-txt { color: #a5b4fc; }
+    .pf-readout span.is-root-txt { color: #fde68a; }
+    .pf-readout span.is-suffix-txt { color: #5eead4; }
+
+    .pf-guide {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #78350f;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pf-guide-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .pf-guide-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .pf-tray-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 8px 0 4px;
+    }
+
+    .pf-gear-token {
+      min-width: 68px;
+      min-height: 50px;
+      padding: 6px 12px;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 14px;
+    }
+
+    .pf-gear-token.is-prefix {
+      border-color: #4f46e5;
+      color: #3730a3;
+      background: #eef2ff;
+    }
+
+    .pf-gear-token.is-root {
+      border-color: #d97706;
+      color: #92400e;
+      background: #fffbeb;
+      box-shadow: 0 2px 0 rgba(217, 119, 6, 0.22);
+    }
+
+    .pf-gear-token.is-suffix {
+      border-color: #0d9488;
+      color: #0f766e;
+      background: #f0fdfa;
+      box-shadow: 0 2px 0 rgba(13, 148, 136, 0.22);
+    }
+
+    .pf-gear-token.is-suggest {
+      outline: 4px solid #f59e0b;
+      background: #fef3c7;
+    }
+
+    @media (max-width: 420px) {
+      .pf-slot-box {
+        min-width: 66px;
+        min-height: 52px;
+        padding: 5px 6px;
+        font-size: 15px;
+      }
+      .pf-plus {
+        font-size: 16px;
+      }
+      .pf-slots-row {
+        gap: 4px;
+      }
+      .pf-gear-token {
+        min-width: 60px;
+        min-height: 48px;
+        padding: 6px 9px;
+        font-size: 14.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pf-belt-tread,
+      .pf-roller {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Prefix &amp; Suffix Word Factory</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="pf-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read order aloud">🔊 Read Order</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      speakText,
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/prefix-suffix-factory-game';
+    const SKILLS = [
+      'Building words with common prefixes (un-, re-, pre-, dis-, mis-)',
+      'Adding suffixes (-ful, -less, -able, -er, -ness) to change word meaning',
+      'Combining prefixes, root words, and suffixes into multi-part words',
+      'Decoding unfamiliar vocabulary by analyzing morpheme meanings',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const MORPHEME_MEANINGS = {
+      'un-': 'not / opposite of',
+      're-': 'again / back',
+      'pre-': 'before',
+      'dis-': 'not / undo',
+      'mis-': 'wrongly / badly',
+      '-ful': 'full of',
+      '-less': 'without',
+      '-able': 'able to be',
+      '-er': 'a person who',
+      '-ness': 'state or quality of being',
+    };
+
+    // Every single entry is verified to be a real standard English dictionary word with pure concatenation.
+    const WARMUP_ORDERS = [
+      { word: 'rebuild', prefix: 're', root: 'build', suffix: null, meaning: 'to build again', context: 'After the tower fell, we had to ____ it.', prefixChoices: ['re', 'un', 'pre', 'mis'] },
+      { word: 'replay', prefix: 're', root: 'play', suffix: null, meaning: 'to play again', context: 'Let us ____ that amazing goal on video!', prefixChoices: ['re', 'dis', 'un', 'pre'] },
+      { word: 'refill', prefix: 're', root: 'fill', suffix: null, meaning: 'to fill again', context: 'Please ____ your water bottle before recess.', prefixChoices: ['re', 'un', 'mis', 'pre'] },
+      { word: 'unlock', prefix: 'un', root: 'lock', suffix: null, meaning: 'to undo a lock and open it', context: 'Use the brass key to ____ the gate.', prefixChoices: ['un', 're', 'pre', 'mis'] },
+      { word: 'unpack', prefix: 'un', root: 'pack', suffix: null, meaning: 'to take things out of a suitcase', context: 'We will ____ our bags at the cabin.', prefixChoices: ['un', 're', 'pre', 'dis'] },
+      { word: 'unfair', prefix: 'un', root: 'fair', suffix: null, meaning: 'not fair', context: 'Skipping someone in line felt ____.', prefixChoices: ['un', 're', 'pre', 'mis'] },
+      { word: 'preview', prefix: 'pre', root: 'view', suffix: null, meaning: 'to look at before the full show', context: 'We watched a short ____ of the new movie.', prefixChoices: ['pre', 're', 'un', 'dis'] },
+      { word: 'preheat', prefix: 'pre', root: 'heat', suffix: null, meaning: 'to heat an oven before baking', context: 'First, ____ the oven before adding the cookies.', prefixChoices: ['pre', 'un', 'mis', 'dis'] },
+      { word: 'disagree', prefix: 'dis', root: 'agree', suffix: null, meaning: 'to not agree with an idea', context: 'Friends can politely ____ and still be kind.', prefixChoices: ['dis', 're', 'pre', 'mis'] },
+      { word: 'misspell', prefix: 'mis', root: 'spell', suffix: null, meaning: 'to spell a word wrongly', context: 'Check your story so you do not ____ any words.', prefixChoices: ['mis', 're', 'pre', 'un'] },
+      { word: 'misread', prefix: 'mis', root: 'read', suffix: null, meaning: 'to read something wrongly', context: 'I rushed and happened to ____ the sign.', prefixChoices: ['mis', 'pre', 'un', 'dis'] },
+    ];
+
+    const PRACTICE_ORDERS = [
+      { word: 'joyful', prefix: null, root: 'joy', suffix: 'ful', meaning: 'full of joy', context: 'The puppy gave a ____ wag of its tail.', suffixChoices: ['ful', 'less', 'able', 'ness'] },
+      { word: 'careful', prefix: null, root: 'care', suffix: 'ful', meaning: 'full of care', context: 'Be ____ when carrying the glass jar.', suffixChoices: ['ful', 'less', 'er', 'ness'] },
+      { word: 'helpless', prefix: null, root: 'help', suffix: 'less', meaning: 'without help', context: 'The tiny nestling looked ____ until its mother returned.', suffixChoices: ['less', 'ful', 'able', 'er'] },
+      { word: 'fearless', prefix: null, root: 'fear', suffix: 'less', meaning: 'without fear', context: 'The ____ explorer stepped onto the rope bridge.', suffixChoices: ['less', 'ful', 'ness', 'able'] },
+      { word: 'readable', prefix: null, root: 'read', suffix: 'able', meaning: 'able to be read easily', context: 'Write neatly so your notes are ____.', suffixChoices: ['able', 'er', 'less', 'ness'] },
+      { word: 'breakable', prefix: null, root: 'break', suffix: 'able', meaning: 'able to break easily', context: 'Wrap the ____ mug in soft paper.', suffixChoices: ['able', 'ful', 'er', 'ness'] },
+      { word: 'kindness', prefix: null, root: 'kind', suffix: 'ness', meaning: 'the quality of being kind', context: 'Sharing your umbrella is an act of ____.', suffixChoices: ['ness', 'ful', 'less', 'able'] },
+      { word: 'darkness', prefix: null, root: 'dark', suffix: 'ness', meaning: 'the state of being dark', context: 'Fireflies glowed softly in the evening ____.', suffixChoices: ['ness', 'less', 'er', 'able'] },
+      { word: 'teacher', prefix: null, root: 'teach', suffix: 'er', meaning: 'a person who teaches', context: 'Our ____ showed us how seeds sprout.', suffixChoices: ['er', 'ful', 'less', 'ness'] },
+      { word: 'painter', prefix: null, root: 'paint', suffix: 'er', meaning: 'a person who paints', context: 'The mural ____ mixed bright turquoise paint.', suffixChoices: ['er', 'able', 'ness', 'ful'] },
+      { word: 'colorful', prefix: null, root: 'color', suffix: 'ful', meaning: 'full of color', context: 'A ____ rainbow arched over the valley.', suffixChoices: ['ful', 'less', 'er', 'ness'] },
+    ];
+
+    const CHALLENGE_ORDERS = [
+      { word: 'unbreakable', prefix: 'un', root: 'break', suffix: 'able', meaning: 'not able to break', context: 'The astronaut helmet has an ____ visor.', prefixChoices: ['un', 're', 'pre'], rootChoices: ['break', 'fill'], suffixChoices: ['able', 'ful', 'ness'] },
+      { word: 'unhelpful', prefix: 'un', root: 'help', suffix: 'ful', meaning: 'not full of help', context: 'Giving the wrong directions was ____.', prefixChoices: ['un', 're', 'pre'], rootChoices: ['help', 'kind'], suffixChoices: ['ful', 'less', 'able'] },
+      { word: 'refillable', prefix: 're', root: 'fill', suffix: 'able', meaning: 'able to be filled again', context: 'Bring a ____ canteen to cut down on waste.', prefixChoices: ['re', 'un', 'dis'], rootChoices: ['fill', 'read'], suffixChoices: ['able', 'er', 'ness'] },
+      { word: 'unkindness', prefix: 'un', root: 'kind', suffix: 'ness', meaning: 'the quality of being not kind', context: 'We apologized for any ____ during the game.', prefixChoices: ['un', 're', 'pre'], rootChoices: ['kind', 'fair'], suffixChoices: ['ness', 'ful', 'able'] },
+      { word: 'disrespectful', prefix: 'dis', root: 'respect', suffix: 'ful', meaning: 'not showing respect', context: 'Interrupting the speaker would be ____.', prefixChoices: ['dis', 're', 'pre'], rootChoices: ['respect', 'thank'], suffixChoices: ['ful', 'less', 'er'] },
+      { word: 'unreadable', prefix: 'un', root: 'read', suffix: 'able', meaning: 'not able to be read', context: 'Rain smudged the ink until the map was ____.', prefixChoices: ['un', 're', 'mis'], rootChoices: ['read', 'wash'], suffixChoices: ['able', 'er', 'ness'] },
+      { word: 'replayable', prefix: 're', root: 'play', suffix: 'able', meaning: 'able to be played again', context: 'This board game is super ____ with new cards!', prefixChoices: ['re', 'un', 'dis'], rootChoices: ['play', 'build'], suffixChoices: ['able', 'ful', 'ness'] },
+      { word: 'unfairness', prefix: 'un', root: 'fair', suffix: 'ness', meaning: 'the state of being not fair', context: 'The class talked about how to fix the ____.', prefixChoices: ['un', 're', 'mis'], rootChoices: ['fair', 'kind'], suffixChoices: ['ness', 'able', 'er'] },
+      { word: 'rebuilder', prefix: 're', root: 'build', suffix: 'er', meaning: 'a person who builds again', context: 'She became a skilled ____ of classic wooden boats.', prefixChoices: ['re', 'un', 'pre'], rootChoices: ['build', 'teach'], suffixChoices: ['er', 'ful', 'less'] },
+      { word: 'unwashable', prefix: 'un', root: 'wash', suffix: 'able', meaning: 'not able to be washed', context: 'Keep mud away from that ____ velvet hat!', prefixChoices: ['un', 're', 'pre'], rootChoices: ['wash', 'break'], suffixChoices: ['able', 'ful', 'ness'] },
+    ];
+
+    function getSeedFromUrl() {
+      try {
+        const s = new URLSearchParams(window.location.search).get('seed');
+        return s ? Number(s) || s : randomSeed();
+      } catch {
+        return randomSeed();
+      }
+    }
+
+    let seed = getSeedFromUrl();
+    let rng = createRng(seed);
+    let difficulty = 'warmup';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showGuide = false;
+    let slots = { prefix: null, root: null, suffix: null };
+    let tapCtrl = null;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const gameCard = document.getElementById('game-card');
+
+    function buildRounds(level, rand) {
+      const bank = level === 'warmup'
+        ? WARMUP_ORDERS
+        : level === 'practice'
+          ? PRACTICE_ORDERS
+          : CHALLENGE_ORDERS;
+      return shuffle(rand, bank)
+        .slice(0, TOTAL_ROUNDS)
+        .map((item) => ({
+          ...item,
+          prefixOptions: item.prefixChoices ? shuffle(rand, item.prefixChoices) : [],
+          rootOptions: item.rootChoices ? shuffle(rand, item.rootChoices) : [],
+          suffixOptions: item.suffixChoices ? shuffle(rand, item.suffixChoices) : [],
+        }));
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function getReadAloudText() {
+      const r = rounds[roundIdx];
+      if (!r) return 'Prefix and Suffix Word Factory.';
+      return `Build a word meaning: ${r.meaning}. ${r.context.replace('____', 'blank')}`;
+    }
+
+    bindReadAloudButton(readBtn, getReadAloudText, () => muted, { rate: 0.92 });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function destroyTapController() {
+      if (tapCtrl) {
+        tapCtrl.destroy();
+        tapCtrl = null;
+      }
+    }
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      seed = newSeed;
+      rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showGuide = false;
+      const r = rounds[roundIdx];
+      slots = {
+        prefix: null,
+        root: r.rootOptions.length > 0 ? null : r.root,
+        suffix: null,
+      };
+      updateHud();
+      renderRound();
+    }
+
+    function buildBeltSvg() {
+      return `<svg class="pf-belt-svg" viewBox="0 0 420 36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="6" width="400" height="24" rx="12" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+        <line class="pf-belt-tread" x1="24" y1="11" x2="396" y2="11" stroke="#94a3b8" stroke-width="3" stroke-dasharray="10 14" stroke-linecap="round"/>
+        <g class="pf-roller"><circle cx="32" cy="18" r="8" fill="#f59e0b" stroke="#78350f" stroke-width="2"/><line x1="26" y1="18" x2="38" y2="18" stroke="#78350f" stroke-width="2"/></g>
+        <g class="pf-roller"><circle cx="150" cy="18" r="8" fill="#0d9488" stroke="#134e4a" stroke-width="2"/><line x1="144" y1="18" x2="156" y2="18" stroke="#134e4a" stroke-width="2"/></g>
+        <g class="pf-roller"><circle cx="270" cy="18" r="8" fill="#0d9488" stroke="#134e4a" stroke-width="2"/><line x1="264" y1="18" x2="276" y2="18" stroke="#134e4a" stroke-width="2"/></g>
+        <g class="pf-roller"><circle cx="388" cy="18" r="8" fill="#f59e0b" stroke="#78350f" stroke-width="2"/><line x1="382" y1="18" x2="394" y2="18" stroke="#78350f" stroke-width="2"/></g>
+      </svg>`;
+    }
+
+    function getAssembledReadoutHtml(r) {
+      const p = r.prefix ? (slots.prefix ? `<span class="is-prefix-txt">${slots.prefix}</span>` : '<span>[?]</span>') : '';
+      const rt = slots.root ? `<span class="is-root-txt">${slots.root}</span>` : '<span>[?]</span>';
+      const s = r.suffix ? (slots.suffix ? `<span class="is-suffix-txt">${slots.suffix}</span>` : '<span>[?]</span>') : '';
+      return `Assembled Word: ${p}${rt}${s}`;
+    }
+
+    function isReadyToTest(r) {
+      if (solvedThisRound) return false;
+      if (r.prefix && !slots.prefix) return false;
+      if (!slots.root) return false;
+      if (r.suffix && !slots.suffix) return false;
+      return true;
+    }
+
+    function buildGuideHtml(r) {
+      const chips = [];
+      if (r.prefix) {
+        const key = `${r.prefix}-`;
+        chips.push(`<span class="pf-guide-chip">${key} = ${MORPHEME_MEANINGS[key]}</span>`);
+      }
+      if (r.suffix) {
+        const key = `-${r.suffix}`;
+        chips.push(`<span class="pf-guide-chip">${key} = ${MORPHEME_MEANINGS[key]}</span>`);
+      }
+      return `<div class="pf-guide" role="note">
+        🔧 Factory Morpheme Guide:
+        <div class="pf-guide-chips">${chips.join('')}</div>
+      </div>`;
+    }
+
+    function renderRound() {
+      destroyTapController();
+      const r = rounds[roundIdx];
+      const needPrefix = Boolean(r.prefix);
+      const needRootPick = r.rootOptions.length > 0;
+      const needSuffix = Boolean(r.suffix);
+
+      const prefixStation = needPrefix
+        ? `<div class="pf-station">
+            <span class="pf-station-label">Prefix</span>
+            <button type="button" class="g-slot pf-slot-box is-prefix ${slots.prefix ? 'is-filled' : ''}" data-slot="prefix" data-filled="${slots.prefix ? 'true' : 'false'}" aria-label="Prefix slot">${slots.prefix ? `${slots.prefix}-` : '?'}</button>
+          </div>`
+        : `<div class="pf-station">
+            <span class="pf-station-label">Prefix</span>
+            <div class="pf-slot-box is-locked" aria-label="No prefix needed">—</div>
+          </div>`;
+
+      const rootStation = needRootPick
+        ? `<div class="pf-station">
+            <span class="pf-station-label">Root Word</span>
+            <button type="button" class="g-slot pf-slot-box is-root ${slots.root ? 'is-filled' : ''}" data-slot="root" data-filled="${slots.root ? 'true' : 'false'}" aria-label="Root word slot">${slots.root || '?'}</button>
+          </div>`
+        : `<div class="pf-station">
+            <span class="pf-station-label">Root Word</span>
+            <div class="pf-slot-box is-fixed-root" aria-label="Root word ${r.root}">${r.root}</div>
+          </div>`;
+
+      const suffixStation = needSuffix
+        ? `<div class="pf-station">
+            <span class="pf-station-label">Suffix</span>
+            <button type="button" class="g-slot pf-slot-box is-suffix ${slots.suffix ? 'is-filled' : ''}" data-slot="suffix" data-filled="${slots.suffix ? 'true' : 'false'}" aria-label="Suffix slot">${slots.suffix ? `-${slots.suffix}` : '?'}</button>
+          </div>`
+        : `<div class="pf-station">
+            <span class="pf-station-label">Suffix</span>
+            <div class="pf-slot-box is-locked" aria-label="No suffix needed">—</div>
+          </div>`;
+
+      let traysHtml = '';
+      if (needPrefix) {
+        traysHtml += `
+          <div class="pf-tray-label">Prefix Gears (Tap or drag to Prefix slot)</div>
+          <div class="g-manip-tray">
+            ${r.prefixOptions.map((p) => `<button type="button" class="g-token pf-gear-token is-prefix ${showGuide && p === r.prefix ? 'is-suggest' : ''}" data-role="prefix" data-value="${p}" aria-pressed="false">⚙ ${p}-</button>`).join('')}
+          </div>
+        `;
+      }
+      if (needRootPick) {
+        traysHtml += `
+          <div class="pf-tray-label">Root Word Gears (Tap or drag to Root slot)</div>
+          <div class="g-manip-tray">
+            ${r.rootOptions.map((rt) => `<button type="button" class="g-token pf-gear-token is-root ${showGuide && rt === r.root ? 'is-suggest' : ''}" data-role="root" data-value="${rt}" aria-pressed="false">⚙ ${rt}</button>`).join('')}
+          </div>
+        `;
+      }
+      if (needSuffix) {
+        traysHtml += `
+          <div class="pf-tray-label">Suffix Gears (Tap or drag to Suffix slot)</div>
+          <div class="g-manip-tray">
+            ${r.suffixOptions.map((s) => `<button type="button" class="g-token pf-gear-token is-suffix ${showGuide && s === r.suffix ? 'is-suggest' : ''}" data-role="suffix" data-value="${s}" aria-pressed="false">⚙ -${s}</button>`).join('')}
+          </div>
+        `;
+      }
+
+      gameCard.innerHTML = `
+        <div class="pf-order-ticket">
+          <span class="pf-order-tag">Factory Work Order #${roundIdx + 1}</span>
+          <p class="pf-order-meaning">Build a word meaning: <strong>${r.meaning}</strong></p>
+          <p class="pf-order-context">&ldquo;${r.context}&rdquo;</p>
+        </div>
+
+        <div class="pf-factory-bay" id="factory-bay">
+          <div class="pf-header-gears">
+            <span class="pf-bay-label">⚙ Assembly Conveyor</span>
+            <span class="pf-stamp" id="qc-stamp">Ready</span>
+          </div>
+
+          <div class="pf-slots-row">
+            ${prefixStation}
+            <span class="pf-plus" aria-hidden="true">+</span>
+            ${rootStation}
+            <span class="pf-plus" aria-hidden="true">+</span>
+            ${suffixStation}
+          </div>
+
+          ${buildBeltSvg()}
+
+          <div class="pf-readout" id="word-readout" aria-live="polite">
+            ${getAssembledReadoutHtml(r)}
+          </div>
+          ${showGuide ? buildGuideHtml(r) : ''}
+        </div>
+
+        <div id="trays-root">${traysHtml}</div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Snap the matching morpheme gear${needPrefix && needSuffix ? 's' : ''} onto the belt, then pull Test Word!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="test-btn" ${isReadyToTest(r) ? '' : 'disabled'}>⚙ Test Word</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Order &rarr;</button>
+        </div>
+      `;
+
+      tapCtrl = createTapSlotController({
+        sourceSelector: '.pf-gear-token',
+        slotSelector: '.g-slot',
+        container: gameCard,
+        onPlace(srcEl, slotEl) {
+          if (solvedThisRound) return;
+          const role = srcEl.dataset.role;
+          const val = srcEl.dataset.value;
+          const targetSlot = slotEl.dataset.slot;
+          // Auto-route to matching morpheme station so kids never accidentally drop a prefix into a suffix slot
+          const key = role || targetSlot;
+          if (key === 'prefix' && r.prefix) slots.prefix = val;
+          else if (key === 'root' && r.rootOptions.length > 0) slots.root = val;
+          else if (key === 'suffix' && r.suffix) slots.suffix = val;
+          playTone('pop', muted);
+          syncSlotsUI();
+        },
+        onClear(slotEl) {
+          if (solvedThisRound) return;
+          const key = slotEl.dataset.slot;
+          if (key in slots) {
+            slots[key] = null;
+            playTone('tap', muted);
+            syncSlotsUI();
+          }
+        },
+      });
+
+      document.getElementById('test-btn').addEventListener('click', handleTestWord);
+      document.getElementById('next-btn').addEventListener('click', advanceRound);
+    }
+
+    function syncSlotsUI() {
+      const r = rounds[roundIdx];
+      gameCard.querySelectorAll('.g-slot').forEach((slotEl) => {
+        const key = slotEl.dataset.slot;
+        const val = slots[key];
+        if (key === 'prefix') slotEl.textContent = val ? `${val}-` : '?';
+        else if (key === 'suffix') slotEl.textContent = val ? `-${val}` : '?';
+        else slotEl.textContent = val || '?';
+
+        slotEl.classList.toggle('is-filled', Boolean(val));
+        slotEl.classList.remove('is-wrong', 'is-correct');
+        slotEl.dataset.filled = val ? 'true' : 'false';
+      });
+      const readout = document.getElementById('word-readout');
+      if (readout) readout.innerHTML = getAssembledReadoutHtml(r);
+      const testBtn = document.getElementById('test-btn');
+      if (testBtn) testBtn.disabled = !isReadyToTest(r);
+      bridge.reportHeight();
+    }
+
+    function formatBreakdown(r) {
+      const parts = [];
+      if (r.prefix) parts.push(`${r.prefix}- (${MORPHEME_MEANINGS[`${r.prefix}-`]})`);
+      parts.push(r.root);
+      if (r.suffix) parts.push(`-${r.suffix} (${MORPHEME_MEANINGS[`-${r.suffix}`]})`);
+      return parts.join(' + ');
+    }
+
+    function handleTestWord() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      const prefixOk = !r.prefix || slots.prefix === r.prefix;
+      const rootOk = slots.root === r.root;
+      const suffixOk = !r.suffix || slots.suffix === r.suffix;
+      const isCorrect = prefixOk && rootOk && suffixOk;
+
+      const bay = document.getElementById('factory-bay');
+      const stamp = document.getElementById('qc-stamp');
+      const feedbackEl = document.getElementById('feedback');
+      const testBtn = document.getElementById('test-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      if (isCorrect) {
+        solvedThisRound = true;
+        score += 1;
+        streak = attemptsThisRound === 0 ? streak + 1 : 1;
+        if (streak > bestStreak) bestStreak = streak;
+
+        bay.classList.add('is-running');
+        stamp.className = 'pf-stamp is-approved';
+        stamp.textContent = '✓ Approved!';
+        gameCard.querySelectorAll('.g-slot').forEach((el) => {
+          el.classList.add('is-correct');
+          popEl(el);
+        });
+
+        feedbackEl.className = 'g-feedback is-good';
+        feedbackEl.textContent = `Shipped! "${r.word}" = ${formatBreakdown(r)}.`;
+
+        testBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Order →';
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(bay, `⚙ ${streak}x Streak!`);
+          launchConfetti(32);
+          bridge.feedback({ kind: 'streak', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.word });
+        } else {
+          playTone('correct', muted);
+          showFloatingBadge(bay, `✓ ${r.word}!`);
+          bridge.feedback({ kind: 'correct', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.word });
+        }
+
+        speakText(r.word, { muted, rate: 0.9 });
+        updateHud();
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showGuide = true;
+        playTone('hint', muted);
+        shakeEl(bay);
+        stamp.className = 'pf-stamp is-rejected';
+        stamp.textContent = 'Check Parts';
+
+        gameCard.querySelectorAll('.g-slot').forEach((el) => {
+          const key = el.dataset.slot;
+          const expected = r[key];
+          if (slots[key] !== expected) el.classList.add('is-wrong');
+          else el.classList.add('is-correct');
+        });
+
+        if (!bay.querySelector('.pf-guide')) {
+          bay.insertAdjacentHTML('beforeend', buildGuideHtml(r));
+        }
+
+        gameCard.querySelectorAll('.pf-gear-token').forEach((btn) => {
+          const role = btn.dataset.role;
+          if (btn.dataset.value === r[role]) btn.classList.add('is-suggest');
+        });
+
+        const builtWord = `${slots.prefix || ''}${slots.root || ''}${slots.suffix || ''}`;
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = `Not quite "${builtWord}"! Use the Morpheme Guide above and adjust the red slot.`;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.meaning,
+          hintText: formatBreakdown(r),
+        });
+        bridge.reportHeight();
+      } else {
+        solvedThisRound = true;
+        slots.prefix = r.prefix;
+        slots.root = r.root;
+        slots.suffix = r.suffix;
+        syncSlotsUI();
+        bay.classList.add('is-running');
+        stamp.className = 'pf-stamp is-approved';
+        stamp.textContent = 'Solution';
+        gameCard.querySelectorAll('.g-slot').forEach((el) => el.classList.add('is-correct'));
+        playTone('wrong', muted);
+
+        feedbackEl.className = 'g-feedback is-bad';
+        feedbackEl.textContent = `The target word is "${r.word}": ${formatBreakdown(r)}.`;
+
+        testBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Order →';
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.word,
+          hintText: formatBreakdown(r),
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) renderSummary();
+      else loadRound();
+    }
+
+    function renderSummary() {
+      destroyTapController();
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Factory Shift Complete!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">⚙ Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

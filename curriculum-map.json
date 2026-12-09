@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "updatedAt": "2026-12-09",
-  "description": "Elementary K-5 curriculum standards map for veda-library: tracks shipped foundation items, Wave 1 interactive games, and planned Wave 2-3 coverage gaps.",
+  "description": "Elementary K-5 curriculum standards map for veda-library: tracks shipped foundation items, Wave 1 & Wave 2 interactive games (29 items total across 5 subjects), and planned Wave 3 coverage gaps.",
   "subjects": {
     "math": {
       "label": "Mathematics",
@@ -19,16 +19,16 @@
             "math/number-bonds-to-10-game"
           ],
           "wave1Items": [],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "math/place-value-blocks-game",
+              "id": "math/place-value-blocks-game",
               "type": "game",
               "grades": ["grade-1", "grade-2"],
               "standards": ["CCSS.MATH.1.NBT.B.2", "CCSS.MATH.2.NBT.A.1"],
-              "mechanic": "Base-ten rods and unit cubes regrouping tray (trade 10 ones for 1 ten)"
+              "mechanic": "Base-ten hundreds flats, ten rods, and unit cubes regrouping mat (bundle 10 ones for 1 ten and 10 tens for 1 hundred)"
             }
-          ]
+          ],
+          "plannedGaps": []
         },
         {
           "strand": "Measurement, Mass, Time & Money (K-2)",
@@ -59,16 +59,16 @@
               "mechanic": "Tactile coin counter shop: place pennies, nickels, dimes, and quarters onto the counter to pay exact totals or make change"
             }
           ],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "math/ruler-measurement-lab-game",
+              "id": "math/ruler-measurement-lab-game",
               "type": "game",
               "grades": ["grade-1", "grade-2", "grade-3"],
               "standards": ["CCSS.MATH.2.MD.A.1", "CCSS.MATH.3.MD.B.4"],
-              "mechanic": "Align an interactive inch/centimeter ruler to objects including broken-ruler offsets"
+              "mechanic": "Align a draggable inch/centimeter ruler to illustrated objects including half-inch and broken-ruler offsets"
             }
-          ]
+          ],
+          "plannedGaps": []
         },
         {
           "strand": "Multiplication, Division & Area/Perimeter (Grades 2-4)",
@@ -93,16 +93,16 @@
               "mechanic": "Blueprint tile architect: paint or lay unit squares on a grid to satisfy simultaneous area and perimeter specs"
             }
           ],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "math/division-fair-share-game",
+              "id": "math/division-fair-share-game",
               "type": "game",
               "grades": ["grade-3", "grade-4"],
               "standards": ["CCSS.MATH.3.OA.A.2", "CCSS.MATH.4.NBT.B.6"],
-              "mechanic": "Deal manipulatives into equal groups with visual remainders"
+              "mechanic": "Deal manipulatives into equal groups with visual remainder trays and multiplication checks"
             }
-          ]
+          ],
+          "plannedGaps": []
         },
         {
           "strand": "Fractions & Number Lines (Grades 2-5)",
@@ -127,6 +127,7 @@
               "mechanic": "Partition and place pins on interactive 0-to-2 fraction number lines, comparing and matching equivalent fractions"
             }
           ],
+          "wave2Items": [],
           "plannedGaps": [
             {
               "wave": 3,
@@ -144,15 +145,16 @@
           "standards": ["CCSS.MATH.4.G.A.1", "CCSS.MATH.4.MD.C.6", "CCSS.MATH.5.G.A.1"],
           "existingItems": [],
           "wave1Items": [],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "math/protractor-angle-lab-game",
+              "id": "math/protractor-angle-lab-game",
               "type": "game",
               "grades": ["grade-4", "grade-5"],
               "standards": ["CCSS.MATH.4.MD.C.6", "CCSS.MATH.4.G.A.1"],
-              "mechanic": "Rotate laser beam / protractor rays to build acute, right, obtuse, and exact-degree angles"
-            },
+              "mechanic": "Rotate a laser protractor ray across 0-180 degrees to build and classify acute, right, obtuse, and straight angles"
+            }
+          ],
+          "plannedGaps": [
             {
               "wave": 3,
               "suggestedId": "math/coordinate-treasure-map-game",
@@ -191,16 +193,16 @@
               "mechanic": "Tap/place a sparkling silent-e tile onto CVC words (cap->cape, kit->kite) to transform short vowels into long vowels with visual + Read Aloud feedback"
             }
           ],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "literacy/digraph-blend-train-game",
+              "id": "literacy/digraph-blend-train-game",
               "type": "game",
               "grades": ["grade-1", "grade-2"],
               "standards": ["CCSS.ELA-LITERACY.RF.1.3.A", "CCSS.ELA-LITERACY.RF.2.3.B"],
-              "mechanic": "Snap consonant digraphs (sh, ch, th, wh) and vowel teams onto word train cars"
+              "mechanic": "Couple consonant digraphs (sh, ch, th, wh, ph) and blend tiles onto animated word train cars with Read Aloud feedback"
             }
-          ]
+          ],
+          "plannedGaps": []
         },
         {
           "strand": "Morphology, Sentence Craft & Vocabulary (Grades 2-5)",
@@ -212,15 +214,16 @@
           ],
           "existingItems": [],
           "wave1Items": [],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "literacy/prefix-suffix-factory-game",
+              "id": "literacy/prefix-suffix-factory-game",
               "type": "game",
               "grades": ["grade-3", "grade-4", "grade-5"],
               "standards": ["CCSS.ELA-LITERACY.RF.3.3.A", "CCSS.ELA-LITERACY.L.4.4.B"],
-              "mechanic": "Combine prefix, root, and suffix tiles on an assembly belt to match target meanings"
-            },
+              "mechanic": "Combine prefix, root, and suffix tiles on an animated factory conveyor belt to build words matching target meanings"
+            }
+          ],
+          "plannedGaps": [
             {
               "wave": 3,
               "suggestedId": "literacy/sentence-builder-studio-game",
@@ -258,6 +261,7 @@
               "mechanic": "Place Sun -> Producer -> Consumer -> Apex/Decomposer organism tiles into a living habitat chain and watch energy flow animate"
             }
           ],
+          "wave2Items": [],
           "plannedGaps": [
             {
               "wave": 3,
@@ -291,16 +295,16 @@
               "mechanic": "Snap wires, switches, bulbs, and conductors/insulators onto a circuit breadboard to close loops and watch electrons light the bulb"
             }
           ],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "science/simple-machines-ramp-lab-game",
+              "id": "science/simple-machines-ramp-lab-game",
               "type": "game",
               "grades": ["grade-3", "grade-4", "grade-5"],
               "standards": ["NGSS.3-PS2-1", "NGSS.3-PS2-2"],
-              "mechanic": "Adjust lever fulcrums and ramp angles to lift cargo with balanced forces"
+              "mechanic": "Adjust inclined plane ramps and lever fulcrums using real mechanical advantage and torque to lift cargo"
             }
-          ]
+          ],
+          "plannedGaps": []
         }
       ]
     },
@@ -325,15 +329,16 @@
               "mechanic": "Assemble directional command blocks and repeat loops, press Run to step a robot through a grid maze with live step highlighting and debugging"
             }
           ],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "logic/pattern-sequence-detective-game",
+              "id": "logic/pattern-sequence-detective-game",
               "type": "game",
               "grades": ["kindergarten", "grade-1", "grade-2"],
               "standards": ["CCSS.MATH.K.G.A.2", "CSTA.1A-AP-08"],
-              "mechanic": "Complete AB, AAB, ABC, and growing visual/number patterns on a tile rail"
-            },
+              "mechanic": "Complete AB, AAB, ABC, rotation, and growing number patterns on a detective clue rail with core unit brackets"
+            }
+          ],
+          "plannedGaps": [
             {
               "wave": 3,
               "suggestedId": "logic/venn-sorting-lab-game",
@@ -359,15 +364,16 @@
           ],
           "existingItems": [],
           "wave1Items": [],
-          "plannedGaps": [
+          "wave2Items": [
             {
-              "wave": 2,
-              "suggestedId": "social-studies/compass-map-explorer-game",
+              "id": "social-studies/compass-map-explorer-game",
               "type": "game",
               "grades": ["grade-1", "grade-2", "grade-3"],
               "standards": ["C3.D2.Geo.1.K-2", "C3.D2.Geo.2.3-5"],
-              "mechanic": "Use a live compass rose (N/S/E/W + NE/NW/SE/SW) and map legend/scale to navigate a town island"
-            },
+              "mechanic": "Use a live interactive compass rose (N/S/E/W + NE/NW/SE/SW) and map legend/scale to navigate a town island"
+            }
+          ],
+          "plannedGaps": [
             {
               "wave": 3,
               "suggestedId": "social-studies/timeline-builder-game",
@@ -401,7 +407,7 @@
       ]
     },
     "wave-1": {
-      "status": "in-progress",
+      "status": "shipped",
       "count": 8,
       "items": [
         "math/clock-lab-time-game",
@@ -415,7 +421,8 @@
       ]
     },
     "wave-2": {
-      "status": "planned",
+      "status": "shipped",
+      "count": 9,
       "items": [
         "math/place-value-blocks-game",
         "math/ruler-measurement-lab-game",

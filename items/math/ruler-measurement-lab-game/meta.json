@@ -1,0 +1,41 @@
+{
+  "id": "math/ruler-measurement-lab-game",
+  "slug": "ruler-measurement-lab-game",
+  "subject": "math",
+  "title": "Ruler Measurement Lab",
+  "description": "Hands-on measurement workbench where learners slide a transparent centimeter or inch ruler to align and measure illustrated objects, including half-inches and broken-ruler offsets.",
+  "type": "game",
+  "topics": [
+    "measurement",
+    "length",
+    "rulers",
+    "fractions"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [
+    6,
+    9
+  ],
+  "skills": [
+    "Aligning the zero mark of a ruler with the edge of an object",
+    "Measuring lengths accurately in centimeters and whole or half inches",
+    "Measuring length from a non-zero starting mark on a broken ruler by subtracting",
+    "Using unit count-on hops to verify object length"
+  ],
+  "standards": [
+    "CCSS.MATH.2.MD.A.1",
+    "CCSS.MATH.3.MD.B.4"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

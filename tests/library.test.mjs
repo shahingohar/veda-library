@@ -9,15 +9,15 @@ import { createRng, randInt, shuffle } from '../shared/worksheet-kit.js';
 test('all library items pass schema and HTML safety validation', async () => {
   const { validItems, failures } = await validateLibrary(ROOT);
   assert.deepEqual(failures, []);
-  assert.ok(validItems.length >= 20, `Expected at least 20 items, found ${validItems.length}`);
+  assert.ok(validItems.length >= 29, `Expected at least 29 items, found ${validItems.length}`);
 
   const games = validItems.filter((i) => i.type === 'game');
   const worksheets = validItems.filter((i) => i.type === 'worksheet');
-  assert.ok(games.length >= 14, `Expected at least 14 interactive games, found ${games.length}`);
+  assert.ok(games.length >= 23, `Expected at least 23 interactive games, found ${games.length}`);
   assert.ok(worksheets.length >= 6, `Expected at least 6 printable worksheets, found ${worksheets.length}`);
 
   const combos = new Set(validItems.map((i) => `${i.subject}:${i.type}`));
-  for (const subject of ['math', 'literacy', 'science', 'logic']) {
+  for (const subject of ['math', 'literacy', 'science', 'logic', 'social-studies']) {
     assert.ok(
       validItems.some((i) => i.subject === subject),
       `Expected at least one ${subject} item`
@@ -37,6 +37,7 @@ test('all library items pass schema and HTML safety validation', async () => {
     'science:worksheet',
     'science:game',
     'logic:game',
+    'social-studies:game',
   ]) {
     assert.ok(combos.has(combo), `Expected a ${combo} item`);
   }
@@ -73,17 +74,18 @@ test('buildCatalog produces sorted facets and matches committed api/catalog.json
   const onDisk = JSON.parse(await readFile(path.join(ROOT, 'api', 'catalog.json'), 'utf8'));
   assert.deepEqual(onDisk, fresh);
   assert.equal(fresh.totalItems, fresh.items.length);
-  assert.ok(fresh.totalItems >= 20, `Expected >= 20 catalog items, found ${fresh.totalItems}`);
+  assert.ok(fresh.totalItems >= 29, `Expected >= 29 catalog items, found ${fresh.totalItems}`);
 
   const gameCount = fresh.items.filter((i) => i.type === 'game').length;
   const worksheetCount = fresh.items.filter((i) => i.type === 'worksheet').length;
-  assert.ok(gameCount >= 14, `Expected >= 14 catalog games, found ${gameCount}`);
+  assert.ok(gameCount >= 23, `Expected >= 23 catalog games, found ${gameCount}`);
   assert.ok(worksheetCount >= 6, `Expected >= 6 catalog worksheets, found ${worksheetCount}`);
 
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'math' && s.count >= 12));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'literacy' && s.count >= 3));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'science' && s.count >= 4));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'logic' && s.count >= 1));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'math' && s.count >= 16));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'literacy' && s.count >= 5));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'science' && s.count >= 5));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'logic' && s.count >= 2));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'social-studies' && s.count >= 1));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'phonics'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'fractions'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'number-bonds'));
@@ -94,37 +96,44 @@ test('buildCatalog produces sorted facets and matches committed api/catalog.json
   assert.ok(fresh.facets.topics.some((t) => t.value === 'mass'));
 });
 
-test('curriculum-map.json parses cleanly and references valid implemented item IDs', async () => {
+test('curriculum-map.json parses cleanly and all shipped Wave 1 & Wave 2 item IDs exist in api/catalog.json', async () => {
   const raw = await readFile(path.join(ROOT, 'curriculum-map.json'), 'utf8');
   const map = JSON.parse(raw);
   assert.ok(map && typeof map === 'object');
   assert.ok(map.subjects && typeof map.subjects === 'object');
   assert.ok(map.waves && typeof map.waves === 'object');
 
-  const { validItems, failures } = await validateLibrary(ROOT);
-  assert.deepEqual(failures, []);
-  const validIds = new Set(validItems.map((i) => i.id));
+  const catalog = JSON.parse(await readFile(path.join(ROOT, 'api', 'catalog.json'), 'utf8'));
+  const catalogIds = new Set(catalog.items.map((i) => i.id));
+
+  assert.equal(map.waves.foundation?.status, 'shipped');
+  assert.equal(map.waves['wave-1']?.status, 'shipped');
+  assert.equal(map.waves['wave-2']?.status, 'shipped');
 
   const implementedIds = new Set();
-  for (const waveKey of ['foundation', 'wave-1']) {
+  for (const waveKey of ['foundation', 'wave-1', 'wave-2']) {
     const wave = map.waves[waveKey];
     assert.ok(wave && Array.isArray(wave.items) && wave.items.length > 0, `Expected ${waveKey} wave items`);
     for (const id of wave.items) {
-      assert.ok(validIds.has(id), `curriculum-map.json waves.${waveKey} references unknown item "${id}"`);
+      assert.ok(catalogIds.has(id), `curriculum-map.json waves.${waveKey} references item "${id}" missing from api/catalog.json`);
       implementedIds.add(id);
     }
   }
-  assert.ok(implementedIds.size >= 20, `Expected >= 20 implemented items in curriculum-map.json, found ${implementedIds.size}`);
+  assert.ok(implementedIds.size >= 29, `Expected >= 29 implemented items in curriculum-map.json, found ${implementedIds.size}`);
 
   for (const [subjectKey, subjectDef] of Object.entries(map.subjects)) {
     assert.ok(Array.isArray(subjectDef.strands), `Subject "${subjectKey}" must define strands`);
     for (const strand of subjectDef.strands) {
       for (const id of strand.existingItems ?? []) {
-        assert.ok(validIds.has(id), `Strand "${strand.strand}" existingItems references unknown item "${id}"`);
+        assert.ok(catalogIds.has(id), `Strand "${strand.strand}" existingItems references unknown item "${id}"`);
       }
       for (const entry of strand.wave1Items ?? []) {
         const id = typeof entry === 'string' ? entry : entry?.id;
-        assert.ok(id && validIds.has(id), `Strand "${strand.strand}" wave1Items references unknown item "${id}"`);
+        assert.ok(id && catalogIds.has(id), `Strand "${strand.strand}" wave1Items references unknown item "${id}"`);
+      }
+      for (const entry of strand.wave2Items ?? []) {
+        const id = typeof entry === 'string' ? entry : entry?.id;
+        assert.ok(id && catalogIds.has(id), `Strand "${strand.strand}" wave2Items references unknown item "${id}"`);
       }
     }
   }

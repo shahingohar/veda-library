@@ -1,0 +1,40 @@
+{
+  "id": "math/place-value-blocks-game",
+  "slug": "place-value-blocks-game",
+  "subject": "math",
+  "title": "Place Value Block Trader",
+  "description": "Interactive Base-10 place value mat where learners build 2- and 3-digit numbers with 100-flats, 10-rods, and 1-cubes and trade 10 ones for 1 ten.",
+  "type": "game",
+  "topics": [
+    "place-value",
+    "base-ten",
+    "regrouping",
+    "number-sense"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    6,
+    8
+  ],
+  "skills": [
+    "Representing 2-digit and 3-digit numbers with Base-10 hundreds, tens, and ones blocks",
+    "Writing and reading numbers in expanded form (hundreds + tens + ones)",
+    "Regrouping and trading 10 ones into 1 ten and 10 tens into 1 hundred",
+    "Comparing modeled place-value totals against target numbers"
+  ],
+  "standards": [
+    "CCSS.MATH.1.NBT.B.2",
+    "CCSS.MATH.2.NBT.A.1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

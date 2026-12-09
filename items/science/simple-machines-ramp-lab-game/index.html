@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Machines &amp; Ramp Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .sm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sm-mission {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .sm-mission-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #4f46e5;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .sm-mission-tag.is-lever {
+      background: #0d9488;
+    }
+
+    .sm-mission-text {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .sm-mission-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sm-stat-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .sm-bench {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .sm-bench svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .sm-meters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sm-meter-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .sm-meter-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    .sm-meter-value {
+      font-size: 19px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .sm-meter-value.is-good { color: #15803d; }
+    .sm-meter-value.is-warn { color: #b45309; }
+    .sm-meter-value.is-bad { color: #b91c1c; }
+
+    .sm-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .sm-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a, #0d9488);
+      transition: width 220ms ease, background 220ms ease;
+    }
+
+    .sm-bar-fill.is-over {
+      background: linear-gradient(90deg, #f59e0b, #dc2626);
+    }
+
+    .sm-controls-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 4px 0 8px;
+    }
+
+    .sm-choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sm-ctrl-btn {
+      min-height: 50px;
+      min-width: 68px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .sm-ctrl-btn:active { transform: scale(0.96); }
+
+    .sm-ctrl-btn.is-active {
+      border-color: #4f46e5;
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .sm-ctrl-btn.is-suggest {
+      outline: 4px solid #f59e0b;
+      outline-offset: 1px;
+    }
+
+    .sm-formula-hint {
+      margin: 6px 0 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Smooth SVG physics animations */
+    .sm-crate-group {
+      transition: transform 650ms cubic-bezier(0.25, 0.85, 0.35, 1);
+    }
+
+    .sm-beam-group {
+      transition: transform 550ms cubic-bezier(0.22, 0.9, 0.32, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sm-crate-group,
+      .sm-beam-group,
+      .sm-bar-fill {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Simple Machines &amp; Ramp Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="sm-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read lab mission aloud">🔊 Read Mission</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/simple-machines-ramp-lab-game';
+    const SKILLS = [
+      'Exploring how longer inclined planes reduce effort force via mechanical advantage',
+      'Positioning a lever fulcrum to balance or lift heavy loads using torque',
+      'Reading live force gauges in Newtons to meet engineering constraints',
+      'Testing physical predictions through interactive simple-machine simulations',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Verified physics puzzle banks (all clean integer Newtons & exact torques).
+    const WARMUP_RAMPS = [
+      { kind: 'ramp', goalType: 'maxForce', load: 60, height: 1, robotMax: 25, options: [{ label: 'Short (1 m)', length: 1 }, { label: 'Medium (2 m)', length: 2 }, { label: 'Long (3 m)', length: 3 }], prompt: 'Robo can push up to 25 N. Pick a ramp gentle enough to push the 60 N crate up!' },
+      { kind: 'ramp', goalType: 'maxForce', load: 80, height: 2, robotMax: 30, options: [{ label: 'Short (2 m)', length: 2 }, { label: 'Medium (4 m)', length: 4 }, { label: 'Long (8 m)', length: 8 }], prompt: 'Robo has a 30 N max push. Pick a ramp so effort stays at or below 30 N!' },
+      { kind: 'ramp', goalType: 'maxForce', load: 40, height: 1, robotMax: 15, options: [{ label: 'Short (1 m)', length: 1 }, { label: 'Medium (2 m)', length: 2 }, { label: 'Long (4 m)', length: 4 }], prompt: 'Mini-Robo pushes up to 15 N. Choose a ramp gentle enough for the 40 N crate!' },
+      { kind: 'ramp', goalType: 'maxForce', load: 90, height: 1, robotMax: 35, options: [{ label: 'Short (1 m)', length: 1 }, { label: 'Medium (2 m)', length: 2 }, { label: 'Long (3 m)', length: 3 }], prompt: 'Robo can push up to 35 N. Which ramp brings effort under 35 N?' },
+      { kind: 'ramp', goalType: 'maxForce', load: 60, height: 2, robotMax: 25, options: [{ label: 'Short (2 m)', length: 2 }, { label: 'Medium (3 m)', length: 3 }, { label: 'Long (6 m)', length: 6 }], prompt: 'Robo max force is 25 N. Pick a ramp to lift the 60 N crate safely!' },
+    ];
+
+    const WARMUP_LEVERS = [
+      { kind: 'lever', goalType: 'balance', load: 30, effort: 30, startPos: 1, prompt: 'Both crates weigh 30 N. Slide the fulcrum to balance the lever level!' },
+      { kind: 'lever', goalType: 'lift', load: 60, effort: 20, startPos: 4, prompt: 'Use the 20 N weight to LIFT the heavy 60 N crate! Where should the fulcrum go?' },
+      { kind: 'lever', goalType: 'balance', load: 40, effort: 20, startPos: 4, prompt: 'Balance the 40 N crate against the 20 N weight so the beam sits flat!' },
+      { kind: 'lever', goalType: 'lift', load: 80, effort: 20, startPos: 3, prompt: 'Lift the 80 N cargo using only a 20 N weight! Slide the fulcrum to win.' },
+      { kind: 'lever', goalType: 'balance', load: 20, effort: 40, startPos: 2, prompt: 'Balance the light 20 N crate with the heavier 40 N weight!' },
+    ];
+
+    const PRACTICE_RAMPS = [
+      { kind: 'ramp', goalType: 'exactEffort', load: 120, height: 2, targetEffort: 40, options: [{ label: '2 m', length: 2 }, { label: '4 m', length: 4 }, { label: '6 m', length: 6 }, { label: '8 m', length: 8 }], prompt: 'Lab spec: Adjust the ramp so the effort force is exactly 40 N!' },
+      { kind: 'ramp', goalType: 'exactEffort', load: 100, height: 1, targetEffort: 25, options: [{ label: '1 m', length: 1 }, { label: '2 m', length: 2 }, { label: '4 m', length: 4 }, { label: '5 m', length: 5 }], prompt: 'Lab spec: Choose the ramp length that makes the effort force exactly 25 N!' },
+      { kind: 'ramp', goalType: 'exactEffort', load: 90, height: 2, targetEffort: 30, options: [{ label: '2 m', length: 2 }, { label: '3 m', length: 3 }, { label: '6 m', length: 6 }, { label: '9 m', length: 9 }], prompt: 'Lab spec: Set the ramp so pushing the 90 N crate takes exactly 30 N!' },
+      { kind: 'ramp', goalType: 'exactEffort', load: 80, height: 1, targetEffort: 20, options: [{ label: '1 m', length: 1 }, { label: '2 m', length: 2 }, { label: '4 m', length: 4 }, { label: '8 m', length: 8 }], prompt: 'Lab spec: Make the effort force exactly 20 N for this 80 N load!' },
+      { kind: 'ramp', goalType: 'maxForce', load: 120, height: 1, robotMax: 25, options: [{ label: '2 m', length: 2 }, { label: '3 m', length: 3 }, { label: '4 m', length: 4 }, { label: '6 m', length: 6 }], prompt: 'Robo max push is 25 N. Pick a ramp gentle enough for the 120 N load!' },
+    ];
+
+    const PRACTICE_LEVERS = [
+      { kind: 'lever', goalType: 'balance', load: 50, effort: 10, startPos: 3, prompt: 'Balance the 50 N load with a tiny 10 N effort weight!' },
+      { kind: 'lever', goalType: 'balance', load: 60, effort: 30, startPos: 4, prompt: 'Slide the fulcrum so the 60 N load and 30 N weight balance evenly!' },
+      { kind: 'lever', goalType: 'balance', load: 15, effort: 30, startPos: 2, prompt: 'Balance the 15 N load against the 30 N effort weight!' },
+      { kind: 'lever', goalType: 'lift', load: 75, effort: 25, startPos: 3, prompt: 'Lift the 75 N crate using the 25 N weight! Move the fulcrum to beat load torque.' },
+      { kind: 'lever', goalType: 'balance', load: 10, effort: 50, startPos: 2, prompt: 'Balance a 10 N load against a 50 N weight by positioning the fulcrum!' },
+    ];
+
+    const CHALLENGE_RAMPS = [
+      { kind: 'ramp', goalType: 'exactIMA', load: 120, height: 2, targetIMA: 4, options: [{ label: '2 m', length: 2 }, { label: '4 m', length: 4 }, { label: '6 m', length: 6 }, { label: '8 m', length: 8 }], prompt: 'Reach a Mechanical Advantage of IMA = 4 for this 2 m tall platform!' },
+      { kind: 'ramp', goalType: 'exactEffort', load: 150, height: 2, targetEffort: 30, options: [{ label: '2 m', length: 2 }, { label: '4 m', length: 4 }, { label: '6 m', length: 6 }, { label: '10 m', length: 10 }], prompt: 'Reduce the 150 N crate down to exactly 30 N of effort force!' },
+      { kind: 'ramp', goalType: 'exactIMA', load: 120, height: 3, targetIMA: 3, options: [{ label: '3 m', length: 3 }, { label: '6 m', length: 6 }, { label: '9 m', length: 9 }, { label: '12 m', length: 12 }], prompt: 'Build an inclined plane with IMA = 3 for a 3 m high loading dock!' },
+      { kind: 'ramp', goalType: 'exactEffort', load: 160, height: 2, targetEffort: 40, options: [{ label: '2 m', length: 2 }, { label: '4 m', length: 4 }, { label: '8 m', length: 8 }, { label: '10 m', length: 10 }], prompt: 'Target effort: exactly 40 N on a 2 m high ramp for a 160 N crate!' },
+      { kind: 'ramp', goalType: 'exactEffort', load: 180, height: 3, targetEffort: 45, options: [{ label: '3 m', length: 3 }, { label: '6 m', length: 6 }, { label: '9 m', length: 9 }, { label: '12 m', length: 12 }], prompt: 'Target effort: exactly 45 N to push a 180 N crate up 3 m!' },
+    ];
+
+    const CHALLENGE_LEVERS = [
+      { kind: 'lever', goalType: 'balance', load: 100, effort: 20, startPos: 3, prompt: 'Torque puzzle: Balance 100 N with 20 N so Load × Arm = Effort × Arm!' },
+      { kind: 'lever', goalType: 'balance', load: 80, effort: 40, startPos: 4, prompt: 'Torque puzzle: Balance the 80 N crate with the 40 N weight!' },
+      { kind: 'lever', goalType: 'balance', load: 25, effort: 50, startPos: 2, prompt: 'Torque puzzle: Position the fulcrum so 25 N balances 50 N!' },
+      { kind: 'lever', goalType: 'lift', load: 90, effort: 30, startPos: 3, prompt: 'Torque lift: Make Effort Torque strictly greater than Load Torque to lift 90 N!' },
+      { kind: 'lever', goalType: 'balance', load: 12, effort: 60, startPos: 3, prompt: 'Torque puzzle: Balance 12 N on the left against 60 N on the right!' },
+    ];
+
+    function getSeedFromUrl() {
+      try {
+        const s = new URLSearchParams(window.location.search).get('seed');
+        return s ? Number(s) || s : randomSeed();
+      } catch {
+        return randomSeed();
+      }
+    }
+
+    let seed = getSeedFromUrl();
+    let rng = createRng(seed);
+    let difficulty = 'warmup';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showHint = false;
+    let selectedRampIdx = 0;
+    let fulcrumPos = 3;
+    let testState = 'idle'; // 'idle' | 'pass' | 'fail'
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const gameCard = document.getElementById('game-card');
+
+    function buildRounds(level, rand) {
+      const rampPool = level === 'warmup' ? WARMUP_RAMPS : level === 'practice' ? PRACTICE_RAMPS : CHALLENGE_RAMPS;
+      const leverPool = level === 'warmup' ? WARMUP_LEVERS : level === 'practice' ? PRACTICE_LEVERS : CHALLENGE_LEVERS;
+      const ramps = shuffle(rand, rampPool).slice(0, 4);
+      const levers = shuffle(rand, leverPool).slice(0, 4);
+      // Interleave ramp and lever benches for rich variety!
+      const mixed = [];
+      for (let i = 0; i < 4; i++) {
+        mixed.push(ramps[i], levers[i]);
+      }
+      return mixed;
+    }
+
+    function rampMetrics(r, idx) {
+      const opt = r.options[idx] || r.options[0];
+      const ima = opt.length / r.height;
+      const effort = Math.round((r.load / ima) * 10) / 10;
+      return { length: opt.length, label: opt.label, ima, effort };
+    }
+
+    function leverMetrics(r, pos) {
+      const loadArm = pos;
+      const effortArm = 6 - pos;
+      const loadTorque = r.load * loadArm;
+      const effortTorque = r.effort * effortArm;
+      return { loadArm, effortArm, loadTorque, effortTorque };
+    }
+
+    function isRampSuccess(r, idx) {
+      const m = rampMetrics(r, idx);
+      if (r.goalType === 'maxForce') return m.effort <= r.robotMax;
+      if (r.goalType === 'exactEffort') return Math.abs(m.effort - r.targetEffort) < 0.01;
+      if (r.goalType === 'exactIMA') return Math.abs(m.ima - r.targetIMA) < 0.01;
+      return false;
+    }
+
+    function findBestRampIdx(r) {
+      for (let i = 0; i < r.options.length; i++) {
+        if (isRampSuccess(r, i)) return i;
+      }
+      return r.options.length - 1;
+    }
+
+    function isLeverSuccess(r, pos) {
+      const m = leverMetrics(r, pos);
+      if (r.goalType === 'balance') return m.effortTorque === m.loadTorque;
+      if (r.goalType === 'lift') return m.effortTorque > m.loadTorque;
+      return false;
+    }
+
+    function findBestLeverPos(r) {
+      for (let p = 1; p <= 5; p++) {
+        if (isLeverSuccess(r, p)) return p;
+      }
+      return 1;
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    bindReadAloudButton(
+      readBtn,
+      () => (rounds[roundIdx] ? rounds[roundIdx].prompt : 'Simple Machines and Ramp Lab'),
+      () => muted,
+      { rate: 0.92 }
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      seed = newSeed;
+      rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showHint = false;
+      testState = 'idle';
+      const r = rounds[roundIdx];
+      selectedRampIdx = 0;
+      fulcrumPos = r.startPos || 3;
+      updateHud();
+      renderRound();
+    }
+
+    function buildRampSvg(r, idx, state) {
+      const m = rampMetrics(r, idx);
+      const maxLen = Math.max(...r.options.map((o) => o.length));
+      // Platform at right: x=330..410, top y=76, floor y=184
+      const platX = 326;
+      const platY = 78;
+      const floorY = 184;
+      const minRun = 92;
+      const maxRun = 264;
+      const run = minRun + ((m.length / maxLen) * (maxRun - minRun));
+      const rampStartX = platX - run;
+
+      // Angle of ramp
+      const dx = platX - rampStartX;
+      const dy = platY - floorY; // negative
+      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+      // Crate position along ramp (0 = bottom, 1 = top platform, 0.35 = stalled)
+      let t = 0.14;
+      if (state === 'pass') t = 0.92;
+      else if (state === 'fail') t = 0.36;
+
+      const crateX = rampStartX + dx * t;
+      const crateY = floorY + dy * t;
+      const roboX = rampStartX + dx * Math.max(0.02, t - 0.14) - 20;
+      const roboY = floorY + dy * Math.max(0.02, t - 0.14);
+
+      return `<svg viewBox="0 0 420 206" role="img" aria-label="Inclined plane ramp length ${m.length} meters, height ${r.height} meters" xmlns="http://www.w3.org/2000/svg">
+        <!-- Sky & Lab grid -->
+        <rect x="0" y="0" width="420" height="184" fill="#f0f9ff"/>
+        <line x1="0" y1="184" x2="420" y2="184" stroke="#64748b" stroke-width="4"/>
+        <rect x="0" y="186" width="420" height="20" fill="#cbd5e1"/>
+
+        <!-- Platform -->
+        <rect x="${platX}" y="${platY}" width="86" height="${floorY - platY}" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+        <rect x="${platX - 4}" y="${platY}" width="94" height="10" rx="3" fill="#475569"/>
+        <text x="${platX + 43}" y="${platY + 56}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" font-family="system-ui">Height</text>
+        <text x="${platX + 43}" y="${platY + 74}" text-anchor="middle" font-size="16" font-weight="900" fill="#fef08a" font-family="system-ui">${r.height} m</text>
+
+        <!-- Ramp wedge -->
+        <polygon points="${rampStartX.toFixed(1)},${floorY} ${platX},${floorY} ${platX},${platY}" fill="#fde68a" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="${rampStartX.toFixed(1)}" y1="${floorY}" x2="${platX}" y2="${platY}" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- Ramp Length label -->
+        <text x="${((rampStartX + platX) / 2 + 12).toFixed(1)}" y="${floorY - 12}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#78350f" font-family="system-ui">Ramp Length: ${m.length} m</text>
+
+        <!-- Animated Robot + Crate on Ramp -->
+        <g class="sm-crate-group" transform="translate(${crateX.toFixed(1)} ${crateY.toFixed(1)}) rotate(${angleDeg.toFixed(1)})">
+          <!-- Cargo Crate -->
+          <rect x="-18" y="-38" width="38" height="34" rx="5" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>
+          <line x1="-18" y1="-38" x2="20" y2="-4" stroke="#fed7aa" stroke-width="2"/>
+          <text x="1" y="-16" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff" font-family="system-ui">${r.load} N</text>
+          <!-- Little helper robot pushing behind crate -->
+          <rect x="-50" y="-32" width="24" height="24" rx="6" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+          <circle cx="-42" cy="-22" r="3" fill="#fef08a"/>
+          <circle cx="-33" cy="-22" r="3" fill="#fef08a"/>
+          <line x1="-26" y1="-20" x2="-18" y2="-20" stroke="#312e81" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="-44" cy="-5" r="5" fill="#334155"/>
+          <circle cx="-32" cy="-5" r="5" fill="#334155"/>
+        </g>
+
+        <!-- Top finish flag -->
+        <line x1="392" y1="${platY}" x2="392" y2="${platY - 34}" stroke="#334155" stroke-width="3"/>
+        <polygon points="392,${platY - 34} 414,${platY - 26} 392,${platY - 18}" fill="${state === 'pass' ? '#16a34a' : '#f59e0b'}"/>
+      </svg>`;
+    }
+
+    function buildLeverSvg(r, pos, state) {
+      const m = leverMetrics(r, pos);
+      const beamLeft = 56;
+      const beamRight = 364;
+      const stepPx = (beamRight - beamLeft) / 6;
+      const pivotX = beamLeft + pos * stepPx;
+      const pivotY = 148;
+
+      // Beam tilt angle: negative tilts left down (load heavier), positive tilts right down (effort lifts load!), 0 = balanced!
+      let tiltDeg = 0;
+      if (state === 'idle') {
+        tiltDeg = m.effortTorque > m.loadTorque ? 4 : m.effortTorque < m.loadTorque ? -4 : 0;
+      } else {
+        if (m.effortTorque > m.loadTorque) tiltDeg = 14;
+        else if (m.effortTorque < m.loadTorque) tiltDeg = -13;
+        else tiltDeg = 0;
+      }
+
+      const tickMarks = [0, 1, 2, 3, 4, 5, 6]
+        .map((n) => {
+          const x = beamLeft + n * stepPx;
+          return `<line x1="${x.toFixed(1)}" y1="${pivotY - 7}" x2="${x.toFixed(1)}" y2="${pivotY + 7}" stroke="#78350f" stroke-width="2"/>
+            <text x="${x.toFixed(1)}" y="${pivotY + 21}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569" font-family="system-ui">${n}</text>`;
+        })
+        .join('');
+
+      return `<svg viewBox="0 0 420 212" role="img" aria-label="Lever beam with fulcrum at position ${pos}" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="420" height="186" fill="#f0fdfa"/>
+        <line x1="0" y1="186" x2="420" y2="186" stroke="#64748b" stroke-width="4"/>
+        <rect x="0" y="188" width="420" height="24" fill="#cbd5e1"/>
+
+        <!-- Arm measurement indicators -->
+        <line x1="${beamLeft}" y1="30" x2="${pivotX.toFixed(1)}" y2="30" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <text x="${((beamLeft + pivotX) / 2).toFixed(1)}" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#c2410c" font-family="system-ui">Load Arm: ${m.loadArm} m</text>
+
+        <line x1="${pivotX.toFixed(1)}" y1="30" x2="${beamRight}" y2="30" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <text x="${((pivotX + beamRight) / 2).toFixed(1)}" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e" font-family="system-ui">Effort Arm: ${m.effortArm} m</text>
+
+        <!-- Rotating Lever Beam + Weights -->
+        <g class="sm-beam-group" transform="rotate(${tiltDeg} ${pivotX.toFixed(1)} ${pivotY})">
+          <rect x="${beamLeft - 14}" y="${pivotY - 7}" width="${beamRight - beamLeft + 28}" height="14" rx="6" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>
+          ${tickMarks}
+
+          <!-- Heavy Load Crate at left end (pos 0) -->
+          <rect x="${beamLeft - 24}" y="${pivotY - 51}" width="48" height="44" rx="7" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>
+          <text x="${beamLeft}" y="${pivotY - 31}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffedd5" font-family="system-ui">LOAD</text>
+          <text x="${beamLeft}" y="${pivotY - 15}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" font-family="system-ui">${r.load} N</text>
+
+          <!-- Effort Weight at right end (pos 6) -->
+          <rect x="${beamRight - 24}" y="${pivotY - 45}" width="48" height="38" rx="7" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+          <text x="${beamRight}" y="${pivotY - 28}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e0e7ff" font-family="system-ui">EFFORT</text>
+          <text x="${beamRight}" y="${pivotY - 13}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" font-family="system-ui">${r.effort} N</text>
+        </g>
+
+        <!-- Fulcrum Triangle -->
+        <polygon points="${pivotX.toFixed(1)},${pivotY + 2} ${(pivotX - 20).toFixed(1)},186 ${(pivotX + 20).toFixed(1)},186" fill="#0d9488" stroke="#115e59" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="${pivotX.toFixed(1)}" cy="${pivotY + 3}" r="5" fill="#fef08a" stroke="#115e59" stroke-width="2"/>
+        <text x="${pivotX.toFixed(1)}" y="203" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a" font-family="system-ui">Fulcrum at ${pos}</text>
+      </svg>`;
+    }
+
+    function getHintText(r) {
+      if (r.kind === 'ramp') {
+        if (r.goalType === 'exactIMA') {
+          return `Formula: IMA = Ramp Length ÷ Height (${r.height} m). To get IMA = ${r.targetIMA}, Length needs to be ${r.targetIMA} × ${r.height} = ${r.targetIMA * r.height} m!`;
+        }
+        const m = rampMetrics(r, selectedRampIdx);
+        return `Formula: Effort = Load ÷ (Length ÷ Height). Right now ${m.length} m gives ${m.effort} N. A longer ramp lowers the effort force!`;
+      }
+      const m = leverMetrics(r, fulcrumPos);
+      if (r.goalType === 'balance') {
+        return `Torque Rule: Load × Load Arm = Effort × Effort Arm. Right now: ${r.load}×${m.loadArm}=${m.loadTorque} vs ${r.effort}×${m.effortArm}=${m.effortTorque}. Move the fulcrum closer to the heavier weight!`;
+      }
+      return `Torque Rule: To LIFT the load, Effort Torque (${r.effort}×${m.effortArm}=${m.effortTorque}) must beat Load Torque (${r.load}×${m.loadArm}=${m.loadTorque}). Slide the fulcrum closer to the heavy crate!`;
+    }
+
+    function renderRound() {
+      const r = rounds[roundIdx];
+      let benchHtml = '';
+      let metersHtml = '';
+      let controlsHtml = '';
+      let statsHtml = '';
+
+      if (r.kind === 'ramp') {
+        const m = rampMetrics(r, selectedRampIdx);
+        const bestIdx = findBestRampIdx(r);
+        const pct = Math.min(100, Math.round((m.effort / r.load) * 100));
+        const overMax = r.goalType === 'maxForce' && m.effort > r.robotMax;
+
+        statsHtml = `
+          <span class="sm-stat-chip">Crate Weight: ${r.load} N</span>
+          <span class="sm-stat-chip">Platform Height: ${r.height} m</span>
+          ${r.goalType === 'maxForce' ? `<span class="sm-stat-chip">Robo Max: ${r.robotMax} N</span>` : ''}
+          ${r.goalType === 'exactEffort' ? `<span class="sm-stat-chip">Target Effort: ${r.targetEffort} N</span>` : ''}
+          ${r.goalType === 'exactIMA' ? `<span class="sm-stat-chip">Target IMA: ${r.targetIMA}</span>` : ''}
+        `;
+
+        benchHtml = buildRampSvg(r, selectedRampIdx, testState);
+
+        metersHtml = `
+          <div class="sm-meter-card">
+            <div class="sm-meter-label">Effort Force Needed</div>
+            <div class="sm-meter-value ${overMax ? 'is-bad' : 'is-good'}">${m.effort} N</div>
+            <div class="sm-bar-track"><div class="sm-bar-fill ${overMax ? 'is-over' : ''}" style="width:${pct}%"></div></div>
+          </div>
+          <div class="sm-meter-card">
+            <div class="sm-meter-label">Mechanical Advantage (IMA)</div>
+            <div class="sm-meter-value">${Number.isInteger(m.ima) ? m.ima : m.ima.toFixed(1)}×</div>
+            <div style="font-size:11.5px;color:#64748b;font-weight:700;margin-top:3px;">${m.length} m ÷ ${r.height} m</div>
+          </div>
+        `;
+
+        controlsHtml = `
+          <div class="sm-controls-title">Choose Inclined Plane Ramp Length</div>
+          <div class="sm-choice-row">
+            ${r.options.map((opt, i) => `
+              <button type="button" class="sm-ctrl-btn ${i === selectedRampIdx ? 'is-active' : ''} ${showHint && i === bestIdx ? 'is-suggest' : ''}" data-ramp-idx="${i}" ${solvedThisRound ? 'disabled' : ''}>
+                ${opt.label}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const m = leverMetrics(r, fulcrumPos);
+        const bestPos = findBestLeverPos(r);
+        const eqStatus = m.effortTorque === m.loadTorque
+          ? 'Balanced!'
+          : m.effortTorque > m.loadTorque
+            ? 'Effort Wins (Lifts!)'
+            : 'Load Too Heavy';
+
+        statsHtml = `
+          <span class="sm-stat-chip">Load: ${r.load} N (at 0)</span>
+          <span class="sm-stat-chip">Effort: ${r.effort} N (at 6)</span>
+          <span class="sm-stat-chip">Goal: ${r.goalType === 'balance' ? 'Balance Level' : 'Lift Load'}</span>
+        `;
+
+        benchHtml = buildLeverSvg(r, fulcrumPos, testState);
+
+        metersHtml = `
+          <div class="sm-meter-card">
+            <div class="sm-meter-label">Load Torque (Left)</div>
+            <div class="sm-meter-value">${m.loadTorque} N·m</div>
+            <div style="font-size:11.5px;color:#64748b;font-weight:700;margin-top:3px;">${r.load} N × ${m.loadArm} m</div>
+          </div>
+          <div class="sm-meter-card">
+            <div class="sm-meter-label">Effort Torque (Right)</div>
+            <div class="sm-meter-value">${m.effortTorque} N·m</div>
+            <div style="font-size:11.5px;color:#64748b;font-weight:700;margin-top:3px;">${r.effort} N × ${m.effortArm} m</div>
+          </div>
+          <div class="sm-meter-card">
+            <div class="sm-meter-label">Beam Preview</div>
+            <div class="sm-meter-value" style="font-size:15px;">${eqStatus}</div>
+          </div>
+        `;
+
+        controlsHtml = `
+          <div class="sm-controls-title">Slide Lever Fulcrum Position (1 – 5)</div>
+          <div class="sm-choice-row">
+            ${[1, 2, 3, 4, 5].map((p) => `
+              <button type="button" class="sm-ctrl-btn ${p === fulcrumPos ? 'is-active' : ''} ${showHint && p === bestPos ? 'is-suggest' : ''}" data-fulcrum-pos="${p}" ${solvedThisRound ? 'disabled' : ''}>
+                Pos ${p}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      gameCard.innerHTML = `
+        <div class="sm-mission">
+          <span class="sm-mission-tag ${r.kind === 'lever' ? 'is-lever' : ''}">
+            ${r.kind === 'ramp' ? '📐 Inclined Plane Bench' : '⚖️ Lever Fulcrum Bench'}
+          </span>
+          <p class="sm-mission-text">${r.prompt}</p>
+          <div class="sm-mission-stats">${statsHtml}</div>
+        </div>
+
+        <div class="sm-bench" id="physics-bench">${benchHtml}</div>
+
+        <div class="sm-meters">${metersHtml}</div>
+
+        ${controlsHtml}
+
+        ${showHint ? `<div class="sm-formula-hint" role="note">💡 Physics Clue: ${getHintText(r)}</div>` : ''}
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Adjust the machine above and press Test Machine to run the experiment!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="test-btn" ${solvedThisRound ? 'hidden' : ''}>⚡ Test Machine</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" ${solvedThisRound ? '' : 'hidden'}>${roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Lab →'}</button>
+        </div>
+      `;
+
+      gameCard.querySelectorAll('[data-ramp-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (solvedThisRound) return;
+          selectedRampIdx = Number(btn.dataset.rampIdx);
+          testState = 'idle';
+          playTone('pop', muted);
+          renderRound();
+        });
+      });
+
+      gameCard.querySelectorAll('[data-fulcrum-pos]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (solvedThisRound) return;
+          fulcrumPos = Number(btn.dataset.fulcrumPos);
+          testState = 'idle';
+          playTone('pop', muted);
+          renderRound();
+        });
+      });
+
+      const testBtn = document.getElementById('test-btn');
+      if (testBtn) testBtn.addEventListener('click', handleTestMachine);
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', advanceRound);
+      bridge.reportHeight();
+    }
+
+    function handleTestMachine() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      const passed = r.kind === 'ramp'
+        ? isRampSuccess(r, selectedRampIdx)
+        : isLeverSuccess(r, fulcrumPos);
+
+      if (passed) {
+        solvedThisRound = true;
+        testState = 'pass';
+        score += 1;
+        streak = attemptsThisRound === 0 ? streak + 1 : 1;
+        if (streak > bestStreak) bestStreak = streak;
+        updateHud();
+        renderRound();
+
+        const bench = document.getElementById('physics-bench');
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.className = 'g-feedback is-good';
+
+        if (r.kind === 'ramp') {
+          const m = rampMetrics(r, selectedRampIdx);
+          feedbackEl.textContent = `Success! A ${m.length} m ramp gives IMA = ${m.ima}×, cutting the push down to ${m.effort} N!`;
+        } else {
+          const m = leverMetrics(r, fulcrumPos);
+          feedbackEl.textContent = r.goalType === 'balance'
+            ? `Perfect balance! Load Torque (${m.loadTorque} N·m) equals Effort Torque (${m.effortTorque} N·m)!`
+            : `Lift-off! Effort Torque (${m.effortTorque} N·m) beats Load Torque (${m.loadTorque} N·m)!`;
+        }
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(bench, `⚡ ${streak}x Streak!`);
+          launchConfetti(32);
+          bridge.feedback({ kind: 'streak', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.prompt });
+        } else {
+          playTone('correct', muted);
+          popEl(bench);
+          showFloatingBadge(bench, '✓ Physics Win!');
+          bridge.feedback({ kind: 'correct', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.prompt });
+        }
+
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        testState = 'fail';
+        showHint = true;
+        renderRound();
+
+        const bench = document.getElementById('physics-bench');
+        const feedbackEl = document.getElementById('feedback');
+        playTone('hint', muted);
+        shakeEl(bench);
+
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = r.kind === 'ramp'
+          ? 'Not quite! Watch the effort gauge and check the glowing Physics Clue — try adjusting the ramp!'
+          : 'The beam did not hit the target yet! Compare Load Torque vs Effort Torque and slide the fulcrum!';
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: getHintText(r),
+        });
+      } else {
+        solvedThisRound = true;
+        showHint = true;
+        testState = 'pass';
+        if (r.kind === 'ramp') {
+          selectedRampIdx = findBestRampIdx(r);
+        } else {
+          fulcrumPos = findBestLeverPos(r);
+        }
+        renderRound();
+
+        const feedbackEl = document.getElementById('feedback');
+        playTone('wrong', muted);
+        feedbackEl.className = 'g-feedback is-bad';
+        if (r.kind === 'ramp') {
+          const m = rampMetrics(r, selectedRampIdx);
+          feedbackEl.textContent = `Here is the working setup: ${m.length} m ramp → IMA = ${m.ima}× → ${m.effort} N effort!`;
+        } else {
+          const m = leverMetrics(r, fulcrumPos);
+          feedbackEl.textContent = `Here is the working setup: Fulcrum at Pos ${fulcrumPos} (${m.loadTorque} N·m vs ${m.effortTorque} N·m)!`;
+        }
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: getHintText(r),
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) renderSummary();
+      else loadRound();
+    }
+
+    function renderSummary() {
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Simple Machines Lab Complete!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">⚡ Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

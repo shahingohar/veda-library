@@ -1,0 +1,40 @@
+{
+  "id": "math/protractor-angle-lab-game",
+  "slug": "protractor-angle-lab-game",
+  "subject": "math",
+  "title": "Protractor Angle Explorer",
+  "description": "Interactive semicircle protractor lab where learners rotate a laser ray to construct benchmark, 5-degree, complementary, and supplementary angles and classify them as acute, right, obtuse, or straight.",
+  "type": "game",
+  "topics": [
+    "angles",
+    "geometry",
+    "protractor",
+    "measurement"
+  ],
+  "grades": [
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    9,
+    11
+  ],
+  "skills": [
+    "Reading degree measurements on a 0 to 180 degree semicircle protractor",
+    "Constructing angles of specified measures in 5-degree and 10-degree increments",
+    "Classifying angles as acute, right, obtuse, or straight",
+    "Finding missing complementary (90 degree) and supplementary (180 degree) angles"
+  ],
+  "standards": [
+    "CCSS.MATH.4.MD.C.6",
+    "CCSS.MATH.4.G.A.1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

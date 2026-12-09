@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "literacy",
-  "totalItems": 3,
+  "totalItems": 5,
   "items": [
     {
       "id": "literacy/cvc-phonics-blending-game",
@@ -90,6 +90,48 @@
       "url": "items/literacy/cvc-phonics-blending-worksheet/index.html"
     },
     {
+      "id": "literacy/digraph-blend-train-game",
+      "slug": "digraph-blend-train-game",
+      "subject": "literacy",
+      "title": "Digraph & Blend Word Train",
+      "description": "Couple digraph and consonant blend cars onto an animated steam train to spell illustrated words across Warm-up, Practice, and Challenge tiers.",
+      "type": "game",
+      "topics": [
+        "phonics",
+        "digraphs",
+        "blends",
+        "reading",
+        "spelling"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Hearing and spelling consonant digraphs (sh, ch, th, wh, ph, ck, ng)",
+        "Blending initial consonant clusters (bl, cl, cr, dr, fl, fr, gr, sl, st, tr)",
+        "Coupling onset and rime word chunks to read and spell words",
+        "Identifying beginning and ending digraph sounds in everyday words"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.1.3.A",
+        "CCSS.ELA-LITERACY.RF.2.3.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/digraph-blend-train-game/index.html"
+    },
+    {
       "id": "literacy/magic-e-word-transformer-game",
       "slug": "magic-e-word-transformer-game",
       "subject": "literacy",
@@ -130,6 +172,49 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/literacy/magic-e-word-transformer-game/index.html"
+    },
+    {
+      "id": "literacy/prefix-suffix-factory-game",
+      "slug": "prefix-suffix-factory-game",
+      "subject": "literacy",
+      "title": "Prefix & Suffix Word Factory",
+      "description": "Snap prefixes, root words, and suffixes onto an animated factory conveyor belt to build real English words matching target definitions.",
+      "type": "game",
+      "topics": [
+        "vocabulary",
+        "morphology",
+        "prefixes",
+        "suffixes",
+        "reading"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Building words with common prefixes (un-, re-, pre-, dis-, mis-)",
+        "Adding suffixes (-ful, -less, -able, -er, -ness) to change word meaning",
+        "Combining prefixes, root words, and suffixes into multi-part words",
+        "Decoding unfamiliar vocabulary by analyzing morpheme meanings"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.3.3.A",
+        "CCSS.ELA-LITERACY.L.4.4.B"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/prefix-suffix-factory-game/index.html"
     }
   ]
 }

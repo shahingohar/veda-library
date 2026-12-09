@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digraph &amp; Blend Word Train — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .dt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .dt-clue-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 18px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 2px solid #c7d2fe;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .dt-pic-frame {
+      width: 106px;
+      height: 106px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .dt-clue-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      max-width: 300px;
+    }
+
+    .dt-clue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .dt-clue-text {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+
+    .dt-stage {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 62%, #dcfce7 62%, #bbf7d0 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 16px 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .dt-train-rig {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+      min-height: 126px;
+      padding-bottom: 12px;
+      position: relative;
+      z-index: 2;
+      transition: transform 680ms cubic-bezier(0.22, 0.9, 0.32, 1);
+    }
+
+    .dt-train-rig.is-chugging {
+      transform: translateX(22px);
+    }
+
+    .dt-track {
+      position: relative;
+      height: 12px;
+      margin-top: -8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #78350f 0 10px,
+        transparent 10px 22px
+      );
+      border-top: 3px solid #64748b;
+      border-bottom: 2px solid #475569;
+      border-radius: 2px;
+      z-index: 1;
+    }
+
+    .dt-car-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .dt-car-body {
+      min-width: 78px;
+      min-height: 66px;
+      padding: 8px 12px;
+      border-radius: 14px 14px 8px 8px;
+      border: 3px solid #4f46e5;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+      position: relative;
+    }
+
+    .dt-car-body.is-fixed {
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      border-color: #d97706;
+      color: #78350f;
+    }
+
+    .dt-car-body.g-slot {
+      border-style: dashed;
+      border-color: #6366f1;
+      background: rgba(255, 255, 255, 0.94);
+      color: #6366f1;
+      cursor: pointer;
+    }
+
+    .dt-car-body.g-slot.is-armed,
+    .dt-car-body.g-slot.is-over {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.22);
+    }
+
+    .dt-car-body.g-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+    }
+
+    .dt-car-body.g-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .dt-car-body.g-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .dt-car-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-top: 2px;
+      line-height: 1;
+    }
+
+    .dt-wheels {
+      display: flex;
+      justify-content: space-around;
+      width: 66px;
+      margin-top: -5px;
+      z-index: 2;
+    }
+
+    .dt-wheel {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #334155;
+      border: 3px solid #94a3b8;
+      box-shadow: inset 0 0 0 2px #0f172a;
+    }
+
+    @keyframes dt-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .dt-train-rig.is-chugging .dt-wheel {
+      border-style: dashed;
+      animation: dt-spin 420ms linear infinite;
+    }
+
+    .dt-coupler {
+      width: 14px;
+      height: 7px;
+      background: #475569;
+      border-radius: 3px;
+      margin-bottom: 24px;
+      flex-shrink: 0;
+    }
+
+    .dt-loco-wrap {
+      width: 112px;
+      height: 98px;
+      flex-shrink: 0;
+      margin-bottom: -2px;
+    }
+
+    .dt-loco-wrap svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    @keyframes dt-puff {
+      0% { opacity: 0; transform: translate(0, 4px) scale(0.5); }
+      35% { opacity: 0.95; transform: translate(-8px, -10px) scale(1); }
+      100% { opacity: 0; transform: translate(-24px, -28px) scale(1.45); }
+    }
+
+    .dt-steam-group {
+      opacity: 0;
+    }
+
+    .dt-train-rig.is-chugging .dt-steam-group {
+      opacity: 1;
+    }
+
+    .dt-train-rig.is-chugging .dt-puff-1 {
+      animation: dt-puff 900ms ease-out infinite;
+    }
+
+    .dt-train-rig.is-chugging .dt-puff-2 {
+      animation: dt-puff 900ms ease-out 260ms infinite;
+    }
+
+    .dt-train-rig.is-chugging .dt-puff-3 {
+      animation: dt-puff 900ms ease-out 520ms infinite;
+    }
+
+    .dt-sound-hint {
+      margin: 8px auto 0;
+      padding: 6px 12px;
+      max-width: 420px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .dt-tray-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 6px 0 4px;
+    }
+
+    .dt-token {
+      min-width: 66px;
+      min-height: 54px;
+      padding: 6px 14px;
+      font-size: 21px;
+      letter-spacing: 0.02em;
+    }
+
+    .dt-token.is-rime {
+      border-color: #0d9488;
+      color: #0f766e;
+      box-shadow: 0 2px 0 rgba(13, 148, 136, 0.25);
+    }
+
+    .dt-token.is-suggest {
+      outline: 4px solid #f59e0b;
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .dt-word-readout {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .dt-word-readout strong {
+      color: #4f46e5;
+      font-size: 19px;
+      letter-spacing: 0.03em;
+    }
+
+    @media (max-width: 420px) {
+      .dt-car-body {
+        min-width: 66px;
+        min-height: 58px;
+        padding: 6px 8px;
+        font-size: 22px;
+      }
+      .dt-wheels {
+        width: 56px;
+      }
+      .dt-loco-wrap {
+        width: 90px;
+        height: 82px;
+      }
+      .dt-coupler {
+        width: 9px;
+        margin-bottom: 20px;
+      }
+      .dt-token {
+        min-width: 58px;
+        min-height: 50px;
+        padding: 6px 10px;
+        font-size: 19px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dt-train-rig,
+      .dt-wheel,
+      .dt-puff-1,
+      .dt-puff-2,
+      .dt-puff-3 {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Digraph &amp; Blend Word Train</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="dt-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Hear target word read aloud">🔊 Hear Word</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      speakText,
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/digraph-blend-train-game';
+    const SKILLS = [
+      'Hearing and spelling consonant digraphs (sh, ch, th, wh, ph, ck, ng)',
+      'Blending initial consonant clusters (bl, cl, cr, dr, fl, fr, gr, sl, st, tr)',
+      'Coupling onset and rime word chunks to read and spell words',
+      'Identifying beginning and ending digraph sounds in everyday words',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Inline SVG artwork for 24 kid-friendly real words (zero external URLs).
+    const WORD_ART = {
+      ship: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <path d="M8 72 Q24 66 40 72 T72 72 T90 72 L90 88 L8 88 Z" fill="#38bdf8"/>
+        <path d="M18 64 L78 64 L70 76 L26 76 Z" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
+        <rect x="46" y="20" width="4" height="44" fill="#78350f"/>
+        <path d="M50 22 L76 54 L50 54 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <path d="M46 28 L26 54 L46 54 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+        <polygon points="50,16 64,20 50,24" fill="#ef4444"/>
+      </svg>`,
+      shark: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <rect x="6" y="54" width="84" height="34" rx="10" fill="#bae6fd"/>
+        <path d="M14 58 Q36 30 68 46 L84 38 L78 54 L86 64 L66 60 Q40 70 14 58 Z" fill="#64748b" stroke="#334155" stroke-width="2.5"/>
+        <polygon points="44,41 52,20 60,43" fill="#64748b" stroke="#334155" stroke-width="2.5"/>
+        <path d="M22 60 Q36 66 56 60" fill="#f8fafc"/>
+        <circle cx="30" cy="52" r="3" fill="#0f172a"/>
+        <path d="M22 57 L26 54 L30 57 L34 54" fill="none" stroke="#ffffff" stroke-width="2"/>
+      </svg>`,
+      shell: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <path d="M48 76 C22 76 14 48 22 30 C32 14 64 14 74 30 C82 48 74 76 48 76 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="2.5"/>
+        <line x1="48" y1="74" x2="26" y2="30" stroke="#db2777" stroke-width="2"/>
+        <line x1="48" y1="74" x2="38" y2="20" stroke="#db2777" stroke-width="2"/>
+        <line x1="48" y1="74" x2="48" y2="18" stroke="#db2777" stroke-width="2"/>
+        <line x1="48" y1="74" x2="58" y2="20" stroke="#db2777" stroke-width="2"/>
+        <line x1="48" y1="74" x2="70" y2="30" stroke="#db2777" stroke-width="2"/>
+        <rect x="38" y="72" width="20" height="8" rx="4" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+      </svg>`,
+      chair: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <rect x="28" y="18" width="40" height="30" rx="6" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+        <rect x="24" y="48" width="48" height="10" rx="4" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>
+        <rect x="28" y="58" width="6" height="24" rx="2" fill="#92400e"/>
+        <rect x="62" y="58" width="6" height="24" rx="2" fill="#92400e"/>
+        <line x1="34" y1="70" x2="62" y2="70" stroke="#92400e" stroke-width="3.5"/>
+      </svg>`,
+      chick: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <ellipse cx="48" cy="58" rx="22" ry="20" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+        <circle cx="48" cy="34" r="16" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+        <circle cx="42" cy="32" r="2.8" fill="#0f172a"/>
+        <circle cx="54" cy="32" r="2.8" fill="#0f172a"/>
+        <polygon points="48,36 43,43 53,43" fill="#f97316"/>
+        <path d="M27 56 Q20 48 28 45" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+        <path d="M69 56 Q76 48 68 45" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+        <line x1="42" y1="78" x2="40" y2="86" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/>
+        <line x1="54" y1="78" x2="56" y2="86" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      cheese: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <polygon points="16,66 78,66 78,34 16,52" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+        <polygon points="16,52 78,34 62,22" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+        <circle cx="36" cy="56" r="5" fill="#f59e0b"/>
+        <circle cx="56" cy="52" r="6" fill="#f59e0b"/>
+        <circle cx="68" cy="60" r="3.5" fill="#f59e0b"/>
+      </svg>`,
+      thumb: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <rect x="34" y="46" width="38" height="32" rx="10" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+        <path d="M36 50 L36 28 C36 20 48 20 48 28 L48 46" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+        <rect x="18" y="48" width="16" height="28" rx="4" fill="#6366f1"/>
+        <line x1="54" y1="54" x2="68" y2="54" stroke="#c2410c" stroke-width="2"/>
+        <line x1="54" y1="62" x2="68" y2="62" stroke="#c2410c" stroke-width="2"/>
+        <line x1="54" y1="70" x2="68" y2="70" stroke="#c2410c" stroke-width="2"/>
+      </svg>`,
+      whale: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <path d="M16 58 C16 36 46 34 62 46 C70 52 74 44 82 38 C82 48 76 54 84 62 C72 64 66 60 62 64 C52 74 16 74 16 58 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
+        <path d="M22 64 Q38 72 52 64" fill="#dbeafe"/>
+        <circle cx="29" cy="54" r="3" fill="#0f172a"/>
+        <path d="M40 36 Q38 22 30 22 M40 36 Q44 22 52 22" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      wheel: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <circle cx="48" cy="48" r="32" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+        <circle cx="48" cy="48" r="21" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+        <line x1="48" y1="27" x2="48" y2="69" stroke="#475569" stroke-width="3"/>
+        <line x1="27" y1="48" x2="69" y2="48" stroke="#475569" stroke-width="3"/>
+        <line x1="33" y1="33" x2="63" y2="63" stroke="#475569" stroke-width="2.5"/>
+        <line x1="63" y1="33" x2="33" y2="63" stroke="#475569" stroke-width="2.5"/>
+        <circle cx="48" cy="48" r="7" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+      </svg>`,
+      phone: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <rect x="28" y="14" width="40" height="68" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="33" y="23" width="30" height="46" rx="3" fill="#38bdf8"/>
+        <circle cx="48" cy="75" r="3.5" fill="#94a3b8"/>
+        <circle cx="48" cy="42" r="9" fill="#ffffff"/>
+        <path d="M44 42 L47 45 L53 39" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
+      block: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <polygon points="48,16 78,30 48,44 18,30" fill="#fca5a5" stroke="#b91c1c" stroke-width="2.5"/>
+        <polygon points="18,30 48,44 48,78 18,64" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+        <polygon points="78,30 48,44 48,78 78,64" fill="#dc2626" stroke="#b91c1c" stroke-width="2.5"/>
+        <text x="33" y="61" text-anchor="middle" font-size="18" font-weight="900" fill="#ffffff" font-family="system-ui">A</text>
+        <text x="63" y="61" text-anchor="middle" font-size="18" font-weight="900" fill="#fef3c7" font-family="system-ui">B</text>
+      </svg>`,
+      clock: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <circle cx="48" cy="50" r="30" fill="#ffffff" stroke="#4f46e5" stroke-width="4.5"/>
+        <circle cx="30" cy="24" r="7" fill="#f59e0b"/>
+        <circle cx="66" cy="24" r="7" fill="#f59e0b"/>
+        <line x1="48" y1="50" x2="48" y2="30" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="48" y1="50" x2="62" y2="54" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="48" cy="50" r="3.5" fill="#4f46e5"/>
+      </svg>`,
+      crab: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <ellipse cx="48" cy="56" rx="22" ry="15" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+        <circle cx="39" cy="40" r="4" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>
+        <circle cx="57" cy="40" r="4" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>
+        <circle cx="39" cy="40" r="1.8" fill="#0f172a"/>
+        <circle cx="57" cy="40" r="1.8" fill="#0f172a"/>
+        <path d="M26 52 Q16 38 24 28 Q30 34 28 42" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+        <path d="M70 52 Q80 38 72 28 Q66 34 68 42" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+        <line x1="30" y1="66" x2="18" y2="76" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>
+        <line x1="38" y1="70" x2="30" y2="80" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>
+        <line x1="66" y1="66" x2="78" y2="76" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>
+        <line x1="58" y1="70" x2="66" y2="80" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      drum: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <rect x="20" y="38" width="56" height="36" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+        <ellipse cx="48" cy="38" rx="28" ry="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <path d="M24 44 L36 72 L48 44 L60 72 L72 44" fill="none" stroke="#fde047" stroke-width="3"/>
+        <line x1="22" y1="20" x2="46" y2="36" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="74" y1="20" x2="50" y2="36" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="46" cy="36" r="4" fill="#d97706"/>
+        <circle cx="50" cy="36" r="4" fill="#d97706"/>
+      </svg>`,
+      flag: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <rect x="24" y="16" width="5" height="68" rx="2" fill="#64748b"/>
+        <circle cx="26.5" cy="16" r="4.5" fill="#f59e0b"/>
+        <path d="M29 22 Q48 16 62 24 Q72 28 78 24 L78 52 Q68 56 58 50 Q44 44 29 50 Z" fill="#10b981" stroke="#047857" stroke-width="2.5"/>
+        <polygon points="52,29 55,35 61,36 56,40 57,46 52,43 47,46 48,40 43,36 49,35" fill="#fef08a"/>
+      </svg>`,
+      frog: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <ellipse cx="48" cy="58" rx="26" ry="19" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+        <circle cx="34" cy="36" r="9" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+        <circle cx="62" cy="36" r="9" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+        <circle cx="34" cy="36" r="5" fill="#ffffff"/>
+        <circle cx="62" cy="36" r="5" fill="#ffffff"/>
+        <circle cx="34" cy="36" r="2.5" fill="#0f172a"/>
+        <circle cx="62" cy="36" r="2.5" fill="#0f172a"/>
+        <path d="M34 58 Q48 68 62 58" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="48" cy="68" rx="14" ry="7" fill="#bbf7d0"/>
+      </svg>`,
+      grape: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <path d="M48 16 Q58 14 62 24 Q52 28 48 22" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+        <line x1="48" y1="14" x2="48" y2="30" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="36" cy="36" r="9" fill="#9333ea" stroke="#581c87" stroke-width="2"/>
+        <circle cx="48" cy="36" r="9" fill="#a855f7" stroke="#581c87" stroke-width="2"/>
+        <circle cx="60" cy="36" r="9" fill="#9333ea" stroke="#581c87" stroke-width="2"/>
+        <circle cx="42" cy="50" r="9" fill="#a855f7" stroke="#581c87" stroke-width="2"/>
+        <circle cx="54" cy="50" r="9" fill="#9333ea" stroke="#581c87" stroke-width="2"/>
+        <circle cx="48" cy="64" r="9" fill="#a855f7" stroke="#581c87" stroke-width="2"/>
+      </svg>`,
+      sled: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <path d="M16 68 L74 68 Q84 68 84 56" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+        <rect x="20" y="48" width="54" height="10" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+        <line x1="30" y1="58" x2="30" y2="68" stroke="#64748b" stroke-width="3.5"/>
+        <line x1="62" y1="58" x2="62" y2="68" stroke="#64748b" stroke-width="3.5"/>
+        <circle cx="28" cy="26" r="3" fill="#bae6fd"/>
+        <circle cx="52" cy="20" r="4" fill="#bae6fd"/>
+        <circle cx="72" cy="30" r="3" fill="#bae6fd"/>
+      </svg>`,
+      star: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <polygon points="48,12 58,36 84,38 64,55 70,80 48,66 26,80 32,55 12,38 38,36" fill="#fde047" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="42" cy="46" r="2.6" fill="#78350f"/>
+        <circle cx="54" cy="46" r="2.6" fill="#78350f"/>
+        <path d="M43 54 Q48 59 53 54" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`,
+      train: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <rect x="18" y="38" width="56" height="28" rx="6" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+        <rect x="20" y="24" width="24" height="18" rx="4" fill="#6366f1" stroke="#312e81" stroke-width="2.5"/>
+        <rect x="25" y="28" width="14" height="10" rx="2" fill="#bae6fd"/>
+        <rect x="56" y="24" width="10" height="14" rx="2" fill="#ef4444"/>
+        <polygon points="74,50 84,66 74,66" fill="#f59e0b"/>
+        <circle cx="30" cy="70" r="8" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="62" cy="70" r="8" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+      </svg>`,
+      tree: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <rect x="42" y="54" width="12" height="28" rx="3" fill="#92400e"/>
+        <circle cx="48" cy="36" r="22" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+        <circle cx="32" cy="44" r="14" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+        <circle cx="64" cy="44" r="14" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+        <circle cx="42" cy="34" r="3.5" fill="#ef4444"/>
+        <circle cx="56" cy="42" r="3.5" fill="#ef4444"/>
+      </svg>`,
+      fish: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <ellipse cx="44" cy="48" rx="24" ry="16" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>
+        <polygon points="66,48 84,34 84,62" fill="#f97316" stroke="#c2410c" stroke-width="2.5"/>
+        <path d="M40 32 Q48 20 56 34" fill="#fdba74" stroke="#c2410c" stroke-width="2"/>
+        <circle cx="30" cy="44" r="3.5" fill="#ffffff"/>
+        <circle cx="29" cy="44" r="1.8" fill="#0f172a"/>
+        <path d="M44 38 Q48 48 44 58" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+      </svg>`,
+      duck: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <path d="M22 58 C22 44 40 44 50 48 C62 52 72 46 76 54 C74 68 58 74 42 74 C28 74 22 66 22 58 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+        <circle cx="34" cy="36" r="13" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+        <polygon points="22,36 12,40 22,43" fill="#f97316"/>
+        <circle cx="31" cy="33" r="2.6" fill="#0f172a"/>
+        <path d="M12 76 Q30 70 48 76 T84 76" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`,
+      ring: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <circle cx="48" cy="54" r="22" fill="none" stroke="#eab308" stroke-width="8"/>
+        <circle cx="48" cy="54" r="22" fill="none" stroke="#fef08a" stroke-width="2"/>
+        <polygon points="48,16 58,28 48,36 38,28" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5"/>
+      </svg>`,
+      bath: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <path d="M16 50 L80 50 L74 74 Q72 80 64 80 L32 80 Q24 80 22 74 Z" fill="#f8fafc" stroke="#64748b" stroke-width="3"/>
+        <rect x="14" y="45" width="68" height="8" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <circle cx="34" cy="38" r="8" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="48" cy="34" r="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="62" cy="39" r="7" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="56" cy="22" r="4" fill="#bae6fd"/>
+      </svg>`,
+      moth: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <ellipse cx="30" cy="48" rx="18" ry="16" fill="#d6d3d1" stroke="#57534e" stroke-width="2.5"/>
+        <ellipse cx="66" cy="48" rx="18" ry="16" fill="#d6d3d1" stroke="#57534e" stroke-width="2.5"/>
+        <circle cx="28" cy="46" r="5" fill="#f59e0b"/>
+        <circle cx="68" cy="46" r="5" fill="#f59e0b"/>
+        <ellipse cx="48" cy="50" rx="6" ry="18" fill="#78350f"/>
+        <path d="M46 32 Q38 22 32 24 M50 32 Q58 22 64 24" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
+      lock: `<svg viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+        <path d="M32 44 L32 30 C32 18 64 18 64 30 L64 44" fill="none" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+        <rect x="24" y="42" width="48" height="38" rx="8" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+        <circle cx="48" cy="57" r="5" fill="#451a03"/>
+        <polygon points="45,59 51,59 53,70 43,70" fill="#451a03"/>
+      </svg>`,
+    };
+
+    const WARMUP_BANK = [
+      { word: 'ship', onset: 'sh', rime: 'ip', missing: 'onset', kind: 'Beginning Digraph', clue: 'Sails across the big blue ocean.', distractors: ['ch', 'th', 'wh'], soundCue: 'Starts with the quiet /sh/ sound (s + h).' },
+      { word: 'shark', onset: 'sh', rime: 'ark', missing: 'onset', kind: 'Beginning Digraph', clue: 'A speedy ocean fish with a tall fin.', distractors: ['ch', 'wh', 'th'], soundCue: 'Listen for /sh/ at the start of shark.' },
+      { word: 'shell', onset: 'sh', rime: 'ell', missing: 'onset', kind: 'Beginning Digraph', clue: 'A pretty treasure found on the sandy beach.', distractors: ['ch', 'th', 'ph'], soundCue: 's and h team up to say /sh/ in shell.' },
+      { word: 'chair', onset: 'ch', rime: 'air', missing: 'onset', kind: 'Beginning Digraph', clue: 'Has four legs and you sit on it.', distractors: ['sh', 'th', 'wh'], soundCue: 'Starts with the choo-choo /ch/ sound (c + h).' },
+      { word: 'chick', onset: 'ch', rime: 'ick', missing: 'onset', kind: 'Beginning Digraph', clue: 'A fluffy yellow baby bird that peeps.', distractors: ['sh', 'wh', 'th'], soundCue: 'Listen for /ch/ at the beginning of chick.' },
+      { word: 'cheese', onset: 'ch', rime: 'eese', missing: 'onset', kind: 'Beginning Digraph', clue: 'A tasty yellow snack with little holes.', distractors: ['sh', 'th', 'wh'], soundCue: 'c + h make the /ch/ sound in cheese.' },
+      { word: 'thumb', onset: 'th', rime: 'umb', missing: 'onset', kind: 'Beginning Digraph', clue: 'The short finger that gives a thumbs-up!', distractors: ['sh', 'ch', 'wh'], soundCue: 'Starts with the /th/ sound (t + h).' },
+      { word: 'whale', onset: 'wh', rime: 'ale', missing: 'onset', kind: 'Beginning Digraph', clue: 'A giant ocean mammal that spouts water.', distractors: ['sh', 'ch', 'th'], soundCue: 'w + h team up at the start of whale.' },
+      { word: 'wheel', onset: 'wh', rime: 'eel', missing: 'onset', kind: 'Beginning Digraph', clue: 'A round tire that rolls on a bike or train.', distractors: ['sh', 'ch', 'ph'], soundCue: 'Starts with the /wh/ digraph (w + h).' },
+      { word: 'phone', onset: 'ph', rime: 'one', missing: 'onset', kind: 'Beginning Digraph', clue: 'You use it to call friends and family.', distractors: ['sh', 'ch', 'wh'], soundCue: 'p + h work together to make the /f/ sound in phone!' },
+    ];
+
+    const PRACTICE_BANK = [
+      { word: 'block', onset: 'bl', rime: 'ock', missing: 'onset', kind: 'Consonant Blend', clue: 'A colorful wooden cube you stack up high.', distractors: ['cl', 'fr', 'tr'], soundCue: 'Blend /b/ and /l/ quickly: bl-ock.' },
+      { word: 'clock', onset: 'cl', rime: 'ock', missing: 'onset', kind: 'Consonant Blend', clue: 'Shows the hours and minutes with two hands.', distractors: ['bl', 'sl', 'cr'], soundCue: 'Blend /c/ and /l/ together: cl-ock.' },
+      { word: 'crab', onset: 'cr', rime: 'ab', missing: 'onset', kind: 'Consonant Blend', clue: 'A red beach creature that walks sideways.', distractors: ['gr', 'dr', 'tr'], soundCue: 'Hear /c/ + /r/ blended at the start: cr-ab.' },
+      { word: 'drum', onset: 'dr', rime: 'um', missing: 'onset', kind: 'Consonant Blend', clue: 'A musical instrument you tap with sticks.', distractors: ['tr', 'gr', 'cr'], soundCue: 'Blend /d/ and /r/ together: dr-um.' },
+      { word: 'flag', onset: 'fl', rime: 'ag', missing: 'onset', kind: 'Consonant Blend', clue: 'Waves high in the breeze on a tall pole.', distractors: ['bl', 'sl', 'cl'], soundCue: 'Hear /f/ + /l/ blended together: fl-ag.' },
+      { word: 'frog', onset: 'fr', rime: 'og', missing: 'onset', kind: 'Consonant Blend', clue: 'A green pond animal that loves to hop.', distractors: ['gr', 'tr', 'dr'], soundCue: 'Blend /f/ and /r/ smoothly: fr-og.' },
+      { word: 'grape', onset: 'gr', rime: 'ape', missing: 'onset', kind: 'Consonant Blend', clue: 'Sweet purple fruit that grows in bunches.', distractors: ['cr', 'fr', 'dr'], soundCue: 'Hear /g/ + /r/ at the start: gr-ape.' },
+      { word: 'sled', onset: 'sl', rime: 'ed', missing: 'onset', kind: 'Consonant Blend', clue: 'Glides fast down a snowy winter hill.', distractors: ['fl', 'bl', 'st'], soundCue: 'Blend /s/ and /l/ together: sl-ed.' },
+      { word: 'star', onset: 'st', rime: 'ar', missing: 'onset', kind: 'Consonant Blend', clue: 'Twinkles bright in the night sky.', distractors: ['sl', 'tr', 'cr'], soundCue: 'Hear /s/ + /t/ blended at the start: st-ar.' },
+      { word: 'train', onset: 'tr', rime: 'ain', missing: 'onset', kind: 'Consonant Blend', clue: 'Chugs along iron rails pulling colorful cars.', distractors: ['dr', 'cr', 'gr'], soundCue: 'Blend /t/ and /r/ smoothly: tr-ain.' },
+      { word: 'tree', onset: 'tr', rime: 'ee', missing: 'onset', kind: 'Consonant Blend', clue: 'A tall wooden trunk with shady green leaves.', distractors: ['fr', 'gr', 'dr'], soundCue: 'Starts with the /tr/ blend: tr-ee.' },
+    ];
+
+    const CHALLENGE_BANK = [
+      // Ending digraphs (missing back car!)
+      { word: 'fish', onset: 'fi', rime: 'sh', missing: 'rime', kind: 'Ending Digraph', clue: 'Swims underwater with shiny fins.', distractors: ['ck', 'th', 'ng'], soundCue: 'Listen to the END of fish: /sh/!' },
+      { word: 'duck', onset: 'du', rime: 'ck', missing: 'rime', kind: 'Ending Digraph', clue: 'A yellow pond bird that says quack.', distractors: ['sh', 'th', 'ng'], soundCue: 'c + k make the crisp /k/ sound at the end of duck.' },
+      { word: 'ring', onset: 'ri', rime: 'ng', missing: 'rime', kind: 'Ending Digraph', clue: 'A shiny gold band worn on a finger.', distractors: ['ck', 'sh', 'th'], soundCue: 'n + g make the /ng/ sound at the end of ring.' },
+      { word: 'bath', onset: 'ba', rime: 'th', missing: 'rime', kind: 'Ending Digraph', clue: 'A warm bubbly tub for getting clean.', distractors: ['sh', 'ck', 'ng'], soundCue: 'Listen to the END of bath: /th/!' },
+      { word: 'moth', onset: 'mo', rime: 'th', missing: 'rime', kind: 'Ending Digraph', clue: 'A fuzzy night insect that flutters near lights.', distractors: ['sh', 'ck', 'ng'], soundCue: 'Ends with the /th/ digraph: mo-th.' },
+      { word: 'lock', onset: 'lo', rime: 'ck', missing: 'rime', kind: 'Ending Digraph', clue: 'Keeps a treasure chest shut until a key opens it.', distractors: ['sh', 'th', 'ng'], soundCue: 'Ends with c + k making /k/: lo-ck.' },
+      // Dual-car onset + rime assembly!
+      { word: 'ship', onset: 'sh', rime: 'ip', missing: 'both', kind: 'Couple Both Cars', clue: 'Sails across the big blue ocean.', onsetDistractors: ['ch', 'th'], rimeDistractors: ['op', 'ap'], soundCue: 'Couple /sh/ in car 1 and /ip/ in car 2: sh + ip!' },
+      { word: 'frog', onset: 'fr', rime: 'og', missing: 'both', kind: 'Couple Both Cars', clue: 'A green pond animal that loves to hop.', onsetDistractors: ['gr', 'tr'], rimeDistractors: ['ag', 'ug'], soundCue: 'Couple /fr/ in car 1 and /og/ in car 2: fr + og!' },
+      { word: 'star', onset: 'st', rime: 'ar', missing: 'both', kind: 'Couple Both Cars', clue: 'Twinkles bright in the night sky.', onsetDistractors: ['sl', 'tr'], rimeDistractors: ['or', 'er'], soundCue: 'Couple /st/ in car 1 and /ar/ in car 2: st + ar!' },
+      { word: 'crab', onset: 'cr', rime: 'ab', missing: 'both', kind: 'Couple Both Cars', clue: 'A red beach creature that walks sideways.', onsetDistractors: ['dr', 'gr'], rimeDistractors: ['ub', 'ob'], soundCue: 'Couple /cr/ in car 1 and /ab/ in car 2: cr + ab!' },
+      { word: 'drum', onset: 'dr', rime: 'um', missing: 'both', kind: 'Couple Both Cars', clue: 'A musical instrument you tap with sticks.', onsetDistractors: ['tr', 'cr'], rimeDistractors: ['am', 'im'], soundCue: 'Couple /dr/ in car 1 and /um/ in car 2: dr + um!' },
+      { word: 'shell', onset: 'sh', rime: 'ell', missing: 'both', kind: 'Couple Both Cars', clue: 'A pretty treasure found on the sandy beach.', onsetDistractors: ['ch', 'wh'], rimeDistractors: ['all', 'ill'], soundCue: 'Couple /sh/ in car 1 and /ell/ in car 2: sh + ell!' },
+    ];
+
+    function getSeedFromUrl() {
+      try {
+        const s = new URLSearchParams(window.location.search).get('seed');
+        return s ? Number(s) || s : randomSeed();
+      } catch {
+        return randomSeed();
+      }
+    }
+
+    let seed = getSeedFromUrl();
+    let rng = createRng(seed);
+    let difficulty = 'warmup';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showHint = false;
+    let slotValues = { onset: null, rime: null };
+    let tapCtrl = null;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const gameCard = document.getElementById('game-card');
+
+    function buildRounds(level, rand) {
+      let pool;
+      if (level === 'warmup') {
+        pool = shuffle(rand, WARMUP_BANK).slice(0, TOTAL_ROUNDS);
+      } else if (level === 'practice') {
+        pool = shuffle(rand, PRACTICE_BANK).slice(0, TOTAL_ROUNDS);
+      } else {
+        const endings = shuffle(rand, CHALLENGE_BANK.filter((w) => w.missing === 'rime')).slice(0, 4);
+        const boths = shuffle(rand, CHALLENGE_BANK.filter((w) => w.missing === 'both')).slice(0, 4);
+        pool = shuffle(rand, [...endings, ...boths]);
+      }
+      return pool.map((item) => {
+        if (item.missing === 'both') {
+          return {
+            ...item,
+            onsetOptions: shuffle(rand, [item.onset, ...item.onsetDistractors]),
+            rimeOptions: shuffle(rand, [item.rime, ...item.rimeDistractors]),
+          };
+        }
+        const correctChunk = item.missing === 'onset' ? item.onset : item.rime;
+        return {
+          ...item,
+          options: shuffle(rand, [correctChunk, ...item.distractors]),
+        };
+      });
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(roundIdx + 1, TOTAL_ROUNDS);
+      hudRound.textContent = `Round ${displayRound} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      const pct = Math.round((roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function getReadAloudText() {
+      const r = rounds[roundIdx];
+      if (!r) return 'Digraph and Blend Word Train.';
+      return `${r.word}. ${r.clue}`;
+    }
+
+    bindReadAloudButton(readBtn, getReadAloudText, () => muted, { rate: 0.88 });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function buildLocomotiveSvg() {
+      return `<svg viewBox="0 0 120 102" role="img" aria-label="Steam locomotive" xmlns="http://www.w3.org/2000/svg">
+        <g class="dt-steam-group" aria-hidden="true">
+          <circle class="dt-puff-1" cx="76" cy="14" r="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <circle class="dt-puff-2" cx="62" cy="10" r="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <circle class="dt-puff-3" cx="84" cy="18" r="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        </g>
+        <!-- Smokestack -->
+        <path d="M72 22 L88 22 L84 44 L76 44 Z" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+        <rect x="69" y="18" width="22" height="6" rx="3" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+        <!-- Boiler -->
+        <rect x="44" y="42" width="54" height="36" rx="10" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+        <rect x="52" y="54" width="40" height="6" rx="3" fill="#fbbf24"/>
+        <!-- Cab -->
+        <rect x="6" y="24" width="42" height="54" rx="7" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+        <rect x="2" y="18" width="50" height="8" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+        <rect x="14" y="32" width="26" height="18" rx="4" fill="#bae6fd" stroke="#1e40af" stroke-width="2"/>
+        <!-- Headlight & cowcatcher -->
+        <circle cx="99" cy="56" r="6" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+        <polygon points="96,64 114,80 96,80" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+        <!-- Wheels -->
+        <circle cx="24" cy="84" r="12" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+        <circle cx="24" cy="84" r="4" fill="#fbbf24"/>
+        <circle cx="60" cy="85" r="10" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+        <circle cx="60" cy="85" r="3.5" fill="#fbbf24"/>
+        <circle cx="84" cy="85" r="10" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+        <circle cx="84" cy="85" r="3.5" fill="#fbbf24"/>
+        <line x1="24" y1="84" x2="84" y2="85" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      seed = newSeed;
+      rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showHint = false;
+      const r = rounds[roundIdx];
+      slotValues = {
+        onset: r.missing === 'rime' ? r.onset : null,
+        rime: r.missing === 'onset' ? r.rime : null,
+      };
+      updateHud();
+      renderRound();
+    }
+
+    function destroyTapController() {
+      if (tapCtrl) {
+        tapCtrl.destroy();
+        tapCtrl = null;
+      }
+    }
+
+    function renderRound() {
+      destroyTapController();
+      const r = rounds[roundIdx];
+      const artSvg = WORD_ART[r.word] || '';
+
+      const onsetIsSlot = r.missing === 'onset' || r.missing === 'both';
+      const rimeIsSlot = r.missing === 'rime' || r.missing === 'both';
+
+      const onsetCarHtml = onsetIsSlot
+        ? `<div class="dt-car-unit">
+            <button type="button" class="dt-car-body g-slot ${slotValues.onset ? 'is-filled' : ''}" data-slot="onset" data-filled="${slotValues.onset ? 'true' : 'false'}" aria-label="First word car slot">
+              <span>${slotValues.onset || '?'}</span>
+              <span class="dt-car-tag">${r.missing === 'both' ? 'Start' : 'Missing'}</span>
+            </button>
+            <div class="dt-wheels"><span class="dt-wheel"></span><span class="dt-wheel"></span></div>
+          </div>`
+        : `<div class="dt-car-unit">
+            <div class="dt-car-body is-fixed" aria-label="Start chunk ${r.onset}">
+              <span>${r.onset}</span>
+              <span class="dt-car-tag">Start</span>
+            </div>
+            <div class="dt-wheels"><span class="dt-wheel"></span><span class="dt-wheel"></span></div>
+          </div>`;
+
+      const rimeCarHtml = rimeIsSlot
+        ? `<div class="dt-car-unit">
+            <button type="button" class="dt-car-body g-slot ${slotValues.rime ? 'is-filled' : ''}" data-slot="rime" data-filled="${slotValues.rime ? 'true' : 'false'}" aria-label="Second word car slot">
+              <span>${slotValues.rime || '?'}</span>
+              <span class="dt-car-tag">${r.missing === 'both' ? 'End' : 'Missing'}</span>
+            </button>
+            <div class="dt-wheels"><span class="dt-wheel"></span><span class="dt-wheel"></span></div>
+          </div>`
+        : `<div class="dt-car-unit">
+            <div class="dt-car-body is-fixed" aria-label="Ending chunk ${r.rime}">
+              <span>${r.rime}</span>
+              <span class="dt-car-tag">End</span>
+            </div>
+            <div class="dt-wheels"><span class="dt-wheel"></span><span class="dt-wheel"></span></div>
+          </div>`;
+
+      let trayHtml = '';
+      if (r.missing === 'both') {
+        const onsetBtns = r.onsetOptions
+          .map((opt) => {
+            const isSuggest = showHint && opt === r.onset;
+            return `<button type="button" class="g-token dt-token ${isSuggest ? 'is-suggest' : ''}" data-value="${opt}" data-role="onset" aria-pressed="false">${opt}-</button>`;
+          })
+          .join('');
+        const rimeBtns = r.rimeOptions
+          .map((opt) => {
+            const isSuggest = showHint && opt === r.rime;
+            return `<button type="button" class="g-token dt-token is-rime ${isSuggest ? 'is-suggest' : ''}" data-value="${opt}" data-role="rime" aria-pressed="false">-${opt}</button>`;
+          })
+          .join('');
+        trayHtml = `
+          <div class="dt-tray-title">Start Cars (Tap a car, then tap Start slot — or drag!)</div>
+          <div class="g-manip-tray" id="tray-onset">${onsetBtns}</div>
+          <div class="dt-tray-title">End Cars (Tap a car, then tap End slot — or drag!)</div>
+          <div class="g-manip-tray" id="tray-rime">${rimeBtns}</div>
+        `;
+      } else {
+        const correctVal = r.missing === 'onset' ? r.onset : r.rime;
+        const prefixDash = r.missing === 'rime' ? '-' : '';
+        const suffixDash = r.missing === 'onset' ? '-' : '';
+        const optBtns = r.options
+          .map((opt) => {
+            const isSuggest = showHint && opt === correctVal;
+            return `<button type="button" class="g-token dt-token ${r.missing === 'rime' ? 'is-rime' : ''} ${isSuggest ? 'is-suggest' : ''}" data-value="${opt}" data-role="${r.missing}" aria-pressed="false">${prefixDash}${opt}${suffixDash}</button>`;
+          })
+          .join('');
+        trayHtml = `
+          <div class="dt-tray-title">Train Cars — Tap or drag onto the missing car</div>
+          <div class="g-manip-tray" id="tray-single">${optBtns}</div>
+        `;
+      }
+
+      const assembled = `${slotValues.onset || '___'}${slotValues.rime || '___'}`;
+      const canCheck = Boolean(slotValues.onset && slotValues.rime) && !solvedThisRound;
+
+      gameCard.innerHTML = `
+        <p class="g-prompt">Couple the right word car to build the pictured word!</p>
+
+        <div class="dt-clue-card">
+          <div class="dt-pic-frame">${artSvg}</div>
+          <div class="dt-clue-body">
+            <span class="dt-clue-badge">${r.kind}</span>
+            <p class="dt-clue-text">${r.clue}</p>
+            <button type="button" class="g-btn g-btn-icon" id="pic-hear-btn">🔊 Say the Word</button>
+          </div>
+        </div>
+
+        <div class="dt-stage">
+          <div class="dt-train-rig" id="train-rig">
+            ${onsetCarHtml}
+            <div class="dt-coupler" aria-hidden="true"></div>
+            ${rimeCarHtml}
+            <div class="dt-coupler" aria-hidden="true"></div>
+            <div class="dt-loco-wrap">${buildLocomotiveSvg()}</div>
+          </div>
+          <div class="dt-track" aria-hidden="true"></div>
+          ${showHint ? `<div class="dt-sound-hint" role="note">💡 Sound Clue: ${r.soundCue}</div>` : ''}
+        </div>
+
+        <div class="dt-word-readout" aria-live="polite">
+          Your train spells: <strong id="word-preview">${assembled}</strong>
+        </div>
+
+        <div id="manip-root">${trayHtml}</div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          ${r.missing === 'both' ? 'Snap both a Start car and an End car onto the train.' : 'Tap a car below and tap the ? car (or drag it) to couple it.'}
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn" ${canCheck ? '' : 'disabled'}>🚂 Chug Ahead!</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Train &rarr;</button>
+        </div>
+      `;
+
+      const picHearBtn = document.getElementById('pic-hear-btn');
+      picHearBtn.addEventListener('click', () => {
+        speakText(r.word, { muted, rate: 0.85 });
+      });
+
+      const manipRoot = document.getElementById('manip-root');
+      const stageAndTray = gameCard;
+
+      tapCtrl = createTapSlotController({
+        sourceSelector: '.dt-token',
+        slotSelector: '.g-slot',
+        container: stageAndTray,
+        onPlace(srcEl, slotEl) {
+          if (solvedThisRound) return;
+          const val = srcEl.dataset.value;
+          const slotKey = slotEl.dataset.slot;
+          const srcRole = srcEl.dataset.role;
+
+          // If challenge has separate Start and End cars, auto-route or guide gently
+          if (r.missing === 'both' && srcRole !== slotKey) {
+            // Place directly in its matching slot for effortless tactile ergonomics
+            const targetKey = srcRole;
+            slotValues[targetKey] = val;
+          } else {
+            slotValues[slotKey] = val;
+          }
+          playTone('pop', muted);
+          syncSlotsUI();
+        },
+        onClear(slotEl) {
+          if (solvedThisRound) return;
+          const slotKey = slotEl.dataset.slot;
+          slotValues[slotKey] = null;
+          playTone('tap', muted);
+          syncSlotsUI();
+        },
+      });
+
+      // Also allow quick single-slot auto-snap when only 1 slot exists and child double-clicks/taps token
+      // Note: createTapSlotController selects on click; let's keep standard tap-select -> tap-slot AND drag-and-drop cleanly intact!
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+      document.getElementById('next-btn').addEventListener('click', advanceRound);
+    }
+
+    function syncSlotsUI() {
+      const r = rounds[roundIdx];
+      gameCard.querySelectorAll('.g-slot').forEach((slotEl) => {
+        const key = slotEl.dataset.slot;
+        const val = slotValues[key];
+        const span = slotEl.querySelector('span');
+        if (span) span.textContent = val || '?';
+        slotEl.classList.toggle('is-filled', Boolean(val));
+        slotEl.classList.remove('is-wrong', 'is-correct');
+        slotEl.dataset.filled = val ? 'true' : 'false';
+      });
+      const preview = document.getElementById('word-preview');
+      if (preview) {
+        preview.textContent = `${slotValues.onset || '___'}${slotValues.rime || '___'}`;
+      }
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) {
+        checkBtn.disabled = !(slotValues.onset && slotValues.rime) || solvedThisRound;
+      }
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      const built = `${slotValues.onset || ''}${slotValues.rime || ''}`;
+      const isCorrect = slotValues.onset === r.onset && slotValues.rime === r.rime;
+      const feedbackEl = document.getElementById('feedback');
+      const trainRig = document.getElementById('train-rig');
+      const checkBtn = document.getElementById('check-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      if (isCorrect) {
+        solvedThisRound = true;
+        if (attemptsThisRound === 0) {
+          score += 1;
+          streak += 1;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          // Correct after hint still earns credit on the round without breaking progress
+          score += 1;
+          streak = 1;
+        }
+
+        gameCard.querySelectorAll('.g-slot').forEach((el) => {
+          el.classList.add('is-correct');
+          popEl(el);
+        });
+        trainRig.classList.add('is-chugging');
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Train →';
+
+        feedbackEl.className = 'g-feedback is-good';
+        feedbackEl.textContent = `All aboard! "${r.onset}" + "${r.rime}" spells ${r.word.toUpperCase()}!`;
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(trainRig, `🚂 ${streak}x Streak!`);
+          launchConfetti(32);
+          bridge.feedback({
+            kind: 'streak',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.word,
+          });
+        } else {
+          playTone('correct', muted);
+          showFloatingBadge(trainRig, `✓ ${r.word}!`);
+          bridge.feedback({
+            kind: 'correct',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.word,
+          });
+        }
+
+        speakText(r.word, { muted, rate: 0.9 });
+        updateHud();
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold!
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showHint = true;
+        playTone('hint', muted);
+        shakeEl(trainRig);
+        gameCard.querySelectorAll('.g-slot').forEach((el) => {
+          const key = el.dataset.slot;
+          const expected = key === 'onset' ? r.onset : r.rime;
+          if (slotValues[key] !== expected) el.classList.add('is-wrong');
+        });
+
+        // Reveal visual sound clue & highlight matching car token
+        const stage = gameCard.querySelector('.dt-stage');
+        if (stage && !stage.querySelector('.dt-sound-hint')) {
+          const hintBox = document.createElement('div');
+          hintBox.className = 'dt-sound-hint';
+          hintBox.setAttribute('role', 'note');
+          hintBox.textContent = `💡 Sound Clue: ${r.soundCue}`;
+          stage.appendChild(hintBox);
+        }
+        gameCard.querySelectorAll('.dt-token').forEach((btn) => {
+          const expected = btn.dataset.role === 'onset' ? r.onset : r.rime;
+          if (btn.dataset.value === expected) {
+            btn.classList.add('is-suggest');
+          }
+        });
+
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = `Almost! "${built}" isn't quite right. Check the glowing sound clue and try once more!`;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.word,
+          hintText: r.soundCue,
+        });
+        bridge.reportHeight();
+      } else {
+        // 2nd wrong attempt — reveal correct model warmly and advance
+        solvedThisRound = true;
+        slotValues.onset = r.onset;
+        slotValues.rime = r.rime;
+        syncSlotsUI();
+        gameCard.querySelectorAll('.g-slot').forEach((el) => el.classList.add('is-correct'));
+        trainRig.classList.add('is-chugging');
+        playTone('wrong', muted);
+
+        feedbackEl.className = 'g-feedback is-bad';
+        feedbackEl.textContent = `Good try! The word is ${r.word.toUpperCase()} (${r.onset} + ${r.rime}). ${r.soundCue}`;
+
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Train →';
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.word,
+          hintText: r.soundCue,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) {
+        renderSummary();
+      } else {
+        loadRound();
+      }
+    }
+
+    function renderSummary() {
+      destroyTapController();
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Word Train Complete!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">🚂 Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

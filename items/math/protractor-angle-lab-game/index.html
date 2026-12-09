@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protractor Angle Explorer — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pa-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pa-prompt-box {
+      background: linear-gradient(135deg, #eef2ff, #f0fdfa);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .pa-prompt-main {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .pa-prompt-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4338ca;
+    }
+
+    .pa-stage {
+      background: radial-gradient(circle at 50% 88%, #eef2ff 0%, #f8fafc 65%);
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 6px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .pa-stage svg {
+      display: block;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #laser-handle-group {
+      cursor: grab;
+    }
+
+    #laser-handle-group.is-dragging {
+      cursor: grabbing;
+    }
+
+    .pa-steppers {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 440px;
+      margin: 0 auto 12px;
+    }
+
+    .pa-step-btn {
+      min-height: 48px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-variant-numeric: tabular-nums;
+      transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .pa-step-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .pa-step-btn:active:not(:disabled) { transform: scale(0.95); }
+    .pa-step-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .pa-step-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    .pa-classify-wrap {
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+    }
+
+    .pa-classify-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--g-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .pa-classify-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pa-type-btn {
+      min-height: 52px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .pa-type-btn small {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .pa-type-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .pa-type-btn:active:not(:disabled) { transform: scale(0.96); }
+    .pa-type-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+    .pa-type-btn.is-selected {
+      border-color: #4f46e5;
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+    }
+
+    .pa-type-btn.is-selected small {
+      color: #e0e7ff;
+    }
+
+    .pa-type-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .pa-type-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    @media (max-width: 460px) {
+      .pa-classify-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pa-prompt-main { font-size: 15px; }
+      .pa-step-btn { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Protractor Angle Explorer</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill" id="score-pill">Score: 0</span>
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-label="Toggle sound" aria-pressed="false">&#128266;</button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section class="g-card">
+      <div class="pa-toolbar">
+        <div id="diff-bar"></div>
+        <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">
+          <span aria-hidden="true">&#128264;</span> Read Aloud
+        </button>
+      </div>
+
+      <div id="play-view">
+        <div class="pa-prompt-box" id="prompt-box"></div>
+
+        <div class="pa-stage">
+          <svg id="protractor-svg" viewBox="0 0 440 260" role="img" aria-label="Interactive semicircle protractor with movable laser ray" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="prot-glass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.45"/>
+              </linearGradient>
+              <linearGradient id="wedge-fill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.28"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Static protractor body & ticks (populated once) -->
+            <g id="protractor-base"></g>
+
+            <!-- Optional companion wedge & goal line for complementary/supplementary challenges -->
+            <g id="challenge-overlay"></g>
+
+            <!-- Scaffold overlays (90° reference line, acute/obtuse arc label, target rim beacon) -->
+            <g id="scaffold-overlay"></g>
+
+            <!-- Live angle sector wedge + right-angle square -->
+            <path id="angle-wedge" d="" fill="url(#wedge-fill)" stroke="#0d9488" stroke-width="1.5"/>
+            <path id="right-square" d="" fill="none" stroke="#16a34a" stroke-width="2.6" visibility="hidden"/>
+
+            <!-- Fixed 0° baseline laser ray -->
+            <line x1="220" y1="216" x2="404" y2="216" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="408,216 398,211 398,221" fill="#334155"/>
+
+            <!-- Movable glowing laser ray -->
+            <line id="laser-glow" x1="220" y1="216" x2="360" y2="136" stroke="#14b8a6" stroke-width="10" stroke-linecap="round" opacity="0.26"/>
+            <line id="laser-beam" x1="220" y1="216" x2="360" y2="136" stroke="#0d9488" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Vertex pivot -->
+            <circle cx="220" cy="216" r="7" fill="#0f172a"/>
+            <circle cx="220" cy="216" r="3" fill="#ffffff"/>
+
+            <!-- Draggable laser handle -->
+            <g id="laser-handle-group" role="slider" tabindex="0" aria-label="Laser ray angle handle" aria-valuemin="5" aria-valuemax="180" aria-valuenow="30">
+              <circle id="handle-hit" cx="360" cy="136" r="24" fill="transparent"/>
+              <circle id="handle-halo" cx="360" cy="136" r="14" fill="#14b8a6" opacity="0.25"/>
+              <circle id="handle-orb" cx="360" cy="136" r="9.5" fill="#0d9488" stroke="#ffffff" stroke-width="2.8"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="pa-steppers" role="group" aria-label="Rotate laser ray controls">
+          <button type="button" class="pa-step-btn" id="btn-m15">&minus;15&deg;</button>
+          <button type="button" class="pa-step-btn" id="btn-m5">&minus;5&deg;</button>
+          <button type="button" class="pa-step-btn" id="btn-p5">+5&deg;</button>
+          <button type="button" class="pa-step-btn" id="btn-p15">+15&deg;</button>
+        </div>
+
+        <div class="pa-classify-wrap">
+          <div class="pa-classify-label">Classify the angle you built</div>
+          <div class="pa-classify-grid" id="classify-grid" role="group" aria-label="Angle classification"></div>
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Angle</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Round &#8594;</button>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="g-summary" id="summary-view" hidden></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/protractor-angle-lab-game';
+    const SKILLS = [
+      'Reading degree measurements on a 0 to 180 degree semicircle protractor',
+      'Constructing angles of specified measures in 5-degree and 10-degree increments',
+      'Classifying angles as acute, right, obtuse, or straight',
+      'Finding missing complementary (90 degree) and supplementary (180 degree) angles',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const CX = 220;
+    const CY = 216;
+    const PROTRACTOR_R = 176;
+    const INNER_R = 54;
+    const BEAM_R = 186;
+    const HANDLE_R = 178;
+    const WEDGE_R = 104;
+
+    const ANGLE_TYPES = [
+      { id: 'acute', label: 'Acute', cue: '< 90\u00B0' },
+      { id: 'right', label: 'Right', cue: '90\u00B0' },
+      { id: 'obtuse', label: 'Obtuse', cue: '90\u00B0\u2013180\u00B0' },
+      { id: 'straight', label: 'Straight', cue: '180\u00B0' },
+    ];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialUrlSeed = urlParams.get('seed');
+
+    let difficulty = 'warmup';
+    let seed = initialUrlSeed || randomSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+
+    // Per-round state
+    let currentDeg = 30;
+    let selectedType = null;
+    let attempts = 0;
+    let resolved = false;
+    let scaffoldStage = 0; // 0 = none, 1 = 90° reference + acute/obtuse arc, 2 = exact target rim beacon
+
+    // Drag state on persistent SVG
+    let isDragging = false;
+    let dragPointerId = null;
+
+    // DOM refs
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const playView = document.getElementById('play-view');
+    const summaryView = document.getElementById('summary-view');
+    const promptBox = document.getElementById('prompt-box');
+    const svgEl = document.getElementById('protractor-svg');
+    const protractorBase = document.getElementById('protractor-base');
+    const challengeOverlay = document.getElementById('challenge-overlay');
+    const scaffoldOverlay = document.getElementById('scaffold-overlay');
+    const angleWedge = document.getElementById('angle-wedge');
+    const rightSquare = document.getElementById('right-square');
+    const laserGlow = document.getElementById('laser-glow');
+    const laserBeam = document.getElementById('laser-beam');
+    const handleGroup = document.getElementById('laser-handle-group');
+    const handleHit = document.getElementById('handle-hit');
+    const handleHalo = document.getElementById('handle-halo');
+    const handleOrb = document.getElementById('handle-orb');
+    const btnM15 = document.getElementById('btn-m15');
+    const btnM5 = document.getElementById('btn-m5');
+    const btnP5 = document.getElementById('btn-p5');
+    const btnP15 = document.getElementById('btn-p15');
+    const classifyGrid = document.getElementById('classify-grid');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackEl = document.getElementById('feedback');
+
+    function polar(deg, r) {
+      const rad = (deg * Math.PI) / 180;
+      return {
+        x: CX + r * Math.cos(rad),
+        y: CY - r * Math.sin(rad),
+      };
+    }
+
+    function classifyAngle(deg) {
+      if (deg === 90) return 'right';
+      if (deg === 180) return 'straight';
+      if (deg > 0 && deg < 90) return 'acute';
+      return 'obtuse';
+    }
+
+    function typeLabel(typeId) {
+      const found = ANGLE_TYPES.find((t) => t.id === typeId);
+      return found ? found.label : typeId;
+    }
+
+    function sectorPath(startDeg, endDeg, r) {
+      const a = Math.max(0, Math.min(180, startDeg));
+      const b = Math.max(0, Math.min(180, endDeg));
+      if (b - a <= 0.1) return '';
+      const p1 = polar(a, r);
+      const p2 = polar(b, r);
+      const largeArc = b - a > 180 ? 1 : 0;
+      return `M ${CX} ${CY} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
+    }
+
+    // Build static semicircle protractor once inside persistent SVG
+    function initProtractorBase() {
+      const outerL = polar(180, PROTRACTOR_R);
+      const outerR = polar(0, PROTRACTOR_R);
+      const innerL = polar(180, INNER_R);
+      const innerR = polar(0, INNER_R);
+
+      // Semicircle glass body with inner cutout
+      const bodyD = `
+        M ${outerR.x} ${outerR.y}
+        A ${PROTRACTOR_R} ${PROTRACTOR_R} 0 0 0 ${outerL.x} ${outerL.y}
+        L ${innerL.x} ${innerL.y}
+        A ${INNER_R} ${INNER_R} 0 0 1 ${innerR.x} ${innerR.y}
+        Z
+      `;
+
+      const ticks = [];
+      const labels = [];
+      for (let d = 0; d <= 180; d += 5) {
+        const isTen = d % 10 === 0;
+        const isNinety = d === 90;
+        const innerTickR = isTen ? PROTRACTOR_R - 17 : PROTRACTOR_R - 10;
+        const p1 = polar(d, innerTickR);
+        const p2 = polar(d, PROTRACTOR_R);
+        ticks.push(
+          `<line x1="${p1.x.toFixed(2)}" y1="${p1.y.toFixed(2)}" x2="${p2.x.toFixed(2)}" y2="${p2.y.toFixed(2)}" stroke="${
+            isNinety ? '#4f46e5' : isTen ? '#0f172a' : '#64748b'
+          }" stroke-width="${isNinety ? '2.8' : isTen ? '2.1' : '1.3'}" stroke-linecap="round"/>`
+        );
+
+        if (isTen) {
+          const lp = polar(d, PROTRACTOR_R - 31);
+          labels.push(
+            `<text x="${lp.x.toFixed(1)}" y="${(lp.y + 4).toFixed(1)}" text-anchor="middle" font-size="${
+              isNinety ? '12.5' : '11'
+            }" font-weight="${isNinety ? '900' : '800'}" fill="${
+              isNinety ? '#4338ca' : '#1e293b'
+            }" font-family="system-ui, sans-serif">${d}</text>`
+          );
+        }
+      }
+
+      // Subtle guide spokes at 45°, 90°, 135° inside cutout rim
+      const guide90 = polar(90, INNER_R);
+      const baseLine = `<line x1="${outerL.x}" y1="${CY}" x2="${outerR.x}" y2="${CY}" stroke="#94a3b8" stroke-width="1.6"/>`;
+
+      protractorBase.innerHTML = `
+        <path d="${bodyD}" fill="url(#prot-glass)" stroke="#0284c7" stroke-width="2.2"/>
+        ${baseLine}
+        <line x1="${CX}" y1="${CY}" x2="${guide90.x}" y2="${guide90.y}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+        ${ticks.join('')}
+        ${labels.join('')}
+      `;
+    }
+
+    function generateRounds(level, sessionSeed) {
+      const rng = createRng(sessionSeed);
+      const list = [];
+
+      if (level === 'warmup') {
+        const benchmarks = shuffle(rng, [30, 45, 60, 90, 120, 135, 150, 180]);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const target = benchmarks[i];
+          const type = classifyAngle(target);
+          const startDeg = target === 30 ? 60 : 25;
+          list.push({
+            kind: 'exact',
+            target,
+            expectedType: type,
+            startDeg,
+            showTypeCues: true,
+            headline: `Build a ${target}\u00B0 angle and classify it!`,
+            sub: 'Drag the glowing handle or tap the degree buttons.',
+            promptText: `Build a ${target} degree angle on the protractor and pick its angle type.`,
+          });
+        }
+      } else if (level === 'practice') {
+        // 6 exact 10° angles + 2 range construction challenges
+        const tens = shuffle(rng, [20, 40, 50, 70, 80, 90, 100, 110, 130, 140, 160, 170]).slice(0, 6);
+        const rangeRounds = [
+          {
+            kind: 'range',
+            minDeg: 110,
+            maxDeg: 140,
+            sampleTarget: 120,
+            expectedType: 'obtuse',
+            startDeg: 30,
+            showTypeCues: false,
+            headline: 'Build an obtuse angle between 110\u00B0 and 140\u00B0!',
+            sub: 'Any angle strictly from 110\u00B0 to 140\u00B0 counts — then classify it.',
+            promptText: 'Build an obtuse angle between 110 degrees and 140 degrees, then classify it.',
+          },
+          {
+            kind: 'range',
+            minDeg: 30,
+            maxDeg: 60,
+            sampleTarget: 45,
+            expectedType: 'acute',
+            startDeg: 120,
+            showTypeCues: false,
+            headline: 'Build an acute angle between 30\u00B0 and 60\u00B0!',
+            sub: 'Any angle from 30\u00B0 to 60\u00B0 counts — then classify it.',
+            promptText: 'Build an acute angle between 30 degrees and 60 degrees, then classify it.',
+          },
+        ];
+
+        for (let i = 0; i < 6; i++) {
+          const target = tens[i];
+          const startDeg = target < 90 ? 110 : 30;
+          list.push({
+            kind: 'exact',
+            target,
+            expectedType: classifyAngle(target),
+            startDeg,
+            showTypeCues: false,
+            headline: `Construct a ${target}\u00B0 angle and classify it!`,
+            sub: 'Read the protractor rim marks carefully.',
+            promptText: `Construct a ${target} degree angle on the protractor and classify it.`,
+          });
+        }
+        // Insert the 2 range rounds at positions 3 and 6
+        list.splice(3, 0, rangeRounds[0]);
+        list.splice(6, 0, rangeRounds[1]);
+      } else {
+        // Challenge: 4 five-degree exact rounds + 4 complementary / supplementary rounds!
+        const fives = shuffle(rng, [15, 25, 35, 55, 65, 75, 105, 115, 125, 145, 155, 165]).slice(0, 4);
+        const compSuppPool = shuffle(rng, [
+          { sumGoal: 90, given: 35, target: 55, label: '90\u00B0 right corner' },
+          { sumGoal: 90, given: 25, target: 65, label: '90\u00B0 right corner' },
+          { sumGoal: 90, given: 50, target: 40, label: '90\u00B0 right corner' },
+          { sumGoal: 180, given: 65, target: 115, label: '180\u00B0 straight line' },
+          { sumGoal: 180, given: 125, target: 55, label: '180\u00B0 straight line' },
+          { sumGoal: 180, given: 45, target: 135, label: '180\u00B0 straight line' },
+        ]).slice(0, 4);
+
+        for (let i = 0; i < 4; i++) {
+          const t5 = fives[i];
+          list.push({
+            kind: 'exact',
+            target: t5,
+            expectedType: classifyAngle(t5),
+            startDeg: t5 < 90 ? 105 : 25,
+            showTypeCues: false,
+            headline: `Construct a ${t5}\u00B0 angle and classify it!`,
+            sub: 'Use the 5\u00B0 tick marks between tens.',
+            promptText: `Construct a ${t5} degree angle using the 5 degree marks and classify it.`,
+          });
+
+          const cs = compSuppPool[i];
+          list.push({
+            kind: 'complement',
+            sumGoal: cs.sumGoal,
+            given: cs.given,
+            target: cs.target,
+            expectedType: classifyAngle(cs.target),
+            startDeg: 20,
+            showTypeCues: false,
+            headline: `Make a ${cs.label} with this ${cs.given}\u00B0 companion wedge!`,
+            sub: `Set your laser to the missing angle (? + ${cs.given}\u00B0 = ${cs.sumGoal}\u00B0) & classify your angle.`,
+            promptText: `Make a ${cs.sumGoal} degree angle with the given ${cs.given} degree piece. Find the missing angle and classify it.`,
+          });
+        }
+      }
+      return list;
+    }
+
+    function updateLaserVisuals() {
+      const r = rounds[roundIdx];
+      const beamEnd = polar(currentDeg, BEAM_R);
+      const handlePos = polar(currentDeg, HANDLE_R);
+
+      laserGlow.setAttribute('x2', beamEnd.x.toFixed(2));
+      laserGlow.setAttribute('y2', beamEnd.y.toFixed(2));
+      laserBeam.setAttribute('x2', beamEnd.x.toFixed(2));
+      laserBeam.setAttribute('y2', beamEnd.y.toFixed(2));
+
+      handleHit.setAttribute('cx', handlePos.x.toFixed(2));
+      handleHit.setAttribute('cy', handlePos.y.toFixed(2));
+      handleHalo.setAttribute('cx', handlePos.x.toFixed(2));
+      handleHalo.setAttribute('cy', handlePos.y.toFixed(2));
+      handleOrb.setAttribute('cx', handlePos.x.toFixed(2));
+      handleOrb.setAttribute('cy', handlePos.y.toFixed(2));
+      handleGroup.setAttribute('aria-valuenow', String(currentDeg));
+
+      angleWedge.setAttribute('d', sectorPath(0, currentDeg, WEDGE_R));
+
+      // Right-angle square marker at exactly 90°
+      if (currentDeg === 90) {
+        const s = 22;
+        rightSquare.setAttribute('d', `M ${CX + s} ${CY} L ${CX + s} ${CY - s} L ${CX} ${CY - s}`);
+        rightSquare.setAttribute('visibility', 'visible');
+      } else {
+        rightSquare.setAttribute('visibility', 'hidden');
+      }
+
+      // Challenge companion wedge overlay
+      if (r && r.kind === 'complement') {
+        const compEnd = Math.min(180, currentDeg + r.given);
+        const goalLineEnd = polar(r.sumGoal, PROTRACTOR_R + 6);
+        const midComp = polar(Math.min(176, currentDeg + r.given / 2), WEDGE_R * 0.72);
+        const matched = currentDeg + r.given === r.sumGoal;
+        const wedgeColor = matched ? 'rgba(22, 163, 74, 0.34)' : 'rgba(147, 51, 234, 0.28)';
+        const strokeColor = matched ? '#16a34a' : '#7e22ce';
+
+        challengeOverlay.innerHTML = `
+          <line x1="${CX}" y1="${CY}" x2="${goalLineEnd.x.toFixed(1)}" y2="${goalLineEnd.y.toFixed(1)}" stroke="#4f46e5" stroke-width="2.4" stroke-dasharray="6 4"/>
+          <path d="${sectorPath(currentDeg, compEnd, WEDGE_R)}" fill="${wedgeColor}" stroke="${strokeColor}" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="${midComp.x.toFixed(1)}" y="${(midComp.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="${strokeColor}" font-family="system-ui, sans-serif">+${r.given}&deg;</text>
+        `;
+      } else {
+        challengeOverlay.innerHTML = '';
+      }
+
+      if (scaffoldStage > 0) renderScaffold(r);
+    }
+
+    function renderScaffold(r) {
+      if (!r || scaffoldStage === 0) {
+        scaffoldOverlay.innerHTML = '';
+        return;
+      }
+
+      const top90 = polar(90, PROTRACTOR_R + 6);
+      const curType = classifyAngle(currentDeg);
+      const arcMid = polar(Math.max(12, Math.min(168, currentDeg / 2)), WEDGE_R + 20);
+      const arcLabel =
+        curType === 'acute'
+          ? `${currentDeg}\u00B0 (Acute <90\u00B0)`
+          : curType === 'right'
+          ? `90\u00B0 (Right)`
+          : curType === 'straight'
+          ? `180\u00B0 (Straight)`
+          : `${currentDeg}\u00B0 (Obtuse >90\u00B0)`;
+
+      let html = `
+        <line x1="${CX}" y1="${CY}" x2="${top90.x.toFixed(1)}" y2="${top90.y.toFixed(1)}" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="7 5"/>
+        <rect x="${CX - 34}" y="${top90.y - 20}" width="68" height="18" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+        <text x="${CX}" y="${top90.y - 7}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e" font-family="system-ui, sans-serif">90&deg; Line</text>
+        <rect x="${(arcMid.x - 58).toFixed(1)}" y="${(arcMid.y - 12).toFixed(1)}" width="116" height="20" rx="10" fill="#0f172a" opacity="0.88"/>
+        <text x="${arcMid.x.toFixed(1)}" y="${(arcMid.y + 2).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef08a" font-family="system-ui, sans-serif">${arcLabel}</text>
+      `;
+
+      if (scaffoldStage >= 2) {
+        const targetDeg = r.kind === 'range' ? r.sampleTarget : r.target;
+        const rimPt = polar(targetDeg, PROTRACTOR_R);
+        const outerPt = polar(targetDeg, PROTRACTOR_R + 14);
+        html += `
+          <circle cx="${rimPt.x.toFixed(1)}" cy="${rimPt.y.toFixed(1)}" r="12" fill="#f59e0b" opacity="0.35"/>
+          <circle cx="${rimPt.x.toFixed(1)}" cy="${rimPt.y.toFixed(1)}" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+          <rect x="${(outerPt.x - 22).toFixed(1)}" y="${Math.max(4, outerPt.y - 12).toFixed(1)}" width="44" height="18" rx="9" fill="#d97706"/>
+          <text x="${outerPt.x.toFixed(1)}" y="${Math.max(16, outerPt.y + 1).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff" font-family="system-ui, sans-serif">${targetDeg}&deg;</text>
+        `;
+      }
+
+      scaffoldOverlay.innerHTML = html;
+    }
+
+    function renderClassifyButtons(r) {
+      classifyGrid.innerHTML = '';
+      for (const item of ANGLE_TYPES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pa-type-btn';
+        btn.dataset.type = item.id;
+        btn.innerHTML = `<span>${item.label}</span>${r.showTypeCues ? `<small>${item.cue}</small>` : ''}`;
+        if (selectedType === item.id && !resolved) {
+          btn.classList.add('is-selected');
+        }
+        if (resolved) {
+          btn.disabled = true;
+          if (item.id === r.expectedType) btn.classList.add('is-correct');
+          else if (item.id === selectedType) btn.classList.add('is-wrong');
+        }
+        btn.addEventListener('click', () => {
+          if (resolved) return;
+          selectedType = item.id;
+          playTone('tap', muted);
+          renderClassifyButtons(r);
+        });
+        classifyGrid.appendChild(btn);
+      }
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      const pct = Math.round(((resolved ? roundIdx + 1 : roundIdx) / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (streak >= 2) {
+        streakPill.textContent = `\uD83D\uDD25 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+        streakPill.classList.toggle('is-hot', streak >= 3);
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function setFeedback(kind, text) {
+      feedbackEl.className = `g-feedback ${kind}`;
+      feedbackEl.textContent = text;
+    }
+
+    function setAngle(deg) {
+      if (resolved) return;
+      const clamped = Math.max(5, Math.min(180, Math.round(deg / 5) * 5));
+      if (clamped === currentDeg) return;
+      currentDeg = clamped;
+      updateLaserVisuals();
+      updateSteppers();
+    }
+
+    function updateSteppers() {
+      btnM15.disabled = resolved || currentDeg <= 5;
+      btnM5.disabled = resolved || currentDeg <= 5;
+      btnP5.disabled = resolved || currentDeg >= 180;
+      btnP15.disabled = resolved || currentDeg >= 180;
+    }
+
+    function loadRound(idx) {
+      roundIdx = idx;
+      const r = rounds[idx];
+      currentDeg = r.startDeg;
+      selectedType = null;
+      attempts = 0;
+      resolved = false;
+      scaffoldStage = 0;
+      isDragging = false;
+      dragPointerId = null;
+      handleGroup.classList.remove('is-dragging');
+
+      promptBox.innerHTML = `
+        <p class="pa-prompt-main">${r.headline}</p>
+        <p class="pa-prompt-sub">${r.sub}</p>
+      `;
+
+      scaffoldOverlay.innerHTML = '';
+      updateLaserVisuals();
+      updateSteppers();
+      renderClassifyButtons(r);
+
+      checkBtn.hidden = false;
+      nextBtn.hidden = true;
+      nextBtn.textContent = roundIdx === TOTAL_ROUNDS - 1 ? 'See Results \u2192' : 'Next Round \u2192';
+      setFeedback('is-empty', '');
+      updateHud();
+      bridge.reportHeight();
+    }
+
+    function isAngleMatch(r, deg) {
+      if (r.kind === 'range') {
+        return deg >= r.minDeg && deg <= r.maxDeg;
+      }
+      return deg === r.target;
+    }
+
+    function handleCheck() {
+      if (resolved) return;
+      const r = rounds[roundIdx];
+
+      if (!selectedType) {
+        playTone('hint', muted);
+        shakeEl(classifyGrid);
+        setFeedback('is-hint', 'Also tap Acute, Right, Obtuse, or Straight to classify your angle!');
+        return;
+      }
+
+      const angleOk = isAngleMatch(r, currentDeg);
+      const typeOk = selectedType === r.expectedType;
+
+      if (angleOk && typeOk) {
+        resolved = true;
+        scaffoldStage = 1;
+        score++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        popEl(svgEl);
+        showFloatingBadge(svgEl, isHot ? `${streak}x Streak!` : '+1 Star!');
+        if (isHot) launchConfetti(34);
+
+        const extra =
+          r.kind === 'complement'
+            ? ` (${currentDeg}\u00B0 + ${r.given}\u00B0 = ${r.sumGoal}\u00B0)`
+            : '';
+        setFeedback(
+          'is-good',
+          `Exact! ${currentDeg}\u00B0 is a${r.expectedType === 'acute' || r.expectedType === 'obtuse' ? 'n' : ''} ${typeLabel(r.expectedType)} angle${extra}!`
+        );
+        renderScaffold(r);
+        renderClassifyButtons(r);
+        updateSteppers();
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        updateHud();
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.promptText,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      attempts++;
+      streak = 0;
+
+      if (attempts === 1) {
+        scaffoldStage = 1;
+        playTone('hint', muted);
+        shakeEl(svgEl);
+        renderScaffold(r);
+
+        let hintMsg = '';
+        if (angleOk && !typeOk) {
+          hintMsg = `Your laser is right on ${currentDeg}\u00B0! Check the 90\u00B0 line to pick the right angle type.`;
+        } else if (r.kind === 'complement') {
+          hintMsg = `Your ray is at ${currentDeg}\u00B0 (${currentDeg}\u00B0 + ${r.given}\u00B0 = ${currentDeg + r.given}\u00B0). Adjust so the two pieces reach ${r.sumGoal}\u00B0!`;
+        } else if (r.kind === 'range') {
+          hintMsg = `Your ray is at ${currentDeg}\u00B0 (${typeLabel(classifyAngle(currentDeg))}). Aim between ${r.minDeg}\u00B0 and ${r.maxDeg}\u00B0!`;
+        } else {
+          const dir = currentDeg < r.target ? 'bigger (counter-clockwise)' : 'smaller (clockwise)';
+          hintMsg = `Your ray is at ${currentDeg}\u00B0 (${typeLabel(classifyAngle(currentDeg))}). Rotate ${dir} to reach ${r.target}\u00B0!`;
+        }
+
+        setFeedback('is-hint', hintMsg);
+        updateHud();
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.promptText,
+          hintText: hintMsg,
+        });
+        return;
+      }
+
+      // 2nd wrong attempt: highlight target tick on protractor rim & reveal exact angle + type!
+      const revealDeg = r.kind === 'range' ? r.sampleTarget : r.target;
+      currentDeg = revealDeg;
+      resolved = true;
+      scaffoldStage = 2;
+      updateLaserVisuals();
+      updateSteppers();
+      renderClassifyButtons(r);
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      updateHud();
+
+      playTone('wrong', muted);
+      const explain =
+        r.kind === 'complement'
+          ? `${r.sumGoal}\u00B0 \u2212 ${r.given}\u00B0 = ${revealDeg}\u00B0, which is a${r.expectedType === 'acute' || r.expectedType === 'obtuse' ? 'n' : ''} ${typeLabel(r.expectedType)} angle.`
+          : `The target angle is ${revealDeg}\u00B0 (highlighted on the rim) — a${r.expectedType === 'acute' || r.expectedType === 'obtuse' ? 'n' : ''} ${typeLabel(r.expectedType)} angle.`;
+      setFeedback('is-bad', explain);
+
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.promptText,
+        hintText: explain,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+    }
+
+    function showSummary() {
+      stopSpeech();
+      playView.hidden = true;
+      summaryView.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '\u2B50'.repeat(stars) + '\u2606'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      const praise =
+        stars === 3
+          ? 'Angle Explorer Master!'
+          : stars === 2
+          ? 'Sharp Protractor Skills!'
+          : 'Great Practice — Keep Measuring Angles!';
+
+      summaryView.innerHTML = `
+        <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+        <h2 style="margin:0 0 6px;font-size:22px;">${praise}</h2>
+        <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+        <p style="margin:0 0 12px;color:var(--g-muted);font-size:14px;">
+          Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong> &middot; Best Streak: <strong>${bestStreak}</strong>
+        </p>
+        <div class="g-skill-chips">
+          ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+        </div>
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(difficulty, randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextDiff, nextSeed) {
+      stopSpeech();
+      difficulty = nextDiff;
+      seed = nextSeed;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      rounds = generateRounds(difficulty, seed);
+      playView.hidden = false;
+      summaryView.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound(0);
+    }
+
+    // Persistent SVG pointer drag with pointer capture (never rebuilds SVG during drag!)
+    function pointerToDeg(e) {
+      const rect = svgEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return currentDeg;
+      const sx = ((e.clientX - rect.left) * 440) / rect.width;
+      const sy = ((e.clientY - rect.top) * 260) / rect.height;
+      const dx = sx - CX;
+      const dy = CY - sy;
+      if (dy < -14) {
+        return dx >= 0 ? 5 : 180;
+      }
+      const rawDeg = (Math.atan2(Math.max(0, dy), dx) * 180) / Math.PI;
+      return Math.max(5, Math.min(180, Math.round(rawDeg / 5) * 5));
+    }
+
+    svgEl.addEventListener('pointerdown', (e) => {
+      if (resolved) return;
+      // Allow grabbing the handle or tapping anywhere on the protractor arc
+      const hitHandle = e.target instanceof Element && e.target.closest('#laser-handle-group');
+      const rect = svgEl.getBoundingClientRect();
+      const sy = ((e.clientY - rect.top) * 260) / rect.height;
+      if (!hitHandle && sy > CY + 12) return;
+
+      isDragging = true;
+      dragPointerId = e.pointerId;
+      handleGroup.classList.add('is-dragging');
+      try {
+        svgEl.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore in synthetic events
+      }
+      const deg = pointerToDeg(e);
+      if (deg !== currentDeg) {
+        setAngle(deg);
+        playTone('tap', muted);
+      }
+    });
+
+    svgEl.addEventListener('pointermove', (e) => {
+      if (!isDragging || e.pointerId !== dragPointerId || resolved) return;
+      const deg = pointerToDeg(e);
+      if (deg !== currentDeg) {
+        setAngle(deg);
+      }
+    });
+
+    function endDrag(e) {
+      if (!isDragging || e.pointerId !== dragPointerId) return;
+      isDragging = false;
+      dragPointerId = null;
+      handleGroup.classList.remove('is-dragging');
+      try {
+        svgEl.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    }
+
+    svgEl.addEventListener('pointerup', endDrag);
+    svgEl.addEventListener('pointercancel', endDrag);
+    svgEl.addEventListener('lostpointercapture', endDrag);
+
+    // Keyboard support on slider handle
+    handleGroup.addEventListener('keydown', (e) => {
+      if (resolved) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setAngle(currentDeg + 5);
+        playTone('tap', muted);
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setAngle(currentDeg - 5);
+        playTone('tap', muted);
+      }
+    });
+
+    // Stepper buttons
+    btnM15.addEventListener('click', () => { setAngle(currentDeg - 15); playTone('tap', muted); });
+    btnM5.addEventListener('click', () => { setAngle(currentDeg - 5); playTone('tap', muted); });
+    btnP5.addEventListener('click', () => { setAngle(currentDeg + 5); playTone('tap', muted); });
+    btnP15.addEventListener('click', () => { setAngle(currentDeg + 15); playTone('tap', muted); });
+
+    checkBtn.addEventListener('click', handleCheck);
+    nextBtn.addEventListener('click', () => {
+      stopSpeech();
+      if (roundIdx + 1 >= TOTAL_ROUNDS) showSummary();
+      else loadRound(roundIdx + 1);
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? '\uD83D\uDD07' : '\uD83D\uDD0A';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        startSession(nextLevel, randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => (rounds[roundIdx] ? rounds[roundIdx].promptText : 'Protractor Angle Explorer'),
+      () => muted
+    );
+
+    initProtractorBase();
+    bridge.ready();
+    startSession(difficulty, seed);
+  </script>
+</body>
+</html>
