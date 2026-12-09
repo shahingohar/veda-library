@@ -503,12 +503,16 @@ async function testGameViewport(cdp, origin, itemId, viewport, timeoutMs) {
           expression: `(() => {
             const docEl = document.documentElement;
             const body = document.body;
+            const visibleHidden = Array.from(document.querySelectorAll('[hidden]'))
+              .filter((el) => getComputedStyle(el).display !== 'none')
+              .map((el) => el.id ? '#' + el.id : el.tagName.toLowerCase());
             return {
               scrollWidth: Math.max(docEl ? docEl.scrollWidth : 0, body ? body.scrollWidth : 0),
               clientWidth: docEl ? docEl.clientWidth : window.innerWidth,
               innerWidth: window.innerWidth,
               scrollHeight: docEl ? docEl.scrollHeight : 0,
               title: document.title,
+              visibleHidden,
             };
           })()`,
           returnByValue: true,
@@ -536,10 +540,17 @@ async function testGameViewport(cdp, origin, itemId, viewport, timeoutMs) {
 
     if (!layout) {
       checks.push('Unable to inspect sandboxed iframe layout context');
-    } else if (layout.scrollWidth > layout.clientWidth + 2) {
-      checks.push(
-        `Horizontal overflow: scrollWidth=${layout.scrollWidth}px > clientWidth=${layout.clientWidth}px`
-      );
+    } else {
+      if (layout.scrollWidth > layout.clientWidth + 2) {
+        checks.push(
+          `Horizontal overflow: scrollWidth=${layout.scrollWidth}px > clientWidth=${layout.clientWidth}px`
+        );
+      }
+      if (Array.isArray(layout.visibleHidden) && layout.visibleHidden.length > 0) {
+        checks.push(
+          `[hidden] element(s) still visible (CSS display override): ${layout.visibleHidden.join(', ')}`
+        );
+      }
     }
 
     if (errors.length > 0) {

@@ -1054,6 +1054,7 @@
           // Correct after hint still earns credit on the round without breaking progress
           score += 1;
           streak = 1;
+          if (streak > bestStreak) bestStreak = streak;
         }
 
         gameCard.querySelectorAll('.g-slot').forEach((el) => {
@@ -1171,6 +1172,7 @@
     }
 
     function advanceRound() {
+      if (!solvedThisRound) return;
       stopSpeech();
       roundIdx += 1;
       if (roundIdx >= TOTAL_ROUNDS) {
