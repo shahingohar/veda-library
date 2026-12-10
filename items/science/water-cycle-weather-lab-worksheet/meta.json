@@ -1,0 +1,41 @@
+{
+  "id": "science/water-cycle-weather-lab-worksheet",
+  "slug": "water-cycle-weather-lab-worksheet",
+  "subject": "science",
+  "title": "Water Cycle & Weather Instruments Sheet",
+  "description": "Print-ready Earth science worksheet with an illustrated SVG water cycle diagram to label (Evaporation, Condensation, Precipitation, Collection), weather instrument matching (Thermometer, Rain Gauge, Anemometer, Wind Vane), and weather cause-and-effect questions.",
+  "type": "worksheet",
+  "topics": [
+    "water-cycle",
+    "weather",
+    "weather-instruments",
+    "earth-science",
+    "hydrology"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [6, 10],
+  "skills": [
+    "Labeling the four stages of the water cycle (Evaporation, Condensation, Precipitation, Collection)",
+    "Matching weather instruments (Thermometer, Rain Gauge, Anemometer, Wind Vane) to what they measure",
+    "Analyzing cause-and-effect relationships in weather and water phase changes",
+    "Interpreting scientific diagrams and flow arrows to trace how water moves on Earth"
+  ],
+  "standards": [
+    "NGSS.2-ESS2-3",
+    "NGSS.3-ESS2-1",
+    "NGSS.5-ESS2-1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

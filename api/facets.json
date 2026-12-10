@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 59,
+  "totalItems": 71,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 15
+        "count": 17
       },
       {
         "value": "logic",
@@ -13,15 +13,15 @@
       },
       {
         "value": "math",
-        "count": 28
+        "count": 32
       },
       {
         "value": "science",
-        "count": 8
+        "count": 12
       },
       {
         "value": "social-studies",
-        "count": 3
+        "count": 5
       }
     ],
     "topics": [
@@ -59,6 +59,10 @@
       },
       {
         "value": "arrays",
+        "count": 2
+      },
+      {
+        "value": "astronomy",
         "count": 2
       },
       {
@@ -110,6 +114,10 @@
         "count": 1
       },
       {
+        "value": "comparing-decimals",
+        "count": 1
+      },
+      {
         "value": "comparing-weight",
         "count": 2
       },
@@ -120,6 +128,14 @@
       {
         "value": "conductors",
         "count": 1
+      },
+      {
+        "value": "continents",
+        "count": 2
+      },
+      {
+        "value": "coordinate-plane",
+        "count": 2
       },
       {
         "value": "counting",
@@ -135,6 +151,10 @@
       },
       {
         "value": "data",
+        "count": 2
+      },
+      {
+        "value": "decimals",
         "count": 2
       },
       {
@@ -155,6 +175,10 @@
       },
       {
         "value": "earth-science",
+        "count": 4
+      },
+      {
+        "value": "earth-space",
         "count": 1
       },
       {
@@ -186,6 +210,10 @@
         "count": 3
       },
       {
+        "value": "evaporation",
+        "count": 1
+      },
+      {
         "value": "fact-fluency",
         "count": 3
       },
@@ -215,7 +243,7 @@
       },
       {
         "value": "geometry",
-        "count": 4
+        "count": 6
       },
       {
         "value": "grammar",
@@ -231,6 +259,22 @@
       },
       {
         "value": "high-frequency-words",
+        "count": 2
+      },
+      {
+        "value": "history",
+        "count": 2
+      },
+      {
+        "value": "hundredths",
+        "count": 2
+      },
+      {
+        "value": "hydrology",
+        "count": 1
+      },
+      {
+        "value": "inference",
         "count": 2
       },
       {
@@ -262,6 +306,10 @@
         "count": 2
       },
       {
+        "value": "main-idea",
+        "count": 2
+      },
+      {
         "value": "making-ten",
         "count": 2
       },
@@ -283,6 +331,10 @@
       },
       {
         "value": "money",
+        "count": 2
+      },
+      {
+        "value": "moon-phases",
         "count": 2
       },
       {
@@ -308,6 +360,14 @@
       {
         "value": "number-sense",
         "count": 4
+      },
+      {
+        "value": "oceans",
+        "count": 2
+      },
+      {
+        "value": "ordered-pairs",
+        "count": 2
       },
       {
         "value": "parentheses",
@@ -351,11 +411,19 @@
       },
       {
         "value": "place-value",
+        "count": 4
+      },
+      {
+        "value": "planets",
         "count": 2
       },
       {
         "value": "plants",
         "count": 2
+      },
+      {
+        "value": "precipitation",
+        "count": 1
       },
       {
         "value": "prefixes",
@@ -371,7 +439,15 @@
       },
       {
         "value": "reading",
-        "count": 9
+        "count": 10
+      },
+      {
+        "value": "reading-comprehension",
+        "count": 2
+      },
+      {
+        "value": "rectangular-prisms",
+        "count": 1
       },
       {
         "value": "regrouping",
@@ -383,6 +459,10 @@
       },
       {
         "value": "rhyming",
+        "count": 2
+      },
+      {
+        "value": "rounding",
         "count": 2
       },
       {
@@ -399,7 +479,7 @@
       },
       {
         "value": "sequencing",
-        "count": 3
+        "count": 4
       },
       {
         "value": "shapes",
@@ -418,6 +498,10 @@
         "count": 4
       },
       {
+        "value": "solar-system",
+        "count": 2
+      },
+      {
         "value": "sorting",
         "count": 4
       },
@@ -431,6 +515,14 @@
       },
       {
         "value": "states-of-matter",
+        "count": 1
+      },
+      {
+        "value": "story-elements",
+        "count": 1
+      },
+      {
+        "value": "story-sequencing",
         "count": 1
       },
       {
@@ -462,6 +554,14 @@
         "count": 4
       },
       {
+        "value": "tenths",
+        "count": 1
+      },
+      {
+        "value": "timelines",
+        "count": 2
+      },
+      {
         "value": "uppercase-lowercase",
         "count": 2
       },
@@ -470,7 +570,27 @@
         "count": 1
       },
       {
+        "value": "volume",
+        "count": 2
+      },
+      {
+        "value": "water-cycle",
+        "count": 2
+      },
+      {
+        "value": "weather",
+        "count": 2
+      },
+      {
+        "value": "weather-instruments",
+        "count": 1
+      },
+      {
         "value": "word-families",
+        "count": 2
+      },
+      {
+        "value": "world-geography",
         "count": 2
       },
       {
@@ -489,33 +609,33 @@
       },
       {
         "value": "grade-1",
-        "count": 43
+        "count": 47
       },
       {
         "value": "grade-2",
-        "count": 36
+        "count": 42
       },
       {
         "value": "grade-3",
-        "count": 21
+        "count": 31
       },
       {
         "value": "grade-4",
-        "count": 11
+        "count": 23
       },
       {
         "value": "grade-5",
-        "count": 5
+        "count": 13
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 35
+        "count": 41
       },
       {
         "value": "worksheet",
-        "count": 24
+        "count": 30
       }
     ],
     "difficulties": [
@@ -525,7 +645,7 @@
       },
       {
         "value": "intermediate",
-        "count": 13
+        "count": 25
       }
     ]
   }

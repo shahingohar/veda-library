@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moon Phases &amp; Solar System Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .as-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .as-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0e7ff;
+      border: 1.5px solid #a5b4fc;
+      color: #3730a3;
+      margin-bottom: 8px;
+    }
+
+    .as-mode-badge.is-planets {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .as-mode-badge.is-motion {
+      background: #ccfbf1;
+      border-color: #5eead4;
+      color: #0f766e;
+    }
+
+    .as-stage {
+      border-radius: 18px;
+      border: 2px solid #312e81;
+      background: radial-gradient(circle at 80% 35%, #1e293b 0%, #0f172a 68%, #020617 100%);
+      padding: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .as-svg-wrap {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .as-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .as-telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .as-tele-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1.5px solid #475569;
+      color: #e2e8f0;
+    }
+
+    .as-tele-pill.is-gold {
+      background: rgba(254, 243, 199, 0.16);
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+
+    /* Interactive SVG Orbit Stations */
+    .as-orbit-node {
+      cursor: pointer;
+    }
+
+    .as-orbit-node:focus-visible circle.as-node-ring {
+      stroke: #f59e0b;
+      stroke-width: 3.5;
+    }
+
+    /* Orbit Stepper Controls */
+    .as-orbit-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .as-step-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .as-pos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .as-pos-btn {
+      appearance: none;
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.15;
+      transition: transform 80ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .as-pos-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .as-pos-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .as-pos-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .as-pos-btn.is-active,
+    .as-pos-btn[aria-pressed="true"] {
+      background: #4f46e5;
+      border-color: #3730a3;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+    }
+
+    .as-pos-btn.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .as-pos-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Planet Ordering Slots + Tray */
+    .as-slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .as-slot-card {
+      min-height: 78px;
+      padding: 8px 8px;
+      border-radius: 14px;
+      border: 2.5px dashed #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: center;
+      transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .as-slot-card.is-armed,
+    .as-slot-card.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .as-slot-card.is-filled {
+      border-style: solid;
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+
+    .as-slot-card.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .as-slot-card.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .as-slot-card.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+    }
+
+    .as-slot-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      pointer-events: none;
+    }
+
+    .as-orbit-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #312e81;
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
+    .as-slot-filled-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      pointer-events: none;
+    }
+
+    .as-slot-filled-val svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .as-slot-placeholder {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .as-planet-token {
+      min-height: 52px;
+      padding: 6px 12px;
+      font-size: 14px;
+      gap: 7px;
+    }
+
+    .as-planet-token svg {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    /* Detective / Motion Choice Grid */
+    .as-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .as-choice-btn {
+      appearance: none;
+      min-height: 78px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .as-choice-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .as-choice-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .as-choice-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .as-choice-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .as-choice-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      opacity: 1;
+    }
+
+    .as-choice-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .as-choice-btn.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+    }
+
+    .as-choice-btn svg {
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+    }
+
+    .as-choice-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.2;
+    }
+
+    /* Clue Card for Planet Detective */
+    .as-clue-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .as-clue-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      color: #312e81;
+    }
+
+    /* Space Animations */
+    @keyframes as-twinkle {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes as-orbit-earth {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes as-spin-axis {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -24; }
+    }
+
+    .as-star-twinkle { animation: as-twinkle 2.8s ease-in-out infinite; }
+    .as-star-twinkle-2 { animation: as-twinkle 3.4s ease-in-out 1.1s infinite; }
+    .as-earth-rev { transform-origin: 335px 110px; animation: as-orbit-earth 9s linear infinite; }
+    .as-spin-arrow { animation: as-spin-axis 1.4s linear infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .as-star-twinkle, .as-star-twinkle-2, .as-earth-rev, .as-spin-arrow {
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .as-pos-btn {
+        font-size: 11.5px;
+        padding: 5px 3px;
+      }
+      .as-choice-btn {
+        font-size: 13px;
+        padding: 8px 6px;
+      }
+      .as-planet-token {
+        font-size: 13px;
+        padding: 6px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Moon Phases &amp; Solar System Lab</h1>
+      <div class="g-hud">
+        <span id="streak-pill" class="g-streak is-empty" hidden aria-live="polite"></span>
+        <span id="round-pill" class="g-pill">Round 1 / 8</span>
+        <span id="score-pill" class="g-pill g-pill-primary">Score: 0</span>
+        <button id="mute-btn" type="button" class="g-btn g-btn-icon" aria-pressed="false" aria-label="Toggle sound">🔊 Sound</button>
+      </div>
+    </header>
+
+    <div class="as-toolbar">
+      <div id="diff-bar"></div>
+      <button id="read-btn" type="button" class="g-read-btn" hidden>🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="progress-track">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <main id="game-card" class="g-card">
+      <div id="play-view">
+        <div style="text-align:center;">
+          <span id="mode-badge" class="as-mode-badge">Moon Orbit Simulator</span>
+        </div>
+        <h2 id="prompt" class="g-prompt"></h2>
+        <p id="subprompt" class="g-subprompt"></p>
+
+        <div id="stage-box" class="as-stage">
+          <div id="svg-wrap" class="as-svg-wrap"></div>
+          <div id="telemetry-bar" class="as-telemetry"></div>
+        </div>
+
+        <div id="interaction-area"></div>
+
+        <div id="feedback" class="g-feedback is-empty" role="status" aria-live="polite"></div>
+
+        <div class="g-actions">
+          <button id="check-btn" type="button" class="g-btn g-btn-primary" hidden>Lock Orbit Position</button>
+          <button id="next-btn" type="button" class="g-btn g-btn-accent" hidden>Next Round &rarr;</button>
+        </div>
+      </div>
+
+      <section id="summary-view" class="g-summary" hidden aria-live="polite">
+        <div id="summary-stars" class="g-summary-stars" aria-label="Stars earned"></div>
+        <h2 class="g-prompt" id="summary-heading">Observatory Mission Complete!</h2>
+        <div id="summary-score" class="g-summary-score"></div>
+        <p id="summary-msg" class="g-subprompt"></p>
+        <div id="summary-skills" class="g-skill-chips"></div>
+        <div class="g-actions">
+          <button id="replay-btn" type="button" class="g-btn g-btn-primary">Play Again (New Round)</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+    import {
+      createDifficultyBar,
+      createTapSlotController,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/earth-moon-solar-lab-game';
+    const SKILLS = [
+      'Modeling Moon phases using real Sun-Earth-Moon orbital geometry',
+      'Ordering the eight planets from the Sun (Mercury through Neptune)',
+      'Classifying rocky inner planets vs. outer gas and ice giants',
+      'Distinguishing Earth’s 24-hour rotation from its 365-day revolution',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM refs
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressTrack = document.getElementById('progress-track');
+    const progressFill = document.getElementById('progress-fill');
+    const playView = document.getElementById('play-view');
+    const summaryView = document.getElementById('summary-view');
+    const modeBadge = document.getElementById('mode-badge');
+    const promptEl = document.getElementById('prompt');
+    const subpromptEl = document.getElementById('subprompt');
+    const svgWrap = document.getElementById('svg-wrap');
+    const telemetryBar = document.getElementById('telemetry-bar');
+    const interactionArea = document.getElementById('interaction-area');
+    const feedbackEl = document.getElementById('feedback');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const summarySkills = document.getElementById('summary-skills');
+    const replayBtn = document.getElementById('replay-btn');
+
+    // State
+    let muted = false;
+    let difficulty = 'practice';
+    let currentSeed = getInitialSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let attempts = 0;
+    let roundResolved = false;
+    let advancing = false;
+    let autoAdvanceTimer = null;
+    let tapController = null;
+
+    let moonPos = 0;
+    let slotMap = {};
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && /^\d+$/.test(s)) return Number(s);
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function clearPendingTimers() {
+      if (autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
+    }
+
+    function cleanupTapController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+    }
+
+    // =========================================================================
+    // Astronomical Data: 8 Moon Phases (Sunlight from RIGHT, CCW orbit)
+    // =========================================================================
+    const MOON_PHASES = [
+      {
+        pos: 0,
+        name: 'New Moon',
+        short: '3:00 (Sun side)',
+        litPct: '0%',
+        trend: 'Dark disc',
+        clue: 'Moon sits directly between Earth and the Sun — its dark side faces Earth.',
+      },
+      {
+        pos: 1,
+        name: 'Waxing Crescent',
+        short: '1:30 (Upper-R)',
+        litPct: '25%',
+        trend: 'Growing right',
+        clue: 'A thin sunlit sliver grows on the right side just past New Moon.',
+      },
+      {
+        pos: 2,
+        name: 'First Quarter',
+        short: '12:00 (Top)',
+        litPct: '50%',
+        trend: 'Right half lit',
+        clue: 'One quarter of the way around Earth — the right half of the Moon glows!',
+      },
+      {
+        pos: 3,
+        name: 'Waxing Gibbous',
+        short: '10:30 (Upper-L)',
+        litPct: '75%',
+        trend: 'Growing right',
+        clue: 'More than half lit on the right side as the Moon nears Full Moon.',
+      },
+      {
+        pos: 4,
+        name: 'Full Moon',
+        short: '9:00 (Opposite)',
+        litPct: '100%',
+        trend: 'Fully lit',
+        clue: 'Earth is between the Sun and Moon — the entire sunlit face shines toward Earth!',
+      },
+      {
+        pos: 5,
+        name: 'Waning Gibbous',
+        short: '7:30 (Lower-L)',
+        litPct: '75%',
+        trend: 'Shrinking left',
+        clue: 'Just past Full Moon — more than half is still lit, now on the left side.',
+      },
+      {
+        pos: 6,
+        name: 'Third Quarter',
+        short: '6:00 (Bottom)',
+        litPct: '50%',
+        trend: 'Left half lit',
+        clue: 'Three-quarters around Earth — the left half of the Moon is illuminated!',
+      },
+      {
+        pos: 7,
+        name: 'Waning Crescent',
+        short: '4:30 (Lower-R)',
+        litPct: '25%',
+        trend: 'Shrinking left',
+        clue: 'A final thin sunlit sliver on the left side before returning to New Moon.',
+      },
+    ];
+
+    /**
+     * Exact SVG path for the Earth-view Moon phase disc at (cx, cy) with radius r.
+     * Uses real Northern-Hemisphere geometry:
+     *   pos 0 = New Moon (0% lit)
+     *   pos 1..3 = Waxing (right side lit: Crescent, First Quarter, Gibbous)
+     *   pos 4 = Full Moon (100% lit)
+     *   pos 5..7 = Waning (left side lit: Gibbous, Third Quarter, Crescent)
+     */
+    function renderEarthViewMoonDisc(pos, cx, cy, r) {
+      const k = ((pos % 8) + 8) % 8;
+      const phi = (k * Math.PI) / 4;
+      const rx = (Math.abs(Math.cos(phi)) * r).toFixed(2);
+      const topY = (cy - r).toFixed(2);
+      const botY = (cy + r).toFixed(2);
+
+      let litMarkup = '';
+      if (k === 4) {
+        litMarkup = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fef08a"/>`;
+      } else if (k >= 1 && k <= 3) {
+        // Right side lit
+        if (k === 2) {
+          litMarkup = `<path d="M ${cx} ${topY} A ${r} ${r} 0 0 1 ${cx} ${botY} L ${cx} ${topY} Z" fill="#fef08a"/>`;
+        } else {
+          const returnSweep = k === 1 ? 0 : 1;
+          litMarkup = `<path d="M ${cx} ${topY} A ${r} ${r} 0 0 1 ${cx} ${botY} A ${rx} ${r} 0 0 ${returnSweep} ${cx} ${topY} Z" fill="#fef08a"/>`;
+        }
+      } else if (k >= 5 && k <= 7) {
+        // Left side lit
+        if (k === 6) {
+          litMarkup = `<path d="M ${cx} ${topY} A ${r} ${r} 0 0 0 ${cx} ${botY} L ${cx} ${topY} Z" fill="#fef08a"/>`;
+        } else {
+          const returnSweep = k === 5 ? 0 : 1;
+          litMarkup = `<path d="M ${cx} ${topY} A ${r} ${r} 0 0 0 ${cx} ${botY} A ${rx} ${r} 0 0 ${returnSweep} ${cx} ${topY} Z" fill="#fef08a"/>`;
+        }
+      }
+
+      // Subtle moon craters clipped inside the disc
+      const craters = `
+        <circle cx="${(cx - r * 0.28).toFixed(1)}" cy="${(cy - r * 0.22).toFixed(1)}" r="${(r * 0.14).toFixed(1)}" fill="#94a3b8" opacity="0.22"/>
+        <circle cx="${(cx + r * 0.26).toFixed(1)}" cy="${(cy + r * 0.14).toFixed(1)}" r="${(r * 0.18).toFixed(1)}" fill="#94a3b8" opacity="0.2"/>
+        <circle cx="${(cx + r * 0.08).toFixed(1)}" cy="${(cy - r * 0.34).toFixed(1)}" r="${(r * 0.1).toFixed(1)}" fill="#94a3b8" opacity="0.18"/>
+      `;
+
+      return `<g>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+        ${litMarkup}
+        ${craters}
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+      </g>`;
+    }
+
+    function renderMiniPhaseSVG(pos) {
+      return `<svg viewBox="0 0 56 56" role="img" aria-label="${MOON_PHASES[pos].name}" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="56" height="56" rx="12" fill="#0f172a"/>
+        ${renderEarthViewMoonDisc(pos, 28, 28, 19)}
+      </svg>`;
+    }
+
+    /**
+     * Full interactive Space Observatory Moon Orbit Simulator SVG.
+     * Sunlight streams from the RIGHT. Earth is at (148, 128). Moon orbits CCW.
+     * Right panel shows live Earth-View Telescope Window!
+     */
+    function renderMoonObservatorySVG({
+      activePos = 0,
+      allowedPositions = [0, 1, 2, 3, 4, 5, 6, 7],
+      hintPos = null,
+      interactive = true,
+      hidePhaseName = true,
+    } = {}) {
+      const ex = 142;
+      const ey = 128;
+      const orbitR = 76;
+
+      const starCoords = [
+        [24, 24, 1.5, 'as-star-twinkle'],
+        [62, 46, 1.2, ''],
+        [108, 18, 1.6, 'as-star-twinkle-2'],
+        [218, 22, 1.4, ''],
+        [264, 44, 1.8, 'as-star-twinkle'],
+        [36, 196, 1.5, 'as-star-twinkle-2'],
+        [92, 224, 1.3, ''],
+        [232, 218, 1.7, 'as-star-twinkle'],
+        [282, 186, 1.2, ''],
+        [340, 26, 1.3, 'as-star-twinkle-2'],
+      ];
+
+      const starsSvg = starCoords
+        .map(([x, y, r, cls]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e2e8f0" class="${cls}"/>`)
+        .join('');
+
+      // Active moon coordinates (CCW from right: theta = pos * 45deg)
+      const activeRad = (activePos * 45 * Math.PI) / 180;
+      const amx = ex + Math.cos(activeRad) * orbitR;
+      const amy = ey - Math.sin(activeRad) * orbitR;
+
+      // Render all allowed orbital stations
+      const nodesSvg = allowedPositions
+        .map((p) => {
+          const rad = (p * 45 * Math.PI) / 180;
+          const mx = ex + Math.cos(rad) * orbitR;
+          const my = ey - Math.sin(rad) * orbitR;
+          const isSelected = p === activePos;
+          const isHint = hintPos === p;
+          const mr = isSelected ? 15 : 11;
+
+          // Top-down Moon ALWAYS has right half sunlit (#fef08a), left half dark (#1e293b)
+          const moonTopDown = `
+            <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${mr}" fill="#1e293b"/>
+            <path d="M ${mx.toFixed(1)} ${(my - mr).toFixed(1)} A ${mr} ${mr} 0 0 1 ${mx.toFixed(1)} ${(my + mr).toFixed(1)} Z" fill="#fef08a"/>
+            <circle class="as-node-ring" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${mr}" fill="none" stroke="${
+              isSelected ? '#38bdf8' : isHint ? '#f59e0b' : '#94a3b8'
+            }" stroke-width="${isSelected ? '3' : isHint ? '3' : '1.4'}"/>
+          `;
+
+          const glowRing = isSelected
+            ? `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${mr + 5}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" opacity="0.9"/>`
+            : isHint
+            ? `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${mr + 6}" fill="none" stroke="#f59e0b" stroke-width="2.6"/>`
+            : '';
+
+          return `<g class="${interactive ? 'as-orbit-node' : ''}" data-orbit-pos="${p}" ${
+            interactive ? `role="button" tabindex="0" aria-label="Orbit position ${p + 1}"` : ''
+          }>
+            <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="22" fill="transparent"/>
+            ${glowRing}
+            ${moonTopDown}
+          </g>`;
+        })
+        .join('');
+
+      const activePhase = MOON_PHASES[activePos];
+      const phaseCaption = hidePhaseName
+        ? `${activePhase.litPct} Lit`
+        : `${activePhase.name} (${activePhase.litPct})`;
+
+      return `<svg viewBox="0 0 460 252" role="img" aria-label="Interactive Moon orbit simulator with sunlight from the right and Earth-view telescope window" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sunGlow" cx="100%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#facc15" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Deep Space Background -->
+        <rect x="0" y="0" width="460" height="252" fill="#090f24"/>
+        ${starsSvg}
+
+        <!-- Sunlight streaming from the RIGHT (into the orbital zone) -->
+        <rect x="215" y="0" width="84" height="252" fill="url(#sunGlow)"/>
+        <g stroke="#facc15" stroke-width="2.4" stroke-linecap="round">
+          <line x1="292" y1="48" x2="262" y2="48"/>
+          <polygon points="256,48 265,43 265,53" fill="#facc15" stroke="none"/>
+          <line x1="292" y1="128" x2="262" y2="128"/>
+          <polygon points="256,128 265,123 265,133" fill="#facc15" stroke="none"/>
+          <line x1="292" y1="208" x2="262" y2="208"/>
+          <polygon points="256,208 265,203 265,213" fill="#facc15" stroke="none"/>
+        </g>
+        <text x="278" y="24" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fde047" font-family="system-ui, sans-serif">SUNLIGHT ☀️</text>
+        <text x="278" y="240" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fde68a" font-family="system-ui, sans-serif">← FROM SUN</text>
+
+        <!-- Top-Down Orbit Label -->
+        <text x="142" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#93c5fd" font-family="system-ui, sans-serif">TOP-DOWN SPACE VIEW (CCW ORBIT)</text>
+
+        <!-- Dotted Orbit Ring -->
+        <circle cx="${ex}" cy="${ey}" r="${orbitR}" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 5"/>
+
+        <!-- Sightline from Earth to Active Moon -->
+        <line x1="${ex}" y1="${ey}" x2="${amx.toFixed(1)}" y2="${amy.toFixed(1)}" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4" opacity="0.85"/>
+
+        <!-- Earth at Center (Right half sunlit, left half night) -->
+        <g>
+          <circle cx="${ex}" cy="${ey}" r="24" fill="#1d4ed8"/>
+          <!-- Continents -->
+          <path d="M132 114 Q142 108 152 118 Q156 126 146 132 Q136 134 130 124 Z" fill="#22c55e"/>
+          <path d="M148 134 Q158 132 161 142 Q153 148 144 144 Z" fill="#16a34a"/>
+          <!-- Night shadow on left half of Earth -->
+          <path d="M ${ex} ${ey - 24} A 24 24 0 0 0 ${ex} ${ey + 24} Z" fill="#020617" opacity="0.62"/>
+          <circle cx="${ex}" cy="${ey}" r="24" fill="none" stroke="#93c5fd" stroke-width="2"/>
+          <text x="${ex}" y="${ey + 39}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#bfdbfe" font-family="system-ui, sans-serif">EARTH</text>
+        </g>
+
+        <!-- Interactive Moon Stations -->
+        ${nodesSvg}
+
+        <!-- Earth-View Telescope Window (Right Panel) -->
+        <rect x="306" y="16" width="142" height="220" rx="16" fill="#0f172a" stroke="#6366f1" stroke-width="2.2"/>
+        <text x="377" y="38" text-anchor="middle" font-size="10.5" font-weight="900" fill="#a5b4fc" font-family="system-ui, sans-serif">VIEW FROM EARTH</text>
+        <text x="377" y="52" text-anchor="middle" font-size="9.5" font-weight="700" fill="#94a3b8" font-family="system-ui, sans-serif">(Telescope)</text>
+
+        <!-- Live Earth-View Moon Disc -->
+        ${renderEarthViewMoonDisc(activePos, 377, 118, 44)}
+
+        <rect x="320" y="176" width="114" height="24" rx="12" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+        <text x="377" y="192" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fef08a" font-family="system-ui, sans-serif">${escapeHtml(phaseCaption)}</text>
+        <text x="377" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1" font-family="system-ui, sans-serif">${escapeHtml(activePhase.trend)}</text>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // Astronomical Data: All 8 Planets (Mercury → Neptune) with Crisp SVGs
+    // =========================================================================
+    const PLANETS = [
+      {
+        order: 1,
+        id: 'mercury',
+        name: 'Mercury',
+        group: 'Rocky Inner',
+        clues: ['Closest planet to the Sun', 'Smallest planet in the Solar System', 'Rocky & covered in craters'],
+        fact: 'Mercury is Orbit #1 — the smallest, innermost rocky planet!',
+        color: '#94a3b8',
+        r: 7,
+        svg: `<svg viewBox="0 0 56 56" role="img" aria-label="Mercury" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="17" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+          <circle cx="22" cy="23" r="4" fill="#64748b"/>
+          <circle cx="33" cy="31" r="3" fill="#64748b"/>
+          <circle cx="27" cy="36" r="2.2" fill="#64748b"/>
+        </svg>`,
+      },
+      {
+        order: 2,
+        id: 'venus',
+        name: 'Venus',
+        group: 'Rocky Inner',
+        clues: ['Orbit #2 from the Sun', 'HOTTEST planet (thick heat-trapping clouds)', 'Spins backwards compared to Earth'],
+        fact: 'Venus is Orbit #2 — its thick carbon-dioxide clouds make it the hottest planet!',
+        color: '#f59e0b',
+        r: 9,
+        svg: `<svg viewBox="0 0 56 56" role="img" aria-label="Venus" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="19" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+          <path d="M12 24 Q28 19 44 25" fill="none" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
+          <path d="M13 33 Q28 38 43 32" fill="none" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>`,
+      },
+      {
+        order: 3,
+        id: 'earth',
+        name: 'Earth',
+        group: 'Rocky Inner',
+        clues: ['Orbit #3 from the Sun', 'Liquid water oceans & living things', 'Has 1 large Moon'],
+        fact: 'Earth is Orbit #3 — our home rocky planet with liquid oceans and life!',
+        color: '#2563eb',
+        r: 9.5,
+        svg: `<svg viewBox="0 0 56 56" role="img" aria-label="Earth" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="19" fill="#2563eb" stroke="#1e40af" stroke-width="2"/>
+          <path d="M17 20 Q24 14 31 20 Q33 27 25 30 Q18 30 16 24 Z" fill="#22c55e"/>
+          <path d="M29 31 Q37 29 40 37 Q34 42 27 38 Z" fill="#16a34a"/>
+          <path d="M15 35 Q24 34 32 37" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+        </svg>`,
+      },
+      {
+        order: 4,
+        id: 'mars',
+        name: 'Mars',
+        group: 'Rocky Inner',
+        clues: ['Orbit #4 — last rocky inner planet', 'Known as the "Red Planet" (rusty iron dust)', 'Home to giant volcano Olympus Mons'],
+        fact: 'Mars is Orbit #4 — the rusty Red Planet just beyond Earth!',
+        color: '#dc2626',
+        r: 8.5,
+        svg: `<svg viewBox="0 0 56 56" role="img" aria-label="Mars" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="18" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+          <ellipse cx="28" cy="12.5" rx="7" ry="2.5" fill="#f8fafc"/>
+          <circle cx="22" cy="29" r="4" fill="#b91c1c"/>
+          <circle cx="35" cy="25" r="2.6" fill="#dc2626"/>
+        </svg>`,
+      },
+      {
+        order: 5,
+        id: 'jupiter',
+        name: 'Jupiter',
+        group: 'Gas Giant',
+        clues: ['Orbit #5 — first outer planet', 'LARGEST planet in our Solar System', 'Swirling bands & the Great Red Spot storm'],
+        fact: 'Jupiter is Orbit #5 — the largest planet and a giant stormy Gas Giant!',
+        color: '#ea580c',
+        r: 14,
+        svg: `<svg viewBox="0 0 56 56" role="img" aria-label="Jupiter" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="21" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+          <rect x="8" y="18" width="40" height="4.5" rx="2" fill="#ea580c"/>
+          <rect x="7.5" y="26" width="41" height="5" rx="2" fill="#c2410c"/>
+          <rect x="9" y="34" width="38" height="4" rx="2" fill="#f97316"/>
+          <ellipse cx="34" cy="31" rx="5.5" ry="3.4" fill="#dc2626" stroke="#fef3c7" stroke-width="1"/>
+        </svg>`,
+      },
+      {
+        order: 6,
+        id: 'saturn',
+        name: 'Saturn',
+        group: 'Gas Giant',
+        clues: ['Orbit #6 from the Sun', 'Famous for bright, wide rings of ice & rock', 'Second-largest Gas Giant'],
+        fact: 'Saturn is Orbit #6 — the golden Gas Giant famous for its dazzling icy rings!',
+        color: '#eab308',
+        r: 12,
+        svg: `<svg viewBox="0 0 56 56" role="img" aria-label="Saturn" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="28" cy="29" rx="25" ry="7.5" transform="rotate(-18 28 29)" fill="none" stroke="#fde047" stroke-width="4.5"/>
+          <circle cx="28" cy="28" r="14" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <path d="M7 35 Q28 41 49 23" fill="none" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`,
+      },
+      {
+        order: 7,
+        id: 'uranus',
+        name: 'Uranus',
+        group: 'Ice Giant',
+        clues: ['Orbit #7 from the Sun', 'Pale cyan-blue Ice Giant', 'Tilted completely on its side with faint vertical rings'],
+        fact: 'Uranus is Orbit #7 — the pale cyan Ice Giant that rolls on its side!',
+        color: '#22d3ee',
+        r: 10.5,
+        svg: `<svg viewBox="0 0 56 56" role="img" aria-label="Uranus" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="28" cy="28" rx="6" ry="23" transform="rotate(14 28 28)" fill="none" stroke="#a5f3fc" stroke-width="2.2"/>
+          <circle cx="28" cy="28" r="15" fill="#22d3ee" stroke="#0e7490" stroke-width="2"/>
+          <path d="M16 24 Q28 22 40 26" fill="none" stroke="#cffafe" stroke-width="2" opacity="0.7"/>
+        </svg>`,
+      },
+      {
+        order: 8,
+        id: 'neptune',
+        name: 'Neptune',
+        group: 'Ice Giant',
+        clues: ['Orbit #8 — farthest planet from the Sun', 'Deep royal-blue Ice Giant', 'Fastest supersonic winds in the Solar System'],
+        fact: 'Neptune is Orbit #8 — the farthest, windiest deep-blue Ice Giant!',
+        color: '#3b82f6',
+        r: 10.5,
+        svg: `<svg viewBox="0 0 56 56" role="img" aria-label="Neptune" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="16" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <path d="M14 23 Q28 20 42 24" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M15 33 Q28 36 41 32" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="23" cy="28" rx="4" ry="2.5" fill="#1d4ed8"/>
+        </svg>`,
+      },
+    ];
+
+    const PLANET_BY_ID = Object.fromEntries(PLANETS.map((p) => [p.id, p]));
+
+    /**
+     * Renders the Solar System 8-Orbit Track SVG (Sun on left -> Mercury..Neptune).
+     * Active target orbits show "?" until filled via createTapSlotController!
+     */
+    function renderSolarOrbitTrackSVG({ targetOrders = [], placedByOrder = {}, highlightPlanetId = null, hideLabels = false } = {}) {
+      const targetSet = new Set(targetOrders);
+      const xs = [84, 126, 170, 214, 266, 322, 376, 426];
+
+      const planetsSvg = PLANETS.map((p, idx) => {
+        const x = xs[idx];
+        const y = 78;
+        const isTarget = targetSet.has(p.order);
+        const placedId = placedByOrder[String(p.order)];
+        const shownPlanet = isTarget ? (placedId ? PLANET_BY_ID[placedId] : null) : p;
+        const isHighlighted = highlightPlanetId && p.id === highlightPlanetId;
+
+        let bodyMarkup = '';
+        if (shownPlanet) {
+          const ring =
+            shownPlanet.id === 'saturn'
+              ? `<ellipse cx="${x}" cy="${y}" rx="${shownPlanet.r + 8}" ry="4.5" transform="rotate(-16 ${x} ${y})" fill="none" stroke="#fde047" stroke-width="2.4"/>`
+              : shownPlanet.id === 'uranus'
+              ? `<ellipse cx="${x}" cy="${y}" rx="4" ry="${shownPlanet.r + 6}" fill="none" stroke="#a5f3fc" stroke-width="1.5"/>`
+              : '';
+          const showLabelText = !hideLabels || isHighlighted;
+          bodyMarkup = `
+            ${ring}
+            <circle cx="${x}" cy="${y}" r="${shownPlanet.r}" fill="${shownPlanet.color}" stroke="${
+              isHighlighted ? '#facc15' : '#ffffff'
+            }" stroke-width="${isHighlighted ? '3' : '1.4'}"/>
+            ${
+              showLabelText
+                ? `<text x="${x}" y="114" text-anchor="middle" font-size="9.5" font-weight="800" fill="${
+                    isHighlighted ? '#fde047' : isTarget ? '#5eead4' : '#cbd5e1'
+                  }" font-family="system-ui, sans-serif">${shownPlanet.name}</text>`
+                : ''
+            }
+          `;
+        } else {
+          bodyMarkup = `
+            <circle cx="${x}" cy="${y}" r="13" fill="#1e293b" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="4 3"/>
+            <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fde68a" font-family="system-ui, sans-serif">?</text>
+            <text x="${x}" y="114" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fde68a" font-family="system-ui, sans-serif">Orbit ${p.order}</text>
+          `;
+        }
+
+        return `<g>
+          <text x="${x}" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#94a3b8" font-family="system-ui, sans-serif">#${p.order}</text>
+          ${bodyMarkup}
+        </g>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 460 134" role="img" aria-label="Solar System planet order from Sun through Neptune" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="460" height="134" fill="#090f24"/>
+        <circle cx="95" cy="18" r="1.2" fill="#e2e8f0" class="as-star-twinkle"/>
+        <circle cx="244" cy="22" r="1.5" fill="#e2e8f0"/>
+        <circle cx="352" cy="18" r="1.3" fill="#e2e8f0" class="as-star-twinkle-2"/>
+        <circle cx="436" cy="28" r="1.4" fill="#e2e8f0"/>
+
+        <!-- Orbital centerline -->
+        <line x1="48" y1="78" x2="444" y2="78" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+
+        <!-- Sun on left -->
+        <circle cx="8" cy="78" r="46" fill="#f59e0b" opacity="0.25"/>
+        <circle cx="8" cy="78" r="36" fill="#facc15" stroke="#f59e0b" stroke-width="3"/>
+        <text x="19" y="82" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f" font-family="system-ui, sans-serif">SUN</text>
+
+        <!-- Asteroid belt divider between Mars (#4) and Jupiter (#5) -->
+        <line x1="240" y1="36" x2="240" y2="118" stroke="#64748b" stroke-width="1.4" stroke-dasharray="2 5"/>
+        <text x="150" y="128" text-anchor="middle" font-size="8.5" font-weight="800" fill="#93c5fd" font-family="system-ui, sans-serif">INNER ROCKY PLANETS</text>
+        <text x="348" y="128" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fcd34d" font-family="system-ui, sans-serif">OUTER GAS &amp; ICE GIANTS</text>
+
+        ${planetsSvg}
+      </svg>`;
+    }
+
+    /**
+     * Animated SVG comparing Earth's Rotation (24h spin -> Day & Night)
+     * vs. Earth's Revolution (365d orbit around Sun -> 1 Year & Seasons).
+     */
+    function renderEarthMotionSVG(highlightMode = null) {
+      const rotBorder = highlightMode === 'rotation' ? '#22c55e' : '#6366f1';
+      const revBorder = highlightMode === 'revolution' ? '#22c55e' : '#0d9488';
+
+      return `<svg viewBox="0 0 460 198" role="img" aria-label="Comparison of Earth Rotation on its axis and Revolution around the Sun" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="460" height="198" fill="#090f24"/>
+
+        <!-- Left Card: ROTATION -->
+        <rect x="12" y="12" width="210" height="174" rx="14" fill="#0f172a" stroke="${rotBorder}" stroke-width="${
+          highlightMode === 'rotation' ? '3' : '2'
+        }"/>
+        <text x="117" y="34" text-anchor="middle" font-size="12" font-weight="900" fill="#a5b4fc" font-family="system-ui, sans-serif">ROTATION (SPIN)</text>
+        <!-- Tilted Axis -->
+        <line x1="132" y1="54" x2="102" y2="146" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="4 3"/>
+        <!-- Earth -->
+        <circle cx="117" cy="100" r="30" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+        <path d="M106 86 Q116 80 126 90 Q128 100 116 106 Q106 104 104 94 Z" fill="#22c55e"/>
+        <path d="M117 70 A 30 30 0 0 0 117 130 Z" fill="#020617" opacity="0.58"/>
+        <!-- Spin Loop Arrow -->
+        <ellipse cx="117" cy="100" rx="44" ry="12" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="10 6" class="as-spin-arrow"/>
+        <text x="117" y="162" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e2e8f0" font-family="system-ui, sans-serif">24 Hours = 1 Day</text>
+        <text x="117" y="177" text-anchor="middle" font-size="9.5" font-weight="700" fill="#94a3b8" font-family="system-ui, sans-serif">Causes Day &amp; Night</text>
+
+        <!-- Right Card: REVOLUTION -->
+        <rect x="238" y="12" width="210" height="174" rx="14" fill="#0f172a" stroke="${revBorder}" stroke-width="${
+          highlightMode === 'revolution' ? '3' : '2'
+        }"/>
+        <text x="343" y="34" text-anchor="middle" font-size="12" font-weight="900" fill="#5eead4" font-family="system-ui, sans-serif">REVOLUTION (ORBIT)</text>
+        <!-- Orbit Ellipse -->
+        <circle cx="335" cy="110" r="42" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- Sun -->
+        <circle cx="335" cy="110" r="15" fill="#facc15" stroke="#f59e0b" stroke-width="2.5"/>
+        <!-- Orbiting Earth -->
+        <g class="as-earth-rev">
+          <circle cx="377" cy="110" r="9.5" fill="#2563eb" stroke="#93c5fd" stroke-width="1.6"/>
+          <circle cx="379" cy="108" r="3" fill="#22c55e"/>
+        </g>
+        <text x="343" y="169" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e2e8f0" font-family="system-ui, sans-serif">365 Days = 1 Year</text>
+        <text x="343" y="182" text-anchor="middle" font-size="9.5" font-weight="700" fill="#94a3b8" font-family="system-ui, sans-serif">Seasons &amp; Yearly Stars</text>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 8-Round Curriculum Generator per Difficulty Tier
+    // =========================================================================
+    function pickStartPos(targetPos, allowed, rng) {
+      const others = allowed.filter((p) => p !== targetPos);
+      return others[Math.floor(rng() * others.length)];
+    }
+
+    function buildRounds(level, rng) {
+      if (level === 'warmup') {
+        const mainPositions = [0, 2, 4, 6];
+        const moonTargets = shuffle(rng, [4, 2, 0, 6]);
+
+        const moonRounds = moonTargets.map((targetPos) => {
+          const ph = MOON_PHASES[targetPos];
+          return {
+            kind: 'moon-orbit',
+            badge: 'Moon Orbit Simulator',
+            allowedPositions: mainPositions,
+            targetPos,
+            startPos: pickStartPos(targetPos, mainPositions, rng),
+            prompt: `Move the Moon around Earth to make a ${ph.name}!`,
+            subprompt: 'Tap an orbit station (or use the orbit buttons) and watch the Telescope View.',
+            hint: `Hint: ${ph.clue}`,
+            explain: `${ph.name}! ${ph.clue}`,
+          };
+        });
+
+        const innerOrder = {
+          kind: 'planet-order',
+          badge: 'Inner Planets Order',
+          targetOrders: [1, 2, 3, 4],
+          prompt: 'Snap the 4 Inner Rocky Planets into order from the Sun (#1 to #4)!',
+          subprompt: 'Tap a planet tile below, then tap its matching orbit slot (or drag and drop).',
+          explain: 'Inner Rocky Planets in order from the Sun: 1. Mercury, 2. Venus, 3. Earth, 4. Mars!',
+        };
+
+        const outerOrder = {
+          kind: 'planet-order',
+          badge: 'Outer Planets Order',
+          targetOrders: [5, 6, 7, 8],
+          prompt: 'Snap the 4 Outer Giant Planets into order (#5 to #8)!',
+          subprompt: 'Start just past Mars (#4) and place the Gas & Ice Giants outward.',
+          explain: 'Outer Planets in order: 5. Jupiter, 6. Saturn, 7. Uranus, 8. Neptune!',
+        };
+
+        const detectives = shuffle(rng, [
+          {
+            kind: 'planet-detective',
+            badge: 'Planet Detective',
+            answerId: 'mars',
+            choiceIds: ['mercury', 'venus', 'earth', 'mars'],
+            prompt: 'Which rocky inner planet is nicknamed the "Red Planet"?',
+            subprompt: 'Read the space telescope clues and tap the matching planet!',
+            hint: 'Hint: Look for the reddish-orange planet at Orbit #4 with white polar ice caps!',
+          },
+          {
+            kind: 'planet-detective',
+            badge: 'Planet Detective',
+            answerId: 'saturn',
+            choiceIds: ['jupiter', 'saturn', 'uranus', 'neptune'],
+            prompt: 'Which Gas Giant is famous for its wide, sparkling rings of ice and rock?',
+            subprompt: 'Read the clues and tap the matching giant planet!',
+            hint: 'Hint: Look for Orbit #6 — the golden planet circled by dramatic tilted rings!',
+          },
+          {
+            kind: 'planet-detective',
+            badge: 'Planet Detective',
+            answerId: 'jupiter',
+            choiceIds: ['earth', 'mars', 'jupiter', 'neptune'],
+            prompt: 'Which planet is the LARGEST in our Solar System and has a Great Red Spot storm?',
+            subprompt: 'Tap the matching planet card below!',
+            hint: 'Hint: Look for the giant striped orange-and-cream planet at Orbit #5!',
+          },
+        ]);
+
+        return [
+          moonRounds[0],
+          innerOrder,
+          moonRounds[1],
+          detectives[0],
+          moonRounds[2],
+          outerOrder,
+          moonRounds[3],
+          detectives[1],
+        ];
+      }
+
+      if (level === 'practice') {
+        const allPositions = [0, 1, 2, 3, 4, 5, 6, 7];
+        const moonTargets = shuffle(rng, [1, 2, 4, 6, 7]).slice(0, 3);
+        const moonRounds = moonTargets.map((targetPos) => {
+          const ph = MOON_PHASES[targetPos];
+          return {
+            kind: 'moon-orbit',
+            badge: 'Moon Orbit Simulator',
+            allowedPositions: allPositions,
+            targetPos,
+            startPos: pickStartPos(targetPos, allPositions, rng),
+            prompt: `Orbit the Moon to create a ${ph.name} (${ph.litPct} lit)!`,
+            subprompt: 'Remember: Sunlight comes from the right, and Waxing lights the right side.',
+            hint: `Hint: ${ph.clue}`,
+            explain: `${ph.name}! ${ph.clue}`,
+          };
+        });
+
+        const orderRounds = [
+          {
+            kind: 'planet-order',
+            badge: 'Solar System Order',
+            targetOrders: [1, 2, 3, 4],
+            prompt: 'Order the 4 Inner Rocky Planets from the Sun (#1 → #4)!',
+            subprompt: 'Tap or drag Mercury, Venus, Earth, and Mars into their exact orbits.',
+            explain: 'Rocky Inner Planets from the Sun: Mercury (#1), Venus (#2), Earth (#3), Mars (#4)!',
+          },
+          {
+            kind: 'planet-order',
+            badge: 'Full Solar System Gap-Fill',
+            targetOrders: [2, 4, 6, 8],
+            prompt: 'Complete the full Mercury → Neptune map by filling Orbits #2, #4, #6, and #8!',
+            subprompt: 'Use the anchored planets (#1, #3, #5, #7) as clues on the orbit strip.',
+            explain: 'Full order: Mercury, Venus (#2), Earth, Mars (#4), Jupiter, Saturn (#6), Uranus, Neptune (#8)!',
+          },
+        ];
+
+        const detectives = shuffle(rng, [
+          {
+            kind: 'planet-detective',
+            badge: 'Rocky vs. Gas Giant',
+            answerId: 'venus',
+            choiceIds: ['mercury', 'venus', 'mars', 'jupiter'],
+            prompt: 'Even though Mercury is closer to the Sun, which planet is the HOTTEST because of its thick clouds?',
+            subprompt: 'Use the scientific clues to identify the planet!',
+            hint: 'Hint: Look at Orbit #2 — golden clouds trap heat like a blanket!',
+          },
+          {
+            kind: 'planet-detective',
+            badge: 'Outer Ice Giants',
+            answerId: 'neptune',
+            choiceIds: ['jupiter', 'saturn', 'uranus', 'neptune'],
+            prompt: 'Which deep-blue Ice Giant orbits farthest from the Sun (#8) with supersonic winds?',
+            subprompt: 'Tap the matching planet card!',
+            hint: 'Hint: It is the 8th and outermost planet — deep royal blue!',
+          },
+          {
+            kind: 'planet-detective',
+            badge: 'Rocky vs. Gas Giant',
+            answerId: 'mercury',
+            choiceIds: ['mercury', 'venus', 'earth', 'mars'],
+            prompt: 'Which tiny, cratered rocky planet zooms around the Sun in Orbit #1?',
+            subprompt: 'Tap the closest planet to the Sun!',
+            hint: 'Hint: It is the smallest planet and sits right next to the Sun!',
+          },
+        ]);
+
+        return [
+          orderRounds[0],
+          moonRounds[0],
+          detectives[0],
+          orderRounds[1],
+          moonRounds[1],
+          detectives[1],
+          moonRounds[2],
+          detectives[2],
+        ];
+      }
+
+      // Challenge Tier: All 8 Moon Phases + Earth Rotation vs Revolution + Full Planet Order!
+      const allPositions = [0, 1, 2, 3, 4, 5, 6, 7];
+      const trickyPhases = shuffle(rng, [1, 3, 5, 7, 2, 6]).slice(0, 3);
+
+      const moonOrbitRounds = trickyPhases.slice(0, 2).map((targetPos) => {
+        const ph = MOON_PHASES[targetPos];
+        return {
+          kind: 'moon-orbit',
+          badge: '8-Phase Orbit Challenge',
+          allowedPositions: allPositions,
+          targetPos,
+          startPos: pickStartPos(targetPos, allPositions, rng),
+          prompt: `Align the Moon to produce a ${ph.name}!`,
+          subprompt: 'Waxing = lit on right (growing). Waning = lit on left (shrinking).',
+          hint: `Hint: ${ph.clue}`,
+          explain: `${ph.name}! ${ph.clue}`,
+        };
+      });
+
+      const identifyPos = trickyPhases[2];
+      const identifyPhase = MOON_PHASES[identifyPos];
+      const distractorPositions = shuffle(
+        rng,
+        allPositions.filter((p) => p !== identifyPos)
+      ).slice(0, 3);
+      const moonIdentifyRound = {
+        kind: 'moon-identify',
+        badge: 'Telescope Phase ID',
+        shownPos: identifyPos,
+        answerPos: identifyPos,
+        optionPositions: shuffle(rng, [identifyPos, ...distractorPositions]),
+        prompt: 'Look at the Moon’s position around Earth (Sunlight from right). Which phase do we see from Earth?',
+        subprompt: 'Check the Telescope Window and choose the exact phase name!',
+        hint: `Hint: Look which side is lit (${identifyPhase.trend}) and how full it is (${identifyPhase.litPct})!`,
+        explain: `At this orbital angle, Earth sees a ${identifyPhase.name} (${identifyPhase.litPct} lit, ${identifyPhase.trend})!`,
+      };
+
+      const fullGapOrder = {
+        kind: 'planet-order',
+        badge: 'Solar System Master',
+        targetOrders: [1, 3, 5, 7],
+        prompt: 'Fill the missing odd orbits (#1, #3, #5, #7) across the full Solar System!',
+        subprompt: 'Use Venus (#2), Mars (#4), Saturn (#6), and Neptune (#8) to anchor your order.',
+        explain: 'Mercury (#1), Earth (#3), Jupiter (#5), and Uranus (#7) complete the 8-planet order!',
+      };
+
+      const motionRounds = shuffle(rng, [
+        {
+          kind: 'earth-motion',
+          badge: 'Rotation vs. Revolution',
+          prompt: 'Why does the Sun appear to rise in the East and set in the West every 24 hours?',
+          subprompt: 'Compare Earth’s spin (Rotation) and orbit (Revolution) in the lab diagram.',
+          answer: 'rotation',
+          choices: [
+            { id: 'rotation', label: 'Earth’s Rotation', sub: 'Spinning on its axis (24 hours)' },
+            { id: 'revolution', label: 'Earth’s Revolution', sub: 'Orbiting the Sun (365 days)' },
+            { id: 'moon', label: 'Moon’s Orbit', sub: 'Moon circling Earth (29.5 days)' },
+            { id: 'sun', label: 'Sun Circling Earth', sub: 'Sun orbiting around us' },
+          ],
+          hint: 'Hint: Day and night repeat every 24 hours because Earth spins like a top on its axis!',
+          explain: 'Earth’s 24-hour Rotation on its axis creates Day and Night and makes the Sun appear to cross the sky!',
+        },
+        {
+          kind: 'earth-motion',
+          badge: 'Rotation vs. Revolution',
+          prompt: 'Which motion takes 365 days (1 Year) and changes which star constellations we see in winter vs. summer?',
+          subprompt: 'Check the two animated Earth-Sun models above!',
+          answer: 'revolution',
+          choices: [
+            { id: 'revolution', label: 'Earth’s Revolution', sub: 'Orbiting around the Sun (365 days)' },
+            { id: 'rotation', label: 'Earth’s Rotation', sub: 'Spinning on its axis (24 hours)' },
+            { id: 'lunar', label: 'Lunar Phase Cycle', sub: 'Moon’s 1-month orbit' },
+            { id: 'clouds', label: 'Wind & Clouds', sub: 'Earth’s weather cycle' },
+          ],
+          hint: 'Hint: As Earth travels all the way around the Sun once a year, our night sky faces different parts of space!',
+          explain: 'Earth’s 365-day Revolution around the Sun creates a year and shifts which seasonal constellations appear at night!',
+        },
+        {
+          kind: 'earth-motion',
+          badge: 'Shadows & Rotation',
+          prompt: 'A playground flagpole casts a long shadow at 8 AM and a tiny shadow at Noon. What causes shadows to shift across the day?',
+          subprompt: 'Think about which Earth motion changes the Sun’s angle hour by hour.',
+          answer: 'rotation',
+          choices: [
+            { id: 'rotation', label: 'Earth’s Rotation', sub: 'Hourly spin changes Sun angle' },
+            { id: 'revolution', label: 'Earth’s Revolution', sub: 'Yearly trip around the Sun' },
+            { id: 'gravity', label: 'Changing Gravity', sub: 'Pole growing taller' },
+            { id: 'rings', label: 'Planetary Rings', sub: 'Shadows from Saturn' },
+          ],
+          hint: 'Hint: Shadows change over hours within ONE day — which motion happens every 24 hours?',
+          explain: 'Earth’s daily Rotation turns your spot toward and past the Sun, changing shadow length and direction!',
+        },
+      ]);
+
+      const iceDetective = {
+        kind: 'planet-detective',
+        badge: 'Ice Giant Detective',
+        answerId: 'uranus',
+        choiceIds: ['jupiter', 'saturn', 'uranus', 'neptune'],
+        prompt: 'Which pale cyan-blue Ice Giant tilts sideways like a rolling barrel at Orbit #7?',
+        subprompt: 'Read the clues and select the matching outer planet!',
+        hint: 'Hint: It sits between Saturn (#6) and Neptune (#8) and has faint vertical rings!',
+      };
+
+      return [
+        moonOrbitRounds[0],
+        motionRounds[0],
+        fullGapOrder,
+        moonIdentifyRound,
+        motionRounds[1],
+        moonOrbitRounds[1],
+        iceDetective,
+        motionRounds[2],
+      ];
+    }
+
+    // =========================================================================
+    // HUD & Helpers
+    // =========================================================================
+    function updateHud() {
+      const displayRound = Math.min(roundIdx + 1, TOTAL_ROUNDS);
+      roundPill.textContent = `Round ${displayRound} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      const pct = Math.round((roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+      progressTrack.setAttribute('aria-valuenow', String(roundIdx));
+
+      if (streak >= 2) {
+        streakPill.hidden = false;
+        streakPill.classList.remove('is-empty');
+        streakPill.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakPill.hidden = true;
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(kind, text) {
+      feedbackEl.className = `g-feedback ${
+        kind === 'good' ? 'is-good' : kind === 'hint' ? 'is-hint' : kind === 'bad' ? 'is-bad' : 'is-empty'
+      }`;
+      feedbackEl.textContent = text;
+    }
+
+    function getCurrentReadAloudText() {
+      const r = rounds[roundIdx];
+      if (!r) return 'Moon Phases and Solar System Lab.';
+      return `${r.prompt} ${r.subprompt || ''}`;
+    }
+
+    // =========================================================================
+    // Render Current Round
+    // =========================================================================
+    function renderRound() {
+      clearPendingTimers();
+      cleanupTapController();
+      stopSpeech();
+
+      const r = rounds[roundIdx];
+      attempts = 0;
+      roundResolved = false;
+      advancing = false;
+      slotMap = {};
+
+      updateHud();
+      setFeedback('empty', '');
+      checkBtn.hidden = true;
+      nextBtn.hidden = true;
+      checkBtn.disabled = false;
+
+      modeBadge.textContent = r.badge;
+      modeBadge.className = `as-mode-badge ${
+        r.kind === 'planet-order' || r.kind === 'planet-detective'
+          ? 'is-planets'
+          : r.kind === 'earth-motion'
+          ? 'is-motion'
+          : ''
+      }`;
+      promptEl.textContent = r.prompt;
+      subpromptEl.textContent = r.subprompt || '';
+      interactionArea.innerHTML = '';
+
+      if (r.kind === 'moon-orbit') {
+        moonPos = r.startPos;
+        renderMoonOrbitRound(r);
+      } else if (r.kind === 'moon-identify') {
+        renderMoonIdentifyRound(r);
+      } else if (r.kind === 'planet-order') {
+        renderPlanetOrderRound(r);
+      } else if (r.kind === 'planet-detective') {
+        renderPlanetDetectiveRound(r);
+      } else {
+        renderEarthMotionRound(r);
+      }
+
+      bridge.reportHeight();
+    }
+
+    // ---- MODE 1: Interactive Moon Orbit Simulator ----
+    function renderMoonOrbitRound(r) {
+      checkBtn.textContent = 'Lock Orbit Position';
+      checkBtn.hidden = false;
+
+      updateMoonOrbitVisuals(r, null, true);
+
+      interactionArea.innerHTML = `
+        <div class="as-orbit-controls">
+          <div class="as-step-row">
+            <button type="button" class="g-btn" id="orbit-ccw">↺ Step Orbit (CCW)</button>
+            <button type="button" class="g-btn" id="orbit-cw">↻ Step Back</button>
+          </div>
+          <div class="as-pos-grid" role="group" aria-label="Moon orbit stations">
+            ${r.allowedPositions
+              .map((p, i) => {
+                const ph = MOON_PHASES[p];
+                return `
+                  <button type="button" class="as-pos-btn" data-pos="${p}" aria-pressed="false">
+                    <span>Spot ${i + 1}</span>
+                    <span style="font-size:10.5px; opacity:0.85;">${escapeHtml(ph.short)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      syncOrbitButtons(r);
+
+      const moveTo = (nextPos) => {
+        if (roundResolved) return;
+        moonPos = nextPos;
+        playTone('pop', muted);
+        syncOrbitButtons(r);
+        updateMoonOrbitVisuals(r, null, true);
+      };
+
+      const stepBy = (delta) => {
+        if (roundResolved) return;
+        const idx = r.allowedPositions.indexOf(moonPos);
+        const nextIdx = (idx + delta + r.allowedPositions.length) % r.allowedPositions.length;
+        moveTo(r.allowedPositions[nextIdx]);
+      };
+
+      document.getElementById('orbit-ccw').addEventListener('click', () => stepBy(1));
+      document.getElementById('orbit-cw').addEventListener('click', () => stepBy(-1));
+
+      interactionArea.querySelectorAll('.as-pos-btn').forEach((btn) => {
+        btn.addEventListener('click', () => moveTo(Number(btn.dataset.pos)));
+      });
+
+      // Delegated click & keyboard handler on SVG orbit nodes
+      svgWrap.onclick = (e) => {
+        if (roundResolved) return;
+        const node = e.target instanceof Element ? e.target.closest('.as-orbit-node') : null;
+        if (!node) return;
+        const p = Number(node.dataset.orbitPos);
+        if (r.allowedPositions.includes(p)) moveTo(p);
+      };
+      svgWrap.onkeydown = (e) => {
+        if (roundResolved) return;
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const node = e.target instanceof Element ? e.target.closest('.as-orbit-node') : null;
+        if (!node) return;
+        e.preventDefault();
+        const p = Number(node.dataset.orbitPos);
+        if (r.allowedPositions.includes(p)) moveTo(p);
+      };
+    }
+
+    function syncOrbitButtons(r) {
+      interactionArea.querySelectorAll('.as-pos-btn').forEach((btn) => {
+        const active = Number(btn.dataset.pos) === moonPos;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function updateMoonOrbitVisuals(r, hintPos, hideName) {
+      svgWrap.innerHTML = renderMoonObservatorySVG({
+        activePos: moonPos,
+        allowedPositions: r.allowedPositions,
+        hintPos,
+        interactive: !roundResolved,
+        hidePhaseName: hideName,
+      });
+
+      const ph = MOON_PHASES[moonPos];
+      telemetryBar.innerHTML = `
+        <span class="as-tele-pill">☀️ Sunlight: From Right</span>
+        <span class="as-tele-pill is-gold">🔭 Earth View: ${ph.litPct} Lit (${escapeHtml(ph.trend)})</span>
+      `;
+    }
+
+    // ---- MODE 2: Identify Moon Phase from Observatory ----
+    function renderMoonIdentifyRound(r) {
+      svgWrap.onclick = null;
+      svgWrap.onkeydown = null;
+      svgWrap.innerHTML = renderMoonObservatorySVG({
+        activePos: r.shownPos,
+        allowedPositions: [0, 1, 2, 3, 4, 5, 6, 7],
+        interactive: false,
+        hidePhaseName: true,
+      });
+      const ph = MOON_PHASES[r.shownPos];
+      telemetryBar.innerHTML = `
+        <span class="as-tele-pill">☀️ Sunlight: From Right</span>
+        <span class="as-tele-pill is-gold">🔭 Illuminated: ${ph.litPct} (${escapeHtml(ph.trend)})</span>
+      `;
+
+      interactionArea.innerHTML = `
+        <div class="as-choice-grid">
+          ${r.optionPositions
+            .map((p) => {
+              const item = MOON_PHASES[p];
+              return `
+                <button type="button" class="as-choice-btn" data-choice="${p}">
+                  <span>${escapeHtml(item.name)}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+      interactionArea.querySelectorAll('.as-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundResolved || btn.disabled) return;
+          handleChoiceAttempt(r, btn, String(r.answerPos), () => {
+            svgWrap.innerHTML = renderMoonObservatorySVG({
+              activePos: r.shownPos,
+              allowedPositions: [0, 1, 2, 3, 4, 5, 6, 7],
+              interactive: false,
+              hidePhaseName: false,
+            });
+          });
+        });
+      });
+    }
+
+    // ---- MODE 3: Planet Order Builder (createTapSlotController) ----
+    function renderPlanetOrderRound(r) {
+      svgWrap.onclick = null;
+      svgWrap.onkeydown = null;
+      checkBtn.textContent = 'Check Planet Order';
+      checkBtn.hidden = false;
+
+      const rng = createRng(`${currentSeed}-order-${roundIdx}`);
+      const targetPlanets = r.targetOrders.map((ord) => PLANETS[ord - 1]);
+      const shuffledTokens = shuffle(rng, [...targetPlanets]);
+
+      updatePlanetOrderSVG(r);
+      telemetryBar.innerHTML = `<span class="as-tele-pill is-gold">🪐 Tap a planet tile, then tap its Orbit slot (or drag &amp; drop)!</span>`;
+
+      interactionArea.innerHTML = `
+        <div class="as-slot-grid" id="planet-slots">
+          ${targetPlanets
+            .map(
+              (p) => `
+            <button type="button" class="as-slot-card g-slot" data-slot="${p.order}" data-expected="${p.id}" aria-label="Orbit number ${p.order}">
+              <span class="as-slot-head">
+                <span class="as-orbit-badge">Orbit #${p.order}</span>
+                <span>${escapeHtml(p.group)}</span>
+              </span>
+              <span class="as-slot-placeholder" data-slot-content>Tap or drop planet</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+        <div class="g-manip-tray" id="planet-tray" aria-label="Planet tokens">
+          ${shuffledTokens
+            .map(
+              (p) => `
+            <button type="button" class="g-token as-planet-token" data-value="${p.id}" aria-pressed="false">
+              ${p.svg}
+              <span>${escapeHtml(p.name)}</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      tapController = createTapSlotController({
+        sourceSelector: '.g-token',
+        slotSelector: '.g-slot',
+        container: interactionArea,
+        onPlace(sourceEl, slotEl) {
+          if (roundResolved) return;
+          const slotId = slotEl.dataset.slot;
+          const planetId = sourceEl.dataset.value;
+
+          if (slotMap[slotId]) {
+            const prevBtn = interactionArea.querySelector(`.g-token[data-value="${slotMap[slotId]}"]`);
+            if (prevBtn) prevBtn.classList.remove('is-used');
+          }
+
+          slotMap[slotId] = planetId;
+          sourceEl.classList.add('is-used');
+          slotEl.classList.remove('is-wrong', 'is-hint-glow');
+          slotEl.classList.add('is-filled');
+          slotEl.dataset.filled = 'true';
+
+          const p = PLANET_BY_ID[planetId];
+          const holder = slotEl.querySelector('[data-slot-content]');
+          if (holder && p) {
+            holder.className = 'as-slot-filled-val';
+            holder.innerHTML = `${p.svg}<span>${escapeHtml(p.name)}</span>`;
+          }
+
+          playTone('pop', muted);
+          popEl(slotEl);
+          updatePlanetOrderSVG(r);
+        },
+        onClear(slotEl) {
+          if (roundResolved) return;
+          const slotId = slotEl.dataset.slot;
+          const prevId = slotMap[slotId];
+          if (prevId) {
+            const prevBtn = interactionArea.querySelector(`.g-token[data-value="${prevId}"]`);
+            if (prevBtn) prevBtn.classList.remove('is-used');
+            delete slotMap[slotId];
+          }
+          slotEl.classList.remove('is-filled', 'is-wrong', 'is-correct', 'is-hint-glow');
+          slotEl.dataset.filled = 'false';
+          const holder = slotEl.querySelector('[data-slot-content]');
+          if (holder) {
+            holder.className = 'as-slot-placeholder';
+            holder.textContent = 'Tap or drop planet';
+          }
+          playTone('tap', muted);
+          updatePlanetOrderSVG(r);
+        },
+      });
+    }
+
+    function updatePlanetOrderSVG(r) {
+      svgWrap.innerHTML = renderSolarOrbitTrackSVG({
+        targetOrders: r.targetOrders,
+        placedByOrder: slotMap,
+      });
+    }
+
+    // ---- MODE 4: Planet Detective ----
+    function renderPlanetDetectiveRound(r) {
+      svgWrap.onclick = null;
+      svgWrap.onkeydown = null;
+
+      const target = PLANET_BY_ID[r.answerId];
+      svgWrap.innerHTML = renderSolarOrbitTrackSVG({ targetOrders: [], placedByOrder: {}, hideLabels: true });
+      telemetryBar.innerHTML = `<span class="as-tele-pill is-gold">🔭 Observatory Clues Active</span>`;
+
+      const rng = createRng(`${currentSeed}-det-${roundIdx}`);
+      const choicePlanets = shuffle(
+        rng,
+        r.choiceIds.map((id) => PLANET_BY_ID[id])
+      );
+
+      interactionArea.innerHTML = `
+        <div class="as-clue-box">
+          ${target.clues.map((c) => `<span class="as-clue-chip">✨ ${escapeHtml(c)}</span>`).join('')}
+        </div>
+        <div class="as-choice-grid">
+          ${choicePlanets
+            .map(
+              (p) => `
+            <button type="button" class="as-choice-btn" data-choice="${p.id}">
+              ${p.svg}
+              <span>${escapeHtml(p.name)}</span>
+              <span class="as-choice-sub">${escapeHtml(p.group)}</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      interactionArea.querySelectorAll('.as-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundResolved || btn.disabled) return;
+          handleChoiceAttempt(
+            { ...r, explain: target.fact },
+            btn,
+            r.answerId,
+            () => {
+              svgWrap.innerHTML = renderSolarOrbitTrackSVG({
+                targetOrders: [],
+                placedByOrder: {},
+                highlightPlanetId: r.answerId,
+                hideLabels: false,
+              });
+            }
+          );
+        });
+      });
+    }
+
+    // ---- MODE 5: Earth Rotation vs Revolution (Challenge) ----
+    function renderEarthMotionRound(r) {
+      svgWrap.onclick = null;
+      svgWrap.onkeydown = null;
+      svgWrap.innerHTML = renderEarthMotionSVG(null);
+      telemetryBar.innerHTML = `
+        <span class="as-tele-pill">🌍 Rotation = 24h Spin</span>
+        <span class="as-tele-pill is-gold">☀️ Revolution = 365d Orbit</span>
+      `;
+
+      const rng = createRng(`${currentSeed}-motion-${roundIdx}`);
+      const choices = shuffle(rng, [...r.choices]);
+
+      interactionArea.innerHTML = `
+        <div class="as-choice-grid">
+          ${choices
+            .map(
+              (c) => `
+            <button type="button" class="as-choice-btn" data-choice="${c.id}">
+              <span>${escapeHtml(c.label)}</span>
+              <span class="as-choice-sub">${escapeHtml(c.sub)}</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      interactionArea.querySelectorAll('.as-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundResolved || btn.disabled) return;
+          handleChoiceAttempt(r, btn, r.answer, () => {
+            svgWrap.innerHTML = renderEarthMotionSVG(r.answer);
+          });
+        });
+      });
+    }
+
+    // =========================================================================
+    // Grading & 2-Step Scaffolding
+    // =========================================================================
+    function handleWin(anchorEl, explanation) {
+      roundResolved = true;
+      score += 1;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+      updateHud();
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+
+      const isHot = streak >= 3;
+      playTone(isHot ? 'streak' : 'correct', muted);
+      popEl(anchorEl || scorePill);
+      if (isHot) {
+        streakPill.classList.add('is-hot');
+        showFloatingBadge(anchorEl || streakPill, `🔥 ${streak}x Streak!`);
+        launchConfetti(32);
+      } else {
+        showFloatingBadge(anchorEl || scorePill, '+1 Star!');
+      }
+
+      setFeedback('good', `✅ ${explanation}`);
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      bridge.feedback({
+        kind: isHot ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+      });
+
+      clearPendingTimers();
+      autoAdvanceTimer = setTimeout(() => {
+        advanceRound();
+      }, 2100);
+    }
+
+    function handleMissSecond(explanation) {
+      roundResolved = true;
+      streak = 0;
+      updateHud();
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+
+      playTone('wrong', muted);
+      setFeedback('bad', `💡 ${explanation}`);
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+        hintText: explanation,
+      });
+    }
+
+    function handleChoiceAttempt(r, btn, answerStr, onReveal) {
+      if (btn.dataset.choice === answerStr) {
+        btn.classList.add('is-correct');
+        interactionArea.querySelectorAll('.as-choice-btn').forEach((b) => (b.disabled = true));
+        if (typeof onReveal === 'function') onReveal();
+        handleWin(btn, r.explain);
+        return;
+      }
+
+      attempts += 1;
+      btn.classList.add('is-wrong');
+      btn.disabled = true;
+      shakeEl(btn);
+
+      if (attempts === 1) {
+        playTone('hint', muted);
+        setFeedback('hint', r.hint);
+        bridge.feedback({
+          kind: 'hint',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hint,
+        });
+      } else {
+        interactionArea.querySelectorAll('.as-choice-btn').forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.choice === answerStr) {
+            b.classList.add('is-correct');
+            popEl(b);
+          }
+        });
+        if (typeof onReveal === 'function') onReveal();
+        handleMissSecond(r.explain);
+      }
+    }
+
+    function handleCheckClick() {
+      if (roundResolved) return;
+      const r = rounds[roundIdx];
+
+      if (r.kind === 'moon-orbit') {
+        if (moonPos === r.targetPos) {
+          interactionArea.querySelectorAll('button').forEach((b) => (b.disabled = true));
+          updateMoonOrbitVisuals(r, null, false);
+          handleWin(svgWrap, r.explain);
+          return;
+        }
+
+        attempts += 1;
+        shakeEl(svgWrap);
+        if (attempts === 1) {
+          updateMoonOrbitVisuals(r, r.targetPos, true);
+          interactionArea.querySelectorAll('.as-pos-btn').forEach((btn) => {
+            btn.classList.toggle('is-hint-glow', Number(btn.dataset.pos) === r.targetPos);
+          });
+          playTone('hint', muted);
+          setFeedback('hint', `${r.hint} Look for the glowing golden orbit ring!`);
+          bridge.feedback({
+            kind: 'hint',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.prompt,
+            hintText: r.hint,
+          });
+        } else {
+          moonPos = r.targetPos;
+          syncOrbitButtons(r);
+          interactionArea.querySelectorAll('button').forEach((b) => {
+            b.disabled = true;
+            b.classList.remove('is-hint-glow');
+          });
+          updateMoonOrbitVisuals(r, null, false);
+          popEl(svgWrap);
+          handleMissSecond(r.explain);
+        }
+        return;
+      }
+
+      if (r.kind === 'planet-order') {
+        const slots = Array.from(interactionArea.querySelectorAll('.g-slot'));
+        const emptyCount = slots.filter((s) => !slotMap[s.dataset.slot]).length;
+        if (emptyCount > 0) {
+          playTone('hint', muted);
+          setFeedback('hint', `Place all ${slots.length} planets in their orbits first! (${emptyCount} left.)`);
+          slots.forEach((s) => {
+            if (!slotMap[s.dataset.slot]) shakeEl(s);
+          });
+          return;
+        }
+
+        const wrongSlots = slots.filter((s) => slotMap[s.dataset.slot] !== s.dataset.expected);
+        if (wrongSlots.length === 0) {
+          slots.forEach((s) => {
+            s.classList.remove('is-wrong', 'is-hint-glow');
+            s.classList.add('is-correct');
+          });
+          handleWin(svgWrap, r.explain);
+          return;
+        }
+
+        attempts += 1;
+        slots.forEach((s) => {
+          const ok = slotMap[s.dataset.slot] === s.dataset.expected;
+          s.classList.toggle('is-correct', ok);
+          s.classList.toggle('is-wrong', !ok);
+          if (!ok) shakeEl(s);
+        });
+
+        if (attempts === 1) {
+          const firstWrong = wrongSlots[0];
+          firstWrong.classList.add('is-hint-glow');
+          const expectedPlanet = PLANET_BY_ID[firstWrong.dataset.expected];
+          const hintText = `Hint: Orbit #${firstWrong.dataset.slot} clue — ${expectedPlanet.clues[1]}. Tap any red slot to swap planets!`;
+          playTone('hint', muted);
+          setFeedback('hint', hintText);
+          bridge.feedback({
+            kind: 'hint',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.prompt,
+            hintText,
+          });
+        } else {
+          slots.forEach((s) => {
+            const expId = s.dataset.expected;
+            const p = PLANET_BY_ID[expId];
+            slotMap[s.dataset.slot] = expId;
+            s.classList.remove('is-wrong', 'is-hint-glow');
+            s.classList.add('is-correct', 'is-filled');
+            const holder = s.querySelector('[data-slot-content]');
+            if (holder && p) {
+              holder.className = 'as-slot-filled-val';
+              holder.innerHTML = `${p.svg}<span>${escapeHtml(p.name)}</span>`;
+            }
+          });
+          updatePlanetOrderSVG(r);
+          handleMissSecond(r.explain);
+        }
+      }
+    }
+
+    // =========================================================================
+    // Guarded Round Advance & Summary
+    // =========================================================================
+    function advanceRound() {
+      if (advancing) return;
+      advancing = true;
+      clearPendingTimers();
+
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        renderRound();
+      }
+    }
+
+    function showSummary() {
+      cleanupTapController();
+      stopSpeech();
+      svgWrap.onclick = null;
+      svgWrap.onkeydown = null;
+
+      playView.hidden = true;
+      summaryView.hidden = false;
+
+      progressFill.style.width = '100%';
+      progressTrack.setAttribute('aria-valuenow', String(TOTAL_ROUNDS));
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS} Correct`;
+
+      if (stars === 3) {
+        summaryHeading.textContent = 'Master Astronomer!';
+        summaryMsg.textContent = `Out-of-this-world astronomy! Best streak: ${bestStreak} in a row.`;
+      } else if (stars === 2) {
+        summaryHeading.textContent = 'Great Space Explorer!';
+        summaryMsg.textContent = `Awesome work charting the Moon and planets! Try Challenge mode next.`;
+      } else {
+        summaryHeading.textContent = 'Keep Stargazing!';
+        summaryMsg.textContent = `Every orbit experiment sharpens your Solar System skills.`;
+      }
+
+      summarySkills.innerHTML = SKILLS.map((s) => `<span class="g-skill-chip">${escapeHtml(s)}</span>`).join('');
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed: currentSeed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function startSession(newSeed) {
+      clearPendingTimers();
+      cleanupTapController();
+      stopSpeech();
+
+      currentSeed = newSeed;
+      const rng = createRng(currentSeed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      advancing = false;
+      roundResolved = false;
+
+      playView.hidden = false;
+      summaryView.hidden = true;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: currentSeed });
+      renderRound();
+    }
+
+    // =========================================================================
+    // Wire Controls & Boot
+    // =========================================================================
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession(randomSeed());
+      },
+    });
+
+    bindReadAloudButton(readBtn, getCurrentReadAloudText, () => muted);
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+      if (muted) stopSpeech();
+    });
+
+    checkBtn.addEventListener('click', handleCheckClick);
+    nextBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      advanceRound();
+    });
+    replayBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(randomSeed());
+    });
+
+    bridge.ready();
+    startSession(currentSeed);
+  </script>
+</body>
+</html>

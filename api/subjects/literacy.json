@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "literacy",
-  "totalItems": 15,
+  "totalItems": 17,
   "items": [
     {
       "id": "literacy/cvc-phonics-blending-game",
@@ -635,6 +635,95 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/literacy/sight-word-firefly-worksheet/index.html"
+    },
+    {
+      "id": "literacy/story-detective-comprehension-game",
+      "slug": "story-detective-comprehension-game",
+      "subject": "literacy",
+      "title": "Story Detective: Sequence, Main Idea & Inference",
+      "description": "Open the Detective Notebook to read illustrated micro-stories with Read Aloud! Sequence events into First, Next, and Last order, snap the umbrella Main Idea above supporting details, and highlight text clues to prove inferences.",
+      "type": "game",
+      "topics": [
+        "reading-comprehension",
+        "story-sequencing",
+        "main-idea",
+        "inference",
+        "reading"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        6,
+        10
+      ],
+      "skills": [
+        "Sequencing story events in chronological First, Next, and Last order",
+        "Distinguishing the central main idea from supporting details",
+        "Highlighting exact text evidence to support reading inferences",
+        "Analyzing cause-and-effect relationships in short stories"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RL.2.1",
+        "CCSS.ELA-LITERACY.RI.3.2",
+        "CCSS.ELA-LITERACY.RL.4.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/story-detective-comprehension-game/index.html"
+    },
+    {
+      "id": "literacy/story-detective-comprehension-worksheet",
+      "slug": "story-detective-comprehension-worksheet",
+      "subject": "literacy",
+      "title": "Reading Comprehension, Main Idea & Inference Sheet",
+      "description": "Read a seeded short passage, map its main idea and two supporting details, answer three evidence-based comprehension and inference questions, and number three story events 1–2–3 in chronological order. Printable Grades 1–4 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "reading-comprehension",
+        "main-idea",
+        "inference",
+        "sequencing",
+        "story-elements"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        6,
+        10
+      ],
+      "skills": [
+        "Identifying the main idea and two supporting details of a short text",
+        "Answering key detail and inference questions using text evidence",
+        "Sequencing three story or informational events in chronological order",
+        "Drawing logical conclusions from character actions and textual clues"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RL.2.1",
+        "CCSS.ELA-LITERACY.RI.3.2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/story-detective-comprehension-worksheet/index.html"
     }
   ]
 }

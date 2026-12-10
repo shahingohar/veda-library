@@ -1,0 +1,44 @@
+{
+  "id": "science/water-cycle-weather-lab-game",
+  "slug": "water-cycle-weather-lab-game",
+  "subject": "science",
+  "title": "Water Cycle & Weather Lab",
+  "description": "Control Sun Heat, Cloud Cooling, and River Runoff in a live animated Ocean-Mountain-Sky scene to drive Evaporation, Condensation, Precipitation, and Collection, label stages, and match real weather instruments!",
+  "type": "game",
+  "topics": [
+    "water-cycle",
+    "weather",
+    "earth-science",
+    "evaporation",
+    "precipitation"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [
+    6,
+    10
+  ],
+  "skills": [
+    "Modeling how sunlight and cooling air drive evaporation, condensation, precipitation, and collection",
+    "Labeling the four stages of Earth's water cycle in an ocean-mountain-sky landscape",
+    "Matching weather instruments (thermometer, rain gauge, anemometer, wind vane) to what they measure",
+    "Predicting weather outcomes such as rain versus snow from cloud and temperature conditions"
+  ],
+  "standards": [
+    "NGSS.2-ESS2-3",
+    "NGSS.3-ESS2-1",
+    "NGSS.5-ESS2-1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

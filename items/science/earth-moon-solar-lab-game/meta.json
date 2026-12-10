@@ -1,0 +1,43 @@
+{
+  "id": "science/earth-moon-solar-lab-game",
+  "slug": "earth-moon-solar-lab-game",
+  "subject": "science",
+  "title": "Moon Phases & Solar System Lab",
+  "description": "Explore a live Space Observatory! Orbit the Moon around Earth with real sunlight geometry to produce all 8 Moon phases, snap planets into order from Mercury to Neptune, and compare Earth's rotation and revolution.",
+  "type": "game",
+  "topics": [
+    "solar-system",
+    "moon-phases",
+    "astronomy",
+    "earth-science",
+    "planets"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    8,
+    11
+  ],
+  "skills": [
+    "Modeling how the Sun-Earth-Moon orbital angle produces all 8 Moon phases",
+    "Ordering the eight planets from the Sun (Mercury through Neptune)",
+    "Comparing rocky inner planets and outer gas/ice giants using scientific clues",
+    "Distinguishing Earth's 24-hour rotation (day/night) from its 365-day revolution (year and seasons)"
+  ],
+  "standards": [
+    "NGSS.4-ESS1-1",
+    "NGSS.5-ESS1-1",
+    "NGSS.5-ESS1-2"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

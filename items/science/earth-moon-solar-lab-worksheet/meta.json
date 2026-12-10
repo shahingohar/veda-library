@@ -1,0 +1,39 @@
+{
+  "id": "science/earth-moon-solar-lab-worksheet",
+  "slug": "earth-moon-solar-lab-worksheet",
+  "subject": "science",
+  "title": "Moon Phases & Solar System Practice Sheet",
+  "description": "Print-ready space science worksheet for labeling 4 illustrated SVG Moon phases (New Moon, First Quarter, Full Moon, Third Quarter), ordering all 8 planets from the Sun on an orbital diagram, and distinguishing Earth's rotation (day/night) from revolution (year).",
+  "type": "worksheet",
+  "topics": [
+    "moon-phases",
+    "solar-system",
+    "astronomy",
+    "earth-space",
+    "planets"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [8, 11],
+  "skills": [
+    "Identifying the four primary Moon phases (New Moon, First Quarter, Full Moon, Third Quarter)",
+    "Ordering all eight planets from closest to farthest from the Sun using an orbital diagram",
+    "Distinguishing Earth's rotation (day and night) from revolution (year and seasons)",
+    "Connecting orbital models to observable daily and yearly patterns in the sky"
+  ],
+  "standards": [
+    "NGSS.5-ESS1-1",
+    "NGSS.5-ESS1-2"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coordinate Treasure &amp; Volume Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .ct-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ct-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ct-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0e7ff;
+      border: 1.5px solid #a5b4fc;
+      color: #3730a3;
+    }
+
+    .ct-mode-badge.is-read {
+      background: #ccfbf1;
+      border-color: #5eead4;
+      color: #115e59;
+    }
+
+    .ct-mode-badge.is-dist {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .ct-mode-badge.is-vol {
+      background: #fce7f3;
+      border-color: #f9a8d4;
+      color: #9d174d;
+    }
+
+    .ct-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .ct-stage {
+      border-radius: 18px;
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    /* Coordinate Map Stage */
+    .ct-map-wrap {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .ct-map-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ct-node-hit {
+      cursor: pointer;
+    }
+
+    .ct-node-hit:hover circle.ct-dot-vis {
+      r: 6;
+      fill: #4f46e5;
+    }
+
+    .ct-coord-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ct-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: #eef2ff;
+      border: 2px solid #a5b4fc;
+      font-size: 15px;
+      font-weight: 900;
+      color: #1e1b4b;
+    }
+
+    .ct-x-tag {
+      color: #4f46e5;
+      font-weight: 900;
+    }
+
+    .ct-y-tag {
+      color: #0d9488;
+      font-weight: 900;
+    }
+
+    .ct-dials {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 420px;
+      margin: 10px auto 0;
+    }
+
+    .ct-dial-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .ct-dial-box.is-x {
+      border-color: #a5b4fc;
+      background: #eef2ff;
+    }
+
+    .ct-dial-box.is-y {
+      border-color: #5eead4;
+      background: #f0fdfa;
+    }
+
+    .ct-dial-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ct-dial-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .ct-step-btn {
+      appearance: none;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 80ms ease, background 120ms ease;
+    }
+
+    .ct-step-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .ct-step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .ct-step-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .ct-dial-val {
+      min-width: 30px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    /* Distance Controls */
+    .ct-dist-controls {
+      max-width: 420px;
+      margin: 10px auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ct-dist-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #fffbeb;
+      border: 2px solid #fcd34d;
+    }
+
+    .ct-dist-readout {
+      min-width: 96px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #92400e;
+    }
+
+    /* 3D Isometric Volume Lab */
+    .ct-vol-wrap {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .ct-vol-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ct-dims-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ct-dim-chip {
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .ct-dim-chip.is-l {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+      color: #3730a3;
+    }
+
+    .ct-dim-chip.is-w {
+      background: #f0fdfa;
+      border-color: #5eead4;
+      color: #115e59;
+    }
+
+    .ct-dim-chip.is-h {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .ct-layer-bar {
+      max-width: 440px;
+      margin: 10px auto 0;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .ct-layer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .ct-layer-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ct-layer-slider {
+      flex: 1;
+      min-width: 100px;
+      height: 32px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+
+    .ct-vol-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 440px;
+      margin: 12px auto 0;
+    }
+
+    .ct-vol-btn {
+      appearance: none;
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2.5px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .ct-vol-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .ct-vol-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .ct-vol-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .ct-vol-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .ct-vol-btn.is-correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .ct-vol-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .ct-layer-formula {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      font-size: 13px;
+      font-weight: 800;
+      color: #92400e;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .ct-stage {
+        padding: 10px 8px;
+      }
+      .ct-dials {
+        gap: 6px;
+      }
+      .ct-dial-box {
+        padding: 6px 4px;
+      }
+      .ct-dial-row {
+        gap: 4px;
+      }
+      .ct-dial-val {
+        min-width: 24px;
+        font-size: 19px;
+      }
+      .ct-vol-btn {
+        font-size: 15.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Coordinate Treasure &amp; Volume Lab</h1>
+      <div class="g-hud">
+        <span id="streakPill" class="g-streak is-empty" hidden aria-live="polite"></span>
+        <span id="roundPill" class="g-pill g-pill-primary">Round 1 / 8</span>
+        <span id="scorePill" class="g-pill">Score: 0</span>
+        <button id="muteBtn" class="g-btn g-btn-icon" type="button" aria-pressed="false" aria-label="Toggle sound">
+          &#128266; Sound
+        </button>
+      </div>
+    </header>
+
+    <div class="ct-toolbar">
+      <div id="diffBar"></div>
+      <button id="readAloudBtn" class="g-read-btn" type="button" hidden>
+        &#128264; Read Aloud
+      </button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div id="progressFill" class="g-progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section id="playCard" class="g-card" aria-live="polite">
+      <div class="ct-badges">
+        <span id="modeBadge" class="ct-mode-badge">Plot Coordinates</span>
+        <span id="metaPill" class="ct-pill">Quadrant I Grid</span>
+      </div>
+
+      <h2 id="promptEl" class="g-prompt">Plot the treasure at (3, 5).</h2>
+      <p id="subPromptEl" class="g-subprompt">Walk Across X first, then Climb Up Y!</p>
+
+      <!-- Coordinate Plane Panel (Plot / Read / Step-Delta / Distance) -->
+      <div id="coordPanel" class="ct-stage">
+        <div id="mapWrap" class="ct-map-wrap"></div>
+
+        <div id="coordHud" class="ct-coord-hud">
+          <div id="liveBadge" class="ct-live-badge">
+            Rover Pin: (<span id="liveX" class="ct-x-tag">0</span>, <span id="liveY" class="ct-y-tag">0</span>)
+          </div>
+        </div>
+
+        <div id="dialsRow" class="ct-dials">
+          <div class="ct-dial-box is-x">
+            <span class="ct-dial-label ct-x-tag">Across X &rarr;</span>
+            <div class="ct-dial-row">
+              <button id="xDecBtn" class="ct-step-btn" type="button" aria-label="Decrease X">&minus;</button>
+              <span id="xDialVal" class="ct-dial-val">0</span>
+              <button id="xIncBtn" class="ct-step-btn" type="button" aria-label="Increase X">+</button>
+            </div>
+          </div>
+          <div class="ct-dial-box is-y">
+            <span class="ct-dial-label ct-y-tag">Up Y &uarr;</span>
+            <div class="ct-dial-row">
+              <button id="yDecBtn" class="ct-step-btn" type="button" aria-label="Decrease Y">&minus;</button>
+              <span id="yDialVal" class="ct-dial-val">0</span>
+              <button id="yIncBtn" class="ct-step-btn" type="button" aria-label="Increase Y">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="distControls" class="ct-dist-controls" hidden>
+          <div class="ct-dist-stepper">
+            <button id="distDecBtn" class="ct-step-btn" type="button" aria-label="Decrease measured units">&minus;</button>
+            <div id="distReadout" class="ct-dist-readout">0 units</div>
+            <button id="distIncBtn" class="ct-step-btn" type="button" aria-label="Increase measured units">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Isometric Unit-Cube Volume Panel (Challenge) -->
+      <div id="volumePanel" class="ct-stage" hidden>
+        <div id="dimsStrip" class="ct-dims-strip"></div>
+        <div id="volWrap" class="ct-vol-wrap"></div>
+
+        <div class="ct-layer-bar">
+          <div class="ct-layer-head">
+            <span id="layerStatus">Showing Layer 1 of 3</span>
+            <span id="layerInfo">Each layer: 4 &times; 3</span>
+          </div>
+          <div class="ct-layer-controls">
+            <button id="layerDecBtn" class="ct-step-btn" type="button" aria-label="Remove one cube layer">&minus;</button>
+            <input
+              id="layerSlider"
+              class="ct-layer-slider"
+              type="range"
+              min="1"
+              max="3"
+              step="1"
+              value="1"
+              aria-label="Visible prism layers"
+            >
+            <button id="layerIncBtn" class="ct-step-btn" type="button" aria-label="Add one cube layer">+</button>
+          </div>
+          <div id="layerFormula" class="ct-layer-formula" hidden></div>
+        </div>
+
+        <div id="volChoices" class="ct-vol-choices" role="group" aria-label="Volume answer choices"></div>
+      </div>
+
+      <div id="feedbackEl" class="g-feedback is-empty" role="status" aria-live="polite">
+        Tap a grid intersection or use the X and Y dials!
+      </div>
+
+      <div class="g-actions">
+        <button id="checkBtn" class="g-btn g-btn-primary" type="button">Check Pin</button>
+        <button id="nextBtn" class="g-btn g-btn-accent" type="button" hidden>Next Round &#8594;</button>
+      </div>
+    </section>
+
+    <section id="summaryCard" class="g-card g-summary" hidden aria-live="polite">
+      <div id="summaryStars" class="g-summary-stars" aria-label="Star rating"></div>
+      <h2 id="summaryHeadline" class="g-prompt">Expedition Complete!</h2>
+      <div id="summaryScore" class="g-summary-score">0 / 8</div>
+      <p id="summaryText" class="g-subprompt"></p>
+      <div id="skillChips" class="g-skill-chips"></div>
+      <div class="g-actions">
+        <button id="playAgainBtn" class="g-btn g-btn-primary" type="button">Play Again (New Round)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/coordinate-treasure-map-game';
+    const TOTAL_ROUNDS = 8;
+    const SKILLS = [
+      'Plotting and reading ordered pairs (x, y) in Quadrant I of the coordinate plane',
+      'Following horizontal (X-axis) and vertical (Y-axis) step movements on a grid',
+      'Calculating horizontal and vertical distances between coordinate points',
+      'Finding rectangular prism volume by counting 3D unit-cube layers (L x W x H)',
+    ];
+
+    const TREASURES = [
+      'Golden Compass',
+      'Ruby Chest',
+      'Emerald Key',
+      'Star Map',
+      'Spyglass',
+      'Pearl Shell',
+      'Ancient Crown',
+      'Lighthouse Gem',
+    ];
+
+    const LANDMARKS = [
+      ['Lighthouse', 'Harbor Dock'],
+      ['Palm Camp', 'Lookout Peak'],
+      ['Coral Cove', 'Sunken Ship'],
+      ['Compass Rock', 'Crystal Cave'],
+    ];
+
+    const LAYER_PALETTES = [
+      { top: '#a5b4fc', left: '#6366f1', right: '#4338ca', stroke: '#312e81' },
+      { top: '#5eead4', left: '#14b8a6', right: '#0f766e', stroke: '#134e4a' },
+      { top: '#fde68a', left: '#f59e0b', right: '#b45309', stroke: '#78350f' },
+      { top: '#fbcfe8', left: '#ec4899', right: '#be185d', stroke: '#831843' },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM refs
+    const streakPill = document.getElementById('streakPill');
+    const roundPill = document.getElementById('roundPill');
+    const scorePill = document.getElementById('scorePill');
+    const muteBtn = document.getElementById('muteBtn');
+    const diffBarEl = document.getElementById('diffBar');
+    const readAloudBtn = document.getElementById('readAloudBtn');
+    const progressFill = document.getElementById('progressFill');
+
+    const playCard = document.getElementById('playCard');
+    const summaryCard = document.getElementById('summaryCard');
+    const modeBadge = document.getElementById('modeBadge');
+    const metaPill = document.getElementById('metaPill');
+    const promptEl = document.getElementById('promptEl');
+    const subPromptEl = document.getElementById('subPromptEl');
+
+    const coordPanel = document.getElementById('coordPanel');
+    const mapWrap = document.getElementById('mapWrap');
+    const coordHud = document.getElementById('coordHud');
+    const liveBadge = document.getElementById('liveBadge');
+    const liveX = document.getElementById('liveX');
+    const liveY = document.getElementById('liveY');
+    const dialsRow = document.getElementById('dialsRow');
+    const xDecBtn = document.getElementById('xDecBtn');
+    const xIncBtn = document.getElementById('xIncBtn');
+    const yDecBtn = document.getElementById('yDecBtn');
+    const yIncBtn = document.getElementById('yIncBtn');
+    const xDialVal = document.getElementById('xDialVal');
+    const yDialVal = document.getElementById('yDialVal');
+
+    const distControls = document.getElementById('distControls');
+    const distDecBtn = document.getElementById('distDecBtn');
+    const distIncBtn = document.getElementById('distIncBtn');
+    const distReadout = document.getElementById('distReadout');
+
+    const volumePanel = document.getElementById('volumePanel');
+    const dimsStrip = document.getElementById('dimsStrip');
+    const volWrap = document.getElementById('volWrap');
+    const layerStatus = document.getElementById('layerStatus');
+    const layerInfo = document.getElementById('layerInfo');
+    const layerSlider = document.getElementById('layerSlider');
+    const layerDecBtn = document.getElementById('layerDecBtn');
+    const layerIncBtn = document.getElementById('layerIncBtn');
+    const layerFormula = document.getElementById('layerFormula');
+    const volChoices = document.getElementById('volChoices');
+
+    const feedbackEl = document.getElementById('feedbackEl');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const summaryStars = document.getElementById('summaryStars');
+    const summaryHeadline = document.getElementById('summaryHeadline');
+    const summaryScore = document.getElementById('summaryScore');
+    const summaryText = document.getElementById('summaryText');
+    const skillChips = document.getElementById('skillChips');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    // State
+    let muted = false;
+    let difficulty = 'practice';
+    let currentSeed = 0;
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let attempts = 0;
+    let roundResolved = false;
+    let roundToken = 0;
+
+    // Interactive state
+    let pinX = 0;
+    let pinY = 0;
+    let hasMovedPin = false;
+    let showMapHint = false;
+    let measuredDist = 0;
+    let visibleLayers = 1;
+    let showVolHint = false;
+
+    function parseInitialSeed() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const raw = sp.get('seed');
+        if (raw && /^\d+$/.test(raw)) return Number(raw);
+      } catch {
+        // Ignore URL errors in sandbox.
+      }
+      return randomSeed();
+    }
+
+    // -----------------------------------------------------------------------
+    // Round Generators (8 seeded rounds per tier)
+    // -----------------------------------------------------------------------
+    function buildWarmupRounds(rng) {
+      // 8 plot-single-(x, y) treasure rounds on 0..6 grid
+      const used = new Set();
+      const coords = [];
+      // Ensure 1 axis point (x=0 or y=0) and 7 distinct points with x !== y where possible
+      const axisPt = rng() < 0.5 ? [0, randInt(rng, 2, 5)] : [randInt(rng, 2, 5), 0];
+      coords.push(axisPt);
+      used.add(`${axisPt[0]},${axisPt[1]}`);
+
+      let safety = 0;
+      while (coords.length < TOTAL_ROUNDS && safety < 120) {
+        safety++;
+        const x = randInt(rng, 1, 6);
+        const y = randInt(rng, 1, 6);
+        if (x === y && coords.length < 6) continue; // prefer x !== y to reinforce order!
+        const key = `${x},${y}`;
+        if (used.has(key)) continue;
+        used.add(key);
+        coords.push([x, y]);
+      }
+
+      const treasures = shuffle(rng, TREASURES);
+      return shuffle(rng, coords).map(([tx, ty], i) => {
+        const item = treasures[i % treasures.length];
+        return {
+          mode: 'plot',
+          gridMax: 6,
+          targetX: tx,
+          targetY: ty,
+          treasure: item,
+          badge: 'Plot Treasure',
+          pill: `Target: (${tx}, ${ty})`,
+          prompt: `Plot the ${item} at (${tx}, ${ty}) on the treasure map.`,
+          subPrompt: 'Walk Across X first (indigo), then Climb Up Y (teal)!',
+          speechText: `Plot the ${item} at ${tx}, ${ty}. Walk across ${tx} on the X axis first, then climb up ${ty} on the Y axis.`,
+          explain: `(${tx}, ${ty}) is ${tx} units across on the X-axis and ${ty} units up on the Y-axis.`,
+        };
+      });
+    }
+
+    function buildPracticeRounds(rng) {
+      const treasures = shuffle(rng, TREASURES);
+      const used = new Set();
+      const pickDistinct = (minX, maxX, minY, maxY, avoidEqual = true) => {
+        for (let k = 0; k < 80; k++) {
+          const x = randInt(rng, minX, maxX);
+          const y = randInt(rng, minY, maxY);
+          if (avoidEqual && x === y) continue;
+          const key = `${x},${y}`;
+          if (!used.has(key)) {
+            used.add(key);
+            return [x, y];
+          }
+        }
+        return [3, 6];
+      };
+
+      // 3 Plot rounds on 0..8
+      const plotRounds = [0, 1, 2].map((i) => {
+        const [tx, ty] = pickDistinct(1, 8, 1, 8, true);
+        const item = treasures[i];
+        return {
+          mode: 'plot',
+          gridMax: 8,
+          targetX: tx,
+          targetY: ty,
+          treasure: item,
+          badge: 'Plot Treasure',
+          pill: `Target: (${tx}, ${ty})`,
+          prompt: `Plot the ${item} at (${tx}, ${ty}) on the 0–8 map.`,
+          subPrompt: 'Tap the exact intersection or use the X and Y dials below.',
+          speechText: `Plot the ${item} at ${tx}, ${ty} on the coordinate grid.`,
+          explain: `(${tx}, ${ty}) means walk across X to ${tx}, then climb up Y to ${ty}.`,
+        };
+      });
+
+      // 3 Read rounds on 0..8
+      const readRounds = [3, 4, 5].map((i) => {
+        const [tx, ty] = pickDistinct(0, 8, 0, 8, true);
+        const item = treasures[i];
+        return {
+          mode: 'read',
+          gridMax: 8,
+          targetX: tx,
+          targetY: ty,
+          treasure: item,
+          badge: 'Read Coordinates',
+          pill: 'Find (x, y)',
+          prompt: `What ordered pair (x, y) gives the location of the ${item}?`,
+          subPrompt: 'Read the X-axis and Y-axis, then use the X and Y dials below to match the treasure!',
+          speechText: `Find the ordered pair X, Y for the ${item} on the map.`,
+          explain: `Trace straight down to X = ${tx} and straight left to Y = ${ty}, giving (${tx}, ${ty}).`,
+        };
+      });
+
+      // 2 Step-Delta Move rounds on 0..8
+      const deltaSpecs = [
+        { sx: 2, sy: 2, dx: 4, dy: 3 },
+        { sx: 6, sy: 2, dx: -3, dy: 5 },
+        { sx: 1, sy: 6, dx: 5, dy: -4 },
+        { sx: 5, sy: 7, dx: -4, dy: -3 },
+        { sx: 2, sy: 4, dx: 5, dy: 3 },
+      ];
+      const pickedDeltas = shuffle(rng, deltaSpecs).slice(0, 2);
+      const deltaRounds = pickedDeltas.map((d, i) => {
+        const tx = d.sx + d.dx;
+        const ty = d.sy + d.dy;
+        const hDir = d.dx > 0 ? `${d.dx} right (+X)` : `${Math.abs(d.dx)} left (−X)`;
+        const vDir = d.dy > 0 ? `${d.dy} up (+Y)` : `${Math.abs(d.dy)} down (−Y)`;
+        const item = treasures[6 + i];
+        return {
+          mode: 'delta',
+          gridMax: 8,
+          startX: d.sx,
+          startY: d.sy,
+          dx: d.dx,
+          dy: d.dy,
+          targetX: tx,
+          targetY: ty,
+          treasure: item,
+          badge: 'Compass Move',
+          pill: `From (${d.sx}, ${d.sy})`,
+          prompt: `Start at Base Camp (${d.sx}, ${d.sy}). Move ${hDir} and ${vDir} to find the ${item}!`,
+          subPrompt: 'Tap the landing intersection on the map, then check your pin.',
+          speechText: `Start at Base Camp ${d.sx}, ${d.sy}. Move ${hDir.replace('(+X)', '').replace('(−X)', '')} and ${vDir.replace('(+Y)', '').replace('(−Y)', '')}, then plot the new location.`,
+          explain: `From (${d.sx}, ${d.sy}), X becomes ${d.sx} ${d.dx >= 0 ? '+' : '−'} ${Math.abs(d.dx)} = ${tx} and Y becomes ${d.sy} ${d.dy >= 0 ? '+' : '−'} ${Math.abs(d.dy)} = ${ty} → (${tx}, ${ty}).`,
+        };
+      });
+
+      return [
+        plotRounds[0],
+        readRounds[0],
+        deltaRounds[0],
+        plotRounds[1],
+        readRounds[1],
+        deltaRounds[1],
+        plotRounds[2],
+        readRounds[2],
+      ];
+    }
+
+    function buildVolumeChoices(L, W, H, rng) {
+      const vol = L * W * H;
+      const set = new Set([vol]);
+      const candidates = [
+        L * W, // forgot height layers
+        L + W + H, // added instead of multiplied
+        L * W * Math.max(1, H - 1),
+        L * W * (H + 1),
+        vol + L,
+        Math.max(2, vol - W),
+        (L + W) * H,
+      ];
+      for (const c of shuffle(rng, candidates)) {
+        if (set.size >= 4) break;
+        if (Number.isInteger(c) && c > 0 && !set.has(c)) set.add(c);
+      }
+      let extra = vol + 2;
+      while (set.size < 4) {
+        if (!set.has(extra)) set.add(extra);
+        extra += 2;
+      }
+      return shuffle(rng, [...set]);
+    }
+
+    function buildChallengeRounds(rng) {
+      // 4 2-point horizontal/vertical distance rounds + 4 3D isometric volume rounds
+      const pairs = shuffle(rng, LANDMARKS);
+      const distRounds = [0, 1, 2, 3].map((i) => {
+        const horiz = i % 2 === 0;
+        const [nameA, nameB] = pairs[i];
+        let x1, y1, x2, y2;
+        if (horiz) {
+          y1 = y2 = randInt(rng, 1, 7);
+          x1 = randInt(rng, 1, 3);
+          const dist = randInt(rng, 3, 5);
+          x2 = Math.min(8, x1 + dist);
+        } else {
+          x1 = x2 = randInt(rng, 1, 7);
+          y1 = randInt(rng, 1, 3);
+          const dist = randInt(rng, 3, 5);
+          y2 = Math.min(8, y1 + dist);
+        }
+        const ans = horiz ? Math.abs(x2 - x1) : Math.abs(y2 - y1);
+        return {
+          mode: 'distance',
+          gridMax: 8,
+          ax: x1,
+          ay: y1,
+          bx: x2,
+          by: y2,
+          nameA,
+          nameB,
+          horizontal: horiz,
+          answer: ans,
+          badge: 'Grid Distance',
+          pill: `(${x1}, ${y1}) ↔ (${x2}, ${y2})`,
+          prompt: `How many grid units apart are ${nameA} (${x1}, ${y1}) and ${nameB} (${x2}, ${y2})?`,
+          subPrompt: 'Tap + to hop unit by unit along the glowing path (or tap points on the path!), then check!',
+          speechText: `How many grid units apart are ${nameA} at ${x1}, ${y1} and ${nameB} at ${x2}, ${y2}?`,
+          explain: horiz
+            ? `Same Y (${y1}), so subtract X coordinates: ${x2} − ${x1} = ${ans} units.`
+            : `Same X (${x1}), so subtract Y coordinates: ${y2} − ${y1} = ${ans} units.`,
+        };
+      });
+
+      const prismSpecs = shuffle(rng, [
+        { L: 4, W: 3, H: 2 },
+        { L: 3, W: 2, H: 3 },
+        { L: 4, W: 2, H: 3 },
+        { L: 5, W: 2, H: 3 },
+        { L: 3, W: 3, H: 4 },
+        { L: 4, W: 3, H: 3 },
+        { L: 5, W: 3, H: 2 },
+        { L: 3, W: 2, H: 4 },
+      ]).slice(0, 4);
+
+      const volRounds = prismSpecs.map((p) => {
+        const layerArea = p.L * p.W;
+        const vol = layerArea * p.H;
+        return {
+          mode: 'volume',
+          L: p.L,
+          W: p.W,
+          H: p.H,
+          layerArea,
+          answer: vol,
+          choices: buildVolumeChoices(p.L, p.W, p.H, rng),
+          badge: '3D Prism Volume',
+          pill: `${p.L} × ${p.W} × ${p.H}`,
+          prompt: `Find the volume of this ${p.L} × ${p.W} × ${p.H} rectangular prism in cubic units.`,
+          subPrompt: 'Slide the Layer Stacker to see how many unit cubes fill each layer, then pick the total volume!',
+          speechText: `Find the volume of this rectangular prism with length ${p.L}, width ${p.W}, and height ${p.H}. Slide the layer slider to stack the unit cubes.`,
+          explain: `Each layer has ${p.L} × ${p.W} = ${layerArea} unit cubes. Stacking ${p.H} layers gives ${layerArea} × ${p.H} = ${vol} cubic units.`,
+        };
+      });
+
+      const out = [];
+      for (let i = 0; i < 4; i++) {
+        out.push(distRounds[i], volRounds[i]);
+      }
+      return out;
+    }
+
+    function generateRounds(level, seed) {
+      const rng = createRng(seed);
+      if (level === 'warmup') return buildWarmupRounds(rng);
+      if (level === 'challenge') return buildChallengeRounds(rng);
+      return buildPracticeRounds(rng);
+    }
+
+    // -----------------------------------------------------------------------
+    // Coordinate Map SVG Renderer (Quadrant I: 0..6 or 0..8)
+    // -----------------------------------------------------------------------
+    function renderCoordinateMap(revealMode = false) {
+      const round = rounds[roundIdx];
+      const maxN = round.gridMax;
+      const padLeft = 48;
+      const padTop = 26;
+      const padRight = 26;
+      const padBottom = 48;
+      const plotSize = 312;
+      const svgW = padLeft + plotSize + padRight;
+      const svgH = padTop + plotSize + padBottom;
+      const step = plotSize / maxN;
+
+      const toSvgX = (gx) => padLeft + gx * step;
+      const toSvgY = (gy) => padTop + plotSize - gy * step;
+
+      // Grid lines & axis ticks
+      const gridLines = [];
+      const xLabels = [];
+      const yLabels = [];
+      for (let i = 0; i <= maxN; i++) {
+        const sx = toSvgX(i);
+        const sy = toSvgY(i);
+        gridLines.push(
+          `<line x1="${sx.toFixed(1)}" y1="${padTop}" x2="${sx.toFixed(1)}" y2="${padTop + plotSize}"
+            stroke="${i === 0 ? '#0d9488' : '#cbd5e1'}" stroke-width="${i === 0 ? 3.2 : 1.2}"/>`
+        );
+        gridLines.push(
+          `<line x1="${padLeft}" y1="${sy.toFixed(1)}" x2="${padLeft + plotSize}" y2="${sy.toFixed(1)}"
+            stroke="${i === 0 ? '#4f46e5' : '#cbd5e1'}" stroke-width="${i === 0 ? 3.2 : 1.2}"/>`
+        );
+        xLabels.push(
+          `<text x="${sx.toFixed(1)}" y="${padTop + plotSize + 20}" text-anchor="middle" font-size="13" font-weight="800"
+            fill="${i === pinX && round.mode !== 'distance' ? '#4f46e5' : '#334155'}" font-family="system-ui, sans-serif">${i}</text>`
+        );
+        yLabels.push(
+          `<text x="${padLeft - 14}" y="${(sy + 4.5).toFixed(1)}" text-anchor="end" font-size="13" font-weight="800"
+            fill="${i === pinY && round.mode !== 'distance' ? '#0d9488' : '#334155'}" font-family="system-ui, sans-serif">${i}</text>`
+        );
+      }
+
+      // Axis arrows & labels
+      const axisArrows = `
+        <polygon points="${padLeft + plotSize + 10},${padTop + plotSize} ${padLeft + plotSize + 1},${padTop + plotSize - 5} ${padLeft + plotSize + 1},${padTop + plotSize + 5}" fill="#4f46e5"/>
+        <polygon points="${padLeft},${padTop - 10} ${padLeft - 5},${padTop - 1} ${padLeft + 5},${padTop - 1}" fill="#0d9488"/>
+        <text x="${padLeft + plotSize / 2}" y="${svgH - 8}" text-anchor="middle" font-size="12.5" font-weight="900"
+          fill="#4f46e5" font-family="system-ui, sans-serif">X-Axis (Walk Across &rarr;)</text>
+        <text x="15" y="${padTop + plotSize / 2}" text-anchor="middle" font-size="12.5" font-weight="900"
+          fill="#0d9488" font-family="system-ui, sans-serif" transform="rotate(-90 15 ${padTop + plotSize / 2})">Y-Axis (Climb Up &uarr;)</text>
+      `;
+
+      let extras = '';
+
+      if (round.mode === 'plot' || round.mode === 'read' || round.mode === 'delta') {
+        const px = toSvgX(pinX);
+        const py = toSvgY(pinY);
+        const ox = toSvgX(0);
+        const oy = toSvgY(0);
+
+        // Glowing X-then-Y laser guides from (0,0) -> (pinX,0) -> (pinX,pinY)
+        if (hasMovedPin || round.mode === 'read' || revealMode) {
+          extras += `
+            <line x1="${ox}" y1="${oy}" x2="${px.toFixed(1)}" y2="${oy}"
+              stroke="#4f46e5" stroke-width="5.5" stroke-linecap="round" opacity="0.28"/>
+            <line x1="${ox}" y1="${oy}" x2="${px.toFixed(1)}" y2="${oy}"
+              stroke="#4f46e5" stroke-width="2.8" stroke-dasharray="7 4" stroke-linecap="round"/>
+            <line x1="${px.toFixed(1)}" y1="${oy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}"
+              stroke="#0d9488" stroke-width="5.5" stroke-linecap="round" opacity="0.28"/>
+            <line x1="${px.toFixed(1)}" y1="${oy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}"
+              stroke="#0d9488" stroke-width="2.8" stroke-dasharray="7 4" stroke-linecap="round"/>
+          `;
+        }
+
+        // Base camp marker & delta path for Step-Delta mode
+        if (round.mode === 'delta') {
+          const sx = toSvgX(round.startX);
+          const sy = toSvgY(round.startY);
+          const midX = toSvgX(round.targetX);
+          extras += `
+            <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.8"/>
+            <text x="${sx.toFixed(1)}" y="${(sy + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">B</text>
+            <rect x="${(sx - 34).toFixed(1)}" y="${(sy - 30).toFixed(1)}" width="68" height="18" rx="9" fill="#92400e"/>
+            <text x="${sx.toFixed(1)}" y="${(sy - 17.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">Camp (${round.startX},${round.startY})</text>
+          `;
+          if (showMapHint) {
+            extras += `
+              <polyline points="${sx.toFixed(1)},${sy.toFixed(1)} ${midX.toFixed(1)},${sy.toFixed(1)} ${midX.toFixed(1)},${toSvgY(round.targetY).toFixed(1)}"
+                fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6 4"/>
+            `;
+          }
+        }
+
+        // In Read mode, show the fixed glowing treasure marker at (targetX, targetY)
+        if (round.mode === 'read') {
+          const tx = toSvgX(round.targetX);
+          const ty = toSvgY(round.targetY);
+          if (showMapHint) {
+            // Dashed drop-lines straight to X and Y axes
+            extras += `
+              <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${oy}"
+                stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 4"/>
+              <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${ox}" y2="${ty.toFixed(1)}"
+                stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 4"/>
+            `;
+          }
+          extras += `
+            <g data-treasure="true">
+              <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+              <polygon points="${tx},${ty - 8} ${tx + 7},${ty} ${tx},${ty + 8} ${tx - 7},${ty}" fill="#d97706"/>
+            </g>
+          `;
+        }
+
+        // On 1st hint in Plot mode, highlight target X column and target Y row softly
+        if (showMapHint && round.mode === 'plot' && !revealMode) {
+          const tx = toSvgX(round.targetX);
+          const ty = toSvgY(round.targetY);
+          extras += `
+            <line x1="${tx.toFixed(1)}" y1="${oy}" x2="${tx.toFixed(1)}" y2="${padTop}"
+              stroke="#4f46e5" stroke-width="6" opacity="0.14"/>
+            <line x1="${ox}" y1="${ty.toFixed(1)}" x2="${padLeft + plotSize}" y2="${ty.toFixed(1)}"
+              stroke="#0d9488" stroke-width="6" opacity="0.14"/>
+            <circle cx="${tx.toFixed(1)}" cy="${oy}" r="7" fill="#4f46e5" opacity="0.85"/>
+          `;
+        }
+
+        // Rover / Compass Pin at (pinX, pinY)
+        const pinColor = revealMode ? '#16a34a' : '#4f46e5';
+        extras += `
+          <g data-rover="true" pointer-events="none">
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="${pinColor}" opacity="0.18"/>
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8.5" fill="${pinColor}" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="#ffffff"/>
+          </g>
+        `;
+      } else if (round.mode === 'distance') {
+        const ax = toSvgX(round.ax);
+        const ay = toSvgY(round.ay);
+        const bx = toSvgX(round.bx);
+        const by = toSvgY(round.by);
+
+        // Dashed path between A and B
+        extras += `
+          <line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"
+            stroke="#94a3b8" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>
+        `;
+
+        // Draw glowing unit-hop arcs for measuredDist (up to max 8)
+        const maxDraw = Math.min(8, Math.max(0, measuredDist));
+        const hopColor = revealMode ? '#16a34a' : '#f59e0b';
+        for (let h = 0; h < maxDraw; h++) {
+          const xStart = round.horizontal ? round.ax + h : round.ax;
+          const yStart = round.horizontal ? round.ay : round.ay + h;
+          const xEnd = round.horizontal ? round.ax + h + 1 : round.ax;
+          const yEnd = round.horizontal ? round.ay : round.ay + h + 1;
+          if (xEnd > maxN || yEnd > maxN) break;
+          const sx1 = toSvgX(xStart);
+          const sy1 = toSvgY(yStart);
+          const sx2 = toSvgX(xEnd);
+          const sy2 = toSvgY(yEnd);
+          const mx = (sx1 + sx2) / 2 + (round.horizontal ? 0 : 14);
+          const my = (sy1 + sy2) / 2 + (round.horizontal ? -16 : 0);
+          extras += `
+            <path d="M ${sx1.toFixed(1)} ${sy1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${sx2.toFixed(1)} ${sy2.toFixed(1)}"
+              fill="none" stroke="${hopColor}" stroke-width="3.2" stroke-linecap="round"/>
+            <text x="${mx.toFixed(1)}" y="${(my + (round.horizontal ? -4 : 4)).toFixed(1)}"
+              text-anchor="middle" font-size="11" font-weight="900" fill="${hopColor}" font-family="system-ui, sans-serif">${h + 1}</text>
+          `;
+        }
+
+        // Hint tick highlight between A and B
+        if (showMapHint && !revealMode) {
+          extras += `
+            <line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"
+              stroke="#4f46e5" stroke-width="8" opacity="0.16" stroke-linecap="round"/>
+          `;
+        }
+
+        // Point A and Point B pins
+        extras += `
+          <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="10" fill="#4f46e5" stroke="#ffffff" stroke-width="2.5"/>
+          <text x="${ax.toFixed(1)}" y="${(ay + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">A</text>
+          <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="10" fill="#0d9488" stroke="#ffffff" stroke-width="2.5"/>
+          <text x="${bx.toFixed(1)}" y="${(by + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">B</text>
+        `;
+      }
+
+      // Clickable intersections for Plot, Delta, and Distance-path tapping (non-clickable in Read mode)
+      const hitNodes = [];
+      const hitR = maxN <= 6 ? 18 : 15;
+      const isInteractiveMap = round.mode !== 'read';
+      for (let gx = 0; gx <= maxN; gx++) {
+        for (let gy = 0; gy <= maxN; gy++) {
+          const sx = toSvgX(gx);
+          const sy = toSvgY(gy);
+          if (isInteractiveMap) {
+            hitNodes.push(`
+              <g class="ct-node-hit" data-gx="${gx}" data-gy="${gy}">
+                <circle class="ct-dot-vis" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.8" fill="#64748b" opacity="0.65"/>
+                <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${hitR}" fill="transparent"/>
+              </g>
+            `);
+          } else {
+            hitNodes.push(
+              `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.5" fill="#64748b" opacity="0.5"/>`
+            );
+          }
+        }
+      }
+
+      mapWrap.innerHTML = `<svg id="coordSvg" viewBox="0 0 ${svgW} ${svgH}" role="img"
+        aria-label="Quadrant I coordinate grid from 0 to ${maxN}"
+        xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="${svgW}" height="${svgH}" rx="16" fill="#fefce8" stroke="#fde68a" stroke-width="2"/>
+        <rect x="${padLeft}" y="${padTop}" width="${plotSize}" height="${plotSize}" fill="#ffffff" opacity="0.92"/>
+        ${gridLines.join('')}
+        ${axisArrows}
+        ${xLabels.join('')}
+        ${yLabels.join('')}
+        ${extras}
+        ${hitNodes.join('')}
+      </svg>`;
+    }
+
+    function syncCoordinateDials() {
+      const round = rounds[roundIdx];
+      const maxN = round ? round.gridMax : 8;
+      liveX.textContent = String(pinX);
+      liveY.textContent = String(pinY);
+      xDialVal.textContent = String(pinX);
+      yDialVal.textContent = String(pinY);
+
+      xDecBtn.disabled = roundResolved || pinX <= 0;
+      xIncBtn.disabled = roundResolved || pinX >= maxN;
+      yDecBtn.disabled = roundResolved || pinY <= 0;
+      yIncBtn.disabled = roundResolved || pinY >= maxN;
+
+      if (round && round.mode === 'distance') {
+        distReadout.textContent = `${measuredDist} ${measuredDist === 1 ? 'unit' : 'units'}`;
+        distDecBtn.disabled = roundResolved || measuredDist <= 0;
+        distIncBtn.disabled = roundResolved || measuredDist >= maxN;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3D Isometric Unit-Cube Rectangular Prism SVG Renderer
+    // -----------------------------------------------------------------------
+    function renderIsometricPrism(round, layersShown) {
+      const { L, W, H } = round;
+      const svgW = 380;
+      const svgH = 264;
+      const a = 24;
+      const b = 13.5;
+      const h = 24;
+
+      // Center bounding box neatly inside 380 x 264
+      const minX = -W * a;
+      const maxX = L * a;
+      const minY = -H * h;
+      const maxY = (L + W) * b;
+      const originX = (svgW - (maxX + minX)) / 2;
+      const originY = (svgH - (maxY + minY)) / 2 - 4;
+
+      const isoCorner = (x, y, z) => ({
+        px: originX + (x - y) * a,
+        py: originY + (x + y) * b - z * h,
+      });
+
+      // Outer wireframe ghost box for full L x W x H prism so empty upper layers are clearly visible
+      const c000 = isoCorner(0, 0, 0);
+      const cL00 = isoCorner(L, 0, 0);
+      const c0W0 = isoCorner(0, W, 0);
+      const cLW0 = isoCorner(L, W, 0);
+      const c00H = isoCorner(0, 0, H);
+      const cL0H = isoCorner(L, 0, H);
+      const c0WH = isoCorner(0, W, H);
+      const cLWH = isoCorner(L, W, H);
+
+      const pt = (p) => `${p.px.toFixed(1)},${p.py.toFixed(1)}`;
+      const ghostBack = `
+        <g stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" fill="none" opacity="0.75">
+          <polyline points="${pt(c000)} ${pt(c00H)} ${pt(cL0H)} ${pt(cL00)}"/>
+          <polyline points="${pt(c00H)} ${pt(c0WH)} ${pt(c0W0)}"/>
+        </g>
+      `;
+
+      // Painter's order: z (bottom -> top), x (back-left -> front-right), y (back-right -> front-left)
+      const cubes = [];
+      for (let z = 0; z < layersShown; z++) {
+        const pal = LAYER_PALETTES[z % LAYER_PALETTES.length];
+        for (let x = 0; x < L; x++) {
+          for (let y = 0; y < W; y++) {
+            const bx = originX + (x - y) * a;
+            const by = originY + (x + y) * b - (z + 1) * h;
+
+            const topPts = `${bx.toFixed(1)},${by.toFixed(1)} ${(bx + a).toFixed(1)},${(by + b).toFixed(1)} ${bx.toFixed(1)},${(by + 2 * b).toFixed(1)} ${(bx - a).toFixed(1)},${(by + b).toFixed(1)}`;
+            const leftPts = `${(bx - a).toFixed(1)},${(by + b).toFixed(1)} ${bx.toFixed(1)},${(by + 2 * b).toFixed(1)} ${bx.toFixed(1)},${(by + 2 * b + h).toFixed(1)} ${(bx - a).toFixed(1)},${(by + b + h).toFixed(1)}`;
+            const rightPts = `${bx.toFixed(1)},${(by + 2 * b).toFixed(1)} ${(bx + a).toFixed(1)},${(by + b).toFixed(1)} ${(bx + a).toFixed(1)},${(by + b + h).toFixed(1)} ${bx.toFixed(1)},${(by + 2 * b + h).toFixed(1)}`;
+
+            cubes.push(`
+              <g>
+                <polygon points="${leftPts}" fill="${pal.left}" stroke="${pal.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+                <polygon points="${rightPts}" fill="${pal.right}" stroke="${pal.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+                <polygon points="${topPts}" fill="${pal.top}" stroke="${pal.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+              </g>
+            `);
+          }
+        }
+      }
+
+      // Front wireframe outline when layersShown < H
+      const ghostFront =
+        layersShown < H
+          ? `<g stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" fill="none" opacity="0.85">
+              <polyline points="${pt(c0WH)} ${pt(cLWH)} ${pt(cL0H)}"/>
+              <line x1="${cLWH.px.toFixed(1)}" y1="${cLWH.py.toFixed(1)}" x2="${cLW0.px.toFixed(1)}" y2="${cLW0.py.toFixed(1)}"/>
+            </g>`
+          : '';
+
+      // Dimension callout labels (L along front-left-to-front-center, W along front-right, H along right vertical)
+      const midL = { px: (c0W0.px + cLW0.px) / 2 - 14, py: (c0W0.py + cLW0.py) / 2 + 18 };
+      const midW = { px: (cL00.px + cLW0.px) / 2 + 16, py: (cL00.py + cLW0.py) / 2 + 18 };
+      const midH = { px: cL00.px + 28, py: (cL00.py + cL0H.py) / 2 + 4 };
+
+      const dimLabels = `
+        <g font-family="system-ui, sans-serif" font-size="13" font-weight="900">
+          <rect x="${(midL.px - 26).toFixed(1)}" y="${(midL.py - 13).toFixed(1)}" width="52" height="20" rx="9" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+          <text x="${midL.px.toFixed(1)}" y="${(midL.py + 1.5).toFixed(1)}" text-anchor="middle" fill="#3730a3">L = ${L}</text>
+
+          <rect x="${(midW.px - 26).toFixed(1)}" y="${(midW.py - 13).toFixed(1)}" width="52" height="20" rx="9" fill="#f0fdfa" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="${midW.px.toFixed(1)}" y="${(midW.py + 1.5).toFixed(1)}" text-anchor="middle" fill="#115e59">W = ${W}</text>
+
+          <rect x="${(midH.px - 26).toFixed(1)}" y="${(midH.py - 13).toFixed(1)}" width="52" height="20" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="${midH.px.toFixed(1)}" y="${(midH.py + 1.5).toFixed(1)}" text-anchor="middle" fill="#92400e">H = ${H}</text>
+        </g>
+      `;
+
+      volWrap.innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" role="img"
+        aria-label="3D isometric rectangular prism of length ${L}, width ${W}, height ${H}, currently showing ${layersShown} of ${H} layers"
+        xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="${svgW}" height="${svgH}" rx="16" fill="#f8fafc"/>
+        ${ghostBack}
+        ${cubes.join('')}
+        ${ghostFront}
+        ${dimLabels}
+      </svg>`;
+
+      layerStatus.textContent = `Showing Layer ${layersShown} of ${H}`;
+      layerInfo.textContent = `1 layer = ${L} × ${W} unit cubes`;
+      layerSlider.max = String(H);
+      layerSlider.value = String(layersShown);
+      layerDecBtn.disabled = layersShown <= 1;
+      layerIncBtn.disabled = layersShown >= H;
+
+      if (showVolHint) {
+        layerFormula.hidden = false;
+        layerFormula.textContent = `1 layer = ${L} × ${W} = ${round.layerArea} cubes  →  ${H} layers = ${round.layerArea} × ${H}`;
+      } else {
+        layerFormula.hidden = true;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // UI & Round Lifecycle
+    // -----------------------------------------------------------------------
+    function setFeedback(kind, text) {
+      feedbackEl.className = `g-feedback ${kind}`;
+      feedbackEl.textContent = text;
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      const pct = Math.round((roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (streak >= 2) {
+        streakPill.hidden = false;
+        streakPill.classList.remove('is-empty');
+        streakPill.textContent = `🔥 ${streak}x Streak`;
+        streakPill.classList.toggle('is-hot', streak >= 3);
+      } else {
+        streakPill.hidden = true;
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function renderRound() {
+      stopSpeech();
+      roundToken++;
+      attempts = 0;
+      roundResolved = false;
+      showMapHint = false;
+      showVolHint = false;
+      measuredDist = 0;
+
+      const round = rounds[roundIdx];
+      updateHud();
+
+      modeBadge.textContent = round.badge;
+      modeBadge.className = `ct-mode-badge ${
+        round.mode === 'read'
+          ? 'is-read'
+          : round.mode === 'distance'
+          ? 'is-dist'
+          : round.mode === 'volume'
+          ? 'is-vol'
+          : ''
+      }`;
+      metaPill.textContent = round.pill;
+      promptEl.textContent = round.prompt;
+      subPromptEl.textContent = round.subPrompt;
+
+      nextBtn.hidden = true;
+
+      if (round.mode === 'volume') {
+        coordPanel.hidden = true;
+        volumePanel.hidden = false;
+        checkBtn.hidden = true;
+
+        visibleLayers = 1;
+        dimsStrip.innerHTML = `
+          <span class="ct-dim-chip is-l">Length L = ${round.L}</span>
+          <span class="ct-dim-chip is-w">Width W = ${round.W}</span>
+          <span class="ct-dim-chip is-h">Height H = ${round.H} layers</span>
+        `;
+        renderIsometricPrism(round, visibleLayers);
+
+        volChoices.innerHTML = round.choices
+          .map(
+            (val) =>
+              `<button class="ct-vol-btn" type="button" data-vol="${val}">${val} cubic units</button>`
+          )
+          .join('');
+        setFeedback('is-empty', 'Slide the layer stacker to explore the 3D cubes, then pick the total volume!');
+      } else {
+        coordPanel.hidden = false;
+        volumePanel.hidden = true;
+        checkBtn.hidden = false;
+        checkBtn.disabled = false;
+
+        if (round.mode === 'distance') {
+          coordHud.hidden = true;
+          dialsRow.hidden = true;
+          distControls.hidden = false;
+          checkBtn.textContent = 'Check Distance';
+          setFeedback('is-empty', 'Tap + to count glowing unit hops between A and B, then check!');
+        } else {
+          coordHud.hidden = false;
+          dialsRow.hidden = false;
+          distControls.hidden = true;
+          pinX = round.mode === 'delta' ? round.startX : 0;
+          pinY = round.mode === 'delta' ? round.startY : 0;
+          hasMovedPin = round.mode === 'delta';
+          checkBtn.textContent = round.mode === 'read' ? 'Check Coordinates' : 'Check Pin';
+          setFeedback(
+            'is-empty',
+            round.mode === 'read'
+              ? 'Set the X and Y dials to match the glowing treasure, then press Check Coordinates!'
+              : 'Tap any grid intersection (or use the X and Y dials), then press Check Pin!'
+          );
+        }
+
+        renderCoordinateMap(false);
+        syncCoordinateDials();
+      }
+
+      bridge.reportHeight();
+    }
+
+    // -----------------------------------------------------------------------
+    // Evaluation & 2-Step Visual Scaffolding
+    // -----------------------------------------------------------------------
+    function handleCorrect(anchorEl, explanation) {
+      if (roundResolved) return;
+      roundResolved = true;
+      score++;
+      streak++;
+      if (streak > maxStreak) maxStreak = streak;
+      updateHud();
+
+      const isHot = streak >= 3;
+      playTone(isHot ? 'streak' : 'correct', muted);
+      popEl(anchorEl || playCard);
+      showFloatingBadge(anchorEl || scorePill, isHot ? `${streak}x Streak!` : '+1');
+      if (isHot) launchConfetti(32);
+
+      setFeedback('is-good', `Awesome! ${explanation}`);
+      bridge.feedback({
+        kind: isHot ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+      nextBtn.focus();
+    }
+
+    function handleFirstMiss(hintText, anchorEl) {
+      attempts = 1;
+      streak = 0;
+      updateHud();
+      playTone('hint', muted);
+      shakeEl(anchorEl || playCard);
+      setFeedback('is-hint', `Hint: ${hintText}`);
+      bridge.feedback({
+        kind: 'hint',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+        hintText,
+      });
+    }
+
+    function handleSecondMiss(explanation, anchorEl) {
+      if (roundResolved) return;
+      roundResolved = true;
+      streak = 0;
+      updateHud();
+      playTone('wrong', muted);
+      shakeEl(anchorEl || playCard);
+      setFeedback('is-bad', `Good try! ${explanation}`);
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+        hintText: explanation,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+      nextBtn.focus();
+    }
+
+    function checkCoordRound() {
+      if (roundResolved) return;
+      const round = rounds[roundIdx];
+
+      if (round.mode === 'distance') {
+        if (measuredDist === round.answer) {
+          renderCoordinateMap(true);
+          syncCoordinateDials();
+          handleCorrect(mapWrap, round.explain);
+          return;
+        }
+        if (attempts === 0) {
+          showMapHint = true;
+          renderCoordinateMap(false);
+          const hint = round.horizontal
+            ? `Both points are on row Y = ${round.ay}. Count the unit hops from X = ${round.ax} to X = ${round.bx}!`
+            : `Both points are on column X = ${round.ax}. Count the unit hops from Y = ${round.ay} to Y = ${round.by}!`;
+          handleFirstMiss(hint, mapWrap);
+        } else {
+          measuredDist = round.answer;
+          renderCoordinateMap(true);
+          syncCoordinateDials();
+          handleSecondMiss(round.explain, mapWrap);
+        }
+        return;
+      }
+
+      // Plot / Read / Delta modes
+      if (pinX === round.targetX && pinY === round.targetY) {
+        hasMovedPin = true;
+        renderCoordinateMap(true);
+        syncCoordinateDials();
+        handleCorrect(mapWrap, round.explain);
+        return;
+      }
+
+      const swapped = pinX === round.targetY && pinY === round.targetX && round.targetX !== round.targetY;
+      if (attempts === 0) {
+        showMapHint = true;
+        renderCoordinateMap(false);
+        let hint;
+        if (swapped) {
+          hint = `Watch out for X/Y swap! You have (${pinX}, ${pinY}) — Walk Across X first, then Climb Up Y!`;
+        } else if (round.mode === 'read') {
+          hint = 'Follow the dashed amber drop-lines from the treasure straight down to the X-axis and straight left to the Y-axis!';
+        } else if (round.mode === 'delta') {
+          hint = `Follow the amber trail from Base Camp (${round.startX}, ${round.startY}) — count horizontal steps first, then vertical steps!`;
+        } else {
+          hint = `Look at the glowing guides: walk across X to ${round.targetX}, then climb straight up Y to ${round.targetY}!`;
+        }
+        handleFirstMiss(hint, mapWrap);
+      } else {
+        pinX = round.targetX;
+        pinY = round.targetY;
+        hasMovedPin = true;
+        showMapHint = false;
+        renderCoordinateMap(true);
+        syncCoordinateDials();
+        handleSecondMiss(round.explain, mapWrap);
+      }
+    }
+
+    function checkVolumeChoice(btn, chosenVal) {
+      if (roundResolved) return;
+      const round = rounds[roundIdx];
+      if (chosenVal === round.answer) {
+        visibleLayers = round.H;
+        showVolHint = true;
+        renderIsometricPrism(round, visibleLayers);
+        volChoices.querySelectorAll('.ct-vol-btn').forEach((b) => (b.disabled = true));
+        btn.classList.add('is-correct');
+        handleCorrect(btn, round.explain);
+        return;
+      }
+
+      if (attempts === 0) {
+        showVolHint = true;
+        visibleLayers = round.H;
+        renderIsometricPrism(round, visibleLayers);
+        btn.classList.add('is-wrong');
+        btn.disabled = true;
+        const hint = `Count 1 layer first (${round.L} × ${round.W} = ${round.layerArea} cubes), then multiply by ${round.H} stacked layers!`;
+        handleFirstMiss(hint, volWrap);
+      } else {
+        showVolHint = true;
+        visibleLayers = round.H;
+        renderIsometricPrism(round, visibleLayers);
+        volChoices.querySelectorAll('.ct-vol-btn').forEach((b) => {
+          b.disabled = true;
+          if (Number(b.dataset.vol) === round.answer) b.classList.add('is-correct');
+        });
+        btn.classList.add('is-wrong');
+        handleSecondMiss(round.explain, volWrap);
+      }
+    }
+
+    // Guarded advanceRound()
+    function advanceRound() {
+      if (!roundResolved) return;
+      const expectedToken = roundToken;
+      if (expectedToken !== roundToken) return;
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx++;
+        renderRound();
+      }
+    }
+
+    function showSummary() {
+      stopSpeech();
+      progressFill.style.width = '100%';
+      playCard.hidden = true;
+      summaryCard.hidden = false;
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeadline.textContent =
+        stars === 3
+          ? 'Master Navigator & Architect!'
+          : stars === 2
+          ? 'Great Mapping & Volume Work!'
+          : 'Solid Expedition Practice!';
+      summaryText.textContent =
+        maxStreak >= 3
+          ? `Best combo streak: ${maxStreak} in a row! Try Challenge tier for 3D unit-cube prisms or play a fresh map.`
+          : 'Every coordinate walk and cube layer sharpens your spatial math skills. Play again for a new map!';
+
+      skillChips.innerHTML = SKILLS.map(
+        (s) => `<span class="g-skill-chip">${s}</span>`
+      ).join('');
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed: currentSeed,
+        details: { difficulty, maxStreak, stars },
+      });
+    }
+
+    function startSession(seedOverride = null) {
+      stopSpeech();
+      currentSeed = seedOverride !== null ? seedOverride : randomSeed();
+      rounds = generateRounds(difficulty, currentSeed);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      maxStreak = 0;
+
+      summaryCard.hidden = true;
+      playCard.hidden = false;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: currentSeed });
+      renderRound();
+    }
+
+    // -----------------------------------------------------------------------
+    // Event Wiring
+    // -----------------------------------------------------------------------
+    function setPin(nx, ny) {
+      if (roundResolved) return;
+      const round = rounds[roundIdx];
+      if (!round || round.mode === 'volume') return;
+      const maxN = round.gridMax;
+      const cx = Math.max(0, Math.min(maxN, nx));
+      const cy = Math.max(0, Math.min(maxN, ny));
+
+      if (round.mode === 'distance') {
+        // Clicking along the same row/col sets measuredDist directly from Point A!
+        if (round.horizontal && cy === round.ay && cx >= round.ax) {
+          measuredDist = cx - round.ax;
+        } else if (!round.horizontal && cx === round.ax && cy >= round.ay) {
+          measuredDist = cy - round.ay;
+        } else {
+          return;
+        }
+        playTone('pop', muted);
+        renderCoordinateMap(false);
+        syncCoordinateDials();
+        return;
+      }
+
+      pinX = cx;
+      pinY = cy;
+      hasMovedPin = true;
+      playTone('pop', muted);
+      renderCoordinateMap(false);
+      syncCoordinateDials();
+    }
+
+    mapWrap.addEventListener('click', (e) => {
+      if (roundResolved) return;
+      const round = rounds[roundIdx];
+      if (!round || round.mode === 'read') return;
+      const node = e.target instanceof Element ? e.target.closest('.ct-node-hit') : null;
+      if (!node) return;
+      const gx = Number(node.dataset.gx);
+      const gy = Number(node.dataset.gy);
+      if (Number.isInteger(gx) && Number.isInteger(gy)) {
+        setPin(gx, gy);
+      }
+    });
+
+    xDecBtn.addEventListener('click', () => setPin(pinX - 1, pinY));
+    xIncBtn.addEventListener('click', () => setPin(pinX + 1, pinY));
+    yDecBtn.addEventListener('click', () => setPin(pinX, pinY - 1));
+    yIncBtn.addEventListener('click', () => setPin(pinX, pinY + 1));
+
+    distDecBtn.addEventListener('click', () => {
+      if (roundResolved || measuredDist <= 0) return;
+      measuredDist--;
+      playTone('pop', muted);
+      renderCoordinateMap(false);
+      syncCoordinateDials();
+    });
+    distIncBtn.addEventListener('click', () => {
+      const round = rounds[roundIdx];
+      if (roundResolved || !round || measuredDist >= round.gridMax) return;
+      measuredDist++;
+      playTone('pop', muted);
+      renderCoordinateMap(false);
+      syncCoordinateDials();
+    });
+
+    function setLayers(n) {
+      const round = rounds[roundIdx];
+      if (!round || round.mode !== 'volume') return;
+      const clamped = Math.max(1, Math.min(round.H, Math.round(n)));
+      if (clamped === visibleLayers) return;
+      visibleLayers = clamped;
+      playTone('pop', muted);
+      renderIsometricPrism(round, visibleLayers);
+    }
+
+    layerSlider.addEventListener('input', () => setLayers(Number(layerSlider.value)));
+    layerDecBtn.addEventListener('click', () => setLayers(visibleLayers - 1));
+    layerIncBtn.addEventListener('click', () => setLayers(visibleLayers + 1));
+
+    volChoices.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('.ct-vol-btn') : null;
+      if (!btn || btn.disabled) return;
+      checkVolumeChoice(btn, Number(btn.dataset.vol));
+    });
+
+    checkBtn.addEventListener('click', checkCoordRound);
+    nextBtn.addEventListener('click', advanceRound);
+    playAgainBtn.addEventListener('click', () => startSession());
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.innerHTML = muted ? '&#128263; Muted' : '&#128266; Sound';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLevel) => {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bindReadAloudButton(
+      readAloudBtn,
+      () => {
+        const round = rounds[roundIdx];
+        return round ? `${round.speechText} ${round.subPrompt}` : '';
+      },
+      () => muted
+    );
+
+    // Boot
+    bridge.ready();
+    startSession(parseInitialSeed());
+  </script>
+</body>
+</html>

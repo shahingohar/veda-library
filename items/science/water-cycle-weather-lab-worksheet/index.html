@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Water Cycle &amp; Weather Instruments Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 7px;
+    }
+
+    /* Word bank strip */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      background: var(--ws-soft);
+      border: 1.25px solid var(--ws-border);
+      border-radius: 8px;
+    }
+    .word-bank-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ws-muted);
+      margin-right: 4px;
+    }
+    .word-chip {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 6px;
+      border: 1.25px solid var(--ws-ink);
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+
+    /* Section 1: Water Cycle Diagram */
+    .diagram-card {
+      padding: 8px 10px;
+    }
+    .cycle-svg {
+      width: 100%;
+      height: 222px;
+      display: block;
+    }
+    svg .ws-answer-svg {
+      visibility: hidden;
+      fill: var(--ws-answer);
+      font-weight: 800;
+    }
+    .sheet.show-answers svg .ws-answer-svg {
+      visibility: visible;
+    }
+
+    /* Section 2: Weather Instrument Matching */
+    .match-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .inst-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 9px;
+      border: 1.4px solid var(--ws-border);
+      border-radius: 9px;
+      background: #ffffff;
+      min-height: 54px;
+      break-inside: avoid;
+    }
+    .inst-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .inst-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .inst-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ws-ink);
+      line-height: 1.2;
+    }
+    .inst-sub {
+      font-size: 10.5px;
+      color: var(--ws-muted);
+      margin-top: 1px;
+    }
+    .match-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 28px;
+      border: 1.5px solid var(--ws-ink);
+      border-radius: 6px;
+      background: var(--ws-soft);
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .def-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1.4px solid var(--ws-border);
+      border-radius: 9px;
+      background: var(--ws-soft);
+      min-height: 54px;
+      break-inside: avoid;
+    }
+    .def-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--ws-ink);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .def-text {
+      font-size: 11.8px;
+      line-height: 1.32;
+      color: var(--ws-ink);
+    }
+
+    /* Section 3: Cause and Effect */
+    .ce-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ce-card {
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    .ce-prompt {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--ws-ink);
+    }
+    .ce-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ce-choice {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 8px;
+      border: 1.25px solid var(--ws-border);
+      border-radius: 7px;
+      font-size: 11.5px;
+      color: var(--ws-ink);
+      background: #ffffff;
+    }
+    .ce-bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.4px solid var(--ws-ink);
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .write-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 2px;
+    }
+    .write-line {
+      min-height: 22px;
+      border-bottom: 1.4px solid var(--ws-ink);
+      font-size: 11.5px;
+      line-height: 1.35;
+      padding: 2px 3px 2px;
+    }
+    .ce-model-box {
+      font-size: 11.2px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 680px) {
+      .match-grid,
+      .ce-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media print {
+      .match-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) !important;
+      }
+      .ce-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #6104</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Water Cycle &amp; Weather Instruments Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Earth Science &bull; The Water Cycle, Weather Tools &amp; Cause-and-Effect (Grades 1&ndash;4)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; science/water-cycle-weather-lab-worksheet</span>
+        <span id="ws-footer-seed">Sheet #6104</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+    const MUTED = '#475569';
+
+    const CYCLE_STAGES = [
+      { id: 'evaporation', label: 'Evaporation' },
+      { id: 'condensation', label: 'Condensation' },
+      { id: 'precipitation', label: 'Precipitation' },
+      { id: 'collection', label: 'Collection' },
+    ];
+
+    const INSTRUMENTS = [
+      {
+        id: 'thermometer',
+        name: 'Thermometer',
+        hint: 'Liquid tube with degree marks',
+        measures: 'Measures <strong>air temperature</strong> (how hot or cold the air is in &deg;F or &deg;C).',
+        draw: (tempLevel) => `
+          <rect x="16" y="4" width="8" height="24" rx="4" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>
+          <circle cx="20" cy="31" r="6" fill="#fee2e2" stroke="${INK}" stroke-width="1.8"/>
+          <rect x="18" y="${tempLevel}" width="4" height="${29 - tempLevel}" fill="#ef4444"/>
+          <circle cx="20" cy="31" r="3.4" fill="#ef4444"/>
+          <line x1="25" y1="9" x2="29" y2="9" stroke="${INK}" stroke-width="1.4"/>
+          <line x1="25" y1="14" x2="28" y2="14" stroke="${INK}" stroke-width="1.4"/>
+          <line x1="25" y1="19" x2="29" y2="19" stroke="${INK}" stroke-width="1.4"/>
+          <line x1="25" y1="24" x2="28" y2="24" stroke="${INK}" stroke-width="1.4"/>
+          <text x="5" y="14" font-size="7.5" font-weight="800" fill="${INK}">&deg;F</text>`,
+      },
+      {
+        id: 'rain-gauge',
+        name: 'Rain Gauge',
+        hint: 'Clear marked collection tube',
+        measures: 'Measures <strong>rainfall</strong> (how many inches or millimeters of rain fell).',
+        draw: (waterY) => `
+          <path d="M10,7 L30,7 L27,12 L27,34 C27,35.5 25.8,36.5 24,36.5 L16,36.5 C14.2,36.5 13,35.5 13,34 L13,12 Z" fill="#ffffff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <rect x="14" y="${waterY}" width="12" height="${35.5 - waterY}" fill="#bae6fd"/>
+          <line x1="14" y1="${waterY}" x2="26" y2="${waterY}" stroke="${INK}" stroke-width="1.3"/>
+          <line x1="21" y1="15" x2="26" y2="15" stroke="${INK}" stroke-width="1.3"/>
+          <line x1="22" y1="20" x2="26" y2="20" stroke="${INK}" stroke-width="1.3"/>
+          <line x1="21" y1="25" x2="26" y2="25" stroke="${INK}" stroke-width="1.3"/>
+          <line x1="22" y1="30" x2="26" y2="30" stroke="${INK}" stroke-width="1.3"/>
+          <path d="M20,1.5 C22,4 22.4,5.4 20,6.2 C17.6,5.4 18,4 20,1.5 Z" fill="#38bdf8" stroke="${INK}" stroke-width="1"/>`,
+      },
+      {
+        id: 'anemometer',
+        name: 'Anemometer',
+        hint: 'Spinning cups on a post',
+        measures: 'Measures <strong>wind speed</strong> (how fast the wind is blowing in mph).',
+        draw: () => `
+          <line x1="20" y1="11" x2="20" y2="35" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="13" y1="35" x2="27" y2="35" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="7" y1="15" x2="33" y2="15" stroke="${INK}" stroke-width="1.8"/>
+          <path d="M7,11 A4,4 0 1,0 7,19 Z" fill="#e2e8f0" stroke="${INK}" stroke-width="1.6"/>
+          <path d="M33,11 A4,4 0 1,1 33,19 Z" fill="#e2e8f0" stroke="${INK}" stroke-width="1.6"/>
+          <circle cx="20" cy="15" r="2.6" fill="${INK}"/>
+          <path d="M12,8 C16,5 24,5 28,8" fill="none" stroke="${MUTED}" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+          <polygon points="29,9 25.5,9.2 27.4,6.4" fill="${MUTED}"/>`,
+      },
+      {
+        id: 'wind-vane',
+        name: 'Wind Vane',
+        hint: 'Compass pointer arrow',
+        measures: 'Shows <strong>wind direction</strong> (which way the wind is blowing from: N, S, E, W).',
+        draw: () => `
+          <line x1="20" y1="12" x2="20" y2="35" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="13" y1="35" x2="27" y2="35" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="8" y1="14" x2="31" y2="14" stroke="${INK}" stroke-width="2"/>
+          <polygon points="5,14 11,10.5 11,17.5" fill="${INK}"/>
+          <polygon points="29,14 35,10 33.5,14 35,18" fill="#fef3c7" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>
+          <line x1="13" y1="24" x2="27" y2="24" stroke="${INK}" stroke-width="1.4"/>
+          <text x="7.5" y="26.5" font-size="7" font-weight="800" fill="${INK}">W</text>
+          <text x="28.5" y="26.5" font-size="7" font-weight="800" fill="${INK}">E</text>`,
+      },
+    ];
+
+    const MC_CAUSE_EFFECT = [
+      {
+        prompt: '<strong>3A.</strong> The warm afternoon Sun heats up a shallow puddle on the playground. What happens to the liquid water next?',
+        choices: [
+          { text: 'It evaporates into invisible water vapor in the air.', correct: true },
+          { text: 'It turns into solid snow right on the warm ground.', correct: false },
+          { text: 'It stops moving forever and disappears from Earth.', correct: false },
+        ],
+      },
+      {
+        prompt: '<strong>3A.</strong> Warm water vapor rises high into the cool sky. What happens as the vapor loses heat and cools down?',
+        choices: [
+          { text: 'It condenses into tiny liquid droplets that form clouds.', correct: true },
+          { text: 'It melts into hot sunshine and warms the ocean.', correct: false },
+          { text: 'It sinks straight underground without forming clouds.', correct: false },
+        ],
+      },
+      {
+        prompt: '<strong>3A.</strong> Millions of tiny cloud droplets join together and become too heavy to stay floating in the air. What happens next?',
+        choices: [
+          { text: 'Water falls back to Earth as precipitation (rain or snow).', correct: true },
+          { text: 'The clouds immediately evaporate into dry soil.', correct: false },
+          { text: 'The Sun stops heating lakes and oceans.', correct: false },
+        ],
+      },
+      {
+        prompt: '<strong>3A.</strong> A weather station notices the <em>anemometer</em> cups start spinning twice as fast as an hour ago. What changed outside?',
+        choices: [
+          { text: 'The wind speed increased.', correct: true },
+          { text: 'More inches of rain collected in the gauge.', correct: false },
+          { text: 'The air temperature dropped below freezing.', correct: false },
+        ],
+      },
+    ];
+
+    const WRITTEN_CAUSE_EFFECT = [
+      {
+        prompt: '<strong>3B.</strong> After a bright, sunny afternoon, a wet sidewalk dries up completely. <strong>Explain what caused the puddle to dry and name the water cycle stage.</strong>',
+        line1: 'Heat from the Sun warmed the liquid water, causing',
+        line2: 'evaporation into water vapor rising into the air.',
+      },
+      {
+        prompt: '<strong>3B.</strong> Tiny water drops form on the outside of a cold glass of ice water on a warm day. <strong>Explain why droplets appear and name the stage.</strong>',
+        line1: 'Warm water vapor in the air cooled on the cold glass,',
+        line2: 'causing condensation into liquid water droplets.',
+      },
+      {
+        prompt: '<strong>3B.</strong> Rain falls onto a mountain slope and flows down a stream into a deep lake. <strong>Name the two stages of the water cycle shown here.</strong>',
+        line1: 'Rain falling to Earth is precipitation, and water',
+        line2: 'gathering in streams and lakes is collection.',
+      },
+      {
+        prompt: '<strong>3B.</strong> During a storm, a rain gauge rises from 0 in. to 2 in. and a wind vane points East. <strong>What two weather facts do these tools show?</strong>',
+        line1: 'The rain gauge shows 2 inches of rainfall, and the',
+        line2: 'wind vane shows wind blowing from the East.',
+      },
+    ];
+
+    function buildWaterCycleSvg(stageNumbers, showSnowPeak) {
+      // stageNumbers maps stage id -> 1..4
+      const nEvap = stageNumbers.evaporation;
+      const nCond = stageNumbers.condensation;
+      const nPrec = stageNumbers.precipitation;
+      const nColl = stageNumbers.collection;
+
+      return `
+        <svg class="cycle-svg" viewBox="0 0 680 225" role="img" aria-label="Water Cycle diagram with four blank callout boxes">
+          <defs>
+            <marker id="wc-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${INK}"/>
+            </marker>
+            <marker id="wc-arrow-muted" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${MUTED}"/>
+            </marker>
+          </defs>
+
+          <!-- Clean outer sky frame -->
+          <rect x="2" y="2" width="676" height="221" rx="10" fill="#f8fafc" stroke="${INK}" stroke-width="1.5"/>
+
+          <!-- Sun in top-left -->
+          <g transform="translate(68, 48)">
+            <circle cx="0" cy="0" r="21" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/>
+            <g stroke="${INK}" stroke-width="1.7" stroke-linecap="round">
+              <line x1="0" y1="-31" x2="0" y2="-25"/>
+              <line x1="0" y1="25" x2="0" y2="31"/>
+              <line x1="-31" y1="0" x2="-25" y2="0"/>
+              <line x1="25" y1="0" x2="31" y2="0"/>
+              <line x1="-22" y1="-22" x2="-17.5" y2="-17.5"/>
+              <line x1="17.5" y1="-17.5" x2="22" y2="-22"/>
+              <line x1="-22" y1="22" x2="-17.5" y2="17.5"/>
+              <line x1="17.5" y1="17.5" x2="22" y2="22"/>
+            </g>
+            <text x="0" y="3.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="${INK}">SUN</text>
+          </g>
+
+          <!-- Mountains & Hills on right side -->
+          <polygon points="415,180 515,78 605,180" fill="#e2e8f0" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="505,180 595,62 676,160 676,180" fill="#f1f5f9" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+          ${showSnowPeak ? `
+            <polygon points="574,90 595,62 615,87 605,92 595,85 585,93" fill="#ffffff" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>
+            <polygon points="497,96 515,78 532,96 523,99 515,93 506,99" fill="#ffffff" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>
+          ` : ''}
+
+          <!-- Greenish-light rolling land + riverbank -->
+          <path d="M 275,185 Q 345,155 435,168 L 676,162 L 676,221 L 255,221 Z" fill="#ecfdf5" stroke="${INK}" stroke-width="1.6"/>
+          <!-- River winding from mountain into ocean -->
+          <path d="M 522,135 Q 485,155 442,165 Q 380,175 305,190" fill="none" stroke="#bae6fd" stroke-width="13" stroke-linecap="round"/>
+          <path d="M 522,135 Q 485,155 442,165 Q 380,175 305,190" fill="none" stroke="${INK}" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#wc-arrow-muted)"/>
+
+          <!-- Pine trees on hill -->
+          <g transform="translate(465,163)">
+            <polygon points="0,-16 7,-3 -7,-3" fill="#dcfce7" stroke="${INK}" stroke-width="1.3"/>
+            <line x1="0" y1="-3" x2="0" y2="2" stroke="${INK}" stroke-width="1.6"/>
+          </g>
+          <g transform="translate(483,167)">
+            <polygon points="0,-13 6,-2 -6,-2" fill="#dcfce7" stroke="${INK}" stroke-width="1.3"/>
+            <line x1="0" y1="-2" x2="0" y2="2" stroke="${INK}" stroke-width="1.5"/>
+          </g>
+
+          <!-- Ocean / Lake basin on left-bottom -->
+          <path d="M 4,176 Q 40,169 78,176 T 156,176 T 234,176 T 312,184 L 312,221 L 4,221 Z" fill="#e0f2fe" stroke="${INK}" stroke-width="1.6"/>
+          <!-- Subtle water wave lines -->
+          <path d="M 28,194 Q 44,189 60,194 T 92,194" fill="none" stroke="${MUTED}" stroke-width="1.2"/>
+          <path d="M 195,198 Q 212,193 229,198 T 263,198" fill="none" stroke="${MUTED}" stroke-width="1.2"/>
+          <text x="48" y="213" font-size="9.5" font-weight="700" fill="${MUTED}">OCEAN / LAKE</text>
+
+          <!-- Fluffy Condensation Cloud (top center) -->
+          <g transform="translate(298, 46)">
+            <path d="M -38,10 C -50,10 -54,-6 -40,-11 C -38,-24 -16,-28 -6,-18 C 2,-30 28,-28 32,-12 C 48,-10 50,10 34,10 Z" fill="#ffffff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Rain / Precipitation Cloud (top right) -->
+          <g transform="translate(515, 42)">
+            <path d="M -42,10 C -54,10 -57,-6 -43,-11 C -40,-24 -18,-28 -7,-18 C 3,-30 29,-28 35,-12 C 51,-10 52,10 36,10 Z" fill="#e2e8f0" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+            <!-- Crisp raindrops -->
+            <g stroke="${INK}" stroke-width="1.5" stroke-linecap="round">
+              <line x1="-26" y1="16" x2="-30" y2="27"/>
+              <line x1="-10" y1="18" x2="-14" y2="30"/>
+              <line x1="6" y1="16" x2="2" y2="27"/>
+              <line x1="22" y1="18" x2="18" y2="30"/>
+              <line x1="-18" y1="34" x2="-22" y2="44"/>
+              <line x1="12" y1="34" x2="8" y2="44"/>
+            </g>
+          </g>
+
+          <!-- Wavy upward evaporation arrows from ocean toward sky -->
+          <g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" marker-end="url(#wc-arrow)">
+            <path d="M 102,167 C 96,154 108,144 102,130 C 96,118 106,108 102,94"/>
+            <path d="M 134,167 C 128,154 140,144 134,130 C 128,118 138,108 134,94"/>
+            <path d="M 166,167 C 160,154 172,144 166,130 C 160,118 170,108 166,94"/>
+          </g>
+
+          <!-- Main cycle curved progression arrows -->
+          <path d="M 184,84 Q 214,54 244,48" fill="none" stroke="${INK}" stroke-width="1.8" marker-end="url(#wc-arrow)"/>
+          <path d="M 358,42 L 452,42" fill="none" stroke="${INK}" stroke-width="1.8" marker-end="url(#wc-arrow)"/>
+          <path d="M 556,88 Q 576,122 556,152" fill="none" stroke="${INK}" stroke-width="1.8" marker-end="url(#wc-arrow)"/>
+          <path d="M 432,196 Q 368,205 322,202" fill="none" stroke="${INK}" stroke-width="1.8" marker-end="url(#wc-arrow)"/>
+
+          <!-- CALLOUT 1: EVAPORATION (left-middle over rising arrows) -->
+          <g transform="translate(14, 108)">
+            <rect x="0" y="0" width="132" height="32" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="1.6"/>
+            <circle cx="14" cy="16" r="9.5" fill="${INK}"/>
+            <text x="14" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${nEvap}</text>
+            <line x1="29" y1="24" x2="124" y2="24" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <text x="76" y="21" text-anchor="middle" font-size="12.5" class="ws-answer-svg">Evaporation</text>
+          </g>
+
+          <!-- CALLOUT 2: CONDENSATION (below fluffy cloud) -->
+          <g transform="translate(232, 74)">
+            <rect x="0" y="0" width="136" height="32" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="1.6"/>
+            <circle cx="14" cy="16" r="9.5" fill="${INK}"/>
+            <text x="14" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${nCond}</text>
+            <line x1="29" y1="24" x2="128" y2="24" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <text x="78" y="21" text-anchor="middle" font-size="12.5" class="ws-answer-svg">Condensation</text>
+          </g>
+
+          <!-- CALLOUT 3: PRECIPITATION (next to rain cloud) -->
+          <g transform="translate(534, 96)">
+            <rect x="0" y="0" width="134" height="32" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="1.6"/>
+            <circle cx="14" cy="16" r="9.5" fill="${INK}"/>
+            <text x="14" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${nPrec}</text>
+            <line x1="29" y1="24" x2="126" y2="24" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <text x="77" y="21" text-anchor="middle" font-size="12.5" class="ws-answer-svg">Precipitation</text>
+          </g>
+
+          <!-- CALLOUT 4: COLLECTION (bottom-right / near lake & river inflow) -->
+          <g transform="translate(154, 180)">
+            <rect x="0" y="0" width="132" height="32" rx="6" fill="#ffffff" stroke="${INK}" stroke-width="1.6"/>
+            <circle cx="14" cy="16" r="9.5" fill="${INK}"/>
+            <text x="14" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${nColl}</text>
+            <line x1="29" y1="24" x2="124" y2="24" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <text x="76" y="21" text-anchor="middle" font-size="12.5" class="ws-answer-svg">Collection</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'science/water-cycle-weather-lab-worksheet',
+      defaultSeed: '6104',
+      render({ container, shuffle, pick, randInt }) {
+        // Section 1: Shuffled word bank + seeded stage numbering rotation
+        const wordBank = shuffle(CYCLE_STAGES);
+        const startOffset = randInt(0, 3);
+        const stageNumbers = {};
+        CYCLE_STAGES.forEach((stage, idx) => {
+          stageNumbers[stage.id] = ((idx + startOffset) % 4) + 1;
+        });
+        const showSnowPeak = randInt(0, 1) === 1;
+
+        // Section 2: Independently shuffle weather instruments and definitions
+        const shuffledInsts = shuffle(INSTRUMENTS);
+        const shuffledDefs = shuffle(INSTRUMENTS);
+        const LETTERS = ['A', 'B', 'C', 'D'];
+        const letterById = new Map();
+        shuffledDefs.forEach((item, idx) => {
+          letterById.set(item.id, LETTERS[idx]);
+        });
+
+        // Subtle seeded instrument icon readings
+        const tempLevel = randInt(10, 21);
+        const waterY = randInt(17, 29);
+
+        // Section 3: Pick 1 multiple-choice + 1 short written cause-and-effect question
+        const mcItem = pick(MC_CAUSE_EFFECT);
+        const mcChoices = shuffle(mcItem.choices);
+        const writtenItem = pick(WRITTEN_CAUSE_EFFECT);
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Label the Water Cycle</h2>
+            <p class="ws-directions">Use the Word Bank to write the correct stage inside each numbered box (1&ndash;4) on the diagram.</p>
+            <div class="word-bank">
+              <span class="word-bank-label">Word Bank:</span>
+              ${wordBank.map((s) => `<span class="word-chip">${s.label}</span>`).join('')}
+            </div>
+            <div class="ws-card diagram-card">
+              ${buildWaterCycleSvg(stageNumbers, showSnowPeak)}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Match the Weather Instruments</h2>
+            <p class="ws-directions">Write the matching letter (A&ndash;D) inside each box to show what each weather tool measures.</p>
+            <div class="match-grid">
+              <div class="match-col">
+                ${shuffledInsts.map((inst) => {
+                  const ansLetter = letterById.get(inst.id);
+                  const svgInner = inst.id === 'thermometer'
+                    ? inst.draw(tempLevel)
+                    : inst.id === 'rain-gauge'
+                      ? inst.draw(waterY)
+                      : inst.draw();
+                  return `
+                    <div class="inst-row">
+                      <svg class="inst-icon" viewBox="0 0 40 40" aria-hidden="true">${svgInner}</svg>
+                      <div class="inst-meta">
+                        <div class="inst-name">${inst.name}</div>
+                        <div class="inst-sub">${inst.hint}</div>
+                      </div>
+                      <span class="match-blank"><span class="ws-answer">${ansLetter}</span></span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="match-col">
+                ${shuffledDefs.map((def, idx) => `
+                  <div class="def-row">
+                    <span class="def-letter">${LETTERS[idx]}</span>
+                    <div class="def-text">${def.measures}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Weather Cause &amp; Effect</h2>
+            <p class="ws-directions">Circle the best scientific effect for 3A, then write a short cause-and-effect explanation for 3B.</p>
+            <div class="ce-grid">
+              <div class="ws-card ce-card">
+                <p class="ce-prompt">${mcItem.prompt}</p>
+                <div class="ce-choices">
+                  ${mcChoices.map((ch, idx) => `
+                    <div class="ce-choice"${ch.correct ? ' data-correct="true"' : ''}>
+                      <span class="ce-bubble">${String.fromCharCode(65 + idx)}</span>
+                      <span>${ch.text}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="ws-card ce-card">
+                <p class="ce-prompt">${writtenItem.prompt}</p>
+                <div class="write-lines">
+                  <div class="write-line"><span class="ws-answer ce-model-box">${writtenItem.line1}</span></div>
+                  <div class="write-line"><span class="ws-answer ce-model-box">${writtenItem.line2}</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

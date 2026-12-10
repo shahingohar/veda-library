@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 59,
+  "totalItems": 71,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 15
+        "count": 17
       },
       {
         "value": "logic",
@@ -14,15 +14,15 @@
       },
       {
         "value": "math",
-        "count": 28
+        "count": 32
       },
       {
         "value": "science",
-        "count": 8
+        "count": 12
       },
       {
         "value": "social-studies",
-        "count": 3
+        "count": 5
       }
     ],
     "topics": [
@@ -60,6 +60,10 @@
       },
       {
         "value": "arrays",
+        "count": 2
+      },
+      {
+        "value": "astronomy",
         "count": 2
       },
       {
@@ -111,6 +115,10 @@
         "count": 1
       },
       {
+        "value": "comparing-decimals",
+        "count": 1
+      },
+      {
         "value": "comparing-weight",
         "count": 2
       },
@@ -121,6 +129,14 @@
       {
         "value": "conductors",
         "count": 1
+      },
+      {
+        "value": "continents",
+        "count": 2
+      },
+      {
+        "value": "coordinate-plane",
+        "count": 2
       },
       {
         "value": "counting",
@@ -136,6 +152,10 @@
       },
       {
         "value": "data",
+        "count": 2
+      },
+      {
+        "value": "decimals",
         "count": 2
       },
       {
@@ -156,6 +176,10 @@
       },
       {
         "value": "earth-science",
+        "count": 4
+      },
+      {
+        "value": "earth-space",
         "count": 1
       },
       {
@@ -187,6 +211,10 @@
         "count": 3
       },
       {
+        "value": "evaporation",
+        "count": 1
+      },
+      {
         "value": "fact-fluency",
         "count": 3
       },
@@ -216,7 +244,7 @@
       },
       {
         "value": "geometry",
-        "count": 4
+        "count": 6
       },
       {
         "value": "grammar",
@@ -232,6 +260,22 @@
       },
       {
         "value": "high-frequency-words",
+        "count": 2
+      },
+      {
+        "value": "history",
+        "count": 2
+      },
+      {
+        "value": "hundredths",
+        "count": 2
+      },
+      {
+        "value": "hydrology",
+        "count": 1
+      },
+      {
+        "value": "inference",
         "count": 2
       },
       {
@@ -263,6 +307,10 @@
         "count": 2
       },
       {
+        "value": "main-idea",
+        "count": 2
+      },
+      {
         "value": "making-ten",
         "count": 2
       },
@@ -284,6 +332,10 @@
       },
       {
         "value": "money",
+        "count": 2
+      },
+      {
+        "value": "moon-phases",
         "count": 2
       },
       {
@@ -309,6 +361,14 @@
       {
         "value": "number-sense",
         "count": 4
+      },
+      {
+        "value": "oceans",
+        "count": 2
+      },
+      {
+        "value": "ordered-pairs",
+        "count": 2
       },
       {
         "value": "parentheses",
@@ -352,11 +412,19 @@
       },
       {
         "value": "place-value",
+        "count": 4
+      },
+      {
+        "value": "planets",
         "count": 2
       },
       {
         "value": "plants",
         "count": 2
+      },
+      {
+        "value": "precipitation",
+        "count": 1
       },
       {
         "value": "prefixes",
@@ -372,7 +440,15 @@
       },
       {
         "value": "reading",
-        "count": 9
+        "count": 10
+      },
+      {
+        "value": "reading-comprehension",
+        "count": 2
+      },
+      {
+        "value": "rectangular-prisms",
+        "count": 1
       },
       {
         "value": "regrouping",
@@ -384,6 +460,10 @@
       },
       {
         "value": "rhyming",
+        "count": 2
+      },
+      {
+        "value": "rounding",
         "count": 2
       },
       {
@@ -400,7 +480,7 @@
       },
       {
         "value": "sequencing",
-        "count": 3
+        "count": 4
       },
       {
         "value": "shapes",
@@ -419,6 +499,10 @@
         "count": 4
       },
       {
+        "value": "solar-system",
+        "count": 2
+      },
+      {
         "value": "sorting",
         "count": 4
       },
@@ -432,6 +516,14 @@
       },
       {
         "value": "states-of-matter",
+        "count": 1
+      },
+      {
+        "value": "story-elements",
+        "count": 1
+      },
+      {
+        "value": "story-sequencing",
         "count": 1
       },
       {
@@ -463,6 +555,14 @@
         "count": 4
       },
       {
+        "value": "tenths",
+        "count": 1
+      },
+      {
+        "value": "timelines",
+        "count": 2
+      },
+      {
         "value": "uppercase-lowercase",
         "count": 2
       },
@@ -471,7 +571,27 @@
         "count": 1
       },
       {
+        "value": "volume",
+        "count": 2
+      },
+      {
+        "value": "water-cycle",
+        "count": 2
+      },
+      {
+        "value": "weather",
+        "count": 2
+      },
+      {
+        "value": "weather-instruments",
+        "count": 1
+      },
+      {
         "value": "word-families",
+        "count": 2
+      },
+      {
+        "value": "world-geography",
         "count": 2
       },
       {
@@ -490,33 +610,33 @@
       },
       {
         "value": "grade-1",
-        "count": 43
+        "count": 47
       },
       {
         "value": "grade-2",
-        "count": 36
+        "count": 42
       },
       {
         "value": "grade-3",
-        "count": 21
+        "count": 31
       },
       {
         "value": "grade-4",
-        "count": 11
+        "count": 23
       },
       {
         "value": "grade-5",
-        "count": 5
+        "count": 13
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 35
+        "count": 41
       },
       {
         "value": "worksheet",
-        "count": 24
+        "count": 30
       }
     ],
     "difficulties": [
@@ -526,7 +646,7 @@
       },
       {
         "value": "intermediate",
-        "count": 13
+        "count": 25
       }
     ]
   },
@@ -1165,6 +1285,95 @@
       "url": "items/literacy/sight-word-firefly-worksheet/index.html"
     },
     {
+      "id": "literacy/story-detective-comprehension-game",
+      "slug": "story-detective-comprehension-game",
+      "subject": "literacy",
+      "title": "Story Detective: Sequence, Main Idea & Inference",
+      "description": "Open the Detective Notebook to read illustrated micro-stories with Read Aloud! Sequence events into First, Next, and Last order, snap the umbrella Main Idea above supporting details, and highlight text clues to prove inferences.",
+      "type": "game",
+      "topics": [
+        "reading-comprehension",
+        "story-sequencing",
+        "main-idea",
+        "inference",
+        "reading"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        6,
+        10
+      ],
+      "skills": [
+        "Sequencing story events in chronological First, Next, and Last order",
+        "Distinguishing the central main idea from supporting details",
+        "Highlighting exact text evidence to support reading inferences",
+        "Analyzing cause-and-effect relationships in short stories"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RL.2.1",
+        "CCSS.ELA-LITERACY.RI.3.2",
+        "CCSS.ELA-LITERACY.RL.4.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/story-detective-comprehension-game/index.html"
+    },
+    {
+      "id": "literacy/story-detective-comprehension-worksheet",
+      "slug": "story-detective-comprehension-worksheet",
+      "subject": "literacy",
+      "title": "Reading Comprehension, Main Idea & Inference Sheet",
+      "description": "Read a seeded short passage, map its main idea and two supporting details, answer three evidence-based comprehension and inference questions, and number three story events 1–2–3 in chronological order. Printable Grades 1–4 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "reading-comprehension",
+        "main-idea",
+        "inference",
+        "sequencing",
+        "story-elements"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        6,
+        10
+      ],
+      "skills": [
+        "Identifying the main idea and two supporting details of a short text",
+        "Answering key detail and inference questions using text evidence",
+        "Sequencing three story or informational events in chronological order",
+        "Drawing logical conclusions from character actions and textual clues"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RL.2.1",
+        "CCSS.ELA-LITERACY.RI.3.2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/story-detective-comprehension-worksheet/index.html"
+    },
+    {
       "id": "logic/attribute-sorting-lab-game",
       "slug": "attribute-sorting-lab-game",
       "subject": "logic",
@@ -1661,6 +1870,90 @@
       "url": "items/math/coin-shop-change-worksheet/index.html"
     },
     {
+      "id": "math/coordinate-treasure-map-game",
+      "slug": "coordinate-treasure-map-game",
+      "subject": "math",
+      "title": "Coordinate Treasure & Volume Lab",
+      "description": "Explore Quadrant I treasure maps by plotting and reading ordered pairs (x, y) with glowing X-then-Y laser guides, measure grid distances, and stack 3D isometric unit-cube layers to calculate rectangular prism volume (L x W x H).",
+      "type": "game",
+      "topics": [
+        "coordinate-plane",
+        "ordered-pairs",
+        "volume",
+        "geometry"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Plotting and reading ordered pairs (x, y) in Quadrant I of the coordinate plane",
+        "Following horizontal (X-axis) and vertical (Y-axis) step movements on a grid",
+        "Calculating horizontal and vertical distances between coordinate points",
+        "Finding rectangular prism volume by counting 3D unit-cube layers (L x W x H)"
+      ],
+      "standards": [
+        "CCSS.MATH.5.G.A.1",
+        "CCSS.MATH.5.G.A.2",
+        "CCSS.MATH.5.MD.C.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/coordinate-treasure-map-game/index.html"
+    },
+    {
+      "id": "math/coordinate-treasure-map-worksheet",
+      "slug": "coordinate-treasure-map-worksheet",
+      "subject": "math",
+      "title": "Coordinate Plane & Rectangular Volume Sheet",
+      "description": "Read ordered pairs (x, y) for plotted landmarks on a Quadrant I coordinate treasure map, plot new points from coordinates, and calculate the volume of isometric unit-cube rectangular prisms using V = L x W x H. Seeded printable Grades 4–5 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "coordinate-plane",
+        "ordered-pairs",
+        "volume",
+        "rectangular-prisms",
+        "geometry"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Reading ordered pairs (x, y) on a Quadrant I coordinate plane",
+        "Plotting and labeling points from (x, y) coordinates",
+        "Counting unit cubes to identify length, width, and height of prisms",
+        "Computing rectangular prism volume using V = L x W x H in cubic units"
+      ],
+      "standards": [
+        "CCSS.MATH.5.G.A.1",
+        "CCSS.MATH.5.MD.C.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/coordinate-treasure-map-worksheet/index.html"
+    },
+    {
       "id": "math/counting-subitizing-pond-game",
       "slug": "counting-subitizing-pond-game",
       "subject": "math",
@@ -1741,6 +2034,94 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/counting-subitizing-pond-worksheet/index.html"
+    },
+    {
+      "id": "math/decimal-hundredths-grid-game",
+      "slug": "decimal-hundredths-grid-game",
+      "subject": "math",
+      "title": "Decimal Grid & Rounding Lab",
+      "description": "Interactive 10x10 hundredths grid and rounding rollercoaster lab where learners shade tenths and hundredths, compare decimals visually, build equivalent fractions, and round numbers on place-value hills.",
+      "type": "game",
+      "topics": [
+        "decimals",
+        "tenths",
+        "hundredths",
+        "rounding",
+        "place-value"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Representing tenths and hundredths on a 10x10 area grid and as fractions",
+        "Comparing decimals to the hundredths place using visual hundredths grids",
+        "Rounding whole numbers and decimals to the nearest ten, whole, or tenth",
+        "Recognizing equivalent tenths and hundredths such as 0.4 = 0.40 = 4/10 = 40/100"
+      ],
+      "standards": [
+        "CCSS.MATH.4.NF.C.6",
+        "CCSS.MATH.5.NBT.A.3",
+        "CCSS.MATH.5.NBT.A.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/decimal-hundredths-grid-game/index.html"
+    },
+    {
+      "id": "math/decimal-hundredths-grid-worksheet",
+      "slug": "decimal-hundredths-grid-worksheet",
+      "subject": "math",
+      "title": "Decimals, Hundredths Grids & Rounding Sheet",
+      "description": "Read and shade 10x10 hundredths grids to connect decimals and fractions, compare decimal pairs using <, =, and >, and round decimals to the nearest whole number or tenth. Seeded printable Grades 3–5 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "decimals",
+        "hundredths",
+        "place-value",
+        "comparing-decimals",
+        "rounding"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Reading and shading 10x10 hundredths grids as decimals and fractions",
+        "Converting between tenths/hundredths fractions and decimal notation",
+        "Comparing decimals to the hundredths place using <, =, and >",
+        "Rounding decimals to the nearest whole number or nearest tenth"
+      ],
+      "standards": [
+        "CCSS.MATH.4.NF.C.6",
+        "CCSS.MATH.5.NBT.A.3",
+        "CCSS.MATH.5.NBT.A.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/decimal-hundredths-grid-worksheet/index.html"
     },
     {
       "id": "math/division-fair-share-game",
@@ -2535,6 +2916,93 @@
       "url": "items/math/shape-explorer-builder-worksheet/index.html"
     },
     {
+      "id": "science/earth-moon-solar-lab-game",
+      "slug": "earth-moon-solar-lab-game",
+      "subject": "science",
+      "title": "Moon Phases & Solar System Lab",
+      "description": "Explore a live Space Observatory! Orbit the Moon around Earth with real sunlight geometry to produce all 8 Moon phases, snap planets into order from Mercury to Neptune, and compare Earth's rotation and revolution.",
+      "type": "game",
+      "topics": [
+        "solar-system",
+        "moon-phases",
+        "astronomy",
+        "earth-science",
+        "planets"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Modeling how the Sun-Earth-Moon orbital angle produces all 8 Moon phases",
+        "Ordering the eight planets from the Sun (Mercury through Neptune)",
+        "Comparing rocky inner planets and outer gas/ice giants using scientific clues",
+        "Distinguishing Earth's 24-hour rotation (day/night) from its 365-day revolution (year and seasons)"
+      ],
+      "standards": [
+        "NGSS.4-ESS1-1",
+        "NGSS.5-ESS1-1",
+        "NGSS.5-ESS1-2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/earth-moon-solar-lab-game/index.html"
+    },
+    {
+      "id": "science/earth-moon-solar-lab-worksheet",
+      "slug": "earth-moon-solar-lab-worksheet",
+      "subject": "science",
+      "title": "Moon Phases & Solar System Practice Sheet",
+      "description": "Print-ready space science worksheet for labeling 4 illustrated SVG Moon phases (New Moon, First Quarter, Full Moon, Third Quarter), ordering all 8 planets from the Sun on an orbital diagram, and distinguishing Earth's rotation (day/night) from revolution (year).",
+      "type": "worksheet",
+      "topics": [
+        "moon-phases",
+        "solar-system",
+        "astronomy",
+        "earth-space",
+        "planets"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Identifying the four primary Moon phases (New Moon, First Quarter, Full Moon, Third Quarter)",
+        "Ordering all eight planets from closest to farthest from the Sun using an orbital diagram",
+        "Distinguishing Earth's rotation (day and night) from revolution (year and seasons)",
+        "Connecting orbital models to observable daily and yearly patterns in the sky"
+      ],
+      "standards": [
+        "NGSS.5-ESS1-1",
+        "NGSS.5-ESS1-2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/earth-moon-solar-lab-worksheet/index.html"
+    },
+    {
       "id": "science/five-senses-living-lab-game",
       "slug": "five-senses-living-lab-game",
       "subject": "science",
@@ -2879,6 +3347,96 @@
       "url": "items/science/states-of-matter-lab-game/index.html"
     },
     {
+      "id": "science/water-cycle-weather-lab-game",
+      "slug": "water-cycle-weather-lab-game",
+      "subject": "science",
+      "title": "Water Cycle & Weather Lab",
+      "description": "Control Sun Heat, Cloud Cooling, and River Runoff in a live animated Ocean-Mountain-Sky scene to drive Evaporation, Condensation, Precipitation, and Collection, label stages, and match real weather instruments!",
+      "type": "game",
+      "topics": [
+        "water-cycle",
+        "weather",
+        "earth-science",
+        "evaporation",
+        "precipitation"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        6,
+        10
+      ],
+      "skills": [
+        "Modeling how sunlight and cooling air drive evaporation, condensation, precipitation, and collection",
+        "Labeling the four stages of Earth's water cycle in an ocean-mountain-sky landscape",
+        "Matching weather instruments (thermometer, rain gauge, anemometer, wind vane) to what they measure",
+        "Predicting weather outcomes such as rain versus snow from cloud and temperature conditions"
+      ],
+      "standards": [
+        "NGSS.2-ESS2-3",
+        "NGSS.3-ESS2-1",
+        "NGSS.5-ESS2-1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/water-cycle-weather-lab-game/index.html"
+    },
+    {
+      "id": "science/water-cycle-weather-lab-worksheet",
+      "slug": "water-cycle-weather-lab-worksheet",
+      "subject": "science",
+      "title": "Water Cycle & Weather Instruments Sheet",
+      "description": "Print-ready Earth science worksheet with an illustrated SVG water cycle diagram to label (Evaporation, Condensation, Precipitation, Collection), weather instrument matching (Thermometer, Rain Gauge, Anemometer, Wind Vane), and weather cause-and-effect questions.",
+      "type": "worksheet",
+      "topics": [
+        "water-cycle",
+        "weather",
+        "weather-instruments",
+        "earth-science",
+        "hydrology"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        6,
+        10
+      ],
+      "skills": [
+        "Labeling the four stages of the water cycle (Evaporation, Condensation, Precipitation, Collection)",
+        "Matching weather instruments (Thermometer, Rain Gauge, Anemometer, Wind Vane) to what they measure",
+        "Analyzing cause-and-effect relationships in weather and water phase changes",
+        "Interpreting scientific diagrams and flow arrows to trace how water moves on Earth"
+      ],
+      "standards": [
+        "NGSS.2-ESS2-3",
+        "NGSS.3-ESS2-1",
+        "NGSS.5-ESS2-1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/water-cycle-weather-lab-worksheet/index.html"
+    },
+    {
       "id": "social-studies/community-helpers-town-game",
       "slug": "community-helpers-town-game",
       "subject": "social-studies",
@@ -3006,6 +3564,94 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/social-studies/compass-map-explorer-worksheet/index.html"
+    },
+    {
+      "id": "social-studies/timeline-world-explorer-game",
+      "slug": "timeline-world-explorer-game",
+      "subject": "social-studies",
+      "title": "Timeline & World Geography Explorer",
+      "description": "Locate all 7 continents and 5 oceans on a crisp interactive SVG world map from geographic clues, then snap historical inventions and milestones into chronological order on an animated timeline rail.",
+      "type": "game",
+      "topics": [
+        "timelines",
+        "history",
+        "world-geography",
+        "continents",
+        "oceans"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Locating all 7 continents and 5 oceans on a world map",
+        "Matching geographic landmarks and climate clues to world regions",
+        "Ordering historical inventions and milestones chronologically on a timeline",
+        "Calculating decade and century time spans between historical events"
+      ],
+      "standards": [
+        "C3.D2.His.1.3-5",
+        "C3.D2.Geo.2.3-5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/social-studies/timeline-world-explorer-game/index.html"
+    },
+    {
+      "id": "social-studies/timeline-world-explorer-worksheet",
+      "slug": "timeline-world-explorer-worksheet",
+      "subject": "social-studies",
+      "title": "World Continents, Oceans & Timelines Sheet",
+      "description": "Print-ready social studies worksheet featuring a crisp numbered SVG world map to identify all 7 continents and 5 major oceans, a chronological timeline rail for ordering 4 dated historical events, and elapsed-years subtraction problems.",
+      "type": "worksheet",
+      "topics": [
+        "world-geography",
+        "continents",
+        "oceans",
+        "timelines",
+        "history"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Identifying all seven continents and five major oceans on an illustrated world map",
+        "Placing dated historical events in chronological order along a timeline rail",
+        "Calculating elapsed years between historical events using subtraction",
+        "Interpreting geographic map labels and chronological intervals across world history"
+      ],
+      "standards": [
+        "C3.D2.His.1.3-5",
+        "C3.D2.Geo.2.3-5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 14,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/social-studies/timeline-world-explorer-worksheet/index.html"
     }
   ]
 }

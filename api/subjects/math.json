@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 28,
+  "totalItems": 32,
   "items": [
     {
       "id": "math/area-perimeter-architect-game",
@@ -286,6 +286,90 @@
       "url": "items/math/coin-shop-change-worksheet/index.html"
     },
     {
+      "id": "math/coordinate-treasure-map-game",
+      "slug": "coordinate-treasure-map-game",
+      "subject": "math",
+      "title": "Coordinate Treasure & Volume Lab",
+      "description": "Explore Quadrant I treasure maps by plotting and reading ordered pairs (x, y) with glowing X-then-Y laser guides, measure grid distances, and stack 3D isometric unit-cube layers to calculate rectangular prism volume (L x W x H).",
+      "type": "game",
+      "topics": [
+        "coordinate-plane",
+        "ordered-pairs",
+        "volume",
+        "geometry"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Plotting and reading ordered pairs (x, y) in Quadrant I of the coordinate plane",
+        "Following horizontal (X-axis) and vertical (Y-axis) step movements on a grid",
+        "Calculating horizontal and vertical distances between coordinate points",
+        "Finding rectangular prism volume by counting 3D unit-cube layers (L x W x H)"
+      ],
+      "standards": [
+        "CCSS.MATH.5.G.A.1",
+        "CCSS.MATH.5.G.A.2",
+        "CCSS.MATH.5.MD.C.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/coordinate-treasure-map-game/index.html"
+    },
+    {
+      "id": "math/coordinate-treasure-map-worksheet",
+      "slug": "coordinate-treasure-map-worksheet",
+      "subject": "math",
+      "title": "Coordinate Plane & Rectangular Volume Sheet",
+      "description": "Read ordered pairs (x, y) for plotted landmarks on a Quadrant I coordinate treasure map, plot new points from coordinates, and calculate the volume of isometric unit-cube rectangular prisms using V = L x W x H. Seeded printable Grades 4–5 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "coordinate-plane",
+        "ordered-pairs",
+        "volume",
+        "rectangular-prisms",
+        "geometry"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Reading ordered pairs (x, y) on a Quadrant I coordinate plane",
+        "Plotting and labeling points from (x, y) coordinates",
+        "Counting unit cubes to identify length, width, and height of prisms",
+        "Computing rectangular prism volume using V = L x W x H in cubic units"
+      ],
+      "standards": [
+        "CCSS.MATH.5.G.A.1",
+        "CCSS.MATH.5.MD.C.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/coordinate-treasure-map-worksheet/index.html"
+    },
+    {
       "id": "math/counting-subitizing-pond-game",
       "slug": "counting-subitizing-pond-game",
       "subject": "math",
@@ -366,6 +450,94 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/counting-subitizing-pond-worksheet/index.html"
+    },
+    {
+      "id": "math/decimal-hundredths-grid-game",
+      "slug": "decimal-hundredths-grid-game",
+      "subject": "math",
+      "title": "Decimal Grid & Rounding Lab",
+      "description": "Interactive 10x10 hundredths grid and rounding rollercoaster lab where learners shade tenths and hundredths, compare decimals visually, build equivalent fractions, and round numbers on place-value hills.",
+      "type": "game",
+      "topics": [
+        "decimals",
+        "tenths",
+        "hundredths",
+        "rounding",
+        "place-value"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Representing tenths and hundredths on a 10x10 area grid and as fractions",
+        "Comparing decimals to the hundredths place using visual hundredths grids",
+        "Rounding whole numbers and decimals to the nearest ten, whole, or tenth",
+        "Recognizing equivalent tenths and hundredths such as 0.4 = 0.40 = 4/10 = 40/100"
+      ],
+      "standards": [
+        "CCSS.MATH.4.NF.C.6",
+        "CCSS.MATH.5.NBT.A.3",
+        "CCSS.MATH.5.NBT.A.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/decimal-hundredths-grid-game/index.html"
+    },
+    {
+      "id": "math/decimal-hundredths-grid-worksheet",
+      "slug": "decimal-hundredths-grid-worksheet",
+      "subject": "math",
+      "title": "Decimals, Hundredths Grids & Rounding Sheet",
+      "description": "Read and shade 10x10 hundredths grids to connect decimals and fractions, compare decimal pairs using <, =, and >, and round decimals to the nearest whole number or tenth. Seeded printable Grades 3–5 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "decimals",
+        "hundredths",
+        "place-value",
+        "comparing-decimals",
+        "rounding"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Reading and shading 10x10 hundredths grids as decimals and fractions",
+        "Converting between tenths/hundredths fractions and decimal notation",
+        "Comparing decimals to the hundredths place using <, =, and >",
+        "Rounding decimals to the nearest whole number or nearest tenth"
+      ],
+      "standards": [
+        "CCSS.MATH.4.NF.C.6",
+        "CCSS.MATH.5.NBT.A.3",
+        "CCSS.MATH.5.NBT.A.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/decimal-hundredths-grid-worksheet/index.html"
     },
     {
       "id": "math/division-fair-share-game",

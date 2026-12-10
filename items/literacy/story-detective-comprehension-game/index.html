@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Story Detective: Sequence, Main Idea &amp; Inference — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    :root {
+      --sd-paper: #fffdf5;
+      --sd-paper-line: #dbeafe;
+      --sd-margin: #fca5a5;
+      --sd-ink: #1e293b;
+      --sd-gold: #d97706;
+      --sd-gold-soft: #fef3c7;
+      --sd-teal: #0d9488;
+      --sd-teal-soft: #f0fdfa;
+      --sd-indigo: #4f46e5;
+      --sd-indigo-soft: #eef2ff;
+    }
+
+    .sd-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Cozy Detective Notebook */
+    .sd-notebook {
+      position: relative;
+      border-radius: 18px;
+      border: 2px solid #cbd5e1;
+      background: var(--sd-paper);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .sd-spiral-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: linear-gradient(90deg, #312e81 0%, #4338ca 55%, #0f766e 100%);
+      color: #ffffff;
+      flex-wrap: wrap;
+    }
+
+    .sd-case-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .sd-mode-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .sd-notebook-body {
+      position: relative;
+      padding: 14px 14px 16px 18px;
+      background-image:
+        linear-gradient(90deg, transparent 0, transparent 10px, rgba(252, 165, 165, 0.45) 10px, rgba(252, 165, 165, 0.45) 11.5px, transparent 11.5px),
+        repeating-linear-gradient(180deg, transparent 0, transparent 29px, rgba(191, 219, 254, 0.55) 29px, rgba(191, 219, 254, 0.55) 30px);
+    }
+
+    .sd-story-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sd-scene-frame {
+      width: 76px;
+      height: 62px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .sd-scene-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sd-story-meta {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+
+    .sd-story-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.25;
+    }
+
+    .sd-read-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sd-story-text {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.68;
+      color: var(--sd-ink);
+      font-weight: 500;
+    }
+
+    .sd-story-text p {
+      margin: 0;
+    }
+
+    .sd-clue-word {
+      background: #fde68a;
+      color: #78350f;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-weight: 800;
+      box-shadow: 0 0 0 1.5px #f59e0b;
+    }
+
+    .sd-spotlight-sent {
+      background: #fef9c3;
+      border-radius: 8px;
+      padding: 2px 6px;
+      box-shadow: inset 0 -2px 0 #f59e0b;
+      font-weight: 700;
+    }
+
+    /* Interactive Sentence Highlighter List (Evidence Mode) */
+    .sd-sentence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .sd-sentence-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 50px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e293b;
+      font: inherit;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 140ms ease, border-color 140ms ease, transform 90ms ease, opacity 160ms ease;
+    }
+
+    .sd-sentence-btn:hover:not(:disabled) {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .sd-sentence-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .sd-sentence-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .sd-sent-num {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .sd-sentence-btn.is-highlighted {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #422006;
+      box-shadow: 0 2px 8px rgba(234, 179, 8, 0.25);
+    }
+
+    .sd-sentence-btn.is-highlighted .sd-sent-num {
+      background: #ca8a04;
+      color: #ffffff;
+    }
+
+    .sd-sentence-btn.is-dimmed {
+      opacity: 0.42;
+      background: #f8fafc;
+    }
+
+    .sd-sentence-btn.is-correct {
+      opacity: 1;
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .sd-sentence-btn.is-correct .sd-sent-num {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .sd-sentence-btn.is-wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    /* Detective Question Banner */
+    .sd-mission-box {
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .sd-mission-kicker {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4338ca;
+      margin-bottom: 3px;
+    }
+
+    .sd-mission-q {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e1b4b;
+      line-height: 1.35;
+    }
+
+    /* Mode A: Story Sequencer Slots */
+    .sd-seq-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sd-seq-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sd-seq-step-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #e0e7ff;
+      color: #3730a3;
+      align-self: center;
+    }
+
+    .sd-seq-slot {
+      width: 100%;
+      min-height: 86px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 2.5px dashed #94a3b8;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #64748b;
+      transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+    }
+
+    .sd-seq-slot.is-armed,
+    .sd-seq-slot.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .sd-seq-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.2);
+    }
+
+    .sd-seq-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #14532d;
+    }
+
+    .sd-seq-slot.is-wrong {
+      border-style: solid;
+      border-color: #d97706;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .sd-slot-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .sd-mini-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+    }
+
+    .sd-mini-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Mode B: Main Idea Umbrella Manipulative */
+    .sd-umbrella-board {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f0f9ff 0%, #f8fafc 100%);
+      border: 2px solid #bae6fd;
+      margin-bottom: 12px;
+    }
+
+    .sd-umbrella-svg-wrap {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto -6px;
+    }
+
+    .sd-umbrella-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .sd-umbrella-slot {
+      width: 100%;
+      max-width: 520px;
+      min-height: 62px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 2.5px dashed #0284c7;
+      background: #ffffff;
+      color: #0369a1;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .sd-umbrella-slot.is-armed,
+    .sd-umbrella-slot.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .sd-umbrella-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #1e1b4b;
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.22);
+    }
+
+    .sd-umbrella-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .sd-umbrella-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sd-details-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .sd-detail-pill {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #7dd3fc;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0c4a6e;
+      line-height: 1.32;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(14, 165, 233, 0.08);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .sd-detail-pill.is-pulsing {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #78350f;
+      transform: translateY(-2px);
+    }
+
+    .sd-detail-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #0284c7;
+      margin-bottom: 3px;
+    }
+
+    /* Mode C2: Detective Inference Case File Slot */
+    .sd-inf-board {
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border: 2px solid #fcd34d;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sd-inf-equation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .sd-inf-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+    }
+
+    /* Token Tray (Sequencer / Main Idea / Inference) */
+    .sd-tray-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      text-align: center;
+      margin: 0 0 8px;
+    }
+
+    .sd-card-tray {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      border: 2px dashed #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .sd-card-token {
+      appearance: none;
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 2px solid #4f46e5;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 rgba(79, 70, 229, 0.25);
+      transition: transform 90ms ease, background 120ms ease, opacity 120ms ease;
+    }
+
+    .sd-card-token:hover:not(.is-used):not(:disabled) {
+      background: #eef2ff;
+    }
+
+    .sd-card-token:active:not(.is-used):not(:disabled) {
+      cursor: grabbing;
+      transform: scale(0.985);
+    }
+
+    .sd-card-token:focus-visible,
+    .sd-seq-slot:focus-visible,
+    .sd-umbrella-slot:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .sd-card-token.is-selected {
+      outline: 3.5px solid #f59e0b;
+      outline-offset: 2px;
+      background: #fffbeb;
+      border-color: #d97706;
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22);
+    }
+
+    .sd-card-token.is-used {
+      opacity: 0.34;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .sd-token-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sd-summary-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .sd-seq-row {
+        grid-template-columns: 1fr;
+      }
+      .sd-seq-slot {
+        min-height: 62px;
+      }
+      .sd-notebook-body {
+        padding: 12px 10px 14px 14px;
+      }
+      .sd-scene-frame {
+        width: 64px;
+        height: 54px;
+      }
+      .sd-story-title {
+        font-size: 16px;
+      }
+      .sd-story-text,
+      .sd-sentence-btn {
+        font-size: 14.5px;
+      }
+      .sd-card-token {
+        font-size: 14px;
+        padding: 9px 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Story Detective</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill g-pill-primary" id="round-pill">Case 1 / 8</span>
+        <span class="g-pill" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">
+          Sound: On
+        </button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%;"></div>
+    </div>
+
+    <div class="sd-toolbar">
+      <div id="diff-bar"></div>
+      <span class="g-pill" id="tier-pill">Warm-up: Sequencing</span>
+    </div>
+
+    <section class="g-card" id="game-card" aria-live="polite">
+      <div class="sd-notebook" id="notebook">
+        <div class="sd-spiral-bar">
+          <span class="sd-case-badge" id="case-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" stroke="#fde68a" stroke-width="2.5"/>
+              <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="#fde68a" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+            <span id="case-label">Detective Notebook</span>
+          </span>
+          <span class="sd-mode-tag" id="mode-tag">Story Sequencer</span>
+        </div>
+        <div class="sd-notebook-body">
+          <div class="sd-story-top">
+            <div class="sd-scene-frame" id="scene-frame" aria-hidden="true"></div>
+            <div class="sd-story-meta">
+              <h2 class="sd-story-title" id="story-title">Story Title</h2>
+              <div class="sd-read-row">
+                <button type="button" class="g-read-btn" id="read-btn">
+                  <span aria-hidden="true">&#128266;</span> Hear Story
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="story-body"></div>
+        </div>
+      </div>
+
+      <div class="sd-mission-box" id="mission-box">
+        <div class="sd-mission-kicker" id="mission-kicker">Detective Mission</div>
+        <p class="sd-mission-q" id="mission-question"></p>
+      </div>
+
+      <div id="interactive-area"></div>
+
+      <div class="g-actions" id="action-row">
+        <button type="button" class="g-btn" id="clear-btn">Clear</button>
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Case</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Case &#8594;</button>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Read the story clues and complete the detective mission!
+      </div>
+    </section>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="sd-summary-badge" id="summary-badge">Master Story Detective</div>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <div class="g-summary-score" id="summary-score"></div>
+      <p id="summary-msg" style="margin: 0 0 12px; color: var(--g-muted); font-weight: 600;"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">First &#8594; Next &#8594; Last Sequencing</span>
+        <span class="g-skill-chip">Main Idea &amp; Details</span>
+        <span class="g-skill-chip">Text-Evidence Inference</span>
+        <span class="g-skill-chip">Cause &amp; Effect</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Cases)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/story-detective-comprehension-game';
+    const SKILLS = [
+      'Sequencing story events in chronological First, Next, and Last order',
+      'Distinguishing the central main idea from supporting details',
+      'Highlighting exact text evidence to support reading inferences',
+      'Analyzing cause-and-effect relationships in short stories',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    /* =====================================================================
+       Inline SVG Story Illustrations & Mini Event Icons (Zero External URLs)
+       ===================================================================== */
+    const SCENES = {
+      garden: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#e0f2fe"/>
+        <circle cx="64" cy="14" r="8" fill="#fbbf24"/>
+        <rect x="0" y="46" width="80" height="18" fill="#854d0e"/>
+        <path d="M40 48 V24" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="32" cy="34" rx="8" ry="4.5" transform="rotate(-24 32 34)" fill="#22c55e"/>
+        <ellipse cx="48" cy="31" rx="8" ry="4.5" transform="rotate(24 48 31)" fill="#22c55e"/>
+        <circle cx="40" cy="20" r="7" fill="#facc15"/>
+        <circle cx="40" cy="20" r="3.5" fill="#92400e"/>
+      </svg>`,
+      muffin: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#fff7ed"/>
+        <path d="M22 36 C22 18 58 18 58 36 Z" fill="#f59e0b"/>
+        <circle cx="33" cy="27" r="3" fill="#312e81"/>
+        <circle cx="45" cy="24" r="3" fill="#312e81"/>
+        <circle cx="48" cy="32" r="2.8" fill="#312e81"/>
+        <polygon points="24,36 56,36 51,54 29,54" fill="#ec4899"/>
+        <line x1="34" y1="36" x2="36" y2="54" stroke="#fbcfe8" stroke-width="2"/>
+        <line x1="46" y1="36" x2="44" y2="54" stroke="#fbcfe8" stroke-width="2"/>
+      </svg>`,
+      rain: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#dbeafe"/>
+        <path d="M18 34 C18 16 62 16 62 34 Z" fill="#4f46e5"/>
+        <path d="M40 34 V51 C40 56 32 56 32 51" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        <line x1="16" y1="10" x2="13" y2="18" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="32" y1="8" x2="29" y2="16" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="56" y1="10" x2="53" y2="18" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="68" y1="18" x2="65" y2="26" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`,
+      puppy: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#fef3c7"/>
+        <ellipse cx="22" cy="30" rx="8" ry="14" transform="rotate(14 22 30)" fill="#92400e"/>
+        <ellipse cx="58" cy="30" rx="8" ry="14" transform="rotate(-14 58 30)" fill="#92400e"/>
+        <circle cx="40" cy="34" r="18" fill="#d97706"/>
+        <circle cx="34" cy="31" r="2.6" fill="#0f172a"/>
+        <circle cx="46" cy="31" r="2.6" fill="#0f172a"/>
+        <ellipse cx="40" cy="38" rx="4.5" ry="3.2" fill="#0f172a"/>
+        <path d="M36 44 Q40 48 44 44" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      rocket: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#1e1b4b"/>
+        <circle cx="16" cy="14" r="2" fill="#fde047"/>
+        <circle cx="64" cy="18" r="2.5" fill="#fde047"/>
+        <circle cx="60" cy="48" r="1.8" fill="#ffffff"/>
+        <path d="M40 10 C49 20 50 34 48 44 L32 44 C30 34 31 20 40 10 Z" fill="#f8fafc"/>
+        <polygon points="32,34 22,46 32,44" fill="#ef4444"/>
+        <polygon points="48,34 58,46 48,44" fill="#ef4444"/>
+        <circle cx="40" cy="27" r="5" fill="#38bdf8" stroke="#4f46e5" stroke-width="2"/>
+        <polygon points="35,44 45,44 40,56" fill="#f97316"/>
+      </svg>`,
+      ocean: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#cffafe"/>
+        <path d="M0 44 Q20 36 40 44 T80 44 V64 H0 Z" fill="#0284c7"/>
+        <ellipse cx="40" cy="28" rx="15" ry="9" fill="#f97316"/>
+        <polygon points="53,28 65,20 65,36" fill="#f97316"/>
+        <circle cx="32" cy="26" r="2.4" fill="#0f172a"/>
+        <circle cx="18" cy="18" r="3" fill="#ffffff" opacity="0.8"/>
+        <circle cx="24" cy="12" r="2" fill="#ffffff" opacity="0.8"/>
+      </svg>`,
+      owl: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#e0e7ff"/>
+        <ellipse cx="40" cy="36" rx="18" ry="20" fill="#7c2d12"/>
+        <ellipse cx="40" cy="42" rx="11" ry="12" fill="#fed7aa"/>
+        <circle cx="33" cy="26" r="6" fill="#ffffff"/>
+        <circle cx="47" cy="26" r="6" fill="#ffffff"/>
+        <circle cx="33" cy="26" r="2.8" fill="#0f172a"/>
+        <circle cx="47" cy="26" r="2.8" fill="#0f172a"/>
+        <polygon points="40,29 36,34 44,34" fill="#f59e0b"/>
+      </svg>`,
+      volcano: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#fef2f2"/>
+        <polygon points="10,56 32,20 48,20 70,56" fill="#57534e"/>
+        <path d="M32 20 Q40 12 48 20 Q44 30 40 26 Q36 32 32 20 Z" fill="#ef4444"/>
+        <circle cx="40" cy="11" r="4.5" fill="#fb923c"/>
+        <circle cx="32" cy="13" r="3" fill="#fde047"/>
+        <circle cx="49" cy="12" r="3" fill="#fde047"/>
+      </svg>`,
+      lemonade: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#fef9c3"/>
+        <rect x="26" y="20" width="28" height="34" rx="5" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+        <line x1="48" y1="8" x2="40" y2="30" stroke="#ec4899" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="27" cy="21" r="7" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+        <rect x="31" y="34" width="7" height="7" rx="1.5" fill="#ffffff" opacity="0.7"/>
+        <rect x="42" y="40" width="7" height="7" rx="1.5" fill="#ffffff" opacity="0.7"/>
+      </svg>`,
+      bee: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#ecfdf5"/>
+        <ellipse cx="36" cy="20" rx="8" ry="11" transform="rotate(-20 36 20)" fill="#bae6fd" opacity="0.9"/>
+        <ellipse cx="46" cy="20" rx="8" ry="11" transform="rotate(20 46 20)" fill="#bae6fd" opacity="0.9"/>
+        <ellipse cx="41" cy="36" rx="17" ry="12" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+        <line x1="36" y1="25" x2="36" y2="47" stroke="#1e293b" stroke-width="4"/>
+        <line x1="45" y1="25" x2="45" y2="47" stroke="#1e293b" stroke-width="4"/>
+        <circle cx="29" cy="34" r="2.2" fill="#0f172a"/>
+      </svg>`,
+      lighthouse: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#1e293b"/>
+        <polygon points="44,18 78,8 78,28" fill="#fef08a" opacity="0.5"/>
+        <polygon points="34,56 37,22 43,22 46,56" fill="#ffffff"/>
+        <rect x="35.5" y="32" width="9" height="8" fill="#ef4444"/>
+        <rect x="35" y="16" width="10" height="6" fill="#fbbf24"/>
+        <polygon points="33,16 40,9 47,16" fill="#ef4444"/>
+        <rect x="0" y="54" width="80" height="10" fill="#0369a1"/>
+      </svg>`,
+      camping: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#1e1b4b"/>
+        <circle cx="62" cy="14" r="6" fill="#fde68a"/>
+        <circle cx="18" cy="14" r="2" fill="#ffffff"/>
+        <circle cx="34" cy="10" r="1.8" fill="#ffffff"/>
+        <polygon points="14,54 40,20 66,54" fill="#0d9488"/>
+        <polygon points="33,54 40,34 47,54" fill="#0f172a"/>
+        <rect x="0" y="54" width="80" height="10" fill="#166534"/>
+      </svg>`,
+      butterfly: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#f0fdf4"/>
+        <ellipse cx="26" cy="27" rx="14" ry="11" fill="#f97316" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="54" cy="27" rx="14" ry="11" fill="#f97316" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="29" cy="43" rx="10" ry="9" fill="#fb923c" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="51" cy="43" rx="10" ry="9" fill="#fb923c" stroke="#1e293b" stroke-width="2"/>
+        <rect x="38" y="18" width="4" height="30" rx="2" fill="#1e293b"/>
+      </svg>`,
+      library: `<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="64" rx="10" fill="#eef2ff"/>
+        <rect x="14" y="16" width="12" height="36" rx="2" fill="#4f46e5"/>
+        <rect x="28" y="12" width="12" height="40" rx="2" fill="#0d9488"/>
+        <rect x="42" y="18" width="12" height="34" rx="2" fill="#f59e0b"/>
+        <rect x="56" y="14" width="11" height="38" rx="2" fill="#ec4899"/>
+        <rect x="8" y="52" width="64" height="5" rx="2" fill="#78350f"/>
+      </svg>`,
+    };
+
+    const MINI_ICONS = {
+      seed: `<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="5" fill="#92400e"/><path d="M12 9 V4 M12 6 L16 4" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      water: `<svg viewBox="0 0 24 24"><path d="M12 3 C16 9 18 12 18 15 A6 6 0 0 1 6 15 C6 12 8 9 12 3 Z" fill="#0284c7"/></svg>`,
+      bloom: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#facc15"/><circle cx="12" cy="5" r="3" fill="#f97316"/><circle cx="19" cy="12" r="3" fill="#f97316"/><circle cx="12" cy="19" r="3" fill="#f97316"/><circle cx="5" cy="12" r="3" fill="#f97316"/></svg>`,
+      mix: `<svg viewBox="0 0 24 24"><path d="M4 11 H20 C20 17 16 20 12 20 C8 20 4 17 4 11 Z" fill="#4f46e5"/><line x1="15" y1="4" x2="11" y2="12" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      oven: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#64748b"/><rect x="7" y="9" width="10" height="8" rx="1.5" fill="#fde047"/></svg>`,
+      sparkle: `<svg viewBox="0 0 24 24"><path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" fill="#eab308"/></svg>`,
+      cloud: `<svg viewBox="0 0 24 24"><path d="M6 17 H18 A4 4 0 0 0 17 9 A5 5 0 0 0 7 10 A3.5 3.5 0 0 0 6 17 Z" fill="#60a5fa"/></svg>`,
+      boot: `<svg viewBox="0 0 24 24"><path d="M8 4 H14 V14 H19 V19 H7 V4 Z" fill="#ef4444"/></svg>`,
+      paw: `<svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="4.5" fill="#92400e"/><circle cx="7" cy="9" r="2.2" fill="#92400e"/><circle cx="12" cy="7" r="2.2" fill="#92400e"/><circle cx="17" cy="9" r="2.2" fill="#92400e"/></svg>`,
+      book: `<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="#4f46e5"/><line x1="12" y1="5" x2="12" y2="19" stroke="#ffffff" stroke-width="2"/></svg>`,
+      tent: `<svg viewBox="0 0 24 24"><polygon points="3,19 12,5 21,19" fill="#0d9488"/><polygon points="10,19 12,12 14,19" fill="#0f172a"/></svg>`,
+      star: `<svg viewBox="0 0 24 24"><polygon points="12,3 14.8,9 21,9.7 16.3,14 17.6,20.2 12,17 6.4,20.2 7.7,14 3,9.7 9.2,9" fill="#f59e0b"/></svg>`,
+      lemon: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6" fill="#facc15" stroke="#ca8a04" stroke-width="2"/></svg>`,
+      cup: `<svg viewBox="0 0 24 24"><polygon points="6,6 18,6 16,19 8,19" fill="#38bdf8"/></svg>`,
+      gear: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="#475569" stroke-width="3.5"/><circle cx="12" cy="12" r="2.5" fill="#f59e0b"/></svg>`,
+    };
+
+    /* =====================================================================
+       Rich Curated Story Banks Across 3 Tiers
+       ===================================================================== */
+
+    // WARM-UP: First -> Next -> Last 3-Step Story Sequencing (9 stories -> 8 seeded rounds)
+    const SEQUENCE_BANK = [
+      {
+        id: 'seq-sunflower',
+        title: 'Maya’s Tall Sunflower',
+        scene: 'garden',
+        story: 'First, Maya poked a shiny sunflower seed into the warm garden soil. Next, she watered the little patch every morning after breakfast. Finally, a bright yellow flower bloomed taller than her mailbox!',
+        signalWords: ['First,', 'Next,', 'Finally,'],
+        events: [
+          { icon: 'seed', text: 'Maya planted a seed in warm soil.' },
+          { icon: 'water', text: 'She watered the patch each morning.' },
+          { icon: 'bloom', text: 'A tall yellow sunflower bloomed!' },
+        ],
+        explanation: 'First Maya planted the seed, next she watered it daily, and last the tall sunflower bloomed.',
+      },
+      {
+        id: 'seq-muffins',
+        title: 'Blueberry Muffin Morning',
+        scene: 'muffin',
+        story: 'First, Leo stirred flour, milk, and juicy blueberries in a big blue bowl. Then, Grandpa helped him bake the batter in a warm oven. At last, they shared sweet muffins with their neighbors.',
+        signalWords: ['First,', 'Then,', 'At last,'],
+        events: [
+          { icon: 'mix', text: 'Leo stirred blueberries into the batter.' },
+          { icon: 'oven', text: 'Grandpa baked the batter in the oven.' },
+          { icon: 'sparkle', text: 'They shared warm muffins with neighbors.' },
+        ],
+        explanation: 'You must mix the batter first, bake it next, and share the baked muffins last.',
+      },
+      {
+        id: 'seq-rain',
+        title: 'The Rainy Walk Home',
+        scene: 'rain',
+        story: 'First, dark gray clouds rolled across the playground sky. Next, Ava popped open her purple umbrella and pulled on her rain boots. Finally, she splashed safely home and drank warm cocoa.',
+        signalWords: ['First,', 'Next,', 'Finally,'],
+        events: [
+          { icon: 'cloud', text: 'Dark clouds rolled over the playground.' },
+          { icon: 'boot', text: 'Ava opened her umbrella and wore boots.' },
+          { icon: 'cup', text: 'She reached home and drank warm cocoa.' },
+        ],
+        explanation: 'First the clouds rolled in, next Ava put on rain gear, and last she warmed up at home.',
+      },
+      {
+        id: 'seq-puppy',
+        title: 'Finding Barnaby the Puppy',
+        scene: 'puppy',
+        story: 'First, Sam noticed muddy paw prints leading out the open backyard gate. Next, he followed the tiny trail all the way to the park benches. Finally, he found Barnaby wagging his tail beside a squirrel!',
+        signalWords: ['First,', 'Next,', 'Finally,'],
+        events: [
+          { icon: 'paw', text: 'Sam spotted muddy paw prints by the gate.' },
+          { icon: 'gear', text: 'He followed the trail to the park benches.' },
+          { icon: 'sparkle', text: 'He found Barnaby wagging his tail!' },
+        ],
+        explanation: 'First Sam saw the paw prints, next he followed them to the park, and last he found Barnaby.',
+      },
+      {
+        id: 'seq-rocket',
+        title: 'Cardboard Rocket Launch',
+        scene: 'rocket',
+        story: 'First, Priya taped two big cardboard boxes together to make a rocket cabin. After that, she painted shiny silver stars and a red nose cone. Last, she climbed inside and counted down from five!',
+        signalWords: ['First,', 'After that,', 'Last,'],
+        events: [
+          { icon: 'gear', text: 'Priya taped cardboard boxes into a cabin.' },
+          { icon: 'star', text: 'She painted silver stars and a nose cone.' },
+          { icon: 'sparkle', text: 'She climbed inside and counted down.' },
+        ],
+        explanation: 'Priya built the cabin first, painted it next, and played blast-off inside it last.',
+      },
+      {
+        id: 'seq-lemonade',
+        title: 'Sunny Street Lemonade',
+        scene: 'lemonade',
+        story: 'First, twins Noah and Mia squeezed six bright yellow lemons into a pitcher. Next, they added cold water, ice cubes, and a pinch of sugar. Finally, they poured chilled cups for thirsty runners.',
+        signalWords: ['First,', 'Next,', 'Finally,'],
+        events: [
+          { icon: 'lemon', text: 'Noah and Mia squeezed six lemons.' },
+          { icon: 'water', text: 'They mixed in cold water, ice, and sugar.' },
+          { icon: 'cup', text: 'They poured chilled cups for runners.' },
+        ],
+        explanation: 'First they squeezed lemons, next they mixed the pitcher, and last they served cups.',
+      },
+      {
+        id: 'seq-camping',
+        title: 'Backyard Star Campout',
+        scene: 'camping',
+        story: 'First, Dad and Zoe pitched their teal tent on the flat backyard grass. Next, they roasted marshmallows until they turned golden brown. Finally, they zipped up their sleeping bags and watched shooting stars.',
+        signalWords: ['First,', 'Next,', 'Finally,'],
+        events: [
+          { icon: 'tent', text: 'Dad and Zoe pitched the teal tent.' },
+          { icon: 'sparkle', text: 'They roasted golden marshmallows.' },
+          { icon: 'star', text: 'They watched shooting stars in sleeping bags.' },
+        ],
+        explanation: 'First they set up the tent, next they toasted marshmallows, and last they stargazed.',
+      },
+      {
+        id: 'seq-library',
+        title: 'The Mystery Library Book',
+        scene: 'library',
+        story: 'First, Omar searched the tall science shelves for a book about volcanoes. Then, he scanned his bright blue library card at the checkout desk. At last, he curled up on his sofa and read three chapters.',
+        signalWords: ['First,', 'Then,', 'At last,'],
+        events: [
+          { icon: 'book', text: 'Omar found a volcano book on the shelf.' },
+          { icon: 'gear', text: 'He scanned his library card at the desk.' },
+          { icon: 'sparkle', text: 'He curled up at home and read three chapters.' },
+        ],
+        explanation: 'First Omar found the book, next he checked it out, and last he read it at home.',
+      },
+      {
+        id: 'seq-butterfly',
+        title: 'The Monarch’s Journey',
+        scene: 'butterfly',
+        story: 'First, a hungry striped caterpillar munched milkweed leaves all week long. Next, it spun a pale green chrysalis under a safe branch. Finally, an orange monarch butterfly opened its wings to fly!',
+        signalWords: ['First,', 'Next,', 'Finally,'],
+        events: [
+          { icon: 'seed', text: 'A striped caterpillar munched milkweed leaves.' },
+          { icon: 'cloud', text: 'It formed a green chrysalis on a branch.' },
+          { icon: 'bloom', text: 'An orange butterfly spread its wings!' },
+        ],
+        explanation: 'A butterfly starts as a caterpillar first, forms a chrysalis next, and emerges with wings last.',
+      },
+    ];
+
+    // PRACTICE: Main Idea Umbrella (6 passages) + Key Supporting Detail Highlighter (4 passages) -> 8 rounds
+    const MAIN_IDEA_BANK = [
+      {
+        id: 'mi-bees',
+        title: 'Busy Garden Pollinators',
+        scene: 'bee',
+        story: 'Honeybees work hard to help our food grow. As a bee sips nectar from a flower, yellow pollen sticks to its fuzzy legs. When the bee visits the next blossom, that pollen helps apple trees and berry bushes grow fruit. Farmers depend on bees to pollinate millions of crops.',
+        keywords: ['help our food grow', 'pollen', 'grow fruit', 'pollinate'],
+        details: [
+          'Pollen sticks to fuzzy bee legs',
+          'Bees carry pollen to new blossoms',
+          'Apple trees & berry bushes grow fruit',
+        ],
+        options: [
+          { text: 'Honeybees play a vital role in helping plants grow food.', correct: true },
+          { text: 'Honeybees have yellow stripes and fuzzy legs.', correct: false },
+          { text: 'Apples taste sweeter than strawberries in autumn.', correct: false },
+        ],
+        hint: 'Ask yourself: What big idea covers ALL three details under the umbrella — pollen, blossoms, AND growing fruit?',
+        explanation: 'Every detail explains how honeybees pollinate flowers so plants and crops can grow food.',
+      },
+      {
+        id: 'mi-owls',
+        title: 'Silent Night Hunters',
+        scene: 'owl',
+        story: 'Owls have special body parts built for hunting in the dark. Their huge eyes gather tiny amounts of moonlight so they can spot mice far away. Soft, fringed feathers let owls glide without making a whisper of sound. Sharp talons help them grab prey on the first swoop.',
+        keywords: ['special body parts', 'hunting in the dark', 'huge eyes', 'Soft, fringed feathers'],
+        details: [
+          'Huge eyes gather faint moonlight',
+          'Fringed feathers allow silent flight',
+          'Sharp talons catch prey quickly',
+        ],
+        options: [
+          { text: 'Owls have special adaptations that make them great night hunters.', correct: true },
+          { text: 'Mice like to hide in tall grass near barns.', correct: false },
+          { text: 'Owls have soft feathers on their wings.', correct: false },
+        ],
+        hint: 'One choice only mentions feathers (a single detail). Pick the umbrella idea that covers eyes, feathers, AND talons!',
+        explanation: 'The eyes, silent feathers, and sharp talons are all supporting details for the main idea that owls are built to hunt at night.',
+      },
+      {
+        id: 'mi-lighthouse',
+        title: 'Guiding Ships Safely',
+        scene: 'lighthouse',
+        story: 'Lighthouses protect sailors along rocky coastlines. At night, a giant spinning lens shines bright beams miles across dark waves. During thick fog, loud foghorns boom a warning so captains steer clear of hidden reefs. Each lighthouse even flashes its own unique light pattern like an address.',
+        keywords: ['protect sailors', 'bright beams', 'foghorns boom', 'unique light pattern'],
+        details: [
+          'Spinning beams shine across dark waves',
+          'Foghorns warn ships in thick fog',
+          'Unique light patterns show location',
+        ],
+        options: [
+          { text: 'Lighthouses use lights and sounds to guide ships safely past dangers.', correct: true },
+          { text: 'Some lighthouses are painted with bright red stripes.', correct: false },
+          { text: 'Foghorns make a loud booming sound during fog.', correct: false },
+        ],
+        hint: 'Look at all three details under the umbrella: beams, foghorns, and light patterns. What do they ALL work together to do?',
+        explanation: 'Beams, foghorns, and flash patterns all support the main idea that lighthouses keep sailors safe.',
+      },
+      {
+        id: 'mi-coral',
+        title: 'Cities Beneath the Waves',
+        scene: 'ocean',
+        story: 'Coral reefs are bustling underwater neighborhoods for sea life. Tiny clownfish dart inside glowing sea anemones to hide from predators. Green sea turtles glide over the reef to nibble tasty sea grass. Even octopuses tuck into rocky reef crevices to rest during the day.',
+        keywords: ['underwater neighborhoods', 'clownfish', 'sea turtles', 'octopuses'],
+        details: [
+          'Clownfish hide in reef anemones',
+          'Sea turtles graze on reef sea grass',
+          'Octopuses shelter in rocky crevices',
+        ],
+        options: [
+          { text: 'Coral reefs provide food and shelter for many ocean animals.', correct: true },
+          { text: 'Clownfish are bright orange with white stripes.', correct: false },
+          { text: 'Octopuses rest inside rocky crevices during the day.', correct: false },
+        ],
+        hint: 'Clownfish, turtles, and octopuses are three separate details. Which umbrella idea includes ALL of those sea animals?',
+        explanation: 'The whole passage shows how coral reefs give shelter and food to many different sea creatures.',
+      },
+      {
+        id: 'mi-volcano',
+        title: 'How Volcanoes Shape Islands',
+        scene: 'volcano',
+        story: 'Deep under the ocean, volcanoes can slowly build brand-new land. Hot melted rock called magma pushes up through cracks in the seafloor. When lava cools in the cold water, it hardens into dark rock layer by layer. Over thousands of years, those layers rise above the waves as volcanic islands.',
+        keywords: ['build brand-new land', 'magma pushes up', 'hardens into dark rock', 'volcanic islands'],
+        details: [
+          'Magma rises through seafloor cracks',
+          'Cooled lava hardens layer by layer',
+          'Rock piles rise above ocean waves',
+        ],
+        options: [
+          { text: 'Underwater volcanoes can build new islands over long periods of time.', correct: true },
+          { text: 'Cold ocean water cools hot lava quickly.', correct: false },
+          { text: 'Many tourists enjoy swimming near sandy beaches.', correct: false },
+        ],
+        hint: 'Don’t pick just one step! Choose the umbrella main idea that explains the entire process from magma to island.',
+        explanation: 'Magma rising, cooling into layers, and peeking above the waves all explain how volcanoes build islands.',
+      },
+      {
+        id: 'mi-compost',
+        title: 'Turning Scraps into Soil',
+        scene: 'garden',
+        story: 'Our school garden turns lunch scraps into rich plant food through composting. Students drop apple cores, banana peels, and dry leaves into a wooden bin. Earthworms and tiny helpful microbes break the scraps down into dark, crumbly soil. In spring, that fresh compost helps our tomatoes grow big and juicy.',
+        keywords: ['lunch scraps', 'rich plant food', 'composting', 'fresh compost'],
+        details: [
+          'Students collect fruit peels & leaves',
+          'Worms & microbes break scraps down',
+          'Fresh compost helps tomatoes grow',
+        ],
+        options: [
+          { text: 'Composting recycles food scraps into rich soil that helps plants grow.', correct: true },
+          { text: 'Earthworms live underground in damp gardens.', correct: false },
+          { text: 'Tomatoes taste great in summer salads.', correct: false },
+        ],
+        hint: 'Look at the three detail pills: fruit peels, worms breaking them down, and tomatoes growing. Which umbrella covers all three?',
+        explanation: 'Every sentence explains how composting transforms food scraps into nutrient-rich garden soil.',
+      },
+    ];
+
+    const DETAIL_CLUE_BANK = [
+      {
+        id: 'dc-monarch',
+        title: 'Amazing Monarch Migration',
+        scene: 'butterfly',
+        sentences: [
+          'Monarch butterflies make one of the longest trips in the insect world.',
+          'Each autumn, millions of monarchs fly up to 3,000 miles south to warm mountain forests.',
+          'Along the way, they stop at colorful wildflowers to drink sweet nectar for fuel.',
+          'Scientists tag their gentle wings with tiny stickers to track their journey.',
+        ],
+        question: 'Main Idea: Monarch butterflies travel an astonishing distance each year. Tap the sentence that gives the EXACT distance detail!',
+        answerIdx: 1,
+        dimIndices: [0, 3],
+        hint: 'Look for a sentence with a specific number of miles!',
+        explanation: 'Sentence 2 proves the main idea with the exact supporting detail: up to 3,000 miles south.',
+      },
+      {
+        id: 'dc-library',
+        title: 'More Than Just Books',
+        scene: 'library',
+        sentences: [
+          'Our neighborhood library offers exciting free activities for kids every week.',
+          'On Tuesdays, volunteers lead a robotics club where students build small rolling bots.',
+          'Every shelf is neatly labeled from A to Z so readers find stories fast.',
+          'Families can also borrow board games and telescopes to take home for the weekend.',
+        ],
+        question: 'Main Idea: Libraries offer hands-on clubs and tools beyond books. Tap the sentence about a weekly hands-on STEM club!',
+        answerIdx: 1,
+        dimIndices: [0, 2],
+        hint: 'Scan for the sentence that names a day of the week and building something!',
+        explanation: 'Sentence 2 supports the main idea by describing the Tuesday robotics club.',
+      },
+      {
+        id: 'dc-camping',
+        title: 'Packing Smart for Camp',
+        scene: 'camping',
+        sentences: [
+          'Smart campers check the weather forecast before zipping up their backpacks.',
+          'Even after a sunny afternoon, mountain nights can drop near freezing temperatures.',
+          'Packing a warm fleece jacket and dry wool socks keeps campers cozy by the fire.',
+          'Tents should always be pitched on flat, high ground away from puddles.',
+        ],
+        question: 'Main Idea: Smart campers prepare for cold night weather. Tap the sentence that tells WHAT clothing keeps campers warm!',
+        answerIdx: 2,
+        dimIndices: [0, 3],
+        hint: 'Look closely for the sentence that names specific cozy clothes.',
+        explanation: 'Sentence 3 gives the key supporting detail: packing a warm fleece jacket and dry wool socks.',
+      },
+      {
+        id: 'dc-lemonade',
+        title: 'Teamwork at the Stand',
+        scene: 'lemonade',
+        sentences: [
+          'Three friends split up jobs so their charity lemonade stand ran smoothly.',
+          'Elena painted a cheerful poster with bold prices everyone could read from the sidewalk.',
+          'Devon counted coins carefully and gave exact change to every customer.',
+          'By afternoon, they had raised forty dollars for the local animal shelter!',
+        ],
+        question: 'Main Idea: Each friend handled an important job at the stand. Tap the sentence that shows WHO managed the money!',
+        answerIdx: 2,
+        dimIndices: [0, 3],
+        hint: 'Search for the sentence that mentions coins and change.',
+        explanation: 'Sentence 3 provides the exact supporting detail showing Devon counted coins and gave change.',
+      },
+    ];
+
+    // CHALLENGE: Text-Evidence Inference Highlight (5 stories) + Inference / Cause & Effect Conclusion (5 stories) -> 8 rounds
+    const EVIDENCE_BANK = [
+      {
+        id: 'ev-nervous',
+        title: 'The Big Spelling Bee',
+        scene: 'library',
+        sentences: [
+          'The school auditorium buzzed with parents and third graders.',
+          'Maya stepped up to the shiny microphone when the judge called her name.',
+          'Her palms felt sweaty, and she gripped the edges of her sweater tightly while taking a slow breath.',
+          'When she spelled "caterpillar" right, the whole crowd burst into applause.',
+        ],
+        question: 'Inference: Maya felt nervous before spelling her word. Tap the EXACT sentence that proves it!',
+        answerIdx: 2,
+        dimIndices: [0, 3],
+        hint: 'Look for physical clues showing how Maya’s body reacted (like her hands or breathing).',
+        explanation: 'Sweaty palms, gripping her sweater tightly, and taking a slow breath are classic text clues proving Maya felt nervous!',
+      },
+      {
+        id: 'ev-wilted',
+        title: 'The Classroom Sprouts',
+        scene: 'garden',
+        sentences: [
+          'Room 12 planted green bean seeds in clear plastic cups on the sunny windowsill.',
+          'During the long four-day holiday weekend, nobody remembered to ask the custodian to water them.',
+          'On Tuesday morning, the tiny green stems drooped lazily over the rims of the cups.',
+          'After two scoops of cool water, the plants perked back up by lunchtime.',
+        ],
+        question: 'Cause & Effect: The bean sprouts drooped on Tuesday. Tap the sentence that explains the CAUSE!',
+        answerIdx: 1,
+        dimIndices: [0, 3],
+        hint: 'Ask WHY the stems drooped — which sentence tells what happened over the weekend?',
+        explanation: 'Sentence 2 states the cause: nobody watered the plants during the four-day weekend, which caused them to droop.',
+      },
+      {
+        id: 'ev-winter',
+        title: 'Footsteps in the Morning',
+        scene: 'rain',
+        sentences: [
+          'Jonas peeked out his bedroom window right after waking up.',
+          'A thick white blanket covered every pine branch, and icicles glittered along the porch roof.',
+          'He hurried downstairs to grab his warmest mittens from the hallway basket.',
+          'His little sister was already pouring oatmeal into two bowls.',
+        ],
+        question: 'Inference: It snowed and froze overnight. Tap the EXACT sentence that proves it!',
+        answerIdx: 1,
+        dimIndices: [0, 3],
+        hint: 'Find the sentence that describes what Jonas saw outside the window.',
+        explanation: 'A "thick white blanket" on the pine branches and glittering icicles prove it snowed and froze overnight!',
+      },
+      {
+        id: 'ev-puppy-guilty',
+        title: 'The Missing Sandwich',
+        scene: 'puppy',
+        sentences: [
+          'Tessa set her turkey sandwich on the low coffee table and walked into the kitchen for napkins.',
+          'When she returned a minute later, the plate was completely empty.',
+          'Biscuit the beagle slunk under the sofa with a crust of bread sticking out of his whiskers.',
+          'Tessa shook her head and laughed while making a fresh lunch.',
+        ],
+        question: 'Inference: Biscuit the beagle ate Tessa’s sandwich! Tap the EXACT sentence that gives the smoking-gun clue!',
+        answerIdx: 2,
+        dimIndices: [0, 3],
+        hint: 'Look for a physical clue on Biscuit that proves he took the sandwich!',
+        explanation: 'Hiding under the sofa with bread crust in his whiskers proves Biscuit ate the sandwich!',
+      },
+      {
+        id: 'ev-storm',
+        title: 'Power Out on Oak Street',
+        scene: 'lighthouse',
+        sentences: [
+          'Booming thunder rattled the living room windows as wind bent the oak trees.',
+          'A heavy tree branch snapped and crashed onto the neighborhood power line.',
+          'Instantly, the lamps flickered off and the room went completely dark.',
+          'Mom smiled calmly and clicked on two bright camping lanterns.',
+        ],
+        question: 'Cause & Effect: All the lights in the house went out. Tap the sentence that states the direct CAUSE!',
+        answerIdx: 1,
+        dimIndices: [0, 3],
+        hint: 'What specific event broke the electricity right before the lamps went dark?',
+        explanation: 'Sentence 2 gives the exact cause: the snapped tree branch crashing onto the power line cut the power.',
+      },
+    ];
+
+    const INFERENCE_PICK_BANK = [
+      {
+        id: 'inf-rocket',
+        title: 'Late-Night Stargazer',
+        scene: 'rocket',
+        sentences: [
+          'Every wall of Devon’s room is taped with glowing constellations and planet posters.',
+          'Last Saturday he spent three hours grinding lenses with his science club to fix an old telescope.',
+          'Whenever the sky is clear, he begs his dad to stay awake past bedtime to spot Jupiter’s moons.',
+        ],
+        clueSentenceIdx: 2,
+        question: 'Use the glowing text clues! What is the BEST inference about Devon?',
+        options: [
+          { text: 'Devon loves astronomy and dreams of exploring outer space.', correct: true },
+          { text: 'Devon is afraid of the dark at bedtime.', correct: false },
+          { text: 'Devon wants to become a professional chef.', correct: false },
+        ],
+        hint: 'Combine all clues: planet posters + fixing a telescope + spotting Jupiter’s moons. What passion do they point to?',
+        explanation: 'The posters, telescope project, and excitement to see Jupiter’s moons all show Devon loves astronomy!',
+      },
+      {
+        id: 'inf-muffin',
+        title: 'The Salt Mix-Up',
+        scene: 'muffin',
+        sentences: [
+          'Eli rushed to bake cupcakes before his cousin’s party and did not read the white jar labels carefully.',
+          'He poured a full cup of crunchy white crystals into the batter and popped the pan into the oven.',
+          'After one bite, his cousin’s eyes went wide and she reached immediately for a tall glass of water.',
+        ],
+        clueSentenceIdx: 2,
+        question: 'Cause & Effect Detective: Why did Eli’s cousin grab water after one bite?',
+        options: [
+          { text: 'Eli accidentally used salt instead of sugar in the cupcakes!', correct: true },
+          { text: 'The oven never turned on so the cupcakes stayed frozen.', correct: false },
+          { text: 'The cupcakes were way too chocolatey and sweet.', correct: false },
+        ],
+        hint: 'Read sentences 1 and 2 again! What looks like white sugar crystals in a kitchen jar and makes you super thirsty?',
+        explanation: 'Not checking the jar labels + crunchy white crystals + grabbing water immediately means Eli mixed up salt for sugar!',
+      },
+      {
+        id: 'inf-volcano',
+        title: 'Fizzing Science Fair',
+        scene: 'volcano',
+        sentences: [
+          'Nadia poured warm vinegar into her clay volcano filled with red food coloring and baking soda.',
+          'Within two seconds, foamy orange bubbles roared over the crater and flooded the cardboard tray.',
+          'The science fair judges leaned forward with huge grins and scribbled high scores on their clipboards.',
+        ],
+        clueSentenceIdx: 2,
+        question: 'Use the glowing clue! What can you infer about the judges’ reaction?',
+        options: [
+          { text: 'The judges were impressed by Nadia’s bubbling volcano experiment.', correct: true },
+          { text: 'The judges were upset that the volcano made bubbles.', correct: false },
+          { text: 'Nadia forgot to bring her project to the science fair.', correct: false },
+        ],
+        hint: 'Notice the judges leaned forward, had huge grins, and wrote high scores — how did they feel?',
+        explanation: 'Huge grins and high scores on their clipboards are strong text clues that the judges loved her experiment!',
+      },
+      {
+        id: 'inf-bee',
+        title: 'Quiet Garden Afternoon',
+        scene: 'bee',
+        sentences: [
+          'In April, Grandma’s garden had only green grass and bare dirt, and almost no bees visited.',
+          'In May, she planted rows of lavender, bright zinnias, and sweet clover along the fence.',
+          'By June, the backyard hummed gently with bumblebees and butterflies from morning until dusk.',
+        ],
+        clueSentenceIdx: 1,
+        question: 'Cause & Effect: What CAUSED the bees and butterflies to fill Grandma’s yard by June?',
+        options: [
+          { text: 'Planting blooming flowers gave pollinators nectar to visit.', correct: true },
+          { text: 'Grandma painted her wooden fence bright blue.', correct: false },
+          { text: 'Winter snow melted into a backyard swimming pool.', correct: false },
+        ],
+        hint: 'Compare April (bare dirt, no bees) to May (lavender, zinnias, clover). What changed?',
+        explanation: 'Planting flowering plants like lavender and clover caused pollinators to flock to the yard for nectar!',
+      },
+      {
+        id: 'inf-owl',
+        title: 'Tracks in the Snow',
+        scene: 'owl',
+        sentences: [
+          'Early in the morning, Ranger Kim spotted tiny mouse tracks zigzagging across the fresh snow.',
+          'Suddenly, the mouse tracks vanished right next to two sweeping wing-prints stamped in the drift.',
+          'High in the oak tree above, a great horned owl blinked slowly and tucked its feathers.',
+        ],
+        clueSentenceIdx: 1,
+        question: 'Detective Inference: What happened where the mouse tracks suddenly stopped?',
+        options: [
+          { text: 'The owl swooped down and caught the mouse in the snow.', correct: true },
+          { text: 'The mouse grew giant wings and flew south for summer.', correct: false },
+          { text: 'Ranger Kim accidentally stepped on a snowy tree branch.', correct: false },
+        ],
+        hint: 'Put the two clues together: mouse tracks vanish + wing-prints in the snow + an owl sitting right above!',
+        explanation: 'The wing-prints where the mouse tracks abruptly end tell us the owl swooped down and caught the mouse.',
+      },
+    ];
+
+    /* =====================================================================
+       Game State, Bridge & DOM Wiring
+       ===================================================================== */
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && /^\d+$/.test(s)) return Number(s);
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    const els = {
+      diffBar: document.getElementById('diff-bar'),
+      tierPill: document.getElementById('tier-pill'),
+      streakPill: document.getElementById('streak-pill'),
+      roundPill: document.getElementById('round-pill'),
+      scorePill: document.getElementById('score-pill'),
+      progressFill: document.getElementById('progress-fill'),
+      muteBtn: document.getElementById('mute-btn'),
+      readBtn: document.getElementById('read-btn'),
+      caseLabel: document.getElementById('case-label'),
+      modeTag: document.getElementById('mode-tag'),
+      sceneFrame: document.getElementById('scene-frame'),
+      storyTitle: document.getElementById('story-title'),
+      storyBody: document.getElementById('story-body'),
+      missionKicker: document.getElementById('mission-kicker'),
+      missionQuestion: document.getElementById('mission-question'),
+      interactiveArea: document.getElementById('interactive-area'),
+      clearBtn: document.getElementById('clear-btn'),
+      checkBtn: document.getElementById('check-btn'),
+      nextBtn: document.getElementById('next-btn'),
+      feedbackBox: document.getElementById('feedback-box'),
+      gameCard: document.getElementById('game-card'),
+      summaryCard: document.getElementById('summary-card'),
+      summaryBadge: document.getElementById('summary-badge'),
+      summaryStars: document.getElementById('summary-stars'),
+      summaryScore: document.getElementById('summary-score'),
+      summaryMsg: document.getElementById('summary-msg'),
+      playAgainBtn: document.getElementById('play-again-btn'),
+      notebook: document.getElementById('notebook'),
+    };
+
+    const TIER_LABELS = {
+      warmup: 'Warm-up: Sequencing',
+      practice: 'Practice: Main Idea',
+      challenge: 'Challenge: Inference',
+    };
+
+    let tapController = null;
+
+    let state = {
+      level: 'warmup',
+      seed: getInitialSeed(),
+      rng: null,
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      attempts: 0,
+      roundFinished: false,
+      advancing: false,
+      muted: false,
+      // Per-round interactive state
+      seqSlots: [null, null, null], // stores token index or null
+      placedOptionIdx: null,        // for main-idea or inference-pick
+      selectedSentIdx: null,        // for detail-clue or evidence
+      wrongSentences: new Set(),
+      hintActive: false,
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function ensureScrambled(items, rng) {
+      if (items.length <= 1) return [...items];
+      const out = shuffle(rng, items);
+      if (out.every((item, idx) => item.origIdx === idx)) {
+        const tmp = out[0];
+        out[0] = out[1];
+        out[1] = tmp;
+      }
+      return out;
+    }
+
+    function buildRounds(level, rng) {
+      if (level === 'warmup') {
+        const picked = shuffle(rng, SEQUENCE_BANK).slice(0, TOTAL_ROUNDS);
+        return picked.map((item) => ({
+          mode: 'sequence',
+          ...item,
+          cards: ensureScrambled(
+            item.events.map((ev, origIdx) => ({ ...ev, origIdx })),
+            rng
+          ),
+        }));
+      }
+
+      if (level === 'practice') {
+        const mainIdeas = shuffle(rng, MAIN_IDEA_BANK).slice(0, 5).map((item) => ({
+          mode: 'main-idea',
+          ...item,
+          shuffledOptions: shuffle(
+            rng,
+            item.options.map((opt, origIdx) => ({ ...opt, origIdx }))
+          ),
+        }));
+        const detailClues = shuffle(rng, DETAIL_CLUE_BANK).slice(0, 3).map((item) => ({
+          mode: 'detail-clue',
+          ...item,
+        }));
+        // Interleave Main Idea Umbrella & Supporting Detail Highlighter
+        return [
+          mainIdeas[0],
+          detailClues[0],
+          mainIdeas[1],
+          mainIdeas[2],
+          detailClues[1],
+          mainIdeas[3],
+          detailClues[2],
+          mainIdeas[4],
+        ];
+      }
+
+      // challenge: 4 Text-Evidence Highlight + 4 Inference / Cause-Effect Conclusion
+      const evidences = shuffle(rng, EVIDENCE_BANK).slice(0, 4).map((item) => ({
+        mode: 'evidence',
+        ...item,
+      }));
+      const inferences = shuffle(rng, INFERENCE_PICK_BANK).slice(0, 4).map((item) => ({
+        mode: 'inference',
+        ...item,
+        shuffledOptions: shuffle(
+          rng,
+          item.options.map((opt, origIdx) => ({ ...opt, origIdx }))
+        ),
+      }));
+      return [
+        evidences[0],
+        inferences[0],
+        evidences[1],
+        inferences[1],
+        evidences[2],
+        inferences[2],
+        evidences[3],
+        inferences[3],
+      ];
+    }
+
+    function getCurrentRound() {
+      return state.rounds[state.roundIdx];
+    }
+
+    function getReadAloudText() {
+      const round = getCurrentRound();
+      if (!round) return '';
+      if (round.mode === 'sequence') {
+        return `${round.title}. ${round.story} Put the three story events in order: First, Next, and Last.`;
+      }
+      if (round.mode === 'main-idea') {
+        return `${round.title}. ${round.story} Which big idea belongs on top of the umbrella to cover all the supporting details?`;
+      }
+      if (round.mode === 'detail-clue' || round.mode === 'evidence') {
+        return `${round.title}. ${round.sentences.join(' ')} ${round.question}`;
+      }
+      if (round.mode === 'inference') {
+        return `${round.title}. ${round.sentences.join(' ')} ${round.question}`;
+      }
+      return '';
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+      els.roundPill.textContent = `Case ${displayRound} / ${TOTAL_ROUNDS}`;
+      els.scorePill.textContent = `Score: ${state.score}`;
+      els.tierPill.textContent = TIER_LABELS[state.level] || TIER_LABELS.warmup;
+      const pct = Math.round((state.roundIdx / TOTAL_ROUNDS) * 100);
+      els.progressFill.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        els.streakPill.textContent = `${state.streak}x Streak!`;
+        els.streakPill.classList.remove('is-empty');
+      } else {
+        els.streakPill.textContent = '';
+        els.streakPill.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(kind, text) {
+      els.feedbackBox.className = `g-feedback ${kind}`;
+      els.feedbackBox.textContent = text;
+    }
+
+    function destroyTapController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+    }
+
+    function highlightWordsInText(text, words) {
+      let html = escapeHtml(text);
+      for (const word of words || []) {
+        const escapedWord = escapeHtml(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        html = html.replace(
+          new RegExp(`(${escapedWord})`, 'i'),
+          '<mark class="sd-clue-word">$1</mark>'
+        );
+      }
+      return html;
+    }
+
+    function renderStoryBody(round) {
+      if (round.mode === 'sequence') {
+        const bodyHtml = state.hintActive
+          ? highlightWordsInText(round.story, round.signalWords)
+          : escapeHtml(round.story);
+        els.storyBody.innerHTML = `<div class="sd-story-text"><p>${bodyHtml}</p></div>`;
+        return;
+      }
+
+      if (round.mode === 'main-idea') {
+        const bodyHtml = state.hintActive
+          ? highlightWordsInText(round.story, round.keywords)
+          : escapeHtml(round.story);
+        els.storyBody.innerHTML = `<div class="sd-story-text"><p>${bodyHtml}</p></div>`;
+        return;
+      }
+
+      if (round.mode === 'inference') {
+        const parts = round.sentences.map((s, idx) => {
+          const safe = escapeHtml(s);
+          if (idx === round.clueSentenceIdx && (state.hintActive || state.roundFinished)) {
+            return `<span class="sd-spotlight-sent">${safe}</span>`;
+          }
+          return safe;
+        });
+        els.storyBody.innerHTML = `<div class="sd-story-text"><p>${parts.join(' ')}</p></div>`;
+        return;
+      }
+
+      // Interactive sentence highlighter modes: detail-clue & evidence
+      const list = document.createElement('div');
+      list.className = 'sd-sentence-list';
+      list.setAttribute('role', 'group');
+      list.setAttribute('aria-label', 'Story sentences — tap to highlight');
+
+      round.sentences.forEach((sent, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sd-sentence-btn';
+        btn.dataset.sentIdx = String(idx);
+        btn.setAttribute('aria-pressed', state.selectedSentIdx === idx ? 'true' : 'false');
+
+        const isWrongSent = state.wrongSentences.has(idx);
+        if (state.hintActive && !state.roundFinished && Array.isArray(round.dimIndices) && round.dimIndices.includes(idx)) {
+          btn.classList.add('is-dimmed');
+        }
+        if (state.roundFinished) {
+          btn.disabled = true;
+          if (idx === round.answerIdx) {
+            btn.classList.add('is-correct');
+          } else if (state.selectedSentIdx === idx || isWrongSent) {
+            btn.classList.add('is-wrong');
+          }
+        } else if (isWrongSent) {
+          btn.disabled = true;
+          btn.classList.add('is-wrong');
+        } else if (state.selectedSentIdx === idx) {
+          btn.classList.add('is-highlighted');
+        }
+
+        btn.innerHTML = `<span class="sd-sent-num">S${idx + 1}</span><span>${escapeHtml(sent)}</span>`;
+        btn.addEventListener('click', () => {
+          if (state.roundFinished || state.wrongSentences.has(idx)) return;
+          state.selectedSentIdx = idx;
+          playTone('pop', state.muted);
+          renderStoryBody(round);
+          updateActionButtons();
+        });
+        list.appendChild(btn);
+      });
+
+      els.storyBody.innerHTML = '';
+      els.storyBody.appendChild(list);
+    }
+
+    function renderSequenceBoard(round) {
+      const stepMeta = [
+        { label: '1. First', placeholder: 'Tap or drop FIRST event' },
+        { label: '2. Next', placeholder: 'Tap or drop NEXT event' },
+        { label: '3. Last', placeholder: 'Tap or drop LAST event' },
+      ];
+
+      const slotsHtml = stepMeta
+        .map((step, slotIdx) => {
+          const placedCardIdx = state.seqSlots[slotIdx];
+          const isFilled = placedCardIdx !== null;
+          let slotCls = 'sd-seq-slot';
+          if (isFilled) slotCls += ' is-filled';
+          if (state.roundFinished) {
+            slotCls += ' is-correct';
+          } else if (state.hintActive && isFilled) {
+            const card = round.cards[placedCardIdx];
+            slotCls += card.origIdx === slotIdx ? ' is-correct' : ' is-wrong';
+          }
+
+          let inner = `<span>${step.placeholder}</span>`;
+          if (isFilled) {
+            const card = round.cards[placedCardIdx];
+            const iconSvg = MINI_ICONS[card.icon] || MINI_ICONS.sparkle;
+            inner = `<span class="sd-slot-chip" data-slot-chip="${slotIdx}">
+              <span class="sd-mini-icon" aria-hidden="true">${iconSvg}</span>
+              <span>${escapeHtml(card.text)}</span>
+            </span>`;
+          }
+
+          return `<div class="sd-seq-col">
+            <span class="sd-seq-step-label">${step.label}</span>
+            <button type="button" class="${slotCls}" data-slot-idx="${slotIdx}" data-filled="${isFilled ? 'true' : 'false'}" ${state.roundFinished ? 'disabled' : ''}>
+              ${inner}
+            </button>
+          </div>`;
+        })
+        .join('');
+
+      const usedIndices = new Set(state.seqSlots.filter((v) => v !== null));
+      const tokensHtml = round.cards
+        .map((card, cardIdx) => {
+          const isUsed = usedIndices.has(cardIdx);
+          const iconSvg = MINI_ICONS[card.icon] || MINI_ICONS.sparkle;
+          return `<button type="button" class="sd-card-token sd-seq-token ${isUsed ? 'is-used' : ''}" data-card-idx="${cardIdx}" aria-pressed="false" ${state.roundFinished ? 'disabled' : ''}>
+            <span class="sd-mini-icon" aria-hidden="true">${iconSvg}</span>
+            <span>${escapeHtml(card.text)}</span>
+          </button>`;
+        })
+        .join('');
+
+      els.interactiveArea.innerHTML = `
+        <div class="sd-seq-row">${slotsHtml}</div>
+        <p class="sd-tray-title">Tap an event card, then tap a slot (or drag &amp; drop)</p>
+        <div class="sd-card-tray">${tokensHtml}</div>
+      `;
+
+      // Respect selected token before letting any chip click do anything else
+      els.interactiveArea.querySelectorAll('[data-slot-chip]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (tapController?.getSelected()) return;
+        });
+      });
+
+      if (!state.roundFinished) {
+        tapController = createTapSlotController({
+          sourceSelector: '.sd-seq-token',
+          slotSelector: '.sd-seq-slot',
+          container: els.interactiveArea,
+          onPlace(sourceEl, slotEl) {
+            if (state.roundFinished) return;
+            const cardIdx = Number(sourceEl.dataset.cardIdx);
+            const slotIdx = Number(slotEl.dataset.slotIdx);
+            if (!Number.isInteger(cardIdx) || !Number.isInteger(slotIdx)) return;
+            // Remove card from any previous slot
+            state.seqSlots = state.seqSlots.map((v) => (v === cardIdx ? null : v));
+            state.seqSlots[slotIdx] = cardIdx;
+            playTone('pop', state.muted);
+            renderInteractiveArea(round);
+            updateActionButtons();
+          },
+          onClear(slotEl) {
+            if (state.roundFinished) return;
+            if (tapController?.getSelected()) return;
+            const slotIdx = Number(slotEl.dataset.slotIdx);
+            if (!Number.isInteger(slotIdx)) return;
+            state.seqSlots[slotIdx] = null;
+            playTone('tap', state.muted);
+            renderInteractiveArea(round);
+            updateActionButtons();
+          },
+        });
+      }
+    }
+
+    function renderMainIdeaBoard(round) {
+      const placedIdx = state.placedOptionIdx;
+      const isFilled = placedIdx !== null;
+      const placedOpt = isFilled ? round.shuffledOptions[placedIdx] : null;
+
+      let slotCls = 'sd-umbrella-slot';
+      if (isFilled) slotCls += ' is-filled';
+      if (state.roundFinished) {
+        slotCls += ' is-correct';
+      } else if (state.hintActive && isFilled && !placedOpt.correct) {
+        slotCls += ' is-wrong';
+      }
+
+      const canopyFill = state.roundFinished
+        ? '#16a34a'
+        : isFilled
+        ? '#4f46e5'
+        : '#0284c7';
+
+      const umbrellaSvg = `<svg viewBox="0 0 360 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M26 66 C40 14 320 14 334 66 Q296 52 258 66 Q219 52 180 66 Q141 52 102 66 Q64 52 26 66 Z" fill="${canopyFill}" opacity="0.92"/>
+        <path d="M180 18 L180 62" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
+        <path d="M180 18 Q130 34 102 64" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
+        <path d="M180 18 Q230 34 258 64" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.45"/>
+        <circle cx="180" cy="14" r="5" fill="#fbbf24"/>
+        <text x="180" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">MAIN IDEA UMBRELLA</text>
+      </svg>`;
+
+      const detailsHtml = round.details
+        .map(
+          (d, i) => `<div class="sd-detail-pill ${state.hintActive && !state.roundFinished ? 'is-pulsing' : ''}">
+            <span class="sd-detail-label">Supporting Detail ${i + 1}</span>
+            ${escapeHtml(d)}
+          </div>`
+        )
+        .join('');
+
+      const letters = ['A', 'B', 'C'];
+      const tokensHtml = round.shuffledOptions
+        .map((opt, idx) => {
+          const isUsed = placedIdx === idx;
+          return `<button type="button" class="sd-card-token sd-idea-token ${isUsed ? 'is-used' : ''}" data-opt-idx="${idx}" aria-pressed="false" ${state.roundFinished ? 'disabled' : ''}>
+            <span class="sd-token-letter">${letters[idx]}</span>
+            <span>${escapeHtml(opt.text)}</span>
+          </button>`;
+        })
+        .join('');
+
+      els.interactiveArea.innerHTML = `
+        <div class="sd-umbrella-board">
+          <div class="sd-umbrella-svg-wrap">${umbrellaSvg}</div>
+          <button type="button" class="${slotCls}" data-filled="${isFilled ? 'true' : 'false'}" ${state.roundFinished ? 'disabled' : ''}>
+            ${
+              isFilled
+                ? `<span data-slot-chip="umbrella">${escapeHtml(placedOpt.text)}</span>`
+                : 'Tap or drop the MAIN IDEA card here!'
+            }
+          </button>
+          <div class="sd-details-row">${detailsHtml}</div>
+        </div>
+        <p class="sd-tray-title">Tap a statement card, then tap the Umbrella Slot (or drag &amp; drop)</p>
+        <div class="sd-card-tray">${tokensHtml}</div>
+      `;
+
+      els.interactiveArea.querySelectorAll('[data-slot-chip]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (tapController?.getSelected()) return;
+        });
+      });
+
+      if (!state.roundFinished) {
+        tapController = createTapSlotController({
+          sourceSelector: '.sd-idea-token',
+          slotSelector: '.sd-umbrella-slot',
+          container: els.interactiveArea,
+          onPlace(sourceEl) {
+            if (state.roundFinished) return;
+            const optIdx = Number(sourceEl.dataset.optIdx);
+            if (!Number.isInteger(optIdx)) return;
+            state.placedOptionIdx = optIdx;
+            playTone('pop', state.muted);
+            renderInteractiveArea(round);
+            updateActionButtons();
+          },
+          onClear() {
+            if (state.roundFinished) return;
+            if (tapController?.getSelected()) return;
+            state.placedOptionIdx = null;
+            playTone('tap', state.muted);
+            renderInteractiveArea(round);
+            updateActionButtons();
+          },
+        });
+      }
+    }
+
+    function renderInferencePickBoard(round) {
+      const placedIdx = state.placedOptionIdx;
+      const isFilled = placedIdx !== null;
+      const placedOpt = isFilled ? round.shuffledOptions[placedIdx] : null;
+
+      let slotCls = 'sd-umbrella-slot sd-inf-slot';
+      if (isFilled) slotCls += ' is-filled';
+      if (state.roundFinished) {
+        slotCls += ' is-correct';
+      } else if (state.hintActive && isFilled && !placedOpt.correct) {
+        slotCls += ' is-wrong';
+      }
+
+      const letters = ['A', 'B', 'C'];
+      const tokensHtml = round.shuffledOptions
+        .map((opt, idx) => {
+          const isUsed = placedIdx === idx;
+          return `<button type="button" class="sd-card-token sd-inf-token ${isUsed ? 'is-used' : ''}" data-opt-idx="${idx}" aria-pressed="false" ${state.roundFinished ? 'disabled' : ''}>
+            <span class="sd-token-letter">${letters[idx]}</span>
+            <span>${escapeHtml(opt.text)}</span>
+          </button>`;
+        })
+        .join('');
+
+      els.interactiveArea.innerHTML = `
+        <div class="sd-inf-board">
+          <div class="sd-inf-equation">
+            <span class="sd-inf-pill">Story Clues</span>
+            <span>+</span>
+            <span class="sd-inf-pill">What I Know</span>
+            <span>=</span>
+            <span class="sd-inf-pill">Detective Conclusion</span>
+          </div>
+          <button type="button" class="${slotCls}" data-filled="${isFilled ? 'true' : 'false'}" ${state.roundFinished ? 'disabled' : ''}>
+            ${
+              isFilled
+                ? `<span data-slot-chip="inf">${escapeHtml(placedOpt.text)}</span>`
+                : 'Tap or drop the BEST INFERENCE here!'
+            }
+          </button>
+        </div>
+        <p class="sd-tray-title">Tap a conclusion card, then tap the Detective Slot (or drag &amp; drop)</p>
+        <div class="sd-card-tray">${tokensHtml}</div>
+      `;
+
+      els.interactiveArea.querySelectorAll('[data-slot-chip]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (tapController?.getSelected()) return;
+        });
+      });
+
+      if (!state.roundFinished) {
+        tapController = createTapSlotController({
+          sourceSelector: '.sd-inf-token',
+          slotSelector: '.sd-inf-slot',
+          container: els.interactiveArea,
+          onPlace(sourceEl) {
+            if (state.roundFinished) return;
+            const optIdx = Number(sourceEl.dataset.optIdx);
+            if (!Number.isInteger(optIdx)) return;
+            state.placedOptionIdx = optIdx;
+            playTone('pop', state.muted);
+            renderInteractiveArea(round);
+            updateActionButtons();
+          },
+          onClear() {
+            if (state.roundFinished) return;
+            if (tapController?.getSelected()) return;
+            state.placedOptionIdx = null;
+            playTone('tap', state.muted);
+            renderInteractiveArea(round);
+            updateActionButtons();
+          },
+        });
+      }
+    }
+
+    function renderInteractiveArea(round) {
+      destroyTapController();
+      if (round.mode === 'sequence') {
+        renderSequenceBoard(round);
+      } else if (round.mode === 'main-idea') {
+        renderMainIdeaBoard(round);
+      } else if (round.mode === 'inference') {
+        renderInferencePickBoard(round);
+      } else {
+        // Highlight-the-clue modes happen directly inside the Detective Notebook!
+        els.interactiveArea.innerHTML = `<p class="sd-tray-title" style="margin-top:4px;">Tap the matching sentence inside the Detective Notebook above, then press Check Clue!</p>`;
+      }
+    }
+
+    function canCheckCurrentRound() {
+      const round = getCurrentRound();
+      if (!round || state.roundFinished) return false;
+      if (round.mode === 'sequence') {
+        return state.seqSlots.every((v) => v !== null);
+      }
+      if (round.mode === 'main-idea' || round.mode === 'inference') {
+        return state.placedOptionIdx !== null;
+      }
+      return state.selectedSentIdx !== null;
+    }
+
+    function updateActionButtons() {
+      const round = getCurrentRound();
+      if (!round) return;
+      if (state.roundFinished) {
+        els.clearBtn.hidden = true;
+        els.checkBtn.hidden = true;
+        els.nextBtn.hidden = false;
+        els.nextBtn.textContent =
+          state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Detective Report \u2192' : 'Next Case \u2192';
+      } else {
+        els.clearBtn.hidden = round.mode === 'detail-clue' || round.mode === 'evidence';
+        els.checkBtn.hidden = false;
+        els.checkBtn.textContent =
+          round.mode === 'detail-clue' || round.mode === 'evidence'
+            ? 'Check Clue'
+            : round.mode === 'sequence'
+            ? 'Check Order'
+            : 'Check Case';
+        els.checkBtn.disabled = !canCheckCurrentRound();
+        els.nextBtn.hidden = true;
+      }
+    }
+
+    function renderRound() {
+      stopSpeech();
+      const round = getCurrentRound();
+      if (!round) return;
+
+      state.attempts = 0;
+      state.roundFinished = false;
+      state.advancing = false;
+      state.hintActive = false;
+      state.seqSlots = [null, null, null];
+      state.placedOptionIdx = null;
+      state.selectedSentIdx = null;
+      state.wrongSentences = new Set();
+
+      updateHud();
+
+      els.caseLabel.textContent = `Case #${state.roundIdx + 1}`;
+      els.sceneFrame.innerHTML = SCENES[round.scene] || SCENES.library;
+      els.storyTitle.textContent = round.title;
+
+      if (round.mode === 'sequence') {
+        els.modeTag.textContent = 'Story Sequencer';
+        els.missionKicker.textContent = 'Sequence Mission';
+        els.missionQuestion.textContent = 'Put the 3 story events in order: First \u2192 Next \u2192 Last!';
+      } else if (round.mode === 'main-idea') {
+        els.modeTag.textContent = 'Main Idea Umbrella';
+        els.missionKicker.textContent = 'Big-Picture Mission';
+        els.missionQuestion.textContent = 'Snap the Main Idea card onto the umbrella that covers ALL supporting details!';
+      } else if (round.mode === 'detail-clue') {
+        els.modeTag.textContent = 'Highlight the Detail';
+        els.missionKicker.textContent = 'Supporting Detail Mission';
+        els.missionQuestion.textContent = round.question;
+      } else if (round.mode === 'evidence') {
+        els.modeTag.textContent = 'Highlight the Clue';
+        els.missionKicker.textContent = 'Text-Evidence Mission';
+        els.missionQuestion.textContent = round.question;
+      } else {
+        els.modeTag.textContent = 'Inference Detective';
+        els.missionKicker.textContent = 'Inference & Cause-Effect';
+        els.missionQuestion.textContent = round.question;
+      }
+
+      renderStoryBody(round);
+      renderInteractiveArea(round);
+      updateActionButtons();
+      setFeedback('is-empty', 'Read the Detective Notebook carefully, then solve the case!');
+      bridge.reportHeight();
+    }
+
+    function isRoundAnswerCorrect(round) {
+      if (round.mode === 'sequence') {
+        return state.seqSlots.every((cardIdx, slotIdx) => {
+          if (cardIdx === null) return false;
+          return round.cards[cardIdx].origIdx === slotIdx;
+        });
+      }
+      if (round.mode === 'main-idea' || round.mode === 'inference') {
+        if (state.placedOptionIdx === null) return false;
+        return Boolean(round.shuffledOptions[state.placedOptionIdx]?.correct);
+      }
+      return state.selectedSentIdx === round.answerIdx;
+    }
+
+    function revealCorrectSolution(round) {
+      if (round.mode === 'sequence') {
+        const solvedSlots = [null, null, null];
+        round.cards.forEach((card, cardIdx) => {
+          solvedSlots[card.origIdx] = cardIdx;
+        });
+        state.seqSlots = solvedSlots;
+      } else if (round.mode === 'main-idea' || round.mode === 'inference') {
+        const correctIdx = round.shuffledOptions.findIndex((o) => o.correct);
+        state.placedOptionIdx = correctIdx >= 0 ? correctIdx : 0;
+      } else {
+        state.selectedSentIdx = round.answerIdx;
+      }
+    }
+
+    function handleCheck() {
+      const round = getCurrentRound();
+      if (!round || state.roundFinished || !canCheckCurrentRound()) return;
+
+      const correct = isRoundAnswerCorrect(round);
+
+      if (correct) {
+        state.roundFinished = true;
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        const isHotStreak = state.streak >= 3;
+        playTone(isHotStreak ? 'streak' : 'correct', state.muted);
+        popEl(els.notebook);
+        showFloatingBadge(
+          els.checkBtn,
+          isHotStreak ? `${state.streak}x Detective Streak!` : 'Case Solved!'
+        );
+        if (isHotStreak) {
+          els.streakPill.classList.add('is-hot');
+          setTimeout(() => els.streakPill.classList.remove('is-hot'), 420);
+          launchConfetti(36);
+        }
+
+        renderStoryBody(round);
+        renderInteractiveArea(round);
+        updateHud();
+        updateActionButtons();
+        setFeedback('is-good', `Case solved! ${round.explanation}`);
+
+        bridge.feedback({
+          kind: isHotStreak ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.title,
+        });
+        bridge.progress({
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          score: state.score,
+        });
+        return;
+      }
+
+      // Wrong attempt -> 2-step visual scaffold
+      state.attempts += 1;
+      state.streak = 0;
+      updateHud();
+
+      if (state.attempts === 1) {
+        state.hintActive = true;
+        if ((round.mode === 'detail-clue' || round.mode === 'evidence') && state.selectedSentIdx !== null) {
+          state.wrongSentences.add(state.selectedSentIdx);
+          state.selectedSentIdx = null;
+        }
+        playTone('hint', state.muted);
+        shakeEl(els.interactiveArea);
+
+        let hintMsg = round.hint || 'Check the highlighted clues in the Detective Notebook and try again!';
+        if (round.mode === 'sequence') {
+          const rightCount = state.seqSlots.filter(
+            (cardIdx, slotIdx) => cardIdx !== null && round.cards[cardIdx].origIdx === slotIdx
+          ).length;
+          hintMsg =
+            rightCount > 0
+              ? `Hint: ${rightCount} card is in the right spot (green)! Look at the highlighted order words (${round.signalWords.join(' ')}) in the story to fix the amber cards.`
+              : `Hint: Look at the highlighted order words (${round.signalWords.join(' ')}) in the Detective Notebook and reorder your cards!`;
+        }
+
+        renderStoryBody(round);
+        renderInteractiveArea(round);
+        updateActionButtons();
+        setFeedback('is-hint', hintMsg);
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.title,
+          hintText: hintMsg,
+        });
+      } else {
+        // 2nd wrong attempt -> reveal correct visual model cleanly
+        state.roundFinished = true;
+        state.hintActive = true;
+        playTone('wrong', state.muted);
+        revealCorrectSolution(round);
+        renderStoryBody(round);
+        renderInteractiveArea(round);
+        updateActionButtons();
+        setFeedback('is-bad', `Here is the detective proof: ${round.explanation}`);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.title,
+          hintText: round.explanation,
+        });
+        bridge.progress({
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          score: state.score,
+        });
+      }
+    }
+
+    function handleClear() {
+      const round = getCurrentRound();
+      if (!round || state.roundFinished) return;
+      playTone('tap', state.muted);
+      state.seqSlots = [null, null, null];
+      state.placedOptionIdx = null;
+      state.selectedSentIdx = null;
+      renderInteractiveArea(round);
+      updateActionButtons();
+    }
+
+    function advanceRound() {
+      if (state.advancing || !state.roundFinished) return;
+      state.advancing = true;
+      stopSpeech();
+
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+        return;
+      }
+      state.roundIdx += 1;
+      renderRound();
+    }
+
+    function showSummary() {
+      destroyTapController();
+      els.progressFill.style.width = '100%';
+      els.gameCard.hidden = true;
+      els.summaryCard.hidden = false;
+
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      els.summaryStars.textContent = '\u2605'.repeat(stars) + '\u2606'.repeat(3 - stars);
+      els.summaryScore.textContent = `${state.score} / ${TOTAL_ROUNDS} Cases Solved`;
+
+      if (stars === 3) {
+        els.summaryBadge.textContent = 'Chief Story Detective!';
+        els.summaryMsg.textContent = `Amazing reading detective work! Best streak: ${state.bestStreak}. Try another difficulty tier for fresh cases!`;
+      } else if (stars === 2) {
+        els.summaryBadge.textContent = 'Sharp Clue Finder!';
+        els.summaryMsg.textContent = `Great job reading closely and checking your story clues! Best streak: ${state.bestStreak}.`;
+      } else {
+        els.summaryBadge.textContent = 'Junior Story Detective!';
+        els.summaryMsg.textContent = 'Awesome practice! Use Hear Story and look for order words and clue sentences on your next run.';
+      }
+
+      playTone('complete', state.muted);
+      launchConfetti(64);
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed: state.seed,
+        details: {
+          level: state.level,
+          stars,
+          bestStreak: state.bestStreak,
+        },
+      });
+    }
+
+    function startSession({ level = state.level, seed = randomSeed() } = {}) {
+      stopSpeech();
+      state.level = level;
+      state.seed = seed;
+      state.rng = createRng(seed);
+      state.rounds = buildRounds(level, state.rng);
+      state.roundIdx = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.roundFinished = false;
+      state.advancing = false;
+
+      els.summaryCard.hidden = true;
+      els.gameCard.hidden = false;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: state.seed });
+      renderRound();
+    }
+
+    // Controls
+    createDifficultyBar({
+      container: els.diffBar,
+      current: state.level,
+      onChange(nextLevel) {
+        playTone('tap', state.muted);
+        startSession({ level: nextLevel, seed: randomSeed() });
+      },
+    });
+
+    bindReadAloudButton(els.readBtn, getReadAloudText, () => state.muted);
+
+    els.muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      els.muteBtn.textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      els.muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      if (state.muted) stopSpeech();
+    });
+
+    els.clearBtn.addEventListener('click', handleClear);
+    els.checkBtn.addEventListener('click', handleCheck);
+    els.nextBtn.addEventListener('click', advanceRound);
+    els.playAgainBtn.addEventListener('click', () => {
+      playTone('tap', state.muted);
+      startSession({ level: state.level, seed: randomSeed() });
+    });
+
+    // Boot
+    bridge.ready();
+    startSession({ level: state.level, seed: state.seed });
+  </script>
+</body>
+</html>

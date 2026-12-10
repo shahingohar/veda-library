@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coordinate Plane &amp; Rectangular Volume Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .ws-section {
+      margin-bottom: 12px;
+    }
+    .ws-directions {
+      margin: 0 0 8px;
+    }
+
+    /* Section A: Coordinate Plane */
+    .coord-layout {
+      display: grid;
+      grid-template-columns: 328px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    .coord-grid-card {
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .coord-grid-card svg {
+      width: 100%;
+      max-width: 312px;
+      height: auto;
+      display: block;
+    }
+    .coord-tasks {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .coord-subcard {
+      padding: 9px 11px;
+    }
+    .coord-subhead {
+      margin: 0 0 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ws-ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sub-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .coord-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .coord-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .coord-landmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .pt-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .pt-badge-plot {
+      border-style: dashed;
+      background: #f8fafc;
+    }
+    .pair-input {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .pair-input .ws-blank {
+      min-width: 28px;
+      height: 21px;
+      margin: 0 1px;
+      font-size: 14px;
+    }
+    .plot-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 7px;
+      border: 1.5px solid #111827;
+      background: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .plot-hint {
+      margin: 6px 0 0;
+      font-size: 11px;
+      color: var(--ws-muted);
+    }
+
+    /* Answer key plotted points on SVG */
+    .ws-plot-answer {
+      visibility: hidden;
+    }
+    .sheet.show-answers .ws-plot-answer {
+      visibility: visible;
+    }
+
+    /* Section B: Volume of Rectangular Prisms */
+    .vol-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .vol-card {
+      padding: 8px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vol-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .vol-svg-wrap {
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      height: 136px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .vol-svg-wrap svg {
+      width: 100%;
+      height: 126px;
+      display: block;
+    }
+    .vol-dims {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .vol-dims .ws-blank {
+      min-width: 24px;
+      height: 20px;
+      margin: 0 1px;
+      font-size: 13px;
+    }
+    .vol-eq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding-top: 4px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .vol-eq .ws-blank {
+      min-width: 24px;
+      height: 20px;
+      margin: 0 1px;
+      font-size: 13px;
+    }
+    .vol-eq .ws-blank-vol {
+      min-width: 36px;
+    }
+    .vol-unit {
+      font-size: 11px;
+      color: var(--ws-muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .coord-layout {
+        grid-template-columns: 1fr;
+      }
+      .vol-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .ws-section {
+        margin-bottom: 10px;
+      }
+      .coord-layout {
+        grid-template-columns: 318px minmax(0, 1fr) !important;
+      }
+      .vol-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #6208</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Coordinate Plane &amp; Rectangular Volume Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Quadrant I Ordered Pairs &amp; Unit-Cube Prism Volume (Grades 4&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/coordinate-treasure-map-worksheet</span>
+        <span id="ws-footer-seed">Sheet #6208</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const READ_LANDMARKS = [
+      { letter: 'A', name: 'Lighthouse', shape: 'star' },
+      { letter: 'B', name: 'Pine Camp', shape: 'triangle' },
+      { letter: 'C', name: 'Fossil Cove', shape: 'diamond' },
+      { letter: 'D', name: 'Harbor Dock', shape: 'square' },
+    ];
+
+    const PLOT_LANDMARKS = [
+      { letter: 'E', name: 'Ruby Chest' },
+      { letter: 'F', name: 'Compass Rock' },
+      { letter: 'G', name: 'Golden Key' },
+    ];
+
+    function renderMarkerShape(shape, cx, cy, size = 6.5, fill = '#111827') {
+      if (shape === 'star') {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? size + 1.5 : size * 0.45;
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+        }
+        return `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="#ffffff" stroke-width="1.2"/>`;
+      }
+      if (shape === 'triangle') {
+        const r = size + 1;
+        return `<polygon points="${cx},${(cy - r).toFixed(1)} ${(cx + r * 0.92).toFixed(1)},${(cy + r * 0.78).toFixed(1)} ${(cx - r * 0.92).toFixed(1)},${(cy + r * 0.78).toFixed(1)}" fill="${fill}" stroke="#ffffff" stroke-width="1.2"/>`;
+      }
+      if (shape === 'diamond') {
+        const r = size + 1;
+        return `<polygon points="${cx},${(cy - r).toFixed(1)} ${(cx + r).toFixed(1)},${cy} ${cx},${(cy + r).toFixed(1)} ${(cx - r).toFixed(1)},${cy}" fill="${fill}" stroke="#ffffff" stroke-width="1.2"/>`;
+      }
+      const h = size * 0.9;
+      return `<rect x="${(cx - h).toFixed(1)}" y="${(cy - h).toFixed(1)}" width="${(h * 2).toFixed(1)}" height="${(h * 2).toFixed(1)}" rx="1.2" fill="${fill}" stroke="#ffffff" stroke-width="1.2"/>`;
+    }
+
+    function renderInlineMarker(shape) {
+      return `<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">${renderMarkerShape(shape, 9, 9, 5.8, '#111827')}</svg>`;
+    }
+
+    function generatePoints(randInt, shuffle) {
+      const points = [];
+      const minDistSq = 3.2; // prevents immediate horizontal/vertical neighbors (dist^2 >= 4 or diagonal dist^2=2 rejected -> >= 4)
+
+      // Include one clean axis point so students practice 0-coordinates
+      const axisChoice = randInt(0, 1);
+      const axisVal = randInt(2, 6);
+      const axisPt = axisChoice === 0 ? { x: 0, y: axisVal } : { x: axisVal, y: 0 };
+      points.push(axisPt);
+
+      let attempts = 0;
+      while (points.length < 7 && attempts < 800) {
+        attempts++;
+        const x = randInt(1, 7);
+        const y = randInt(1, 7);
+        const ok = points.every((p) => {
+          const dx = p.x - x;
+          const dy = p.y - y;
+          return dx * dx + dy * dy >= minDistSq;
+        });
+        if (ok) points.push({ x, y });
+      }
+
+      // Fallback relaxation if rare packing occurs
+      while (points.length < 7) {
+        const x = randInt(1, 7);
+        const y = randInt(1, 7);
+        if (!points.some((p) => p.x === x && p.y === y)) {
+          points.push({ x, y });
+        }
+      }
+
+      const mixed = shuffle(points);
+      const readPts = READ_LANDMARKS.map((lm, i) => ({ ...lm, x: mixed[i].x, y: mixed[i].y }));
+      const plotPts = PLOT_LANDMARKS.map((lm, i) => ({ ...lm, x: mixed[i + 4].x, y: mixed[i + 4].y }));
+      return { readPts, plotPts };
+    }
+
+    function renderCoordinateGridSvg(readPts, plotPts) {
+      const ox = 46;
+      const oy = 258;
+      const step = 32;
+      const maxN = 7;
+      const gridSpan = maxN * step;
+
+      let gridLines = '';
+      let labels = '';
+
+      for (let i = 0; i <= maxN; i++) {
+        const gx = ox + i * step;
+        const gy = oy - i * step;
+
+        if (i > 0) {
+          gridLines += `<line x1="${gx}" y1="${oy}" x2="${gx}" y2="${oy - gridSpan}" stroke="#cbd5e1" stroke-width="1"/>`;
+          gridLines += `<line x1="${ox}" y1="${gy}" x2="${ox + gridSpan}" y2="${gy}" stroke="#cbd5e1" stroke-width="1"/>`;
+        }
+
+        // Tick marks & numbers
+        labels += `<line x1="${gx}" y1="${oy}" x2="${gx}" y2="${oy + 4}" stroke="#111827" stroke-width="1.3"/>`;
+        labels += `<text x="${gx}" y="${oy + 17}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">${i}</text>`;
+
+        if (i > 0) {
+          labels += `<line x1="${ox - 4}" y1="${gy}" x2="${ox}" y2="${gy}" stroke="#111827" stroke-width="1.3"/>`;
+          labels += `<text x="${ox - 10}" y="${gy + 4}" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">${i}</text>`;
+        }
+      }
+
+      // Label placement helper to prevent clipping near x=7 or y=7
+      function labelOffset(x, y) {
+        const dx = x >= 6 ? -13 : 12;
+        const dy = y >= 7 ? 14 : -9;
+        return { dx, dy };
+      }
+
+      let plottedHtml = '';
+      for (const p of readPts) {
+        const cx = ox + p.x * step;
+        const cy = oy - p.y * step;
+        const { dx, dy } = labelOffset(p.x, p.y);
+        plottedHtml += `
+          <g>
+            ${renderMarkerShape(p.shape, cx, cy, 6.2, '#111827')}
+            <text x="${cx + dx}" y="${cy + dy}" text-anchor="middle" font-size="12" font-weight="800" fill="#111827" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">${p.letter}</text>
+          </g>
+        `;
+      }
+
+      let answerPlotHtml = '';
+      for (const p of plotPts) {
+        const cx = ox + p.x * step;
+        const cy = oy - p.y * step;
+        const { dx, dy } = labelOffset(p.x, p.y);
+        answerPlotHtml += `
+          <g class="ws-plot-answer">
+            <circle cx="${cx}" cy="${cy}" r="9.5" fill="#ccfbf1" fill-opacity="0.7" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="2.5 2"/>
+            <circle cx="${cx}" cy="${cy}" r="4.8" fill="#0d9488" stroke="#ffffff" stroke-width="1.2"/>
+            <text x="${cx + dx}" y="${cy + dy}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">${p.letter}</text>
+          </g>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 306 298" role="img" aria-label="Quadrant I coordinate plane from 0 to 7 on both axes with four plotted landmarks A, B, C, and D">
+          <rect x="${ox}" y="${oy - gridSpan}" width="${gridSpan}" height="${gridSpan}" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+          ${gridLines}
+
+          <!-- Axes with arrowheads -->
+          <line x1="${ox}" y1="${oy}" x2="${ox + gridSpan + 16}" y2="${oy}" stroke="#111827" stroke-width="2"/>
+          <polygon points="${ox + gridSpan + 21},${oy} ${ox + gridSpan + 12},${oy - 4.5} ${ox + gridSpan + 12},${oy + 4.5}" fill="#111827"/>
+
+          <line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - gridSpan - 16}" stroke="#111827" stroke-width="2"/>
+          <polygon points="${ox},${oy - gridSpan - 21} ${ox - 4.5},${oy - gridSpan - 12} ${ox + 4.5},${oy - gridSpan - 12}" fill="#111827"/>
+
+          ${labels}
+
+          <text x="${ox + gridSpan / 2}" y="292" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">x-axis (across)</text>
+          <text x="14" y="${oy - gridSpan / 2}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155" transform="rotate(-90 14 ${oy - gridSpan / 2})">y-axis (up)</text>
+
+          ${plottedHtml}
+          ${answerPlotHtml}
+        </svg>
+      `;
+    }
+
+    function generatePrisms(randInt) {
+      const tiers = [
+        { lMin: 2, lMax: 4, wMin: 2, wMax: 3, hMin: 2, hMax: 3 },
+        { lMin: 3, lMax: 5, wMin: 2, wMax: 3, hMin: 2, hMax: 4 },
+        { lMin: 3, lMax: 5, wMin: 2, wMax: 4, hMin: 3, hMax: 4 },
+      ];
+      const usedDims = new Set();
+      const usedVols = new Set();
+
+      return tiers.map((t) => {
+        let l, w, h, vol;
+        let tries = 0;
+        do {
+          tries++;
+          l = randInt(t.lMin, t.lMax);
+          w = randInt(t.wMin, t.wMax);
+          h = randInt(t.hMin, t.hMax);
+          vol = l * w * h;
+        } while ((usedDims.has(`${l}x${w}x${h}`) || usedVols.has(vol)) && tries < 100);
+        usedDims.add(`${l}x${w}x${h}`);
+        usedVols.add(vol);
+        return { l, w, h, vol };
+      });
+    }
+
+    function renderIsometricPrismSvg(L, W, H) {
+      const s = 22;
+      const dx = s * 0.8660254;
+      const dy = s * 0.5;
+
+      // Isometric projection:
+      // x in [0..L] runs down-right; y in [0..W] runs down-left; z in [0..H] runs up.
+      // Frontmost bottom corner is (L, W, 0).
+      // Front-left visible face is y = W (length L along x, height H along z).
+      // Front-right visible face is x = L (width W along y, height H along z).
+      // Top visible face is z = H (L by W).
+      const proj = (x, y, z) => ({
+        px: (x - y) * dx,
+        py: (x + y) * dy - z * s,
+      });
+
+      const ptStr = (pts) => pts.map((p) => `${p.px.toFixed(1)},${p.py.toFixed(1)}`).join(' ');
+
+      let faces = '';
+
+      // 1. Top face (z = H): L x W unit diamonds
+      for (let ix = 0; ix < L; ix++) {
+        for (let iy = 0; iy < W; iy++) {
+          const quad = [
+            proj(ix, iy, H),
+            proj(ix + 1, iy, H),
+            proj(ix + 1, iy + 1, H),
+            proj(ix, iy + 1, H),
+          ];
+          faces += `<polygon points="${ptStr(quad)}" fill="#f8fafc" stroke="#1e293b" stroke-width="1.05" stroke-linejoin="round"/>`;
+        }
+      }
+
+      // 2. Front-left face (y = W): L x H unit parallelograms
+      for (let ix = 0; ix < L; ix++) {
+        for (let iz = 0; iz < H; iz++) {
+          const quad = [
+            proj(ix, W, iz),
+            proj(ix + 1, W, iz),
+            proj(ix + 1, W, iz + 1),
+            proj(ix, W, iz + 1),
+          ];
+          faces += `<polygon points="${ptStr(quad)}" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.05" stroke-linejoin="round"/>`;
+        }
+      }
+
+      // 3. Front-right face (x = L): W x H unit parallelograms
+      for (let iy = 0; iy < W; iy++) {
+        for (let iz = 0; iz < H; iz++) {
+          const quad = [
+            proj(L, iy, iz),
+            proj(L, iy + 1, iz),
+            proj(L, iy + 1, iz + 1),
+            proj(L, iy, iz + 1),
+          ];
+          faces += `<polygon points="${ptStr(quad)}" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.05" stroke-linejoin="round"/>`;
+        }
+      }
+
+      // Outer prism silhouette for razor-sharp print clarity
+      const outline = [
+        proj(0, 0, H),
+        proj(L, 0, H),
+        proj(L, 0, 0),
+        proj(L, W, 0),
+        proj(0, W, 0),
+        proj(0, W, H),
+      ];
+      faces += `<polygon points="${ptStr(outline)}" fill="none" stroke="#111827" stroke-width="1.9" stroke-linejoin="round"/>`;
+
+      // Subtle L, W, H dimension markers (letters only; students count the unit cubes!)
+      const lMid = proj(L / 2, W, 0);
+      const wMid = proj(L, W / 2, 0);
+      const hMid = proj(L, 0, H / 2);
+
+      const dimLabels = `
+        <text x="${(lMid.px - 9).toFixed(1)}" y="${(lMid.py + 15).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">L</text>
+        <text x="${(wMid.px + 10).toFixed(1)}" y="${(wMid.py + 15).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">W</text>
+        <text x="${(hMid.px + 14).toFixed(1)}" y="${(hMid.py + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">H</text>
+      `;
+
+      // Compute exact bounding box with clean padding
+      const corners = [
+        proj(0, 0, H),
+        proj(L, 0, H),
+        proj(0, W, H),
+        proj(L, W, 0),
+        proj(L, 0, 0),
+        proj(0, W, 0),
+      ];
+      const minX = Math.min(...corners.map((c) => c.px)) - 18;
+      const maxX = Math.max(...corners.map((c) => c.px)) + 24;
+      const minY = Math.min(...corners.map((c) => c.py)) - 10;
+      const maxY = Math.max(...corners.map((c) => c.py)) + 22;
+
+      const vbW = (maxX - minX).toFixed(1);
+      const vbH = (maxY - minY).toFixed(1);
+
+      return `
+        <svg viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${vbW} ${vbH}" role="img" aria-label="Isometric rectangular prism made of unit cubes: length ${L}, width ${W}, height ${H}">
+          ${faces}
+          ${dimLabels}
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'math/coordinate-treasure-map-worksheet',
+      defaultSeed: '6208',
+      render({ container, randInt, shuffle }) {
+        const { readPts, plotPts } = generatePoints(randInt, shuffle);
+        const prisms = generatePrisms(randInt);
+
+        const readRowsHtml = readPts
+          .map(
+            (p) => `
+              <div class="coord-row">
+                <span class="coord-landmark">
+                  <span class="pt-badge">${p.letter}</span>
+                  ${renderInlineMarker(p.shape)}
+                  <span>${p.name}</span>
+                </span>
+                <span class="pair-input">
+                  (<span class="ws-blank"><span class="ws-answer">${p.x}</span></span>,
+                  <span class="ws-blank"><span class="ws-answer">${p.y}</span></span>)
+                </span>
+              </div>
+            `
+          )
+          .join('');
+
+        const plotRowsHtml = plotPts
+          .map(
+            (p) => `
+              <div class="coord-row">
+                <span class="coord-landmark">
+                  <span class="pt-badge pt-badge-plot">${p.letter}</span>
+                  <span>${p.name}</span>
+                </span>
+                <span class="plot-pill">(${p.x}, ${p.y})</span>
+              </div>
+            `
+          )
+          .join('');
+
+        const prismsHtml = prisms
+          .map(
+            (pr, idx) => `
+              <div class="ws-card vol-card">
+                <div class="vol-head">
+                  <span class="pt-badge">${idx + 1}</span>
+                  <span>1 cube = 1 cubic unit</span>
+                </div>
+                <div class="vol-svg-wrap">${renderIsometricPrismSvg(pr.l, pr.w, pr.h)}</div>
+                <div class="vol-dims">
+                  <span>L=<span class="ws-blank"><span class="ws-answer">${pr.l}</span></span></span>
+                  <span>W=<span class="ws-blank"><span class="ws-answer">${pr.w}</span></span></span>
+                  <span>H=<span class="ws-blank"><span class="ws-answer">${pr.h}</span></span></span>
+                </div>
+                <div class="vol-eq">
+                  <span>V =</span>
+                  <span class="ws-blank"><span class="ws-answer">${pr.l}</span></span>
+                  <span>&times;</span>
+                  <span class="ws-blank"><span class="ws-answer">${pr.w}</span></span>
+                  <span>&times;</span>
+                  <span class="ws-blank"><span class="ws-answer">${pr.h}</span></span>
+                  <span>=</span>
+                  <span class="ws-blank ws-blank-vol"><span class="ws-answer">${pr.vol}</span></span>
+                </div>
+                <div class="vol-unit">cubic units</div>
+              </div>
+            `
+          )
+          .join('');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Coordinate Treasure Map (Quadrant I)</h2>
+            <p class="ws-directions">
+              Always start at the origin <strong>(0, 0)</strong>: move <strong>across</strong> along the x-axis first, then <strong>up</strong> along the y-axis.
+            </p>
+            <div class="coord-layout">
+              <div class="ws-card coord-grid-card">
+                ${renderCoordinateGridSvg(readPts, plotPts)}
+              </div>
+              <div class="coord-tasks">
+                <div class="ws-card coord-subcard">
+                  <h3 class="coord-subhead"><span class="sub-pill">Part A</span> Write the Ordered Pair (x, y)</h3>
+                  <div class="coord-list">${readRowsHtml}</div>
+                </div>
+                <div class="ws-card coord-subcard">
+                  <h3 class="coord-subhead"><span class="sub-pill">Part B</span> Plot &amp; Label on the Map</h3>
+                  <div class="coord-list">${plotRowsHtml}</div>
+                  <p class="plot-hint">Draw a dot at each coordinate pair above and write its letter (<strong>E</strong>, <strong>F</strong>, <strong>G</strong>) beside it.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom:4px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Rectangular Prism Volume (V = L &times; W &times; H)</h2>
+            <p class="ws-directions">
+              Count the unit cubes along the <strong>length (L)</strong>, <strong>width (W)</strong>, and <strong>height (H)</strong> of each prism, then multiply to find the total volume.
+            </p>
+            <div class="vol-grid-3">${prismsHtml}</div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

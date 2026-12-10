@@ -192,8 +192,11 @@
       "grades": ["grade-3", "grade-4", "grade-5"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-5"
+      "matchItemIds": [
+        "math/decimal-hundredths-grid-game",
+        "math/decimal-hundredths-grid-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "math-coordinates-volume",
@@ -202,8 +205,11 @@
       "grades": ["grade-4", "grade-5"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-5"
+      "matchItemIds": [
+        "math/coordinate-treasure-map-game",
+        "math/coordinate-treasure-map-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "lit-letters-sounds",
@@ -303,8 +309,11 @@
       "grades": ["grade-1", "grade-2", "grade-3", "grade-4"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-5"
+      "matchItemIds": [
+        "literacy/story-detective-comprehension-game",
+        "literacy/story-detective-comprehension-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "lit-morphology-roots",
@@ -363,8 +372,11 @@
       "grades": ["grade-1", "grade-2", "grade-3", "grade-4"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-5"
+      "matchItemIds": [
+        "science/water-cycle-weather-lab-game",
+        "science/water-cycle-weather-lab-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "sci-states-of-matter",
@@ -398,8 +410,11 @@
       "grades": ["grade-3", "grade-4", "grade-5"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-5"
+      "matchItemIds": [
+        "science/earth-moon-solar-lab-game",
+        "science/earth-moon-solar-lab-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "logic-patterns-sequences",
@@ -471,8 +486,11 @@
       "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-5"
+      "matchItemIds": [
+        "social-studies/timeline-world-explorer-game",
+        "social-studies/timeline-world-explorer-worksheet"
+      ],
+      "plannedWave": "done"
     }
   ],
   "subjects": {
@@ -953,9 +971,23 @@
       ]
     },
     "wave-6": {
-      "status": "planned",
-      "focus": "Math Companion Printable Worksheets (2+ Items/Topic)",
-      "items": []
+      "status": "shipped",
+      "count": 12,
+      "focus": "Grades 3-5 Capstone Games & Printable Worksheets (100% TK-5 Game Coverage)",
+      "items": [
+        "math/decimal-hundredths-grid-game",
+        "math/decimal-hundredths-grid-worksheet",
+        "math/coordinate-treasure-map-game",
+        "math/coordinate-treasure-map-worksheet",
+        "literacy/story-detective-comprehension-game",
+        "literacy/story-detective-comprehension-worksheet",
+        "science/water-cycle-weather-lab-game",
+        "science/water-cycle-weather-lab-worksheet",
+        "science/earth-moon-solar-lab-game",
+        "science/earth-moon-solar-lab-worksheet",
+        "social-studies/timeline-world-explorer-game",
+        "social-studies/timeline-world-explorer-worksheet"
+      ]
     },
     "wave-7": {
       "status": "planned",

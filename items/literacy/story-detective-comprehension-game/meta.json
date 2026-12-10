@@ -1,0 +1,44 @@
+{
+  "id": "literacy/story-detective-comprehension-game",
+  "slug": "story-detective-comprehension-game",
+  "subject": "literacy",
+  "title": "Story Detective: Sequence, Main Idea & Inference",
+  "description": "Open the Detective Notebook to read illustrated micro-stories with Read Aloud! Sequence events into First, Next, and Last order, snap the umbrella Main Idea above supporting details, and highlight text clues to prove inferences.",
+  "type": "game",
+  "topics": [
+    "reading-comprehension",
+    "story-sequencing",
+    "main-idea",
+    "inference",
+    "reading"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [
+    6,
+    10
+  ],
+  "skills": [
+    "Sequencing story events in chronological First, Next, and Last order",
+    "Distinguishing the central main idea from supporting details",
+    "Highlighting exact text evidence to support reading inferences",
+    "Analyzing cause-and-effect relationships in short stories"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.RL.2.1",
+    "CCSS.ELA-LITERACY.RI.3.2",
+    "CCSS.ELA-LITERACY.RL.4.1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

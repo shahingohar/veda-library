@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Water Cycle &amp; Weather Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .wc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wc-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      color: #0369a1;
+      margin-bottom: 8px;
+    }
+
+    .wc-mode-badge.is-instruments {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .wc-mode-badge.is-label {
+      background: #f0fdfa;
+      border-color: #5eead4;
+      color: #0f766e;
+    }
+
+    .wc-stage {
+      border-radius: 18px;
+      border: 2px solid #bae6fd;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+      padding: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .wc-svg-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .wc-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Live Sensor Strip */
+    .wc-sensors {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .wc-sensor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+    }
+
+    .wc-sensor-pill.is-active {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0c4a6e;
+    }
+
+    /* Drive the Water Cycle Lab Controls */
+    .wc-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .wc-ctrl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+    }
+
+    .wc-ctrl-row.is-hint-glow {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+    }
+
+    .wc-ctrl-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .wc-seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .wc-seg-group.is-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wc-seg-btn {
+      appearance: none;
+      min-height: 48px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      line-height: 1.2;
+      transition: transform 80ms ease, background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .wc-seg-btn:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .wc-seg-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .wc-seg-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .wc-seg-btn.is-active,
+    .wc-seg-btn[aria-pressed="true"] {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.32);
+    }
+
+    .wc-seg-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Tap/Drag Slot Grid for Labeling & Instrument Matching */
+    .wc-slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .wc-slot-grid.is-single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .wc-slot-card {
+      min-height: 76px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 2.5px dashed #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: center;
+      transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .wc-slot-card.is-row {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+      min-height: 60px;
+      padding: 8px 12px;
+      gap: 10px;
+    }
+
+    .wc-slot-card.is-armed,
+    .wc-slot-card.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .wc-slot-card.is-filled {
+      border-style: solid;
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+
+    .wc-slot-card.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .wc-slot-card.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .wc-slot-card.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+    }
+
+    .wc-slot-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+      pointer-events: none;
+    }
+
+    .wc-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .wc-slot-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f766e;
+      pointer-events: none;
+    }
+
+    .wc-slot-placeholder {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    /* Tokens inside .g-manip-tray */
+    .wc-token {
+      min-height: 48px;
+      padding: 8px 12px;
+      font-size: 14px;
+      gap: 6px;
+    }
+
+    .wc-token svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    /* Weather Instrument Detective Choice Grid */
+    .wc-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .wc-choice-btn {
+      appearance: none;
+      min-height: 76px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .wc-choice-btn:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .wc-choice-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .wc-choice-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .wc-choice-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .wc-choice-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      opacity: 1;
+    }
+
+    .wc-choice-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .wc-choice-btn.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+    }
+
+    .wc-choice-btn svg {
+      width: 42px;
+      height: 42px;
+      pointer-events: none;
+    }
+
+    .wc-choice-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    /* SVG Live Animations */
+    @keyframes wc-rise {
+      0% { transform: translateY(10px); opacity: 0.15; }
+      45% { opacity: 0.95; }
+      100% { transform: translateY(-22px); opacity: 0.05; }
+    }
+
+    @keyframes wc-fall {
+      0% { transform: translate(0px, -10px); opacity: 0.1; }
+      25% { opacity: 0.95; }
+      100% { transform: translate(-8px, 34px); opacity: 0.15; }
+    }
+
+    @keyframes wc-snow {
+      0% { transform: translate(0px, -8px); opacity: 0.2; }
+      50% { transform: translate(6px, 14px); opacity: 1; }
+      100% { transform: translate(-4px, 34px); opacity: 0.1; }
+    }
+
+    @keyframes wc-flow {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes wc-pulse-sun {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    @keyframes wc-cloud-bob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes wc-spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .wc-anim-rise { animation: wc-rise 2.2s linear infinite; }
+    .wc-anim-rise-2 { animation: wc-rise 2.2s linear 0.7s infinite; }
+    .wc-anim-rise-3 { animation: wc-rise 2.2s linear 1.4s infinite; }
+    .wc-anim-fall { animation: wc-fall 1.15s linear infinite; }
+    .wc-anim-fall-2 { animation: wc-fall 1.15s linear 0.45s infinite; }
+    .wc-anim-snow { animation: wc-snow 2.2s ease-in-out infinite; }
+    .wc-anim-snow-2 { animation: wc-snow 2.2s ease-in-out 0.9s infinite; }
+    .wc-anim-flow { animation: wc-flow 1.1s linear infinite; }
+    .wc-anim-sun { transform-origin: 76px 54px; animation: wc-pulse-sun 2.4s ease-in-out infinite; }
+    .wc-anim-cloud { animation: wc-cloud-bob 3.2s ease-in-out infinite; }
+    .wc-anim-spin { transform-origin: center; transform-box: fill-box; animation: wc-spin-slow 2.2s linear infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wc-anim-rise, .wc-anim-rise-2, .wc-anim-rise-3,
+      .wc-anim-fall, .wc-anim-fall-2, .wc-anim-snow, .wc-anim-snow-2,
+      .wc-anim-flow, .wc-anim-sun, .wc-anim-cloud, .wc-anim-spin {
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .wc-seg-btn {
+        font-size: 12.5px;
+        padding: 6px 4px;
+      }
+      .wc-choice-btn {
+        font-size: 13px;
+        padding: 8px 6px;
+      }
+      .wc-token {
+        font-size: 13px;
+        padding: 7px 10px;
+      }
+      .wc-slot-card {
+        padding: 7px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Water Cycle &amp; Weather Lab</h1>
+      <div class="g-hud">
+        <span id="streak-pill" class="g-streak is-empty" hidden aria-live="polite"></span>
+        <span id="round-pill" class="g-pill">Round 1 / 8</span>
+        <span id="score-pill" class="g-pill g-pill-primary">Score: 0</span>
+        <button id="mute-btn" type="button" class="g-btn g-btn-icon" aria-pressed="false" aria-label="Toggle sound">🔊 Sound</button>
+      </div>
+    </header>
+
+    <div class="wc-toolbar">
+      <div id="diff-bar"></div>
+      <button id="read-btn" type="button" class="g-read-btn" hidden>🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="progress-track">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <main id="game-card" class="g-card">
+      <div id="play-view">
+        <div style="text-align:center;">
+          <span id="mode-badge" class="wc-mode-badge">Drive the Water Cycle</span>
+        </div>
+        <h2 id="prompt" class="g-prompt"></h2>
+        <p id="subprompt" class="g-subprompt"></p>
+
+        <div id="stage-box" class="wc-stage">
+          <div id="svg-wrap" class="wc-svg-wrap"></div>
+          <div id="sensor-bar" class="wc-sensors"></div>
+        </div>
+
+        <div id="interaction-area"></div>
+
+        <div id="feedback" class="g-feedback is-empty" role="status" aria-live="polite"></div>
+
+        <div class="g-actions">
+          <button id="check-btn" type="button" class="g-btn g-btn-primary" hidden>Test My Weather Lab</button>
+          <button id="next-btn" type="button" class="g-btn g-btn-accent" hidden>Next Round &rarr;</button>
+        </div>
+      </div>
+
+      <section id="summary-view" class="g-summary" hidden aria-live="polite">
+        <div id="summary-stars" class="g-summary-stars" aria-label="Stars earned"></div>
+        <h2 class="g-prompt" id="summary-heading">Weather Lab Complete!</h2>
+        <div id="summary-score" class="g-summary-score"></div>
+        <p id="summary-msg" class="g-subprompt"></p>
+        <div id="summary-skills" class="g-skill-chips"></div>
+        <div class="g-actions">
+          <button id="replay-btn" type="button" class="g-btn g-btn-primary">Play Again (New Round)</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+    import {
+      createDifficultyBar,
+      createTapSlotController,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/water-cycle-weather-lab-game';
+    const SKILLS = [
+      'Modeling evaporation, condensation, precipitation, and collection',
+      'Labeling water cycle stages in an ocean-mountain landscape',
+      'Matching weather instruments to temperature, rainfall, and wind',
+      'Predicting rain versus snow from cloud and temperature conditions',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM elements
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressTrack = document.getElementById('progress-track');
+    const progressFill = document.getElementById('progress-fill');
+    const playView = document.getElementById('play-view');
+    const summaryView = document.getElementById('summary-view');
+    const modeBadge = document.getElementById('mode-badge');
+    const promptEl = document.getElementById('prompt');
+    const subpromptEl = document.getElementById('subprompt');
+    const svgWrap = document.getElementById('svg-wrap');
+    const sensorBar = document.getElementById('sensor-bar');
+    const interactionArea = document.getElementById('interaction-area');
+    const feedbackEl = document.getElementById('feedback');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const summarySkills = document.getElementById('summary-skills');
+    const replayBtn = document.getElementById('replay-btn');
+
+    // Game state
+    let muted = false;
+    let difficulty = 'practice';
+    let currentSeed = getInitialSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let attempts = 0;
+    let roundResolved = false;
+    let advancing = false;
+    let autoAdvanceTimer = null;
+    let tapController = null;
+
+    // Live simulation controls state for "drive" rounds
+    let labState = { sunHeat: 1, cloudCool: 0, runoff: 0 };
+    // Slot placements for "label" & "instrument-match" rounds
+    let slotMap = {};
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && /^\d+$/.test(s)) return Number(s);
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function clearPendingTimers() {
+      if (autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
+    }
+
+    function cleanupTapController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+    }
+
+    // =========================================================================
+    // Crisp Inline SVG Weather Instruments
+    // =========================================================================
+    const INSTRUMENTS = {
+      thermometer: {
+        id: 'thermometer',
+        name: 'Thermometer',
+        measures: 'Air Temperature',
+        unit: '°C / °F',
+        clue: 'Liquid rises inside its glass tube when the air gets warmer.',
+        svg: `<svg viewBox="0 0 64 64" role="img" aria-label="Thermometer" xmlns="http://www.w3.org/2000/svg">
+          <rect x="26" y="7" width="12" height="36" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2.6"/>
+          <circle cx="32" cy="48" r="10" fill="#ef4444" stroke="#334155" stroke-width="2.6"/>
+          <rect x="29.5" y="18" width="5" height="27" rx="2.5" fill="#ef4444"/>
+          <circle cx="29" cy="45" r="2.2" fill="#fca5a5"/>
+          <line x1="41" y1="14" x2="47" y2="14" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          <line x1="41" y1="21" x2="45" y2="21" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          <line x1="41" y1="28" x2="47" y2="28" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          <line x1="41" y1="35" x2="45" y2="35" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      raingauge: {
+        id: 'raingauge',
+        name: 'Rain Gauge',
+        measures: 'Rainfall Amount',
+        unit: 'mm / inches',
+        clue: 'A clear cylinder with ruler marks that collects falling rain.',
+        svg: `<svg viewBox="0 0 64 64" role="img" aria-label="Rain Gauge" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 12 L46 12 L42 20 L22 20 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="22" y="20" width="20" height="34" rx="3" fill="#f0f9ff" stroke="#0369a1" stroke-width="2.4"/>
+          <rect x="23.2" y="34" width="17.6" height="18.8" rx="1.5" fill="#38bdf8"/>
+          <line x1="26" y1="26" x2="34" y2="26" stroke="#0c4a6e" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="26" y1="32" x2="32" y2="32" stroke="#0c4a6e" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="26" y1="38" x2="34" y2="38" stroke="#0c4a6e" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="26" y1="44" x2="32" y2="44" stroke="#0c4a6e" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M32 4 C32 4 36 8.5 36 10.5 A4 4 0 0 1 28 10.5 C28 8.5 32 4 32 4 Z" fill="#0284c7"/>
+        </svg>`,
+      },
+      anemometer: {
+        id: 'anemometer',
+        name: 'Anemometer',
+        measures: 'Wind Speed',
+        unit: 'mph / km/h',
+        clue: 'Spinning cups catch moving air and spin faster in strong wind.',
+        svg: `<svg viewBox="0 0 64 64" role="img" aria-label="Anemometer" xmlns="http://www.w3.org/2000/svg">
+          <line x1="32" y1="24" x2="32" y2="56" stroke="#334155" stroke-width="3.4" stroke-linecap="round"/>
+          <rect x="22" y="54" width="20" height="5" rx="2.5" fill="#475569"/>
+          <g class="wc-anim-spin">
+            <line x1="12" y1="24" x2="52" y2="24" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="32" y1="10" x2="32" y2="38" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M12 18 A6 6 0 0 0 12 30 Z" fill="#0d9488" stroke="#115e59" stroke-width="1.8"/>
+            <path d="M52 18 A6 6 0 0 1 52 30 Z" fill="#0d9488" stroke="#115e59" stroke-width="1.8"/>
+            <path d="M26 10 A6 6 0 0 1 38 10 Z" fill="#14b8a6" stroke="#115e59" stroke-width="1.8"/>
+            <circle cx="32" cy="24" r="4.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.8"/>
+          </g>
+        </svg>`,
+      },
+      windvane: {
+        id: 'windvane',
+        name: 'Wind Vane',
+        measures: 'Wind Direction',
+        unit: 'N / S / E / W',
+        clue: 'A pivoting arrow points into the direction the wind blows from.',
+        svg: `<svg viewBox="0 0 64 64" role="img" aria-label="Wind Vane" xmlns="http://www.w3.org/2000/svg">
+          <line x1="32" y1="18" x2="32" y2="55" stroke="#334155" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="22" y="53" width="20" height="5" rx="2.5" fill="#475569"/>
+          <line x1="14" y1="22" x2="50" y2="22" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/>
+          <polygon points="10,22 20,16 20,28" fill="#f59e0b" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="54,22 46,16 48,22 46,28" fill="#fbbf24" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="32" cy="22" r="3.5" fill="#1e293b"/>
+          <line x1="20" y1="39" x2="44" y2="39" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+          <text x="15" y="42" font-size="9" font-weight="900" fill="#1e293b" text-anchor="middle" font-family="system-ui, sans-serif">W</text>
+          <text x="49" y="42" font-size="9" font-weight="900" fill="#1e293b" text-anchor="middle" font-family="system-ui, sans-serif">E</text>
+        </svg>`,
+      },
+    };
+
+    // =========================================================================
+    // Live Animated Ocean-Mountain-Sky Water Cycle SVG Renderer
+    // =========================================================================
+    function renderWaterCycleSVG({
+      sunHeat = 1,
+      cloudCool = 0,
+      runoff = 0,
+      showAllStages = false,
+      markers = null, // array of { num, stage, highlight }
+    } = {}) {
+      const evapActive = showAllStages || (sunHeat === 2 && cloudCool <= 1);
+      const condActive = showAllStages || cloudCool >= 1;
+      const stormActive = showAllStages || cloudCool === 2;
+      const snowActive = !showAllStages && cloudCool === 2 && sunHeat === 0;
+      const rainActive = showAllStages || (cloudCool === 2 && sunHeat >= 1);
+      const riverActive = showAllStages || runoff === 1 || rainActive;
+
+      // Dynamic sky colors
+      let skyTop = '#7dd3fc';
+      let skyBot = '#e0f2fe';
+      if (stormActive && !showAllStages) {
+        skyTop = snowActive ? '#64748b' : '#475569';
+        skyBot = snowActive ? '#cbd5e1' : '#94a3b8';
+      } else if (sunHeat === 2 && !showAllStages) {
+        skyTop = '#38bdf8';
+        skyBot = '#fef3c7';
+      } else if (sunHeat === 0 && !showAllStages) {
+        skyTop = '#93c5fd';
+        skyBot = '#e2e8f0';
+      }
+
+      // Sun size & glow
+      const sunR = showAllStages ? 24 : sunHeat === 2 ? 28 : sunHeat === 1 ? 21 : 15;
+      const sunOpacity = stormActive && !showAllStages ? 0.45 : sunHeat === 0 && !showAllStages ? 0.72 : 1;
+      const rayLen = showAllStages ? 13 : sunHeat === 2 ? 17 : sunHeat === 1 ? 11 : 6;
+      const sunRays = [];
+      for (let i = 0; i < 12; i++) {
+        const a = (i * 30 * Math.PI) / 180;
+        const x1 = (76 + Math.cos(a) * (sunR + 4)).toFixed(1);
+        const y1 = (54 + Math.sin(a) * (sunR + 4)).toFixed(1);
+        const x2 = (76 + Math.cos(a) * (sunR + 4 + rayLen)).toFixed(1);
+        const y2 = (54 + Math.sin(a) * (sunR + 4 + rayLen)).toFixed(1);
+        sunRays.push(
+          `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f59e0b" stroke-width="${
+            sunHeat === 2 || showAllStages ? '3.2' : '2.2'
+          }" stroke-linecap="round"/>`
+        );
+      }
+
+      // Evaporation wisps rising from ocean
+      const evapSvg = evapActive
+        ? `<g opacity="0.95">
+            <g class="wc-anim-rise">
+              <path d="M58 186 Q50 166 58 148 Q66 130 58 112" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+              <polygon points="58,104 52,115 64,115" fill="#ffffff"/>
+            </g>
+            <g class="wc-anim-rise-2">
+              <path d="M102 188 Q94 166 102 146 Q110 126 102 106" fill="none" stroke="#bae6fd" stroke-width="3.4" stroke-linecap="round"/>
+              <polygon points="102,98 96,109 108,109" fill="#bae6fd"/>
+            </g>
+            <g class="wc-anim-rise-3">
+              <path d="M144 186 Q136 168 144 150 Q152 132 144 114" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+              <polygon points="144,106 138,117 150,117" fill="#ffffff"/>
+            </g>
+          </g>`
+        : '';
+
+      // Clouds
+      let cloudsSvg = '';
+      if (condActive) {
+        const mainFill = stormActive && !showAllStages ? '#64748b' : '#ffffff';
+        const mainStroke = stormActive && !showAllStages ? '#334155' : '#94a3b8';
+        const rainFill = stormActive ? '#475569' : '#e2e8f0';
+        const rainStroke = stormActive ? '#1e293b' : '#94a3b8';
+        cloudsSvg = `<g class="wc-anim-cloud">
+          <!-- Condensing cloud (center-left sky) -->
+          <g>
+            <path d="M170 72 H262 A18 18 0 0 0 264 38 A24 24 0 0 0 218 28 A20 20 0 0 0 184 40 A16 16 0 0 0 170 72 Z"
+              fill="${mainFill}" stroke="${mainStroke}" stroke-width="2.2" stroke-linejoin="round"/>
+            ${
+              cloudCool === 1 || showAllStages
+                ? `<circle cx="202" cy="54" r="3" fill="#38bdf8"/>
+                   <circle cx="222" cy="48" r="3.5" fill="#0284c7"/>
+                   <circle cx="242" cy="56" r="3" fill="#38bdf8"/>`
+                : ''
+            }
+          </g>
+          <!-- Storm / precipitation cloud (over mountain) -->
+          ${
+            stormActive
+              ? `<g>
+                  <path d="M292 78 H402 A20 20 0 0 0 400 40 A26 26 0 0 0 348 26 A22 22 0 0 0 310 42 A18 18 0 0 0 292 78 Z"
+                    fill="${rainFill}" stroke="${rainStroke}" stroke-width="2.4" stroke-linejoin="round"/>
+                </g>`
+              : ''
+          }
+        </g>`;
+      }
+
+      // Precipitation (Raindrops OR Snowflakes)
+      let precipSvg = '';
+      if (rainActive) {
+        const dropCoords = [
+          [308, 86, 'wc-anim-fall'],
+          [328, 94, 'wc-anim-fall-2'],
+          [348, 86, 'wc-anim-fall'],
+          [368, 92, 'wc-anim-fall-2'],
+          [386, 86, 'wc-anim-fall'],
+          [318, 114, 'wc-anim-fall-2'],
+          [358, 112, 'wc-anim-fall'],
+          [378, 114, 'wc-anim-fall-2'],
+        ];
+        precipSvg = dropCoords
+          .map(
+            ([x, y, cls]) =>
+              `<g class="${cls}"><path d="M${x} ${y} C${x} ${y} ${x + 4} ${y + 7} ${x + 4} ${
+                y + 10
+              } A4 4 0 0 1 ${x - 4} ${y + 10} C${x - 4} ${y + 7} ${x} ${y} ${x} ${y} Z" fill="#0284c7"/></g>`
+          )
+          .join('');
+      } else if (snowActive) {
+        const flakeCoords = [
+          [308, 88, 'wc-anim-snow'],
+          [332, 98, 'wc-anim-snow-2'],
+          [354, 88, 'wc-anim-snow'],
+          [378, 96, 'wc-anim-snow-2'],
+          [320, 116, 'wc-anim-snow-2'],
+          [366, 114, 'wc-anim-snow'],
+        ];
+        precipSvg = flakeCoords
+          .map(
+            ([x, y, cls]) =>
+              `<g class="${cls}" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
+                <line x1="${x - 5}" y1="${y}" x2="${x + 5}" y2="${y}"/>
+                <line x1="${x}" y1="${y - 5}" x2="${x}" y2="${y + 5}"/>
+                <line x1="${x - 3.5}" y1="${y - 3.5}" x2="${x + 3.5}" y2="${y + 3.5}"/>
+                <line x1="${x + 3.5}" y1="${y - 3.5}" x2="${x - 3.5}" y2="${y + 3.5}"/>
+              </g>`
+          )
+          .join('');
+      }
+
+      // Stage callout markers for Label mode
+      const stageAnchor = {
+        evaporation: { x: 102, y: 146 },
+        condensation: { x: 218, y: 52 },
+        precipitation: { x: 348, y: 108 },
+        collection: { x: 266, y: 204 },
+      };
+
+      let markersSvg = '';
+      if (Array.isArray(markers)) {
+        markersSvg = markers
+          .map((m) => {
+            const pt = stageAnchor[m.stage];
+            if (!pt) return '';
+            const fill = m.highlight ? '#f59e0b' : m.filled ? '#0d9488' : '#4f46e5';
+            return `<g>
+              <circle cx="${pt.x}" cy="${pt.y}" r="${m.highlight ? 18 : 15}" fill="${fill}" stroke="#ffffff" stroke-width="3"/>
+              <text x="${pt.x}" y="${pt.y + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" font-family="system-ui, sans-serif">${m.num}</text>
+            </g>`;
+          })
+          .join('');
+      }
+
+      const snowCapOpacity = snowActive || sunHeat === 0 ? 1 : 0.78;
+      const riverGlow = riverActive
+        ? `<path d="M366 136 Q336 156 320 176 Q300 198 258 206 Q226 212 198 214"
+             fill="none" stroke="#e0f2fe" stroke-width="4" stroke-dasharray="10 18" stroke-linecap="round" class="wc-anim-flow"/>`
+        : '';
+
+      return `<svg viewBox="0 0 460 250" role="img" aria-label="Animated Ocean-Mountain-Sky water cycle scene" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wcSkyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${skyTop}"/>
+            <stop offset="100%" stop-color="${skyBot}"/>
+          </linearGradient>
+          <linearGradient id="wcOceanGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <linearGradient id="wcMtnGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#64748b"/>
+            <stop offset="100%" stop-color="#475569"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect x="0" y="0" width="460" height="250" fill="url(#wcSkyGrad)"/>
+
+        <!-- Sun -->
+        <g class="wc-anim-sun" opacity="${sunOpacity}">
+          ${sunRays.join('')}
+          <circle cx="76" cy="54" r="${sunR}" fill="#facc15" stroke="#f59e0b" stroke-width="3"/>
+          <circle cx="70" cy="48" r="${Math.max(4, sunR * 0.28)}" fill="#fef9c3" opacity="0.75"/>
+        </g>
+
+        <!-- Distant Mountain + Main Mountain -->
+        <polygon points="242,202 315,112 382,202" fill="#94a3b8"/>
+        <polygon points="302,210 388,82 462,210" fill="url(#wcMtnGrad)"/>
+        <!-- Snowcap -->
+        <polygon points="388,82 361,122 376,116 388,128 400,116 414,122" fill="#f8fafc" opacity="${snowCapOpacity}"/>
+
+        <!-- Green Foothills & Land -->
+        <path d="M188 214 Q238 176 318 184 Q388 188 460 174 L460 250 L184 250 Z" fill="#22c55e"/>
+        <path d="M210 250 Q285 212 378 220 Q426 224 460 212 L460 250 Z" fill="#16a34a"/>
+
+        <!-- Ocean -->
+        <path d="M0 194 Q32 186 64 194 T128 194 T192 194 L216 250 L0 250 Z" fill="url(#wcOceanGrad)"/>
+        <!-- Ocean Waves -->
+        <path d="M18 212 Q34 206 50 212 T82 212 T114 212 T146 212" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+        <path d="M36 228 Q52 222 68 228 T100 228 T132 228 T164 228" fill="none" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+
+        <!-- Winding River (Collection / Runoff) -->
+        <path d="M366 136 Q336 156 320 176 Q300 198 258 206 Q226 212 198 214"
+          fill="none" stroke="${riverActive ? '#0ea5e9' : '#38bdf8'}" stroke-width="${
+            riverActive ? '12' : '8'
+          }" stroke-linecap="round" opacity="${riverActive ? '0.96' : '0.68'}"/>
+        ${riverGlow}
+
+        <!-- Cute Trees on Land -->
+        <g>
+          <rect x="234" y="182" width="5" height="12" fill="#78350f"/>
+          <polygon points="236.5,162 226,184 247,184" fill="#15803d"/>
+          <rect x="418" y="184" width="5" height="12" fill="#78350f"/>
+          <polygon points="420.5,164 410,186 431,186" fill="#15803d"/>
+        </g>
+
+        <!-- Ocean Label -->
+        <text x="86" y="242" text-anchor="middle" font-size="11.5" font-weight="800" fill="#e0f2fe" font-family="system-ui, sans-serif">OCEAN</text>
+        <text x="394" y="242" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dcfce7" font-family="system-ui, sans-serif">LAND &amp; MOUNTAINS</text>
+
+        <!-- Live Water Cycle Phenomena -->
+        ${evapSvg}
+        ${precipSvg}
+        ${cloudsSvg}
+        ${markersSvg}
+      </svg>`;
+    }
+
+    function renderInstrumentShowcaseSVG(instId) {
+      const inst = INSTRUMENTS[instId];
+      if (!inst) return '';
+      return `<svg viewBox="0 0 360 150" role="img" aria-label="Weather station display" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="instSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dbeafe"/>
+            <stop offset="100%" stop-color="#f8fafc"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="150" rx="14" fill="url(#instSky)"/>
+        <rect x="0" y="122" width="360" height="28" fill="#86efac"/>
+        <circle cx="180" cy="70" r="52" fill="#ffffff" stroke="#38bdf8" stroke-width="3"/>
+        <g transform="translate(142, 32) scale(1.18)">
+          ${inst.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}
+        </g>
+        <text x="180" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="#14532d" font-family="system-ui, sans-serif">METEOROLOGY FIELD STATION</text>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // Round Builders per Difficulty Tier (Always 8 Seeded Rounds)
+    // =========================================================================
+    function evaluateDrive(targetKey, st) {
+      if (targetKey === 'evaporation') {
+        return st.sunHeat === 2 && st.cloudCool === 0 && st.runoff === 0;
+      }
+      if (targetKey === 'condensation') {
+        return st.sunHeat >= 1 && st.cloudCool === 1 && st.runoff === 0;
+      }
+      if (targetKey === 'precipitation') {
+        return st.cloudCool === 2 && st.sunHeat >= 1;
+      }
+      if (targetKey === 'snow') {
+        return st.cloudCool === 2 && st.sunHeat === 0;
+      }
+      if (targetKey === 'collection') {
+        return st.runoff === 1 && st.cloudCool !== 2;
+      }
+      return false;
+    }
+
+    function getDriveHint(targetKey, st) {
+      if (targetKey === 'evaporation') {
+        const fixes = [];
+        if (st.sunHeat !== 2) fixes.push('sun');
+        if (st.cloudCool !== 0) fixes.push('cloud');
+        if (st.runoff !== 0) fixes.push('runoff');
+        return {
+          highlight: fixes,
+          text: 'Hint: Set Sun Heat to Hot (34°C), keep Sky Clear, and River Flow Calm so sunlight warms ocean water into rising vapor!',
+        };
+      }
+      if (targetKey === 'condensation') {
+        const fixes = [];
+        if (st.sunHeat < 1) fixes.push('sun');
+        if (st.cloudCool !== 1) fixes.push('cloud');
+        if (st.runoff !== 0) fixes.push('runoff');
+        return {
+          highlight: fixes,
+          text: 'Hint: Use Warm or Hot sun to lift vapor, set Sky to Cool Air so clouds form, and keep River Flow Calm!',
+        };
+      }
+      if (targetKey === 'precipitation') {
+        const fixes = [];
+        if (st.cloudCool !== 2) fixes.push('cloud');
+        if (st.sunHeat < 1) fixes.push('sun');
+        return {
+          highlight: fixes,
+          text: 'Hint: Set Sky to Heavy Cloud AND keep Sun Heat at Warm or Hot (above freezing) so raindrops fall instead of snow!',
+        };
+      }
+      if (targetKey === 'snow') {
+        const fixes = [];
+        if (st.sunHeat !== 0) fixes.push('sun');
+        if (st.cloudCool !== 2) fixes.push('cloud');
+        return {
+          highlight: fixes,
+          text: 'Hint: Snow needs freezing air! Set Sun Heat to Cool (-2°C) AND Sky to Heavy Cloud!',
+        };
+      }
+      const fixes = [];
+      if (st.runoff !== 1) fixes.push('runoff');
+      if (st.cloudCool === 2) fixes.push('cloud');
+      return {
+        highlight: fixes,
+        text: 'Hint: Turn River Flow to Flowing Rivers (and clear the heavy storm) so streams carry water back into the ocean!',
+      };
+    }
+
+    function getDriveSolution(targetKey) {
+      if (targetKey === 'evaporation') return { sunHeat: 2, cloudCool: 0, runoff: 0 };
+      if (targetKey === 'condensation') return { sunHeat: 1, cloudCool: 1, runoff: 0 };
+      if (targetKey === 'precipitation') return { sunHeat: 1, cloudCool: 2, runoff: 0 };
+      if (targetKey === 'snow') return { sunHeat: 0, cloudCool: 2, runoff: 0 };
+      return { sunHeat: 1, cloudCool: 0, runoff: 1 };
+    }
+
+    function getLiveObservation(st) {
+      if (st.cloudCool === 2 && st.sunHeat === 0) return 'Freezing cloud droplets falling as snow!';
+      if (st.cloudCool === 2 && st.sunHeat >= 1) return 'Heavy cloud drops falling as rain!';
+      if (st.runoff === 1) return 'Rivers & streams flowing back to the ocean!';
+      if (st.cloudCool === 1 && st.sunHeat >= 1) return 'Rising vapor cooling into fluffy clouds!';
+      if (st.sunHeat === 2 && st.cloudCool === 0) return 'Hot sun turning ocean water into rising vapor!';
+      if (st.cloudCool === 1 && st.sunHeat === 0) return 'Chilly sky with light clouds (needs warmth for vapor)';
+      return 'Calm ocean and sky — adjust controls to drive a stage!';
+    }
+
+    function buildRounds(level, rng) {
+      if (level === 'warmup') {
+        const driveRounds = [
+          {
+            kind: 'drive',
+            badge: 'Drive the Weather Lab',
+            targetKey: 'evaporation',
+            init: { sunHeat: 0, cloudCool: 0, runoff: 0 },
+            prompt: 'Make the hot Sun warm the ocean so water vapor rises!',
+            subprompt: 'Adjust the lab controls, watch the sky, then press Test My Weather Lab.',
+            explain: 'Strong sunlight heats liquid ocean water and turns it into rising water vapor (Evaporation)!',
+          },
+          {
+            kind: 'drive',
+            badge: 'Drive the Weather Lab',
+            targetKey: 'condensation',
+            init: { sunHeat: 0, cloudCool: 0, runoff: 0 },
+            prompt: 'Cool the rising vapor high in the sky to form fluffy white clouds!',
+            subprompt: 'Use Warm sun and Cool Air in the sky to build clouds.',
+            explain: 'When warm water vapor cools high in the sky, it turns into tiny droplets that form clouds (Condensation)!',
+          },
+          {
+            kind: 'drive',
+            badge: 'Drive the Weather Lab',
+            targetKey: 'precipitation',
+            init: { sunHeat: 2, cloudCool: 0, runoff: 0 },
+            prompt: 'Make a rainy day over the green mountains!',
+            subprompt: 'Build a Heavy Cloud with Warm air so liquid raindrops fall.',
+            explain: 'When cloud droplets get too heavy in warm air, they fall to Earth as rain (Precipitation)!',
+          },
+          {
+            kind: 'drive',
+            badge: 'Drive the Weather Lab',
+            targetKey: 'collection',
+            init: { sunHeat: 1, cloudCool: 0, runoff: 0 },
+            prompt: 'Send mountain streams flowing back into the ocean!',
+            subprompt: 'Turn on Flowing Rivers to gather water back into the sea.',
+            explain: 'Rivers and streams carry rainwater downhill so it collects back in lakes and oceans (Collection)!',
+          },
+        ];
+
+        const labelRound = {
+          kind: 'label',
+          badge: 'Label the Sky Scene',
+          prompt: 'Place each picture label on the matching number (1, 2, 3)!',
+          subprompt: 'Tap a token, then tap a numbered box (or drag and drop).',
+          stages: [
+            { num: 1, stage: 'evaporation', label: 'Rising Vapor', clue: 'Warming ocean water goes up' },
+            { num: 2, stage: 'condensation', label: 'Fluffy Cloud', clue: 'Droplets gather in cool sky' },
+            { num: 3, stage: 'precipitation', label: 'Falling Rain', clue: 'Heavy drops fall to land' },
+          ],
+          explain: 'Sun warms ocean water into rising vapor (1), vapor cools into clouds (2), and heavy drops fall as rain (3)!',
+        };
+
+        const detectiveRounds = shuffle(rng, [
+          {
+            kind: 'detective',
+            badge: 'Weather Tools',
+            showcase: 'thermometer',
+            prompt: 'Which weather tool tells you how HOT or COLD the air is?',
+            subprompt: 'Look at the weather station tool and tap its matching card.',
+            answer: 'thermometer',
+            choices: ['thermometer', 'raingauge', 'anemometer', 'windvane'],
+            hint: 'Hint: Look for the tool with a red column that rises when it gets hot!',
+            explain: 'A Thermometer measures air temperature in degrees (°C or °F).',
+          },
+          {
+            kind: 'detective',
+            badge: 'Weather Tools',
+            showcase: 'raingauge',
+            prompt: 'After a rainstorm, which tool measures how much RAIN fell?',
+            subprompt: 'Tap the tool that catches and measures raindrops.',
+            answer: 'raingauge',
+            choices: ['thermometer', 'raingauge', 'anemometer', 'windvane'],
+            hint: 'Hint: Look for the clear cup with ruler marks that fills up with rainwater!',
+            explain: 'A Rain Gauge catches falling rain so scientists can measure rainfall depth.',
+          },
+          {
+            kind: 'detective',
+            badge: 'Weather Clues',
+            showcase: 'snow-scene',
+            prompt: 'When the air is FREEZING (-2°C) inside a heavy cloud, what falls to the mountain?',
+            subprompt: 'Use what you know about cold weather and freezing water.',
+            answer: 'snow',
+            customChoices: [
+              { id: 'snow', label: 'Snowflakes', sub: 'Frozen ice crystals' },
+              { id: 'vapor', label: 'Hot Steam', sub: 'Boiling gas' },
+              { id: 'dry', label: 'Dry Sunshine', sub: 'Clear bright sky' },
+              { id: 'sand', label: 'Desert Sand', sub: 'Dry rock dust' },
+            ],
+            hint: 'Hint: At -2°C, liquid water freezes solid into white ice crystals!',
+            explain: 'Below 0°C (32°F), water in clouds freezes into ice crystals and falls as snow!',
+          },
+        ]);
+
+        return [
+          driveRounds[0],
+          driveRounds[1],
+          labelRound,
+          driveRounds[2],
+          detectiveRounds[0],
+          driveRounds[3],
+          detectiveRounds[1],
+          detectiveRounds[2],
+        ];
+      }
+
+      if (level === 'practice') {
+        const driveSet = shuffle(rng, [
+          {
+            kind: 'drive',
+            badge: 'Drive the Water Cycle',
+            targetKey: 'evaporation',
+            init: { sunHeat: 0, cloudCool: 1, runoff: 0 },
+            prompt: 'Trigger EVAPORATION in the Water Cycle Lab!',
+            subprompt: 'Set the controls so ocean water turns into rising water vapor.',
+            explain: 'Evaporation happens when strong Sun Heat warms liquid water into rising water vapor!',
+          },
+          {
+            kind: 'drive',
+            badge: 'Drive the Water Cycle',
+            targetKey: 'condensation',
+            init: { sunHeat: 2, cloudCool: 0, runoff: 0 },
+            prompt: 'Trigger CONDENSATION in the Water Cycle Lab!',
+            subprompt: 'Set the controls so rising water vapor cools into clouds.',
+            explain: 'Condensation happens when rising water vapor hits Cool Air aloft and turns into cloud droplets!',
+          },
+          {
+            kind: 'drive',
+            badge: 'Drive the Water Cycle',
+            targetKey: 'precipitation',
+            init: { sunHeat: 1, cloudCool: 0, runoff: 0 },
+            prompt: 'Trigger PRECIPITATION (Rain) in the Water Cycle Lab!',
+            subprompt: 'Build a heavy storm cloud in warm air so raindrops fall.',
+            explain: 'Precipitation happens when cloud droplets grow too heavy and fall as rain, snow, sleet, or hail!',
+          },
+          {
+            kind: 'drive',
+            badge: 'Drive the Water Cycle',
+            targetKey: 'collection',
+            init: { sunHeat: 1, cloudCool: 0, runoff: 0 },
+            prompt: 'Trigger COLLECTION (Runoff) in the Water Cycle Lab!',
+            subprompt: 'Send mountain streams flowing downhill back into the ocean.',
+            explain: 'Collection is when fallen water flows through rivers and ground back into lakes and oceans!',
+          },
+        ]);
+
+        const labelFull = {
+          kind: 'label',
+          badge: 'Label the Water Cycle',
+          prompt: 'Label all 4 stages of Earth’s Water Cycle on the scene!',
+          subprompt: 'Tap a stage word, then tap its matching numbered slot (1–4).',
+          stages: [
+            { num: 1, stage: 'evaporation', label: 'Evaporation', clue: 'Sun heats ocean → vapor rises' },
+            { num: 2, stage: 'condensation', label: 'Condensation', clue: 'Vapor cools → clouds form' },
+            { num: 3, stage: 'precipitation', label: 'Precipitation', clue: 'Heavy drops fall from clouds' },
+            { num: 4, stage: 'collection', label: 'Collection', clue: 'Rivers carry water to sea' },
+          ],
+          explain: 'Water cycles endlessly: Evaporation (1) → Condensation (2) → Precipitation (3) → Collection (4)!',
+        };
+
+        const instMatch = {
+          kind: 'inst-match',
+          badge: 'Weather Instruments Lab',
+          prompt: 'Match each Weather Instrument to what it measures!',
+          subprompt: 'Tap an instrument token, then tap the matching measurement slot.',
+          targets: shuffle(rng, ['thermometer', 'raingauge', 'anemometer']),
+          explain: 'Thermometers measure temperature, Rain Gauges measure rainfall, and Anemometers measure wind speed!',
+        };
+
+        const instQuiz = shuffle(rng, [
+          {
+            kind: 'detective',
+            badge: 'Weather Instruments',
+            showcase: 'anemometer',
+            prompt: 'A meteorologist wants to measure how FAST the storm wind is blowing. Which tool should they use?',
+            subprompt: 'Tap the correct weather instrument below.',
+            answer: 'anemometer',
+            choices: ['thermometer', 'raingauge', 'anemometer', 'windvane'],
+            hint: 'Hint: Look for the spinning cups that rotate faster when wind speed increases!',
+            explain: 'An Anemometer has spinning cups that measure wind speed!',
+          },
+          {
+            kind: 'detective',
+            badge: 'Weather Instruments',
+            showcase: 'windvane',
+            prompt: 'A pilot checks which DIRECTION the wind is coming from (North, South, East, or West). Which tool shows that?',
+            subprompt: 'Tap the correct weather instrument below.',
+            answer: 'windvane',
+            choices: ['thermometer', 'raingauge', 'anemometer', 'windvane'],
+            hint: 'Hint: Look for the pivoting arrow mounted above compass letters!',
+            explain: 'A Wind Vane pivots with the breeze to show wind direction!',
+          },
+        ]);
+
+        return [
+          driveSet[0],
+          labelFull,
+          driveSet[1],
+          instQuiz[0],
+          driveSet[2],
+          instMatch,
+          driveSet[3],
+          instQuiz[1],
+        ];
+      }
+
+      // Challenge tier: Temperature cause-and-effect + all 4 stages + full weather instruments!
+      const shuffledStageOrder = shuffle(rng, [
+        { stage: 'evaporation', label: 'Evaporation', clue: 'Liquid turns to rising gas' },
+        { stage: 'condensation', label: 'Condensation', clue: 'Gas cools into cloud droplets' },
+        { stage: 'precipitation', label: 'Precipitation', clue: 'Water falls from heavy clouds' },
+        { stage: 'collection', label: 'Collection', clue: 'Runoff gathers in rivers & sea' },
+      ]).map((item, idx) => ({ ...item, num: idx + 1 }));
+
+      const challengeDrive = shuffle(rng, [
+        {
+          kind: 'drive',
+          badge: 'Cause & Effect Lab',
+          targetKey: 'snow',
+          init: { sunHeat: 2, cloudCool: 1, runoff: 0 },
+          prompt: 'Temperature Challenge: Make SNOW fall on the mountain instead of rain!',
+          subprompt: 'Combine freezing air temperature with a heavy storm cloud.',
+          explain: 'When air drops below 0°C inside a heavy cloud, precipitation falls as snow instead of liquid rain!',
+        },
+        {
+          kind: 'drive',
+          badge: 'Cause & Effect Lab',
+          targetKey: 'condensation',
+          init: { sunHeat: 0, cloudCool: 2, runoff: 1 },
+          prompt: 'A clear sunny morning turns cloudy by noon. Drive CONDENSATION without a storm!',
+          subprompt: 'Send warm vapor upward into cool sky air while rivers stay calm.',
+          explain: 'Warm vapor rising into cool upper air condenses into clouds — that is Condensation!',
+        },
+        {
+          kind: 'drive',
+          badge: 'Cause & Effect Lab',
+          targetKey: 'evaporation',
+          init: { sunHeat: 1, cloudCool: 2, runoff: 0 },
+          prompt: 'After a storm clears, hot sunshine dries puddles fast. Drive EVAPORATION!',
+          subprompt: 'Clear the clouds and raise Sun Heat to maximum.',
+          explain: 'High solar energy under clear skies speeds up Evaporation, turning liquid water into water vapor!',
+        },
+        {
+          kind: 'drive',
+          badge: 'Cause & Effect Lab',
+          targetKey: 'collection',
+          init: { sunHeat: 0, cloudCool: 2, runoff: 0 },
+          prompt: 'The storm has ended and gravity pulls meltwater downhill. Drive COLLECTION!',
+          subprompt: 'Clear the storm and let rivers carry water back to the ocean.',
+          explain: 'Gravity pulls runoff and snowmelt down mountains through rivers back into oceans (Collection)!',
+        },
+      ]);
+
+      const challengeLabel = {
+        kind: 'label',
+        badge: 'Blind Diagram Challenge',
+        prompt: 'Look closely at the numbered badges on the scene — they are shuffled! Match all 4 stages.',
+        subprompt: 'Check where each number sits on the SVG scene before placing its stage label.',
+        stages: shuffledStageOrder,
+        explain: 'Each number points to a physical process: rising vapor (Evaporation), cloud (Condensation), rain (Precipitation), and river (Collection)!',
+      };
+
+      const challengeInstMatch = {
+        kind: 'inst-match',
+        badge: 'Full Weather Station',
+        prompt: 'Match ALL 4 Weather Instruments to their exact measurements!',
+        subprompt: 'Tap an instrument token, then tap the matching measurement slot.',
+        targets: shuffle(rng, ['thermometer', 'raingauge', 'anemometer', 'windvane']),
+        explain: 'Meteorologists pair Thermometer (temp), Rain Gauge (rainfall), Anemometer (wind speed), and Wind Vane (wind direction)!',
+      };
+
+      const challengeForecast = shuffle(rng, [
+        {
+          kind: 'detective',
+          badge: 'Cause & Effect Forecast',
+          showcase: 'cloud-scene',
+          prompt: 'Warm, moist ocean air blows upward over a freezing tall mountain. What happens first as the air cools?',
+          subprompt: 'Think about how water vapor responds when temperature drops.',
+          answer: 'condense',
+          customChoices: [
+            { id: 'condense', label: 'Vapor Condenses', sub: 'Forms clouds on the peak' },
+            { id: 'boil', label: 'Water Boils', sub: 'Turns into hotter gas' },
+            { id: 'vanish', label: 'Water Disappears', sub: 'Leaves Earth forever' },
+            { id: 'dryup', label: 'Clouds Melt Away', sub: 'Sky becomes hotter' },
+          ],
+          hint: 'Hint: Cooling water vapor slows down and turns back into tiny liquid cloud droplets!',
+          explain: 'When warm moist air rises and cools over mountains, water vapor condenses into clouds (and often rain or snow)!',
+        },
+        {
+          kind: 'detective',
+          badge: 'Weather Station Challenge',
+          showcase: 'wind-pair',
+          prompt: 'Two tools measure wind: one spins to clock SPEED, and one points to DIRECTION. Which tool measures WIND SPEED?',
+          subprompt: 'Carefully distinguish Anemometer from Wind Vane!',
+          answer: 'anemometer',
+          choices: ['anemometer', 'windvane', 'thermometer', 'raingauge'],
+          hint: 'Hint: Wind Vane shows direction (N/S/E/W). Which tool has spinning cups for speed?',
+          explain: 'An Anemometer clocks wind speed with spinning cups, while a Wind Vane points to wind direction!',
+        },
+      ]);
+
+      return [
+        challengeDrive[0],
+        challengeInstMatch,
+        challengeDrive[1],
+        challengeLabel,
+        challengeForecast[0],
+        challengeDrive[2],
+        challengeForecast[1],
+        challengeDrive[3],
+      ];
+    }
+
+    // =========================================================================
+    // UI Helpers
+    // =========================================================================
+    function updateHud() {
+      const displayRound = Math.min(roundIdx + 1, TOTAL_ROUNDS);
+      roundPill.textContent = `Round ${displayRound} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      const pct = Math.round((roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+      progressTrack.setAttribute('aria-valuenow', String(roundIdx));
+
+      if (streak >= 2) {
+        streakPill.hidden = false;
+        streakPill.classList.remove('is-empty');
+        streakPill.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakPill.hidden = true;
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(kind, text) {
+      feedbackEl.className = `g-feedback ${
+        kind === 'good' ? 'is-good' : kind === 'hint' ? 'is-hint' : kind === 'bad' ? 'is-bad' : 'is-empty'
+      }`;
+      feedbackEl.textContent = text;
+    }
+
+    function getCurrentReadAloudText() {
+      const r = rounds[roundIdx];
+      if (!r) return 'Water Cycle and Weather Lab.';
+      return `${r.prompt} ${r.subprompt || ''}`;
+    }
+
+    // =========================================================================
+    // Render Current Round
+    // =========================================================================
+    function renderRound() {
+      clearPendingTimers();
+      cleanupTapController();
+      stopSpeech();
+
+      const r = rounds[roundIdx];
+      attempts = 0;
+      roundResolved = false;
+      advancing = false;
+      slotMap = {};
+
+      updateHud();
+      setFeedback('empty', '');
+      checkBtn.hidden = true;
+      nextBtn.hidden = true;
+      checkBtn.disabled = false;
+
+      modeBadge.textContent = r.badge;
+      modeBadge.className = `wc-mode-badge ${
+        r.kind === 'label' ? 'is-label' : r.kind === 'detective' || r.kind === 'inst-match' ? 'is-instruments' : ''
+      }`;
+      promptEl.textContent = r.prompt;
+      subpromptEl.textContent = r.subprompt || '';
+      interactionArea.innerHTML = '';
+
+      if (r.kind === 'drive') {
+        labState = { ...r.init };
+        renderDriveRound(r);
+      } else if (r.kind === 'label') {
+        renderLabelRound(r);
+      } else if (r.kind === 'inst-match') {
+        renderInstMatchRound(r);
+      } else {
+        renderDetectiveRound(r);
+      }
+
+      bridge.reportHeight();
+    }
+
+    // ---- MODE 1: Drive the Water Cycle ----
+    function renderDriveRound(r) {
+      updateDriveStage();
+      checkBtn.textContent = 'Test My Weather Lab';
+      checkBtn.hidden = false;
+
+      interactionArea.innerHTML = `
+        <div class="wc-controls">
+          <div class="wc-ctrl-row" id="ctrl-sun">
+            <div class="wc-ctrl-label"><span>☀️ Sun Heat</span><span id="lbl-sun">Warm (18°C)</span></div>
+            <div class="wc-seg-group" role="group" aria-label="Sun Heat">
+              <button type="button" class="wc-seg-btn" data-ctrl="sunHeat" data-val="0">❄️ Cool<br>(-2°C)</button>
+              <button type="button" class="wc-seg-btn" data-ctrl="sunHeat" data-val="1">🌤️ Warm<br>(18°C)</button>
+              <button type="button" class="wc-seg-btn" data-ctrl="sunHeat" data-val="2">☀️ Hot<br>(34°C)</button>
+            </div>
+          </div>
+
+          <div class="wc-ctrl-row" id="ctrl-cloud">
+            <div class="wc-ctrl-label"><span>☁️ Sky &amp; Cloud Cooling</span><span id="lbl-cloud">Clear Sky</span></div>
+            <div class="wc-seg-group" role="group" aria-label="Sky and Cloud Cooling">
+              <button type="button" class="wc-seg-btn" data-ctrl="cloudCool" data-val="0">🟦 Clear<br>Sky</button>
+              <button type="button" class="wc-seg-btn" data-ctrl="cloudCool" data-val="1">☁️ Cool Air<br>(Clouds)</button>
+              <button type="button" class="wc-seg-btn" data-ctrl="cloudCool" data-val="2">⛈️ Heavy<br>Cloud</button>
+            </div>
+          </div>
+
+          <div class="wc-ctrl-row" id="ctrl-runoff">
+            <div class="wc-ctrl-label"><span>🏞️ Mountain Rivers &amp; Gravity</span><span id="lbl-runoff">Calm</span></div>
+            <div class="wc-seg-group is-two" role="group" aria-label="Mountain River Runoff">
+              <button type="button" class="wc-seg-btn" data-ctrl="runoff" data-val="0">⏸️ Calm</button>
+              <button type="button" class="wc-seg-btn" data-ctrl="runoff" data-val="1">🌊 Flowing Rivers</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      syncDriveButtons();
+
+      interactionArea.querySelectorAll('.wc-seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundResolved) return;
+          const ctrl = btn.dataset.ctrl;
+          const val = Number(btn.dataset.val);
+          labState[ctrl] = val;
+          playTone('pop', muted);
+          interactionArea.querySelectorAll('.wc-ctrl-row').forEach((row) => row.classList.remove('is-hint-glow'));
+          syncDriveButtons();
+          updateDriveStage();
+        });
+      });
+    }
+
+    function syncDriveButtons() {
+      const sunLabels = ['Cool (-2°C)', 'Warm (18°C)', 'Hot (34°C)'];
+      const cloudLabels = ['Clear Sky', 'Cool Air (Clouds)', 'Heavy Storm Cloud'];
+      const runoffLabels = ['Calm', 'Flowing Rivers'];
+
+      const lblSun = document.getElementById('lbl-sun');
+      const lblCloud = document.getElementById('lbl-cloud');
+      const lblRunoff = document.getElementById('lbl-runoff');
+      if (lblSun) lblSun.textContent = sunLabels[labState.sunHeat];
+      if (lblCloud) lblCloud.textContent = cloudLabels[labState.cloudCool];
+      if (lblRunoff) lblRunoff.textContent = runoffLabels[labState.runoff];
+
+      interactionArea.querySelectorAll('.wc-seg-btn').forEach((btn) => {
+        const ctrl = btn.dataset.ctrl;
+        const active = labState[ctrl] === Number(btn.dataset.val);
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function updateDriveStage() {
+      svgWrap.innerHTML = renderWaterCycleSVG({
+        sunHeat: labState.sunHeat,
+        cloudCool: labState.cloudCool,
+        runoff: labState.runoff,
+        showAllStages: false,
+      });
+
+      const temps = ['-2°C (Freezing)', '18°C (Warm)', '34°C (Hot)'];
+      const obs = getLiveObservation(labState);
+      sensorBar.innerHTML = `
+        <span class="wc-sensor-pill">🌡️ ${temps[labState.sunHeat]}</span>
+        <span class="wc-sensor-pill is-active">🔬 ${escapeHtml(obs)}</span>
+      `;
+    }
+
+    // ---- MODE 2: Label the Water Cycle (createTapSlotController) ----
+    function renderLabelRound(r) {
+      checkBtn.textContent = 'Check Labels';
+      checkBtn.hidden = false;
+
+      const rng = createRng(`${currentSeed}-label-${roundIdx}`);
+      const tokenItems = shuffle(rng, [...r.stages]);
+
+      updateLabelSVG(r, null);
+      sensorBar.innerHTML = `<span class="wc-sensor-pill is-active">💧 Tap a stage label below, then tap its matching numbered box!</span>`;
+
+      interactionArea.innerHTML = `
+        <div class="wc-slot-grid" id="label-slots">
+          ${r.stages
+            .map(
+              (s) => `
+            <button type="button" class="wc-slot-card g-slot" data-slot="${s.num}" data-expected="${s.stage}" aria-label="Number ${s.num}: ${escapeHtml(s.clue)}">
+              <span class="wc-slot-head">
+                <span class="wc-num-badge">${s.num}</span>
+                <span>${escapeHtml(s.clue)}</span>
+              </span>
+              <span class="wc-slot-placeholder" data-slot-text>Tap or drop label</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+        <div class="g-manip-tray" id="label-tray" aria-label="Stage label tokens">
+          ${tokenItems
+            .map(
+              (s) => `
+            <button type="button" class="g-token wc-token" data-value="${s.stage}" data-label="${escapeHtml(s.label)}" aria-pressed="false">
+              ${escapeHtml(s.label)}
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      tapController = createTapSlotController({
+        sourceSelector: '.g-token',
+        slotSelector: '.g-slot',
+        container: interactionArea,
+        onPlace(sourceEl, slotEl) {
+          if (roundResolved) return;
+          placeTokenInSlot(sourceEl, slotEl, () => updateLabelSVG(r, null));
+        },
+        onClear(slotEl) {
+          if (roundResolved) return;
+          clearSlot(slotEl, 'Tap or drop label', () => updateLabelSVG(r, null));
+        },
+      });
+    }
+
+    function updateLabelSVG(r, highlightStage) {
+      const markers = r.stages.map((s) => ({
+        num: s.num,
+        stage: s.stage,
+        filled: Boolean(slotMap[String(s.num)]),
+        highlight: highlightStage === s.stage,
+      }));
+      svgWrap.innerHTML = renderWaterCycleSVG({
+        showAllStages: true,
+        markers,
+      });
+    }
+
+    // ---- MODE 3: Weather Instrument Matching (createTapSlotController) ----
+    function renderInstMatchRound(r) {
+      checkBtn.textContent = 'Check Instruments';
+      checkBtn.hidden = false;
+
+      const rng = createRng(`${currentSeed}-inst-${roundIdx}`);
+      const tokenIds = shuffle(rng, [...r.targets]);
+
+      svgWrap.innerHTML = `<svg viewBox="0 0 420 110" role="img" aria-label="Meteorologist Weather Station Banner" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="420" height="110" rx="14" fill="#eff6ff"/>
+        <rect x="0" y="88" width="420" height="22" fill="#86efac"/>
+        <g transform="translate(36, 16) scale(1.05)">${INSTRUMENTS.thermometer.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>
+        <g transform="translate(132, 16) scale(1.05)">${INSTRUMENTS.raingauge.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>
+        <g transform="translate(226, 16) scale(1.05)">${INSTRUMENTS.anemometer.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>
+        <g transform="translate(320, 16) scale(1.05)">${INSTRUMENTS.windvane.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>
+        <text x="210" y="103" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532d" font-family="system-ui, sans-serif">WEATHER OBSERVATORY TOOLKIT</text>
+      </svg>`;
+
+      sensorBar.innerHTML = `<span class="wc-sensor-pill is-active">🧰 Tap an instrument, then tap what it measures!</span>`;
+
+      interactionArea.innerHTML = `
+        <div class="wc-slot-grid is-single-col" id="inst-slots">
+          ${r.targets
+            .map((id, idx) => {
+              const inst = INSTRUMENTS[id];
+              return `
+                <button type="button" class="wc-slot-card is-row g-slot" data-slot="${idx}" data-expected="${id}" aria-label="Measures ${inst.measures}">
+                  <span class="wc-slot-head">
+                    <span class="wc-num-badge">${idx + 1}</span>
+                    <span>Measures <strong>${escapeHtml(inst.measures)}</strong> (${escapeHtml(inst.unit)})</span>
+                  </span>
+                  <span class="wc-slot-placeholder" data-slot-text>Tap or drop tool</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+        <div class="g-manip-tray" id="inst-tray" aria-label="Weather instrument tokens">
+          ${tokenIds
+            .map((id) => {
+              const inst = INSTRUMENTS[id];
+              return `
+                <button type="button" class="g-token wc-token" data-value="${id}" data-label="${escapeHtml(inst.name)}" aria-pressed="false">
+                  ${inst.svg}
+                  <span>${escapeHtml(inst.name)}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+      tapController = createTapSlotController({
+        sourceSelector: '.g-token',
+        slotSelector: '.g-slot',
+        container: interactionArea,
+        onPlace(sourceEl, slotEl) {
+          if (roundResolved) return;
+          placeTokenInSlot(sourceEl, slotEl);
+        },
+        onClear(slotEl) {
+          if (roundResolved) return;
+          clearSlot(slotEl, 'Tap or drop tool');
+        },
+      });
+    }
+
+    function placeTokenInSlot(sourceEl, slotEl, afterCb) {
+      const slotId = slotEl.dataset.slot;
+      const val = sourceEl.dataset.value;
+      const label = sourceEl.dataset.label || sourceEl.textContent.trim();
+
+      // Release previous token if slot was occupied
+      if (slotMap[slotId]) {
+        const prevVal = slotMap[slotId];
+        const prevBtn = interactionArea.querySelector(`.g-token[data-value="${prevVal}"]`);
+        if (prevBtn) prevBtn.classList.remove('is-used');
+      }
+
+      slotMap[slotId] = val;
+      sourceEl.classList.add('is-used');
+      slotEl.classList.remove('is-wrong', 'is-hint-glow');
+      slotEl.classList.add('is-filled');
+      slotEl.dataset.filled = 'true';
+
+      const textSpan = slotEl.querySelector('[data-slot-text]');
+      if (textSpan) {
+        textSpan.className = 'wc-slot-val';
+        textSpan.textContent = label;
+      }
+
+      playTone('pop', muted);
+      popEl(slotEl);
+      if (typeof afterCb === 'function') afterCb();
+    }
+
+    function clearSlot(slotEl, placeholder, afterCb) {
+      const slotId = slotEl.dataset.slot;
+      const prevVal = slotMap[slotId];
+      if (prevVal) {
+        const prevBtn = interactionArea.querySelector(`.g-token[data-value="${prevVal}"]`);
+        if (prevBtn) prevBtn.classList.remove('is-used');
+        delete slotMap[slotId];
+      }
+      slotEl.classList.remove('is-filled', 'is-wrong', 'is-correct', 'is-hint-glow');
+      slotEl.dataset.filled = 'false';
+      const textSpan = slotEl.querySelector('[data-slot-text]');
+      if (textSpan) {
+        textSpan.className = 'wc-slot-placeholder';
+        textSpan.textContent = placeholder;
+      }
+      playTone('tap', muted);
+      if (typeof afterCb === 'function') afterCb();
+    }
+
+    // ---- MODE 4: Weather Detective / Forecast Choice ----
+    function renderDetectiveRound(r) {
+      if (r.showcase === 'snow-scene') {
+        svgWrap.innerHTML = renderWaterCycleSVG({ sunHeat: 0, cloudCool: 2, runoff: 0 });
+        sensorBar.innerHTML = `<span class="wc-sensor-pill">🌡️ -2°C Freezing</span><span class="wc-sensor-pill is-active">⛈️ Heavy Cloud</span>`;
+      } else if (r.showcase === 'cloud-scene') {
+        svgWrap.innerHTML = renderWaterCycleSVG({ sunHeat: 1, cloudCool: 1, runoff: 0 });
+        sensorBar.innerHTML = `<span class="wc-sensor-pill">🌊 Warm Moist Air</span><span class="wc-sensor-pill is-active">⛰️ Rising &amp; Cooling</span>`;
+      } else if (r.showcase === 'wind-pair') {
+        svgWrap.innerHTML = `<svg viewBox="0 0 360 150" role="img" aria-label="Two wind weather instruments side by side" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="windPairSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dbeafe"/>
+              <stop offset="100%" stop-color="#f8fafc"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="360" height="150" rx="14" fill="url(#windPairSky)"/>
+          <rect x="0" y="122" width="360" height="28" fill="#86efac"/>
+          <circle cx="118" cy="68" r="46" fill="#ffffff" stroke="#38bdf8" stroke-width="2.6"/>
+          <g transform="translate(84, 34) scale(1.06)">
+            ${INSTRUMENTS.anemometer.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}
+          </g>
+          <circle cx="242" cy="68" r="46" fill="#ffffff" stroke="#38bdf8" stroke-width="2.6"/>
+          <g transform="translate(208, 34) scale(1.06)">
+            ${INSTRUMENTS.windvane.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}
+          </g>
+          <text x="180" y="140" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532d" font-family="system-ui, sans-serif">COMPARE BOTH WIND INSTRUMENTS</text>
+        </svg>`;
+        sensorBar.innerHTML = `<span class="wc-sensor-pill is-active">💨 Compare spinning cups vs. pivoting arrow!</span>`;
+      } else {
+        svgWrap.innerHTML = renderInstrumentShowcaseSVG(r.showcase);
+        sensorBar.innerHTML = `<span class="wc-sensor-pill is-active">🔍 Observe the clue and choose carefully!</span>`;
+      }
+
+      const rng = createRng(`${currentSeed}-det-${roundIdx}`);
+      const items = r.customChoices
+        ? shuffle(rng, [...r.customChoices])
+        : shuffle(
+            rng,
+            r.choices.map((id) => ({
+              id,
+              label: INSTRUMENTS[id].name,
+              sub: INSTRUMENTS[id].unit,
+              svg: INSTRUMENTS[id].svg,
+            }))
+          );
+
+      interactionArea.innerHTML = `
+        <div class="wc-choice-grid">
+          ${items
+            .map(
+              (c) => `
+            <button type="button" class="wc-choice-btn" data-choice="${c.id}">
+              ${c.svg || ''}
+              <span>${escapeHtml(c.label)}</span>
+              ${c.sub ? `<span class="wc-choice-sub">${escapeHtml(c.sub)}</span>` : ''}
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      interactionArea.querySelectorAll('.wc-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundResolved || btn.disabled) return;
+          handleDetectiveChoice(r, btn);
+        });
+      });
+    }
+
+    // =========================================================================
+    // Grading + 2-Step Visual Scaffolding
+    // =========================================================================
+    function handleWin(anchorEl, explanation) {
+      roundResolved = true;
+      score += 1;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+      updateHud();
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+
+      const isHotStreak = streak >= 3;
+      playTone(isHotStreak ? 'streak' : 'correct', muted);
+      popEl(anchorEl || scorePill);
+      if (isHotStreak) {
+        streakPill.classList.add('is-hot');
+        showFloatingBadge(anchorEl || streakPill, `🔥 ${streak}x Streak!`);
+        launchConfetti(32);
+      } else {
+        showFloatingBadge(anchorEl || scorePill, '+1 Star!');
+      }
+
+      setFeedback('good', `✅ ${explanation}`);
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      bridge.feedback({
+        kind: isHotStreak ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+      });
+
+      clearPendingTimers();
+      autoAdvanceTimer = setTimeout(() => {
+        advanceRound();
+      }, 2100);
+    }
+
+    function handleMissSecond(explanation) {
+      roundResolved = true;
+      streak = 0;
+      updateHud();
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+
+      playTone('wrong', muted);
+      setFeedback('bad', `💡 ${explanation}`);
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+        hintText: explanation,
+      });
+    }
+
+    function handleDetectiveChoice(r, btn) {
+      const val = btn.dataset.choice;
+      if (val === r.answer) {
+        btn.classList.add('is-correct');
+        interactionArea.querySelectorAll('.wc-choice-btn').forEach((b) => (b.disabled = true));
+        handleWin(btn, r.explain);
+        return;
+      }
+
+      attempts += 1;
+      btn.classList.add('is-wrong');
+      btn.disabled = true;
+      shakeEl(btn);
+
+      if (attempts === 1) {
+        playTone('hint', muted);
+        setFeedback('hint', r.hint);
+        bridge.feedback({
+          kind: 'hint',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hint,
+        });
+      } else {
+        interactionArea.querySelectorAll('.wc-choice-btn').forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.choice === r.answer) {
+            b.classList.add('is-correct');
+            popEl(b);
+          }
+        });
+        handleMissSecond(r.explain);
+      }
+    }
+
+    function handleCheckClick() {
+      if (roundResolved) return;
+      const r = rounds[roundIdx];
+
+      if (r.kind === 'drive') {
+        const ok = evaluateDrive(r.targetKey, labState);
+        if (ok) {
+          interactionArea.querySelectorAll('.wc-seg-btn').forEach((b) => (b.disabled = true));
+          handleWin(svgWrap, r.explain);
+          return;
+        }
+
+        attempts += 1;
+        shakeEl(svgWrap);
+        if (attempts === 1) {
+          const hint = getDriveHint(r.targetKey, labState);
+          interactionArea.querySelectorAll('.wc-ctrl-row').forEach((row) => row.classList.remove('is-hint-glow'));
+          hint.highlight.forEach((k) => {
+            const el = document.getElementById(`ctrl-${k}`);
+            if (el) el.classList.add('is-hint-glow');
+          });
+          playTone('hint', muted);
+          setFeedback('hint', hint.text);
+          bridge.feedback({
+            kind: 'hint',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.prompt,
+            hintText: hint.text,
+          });
+        } else {
+          // Reveal exact working lab settings
+          labState = getDriveSolution(r.targetKey);
+          syncDriveButtons();
+          updateDriveStage();
+          interactionArea.querySelectorAll('.wc-seg-btn').forEach((b) => (b.disabled = true));
+          interactionArea.querySelectorAll('.wc-ctrl-row').forEach((row) => row.classList.remove('is-hint-glow'));
+          popEl(svgWrap);
+          handleMissSecond(r.explain);
+        }
+        return;
+      }
+
+      if (r.kind === 'label' || r.kind === 'inst-match') {
+        const slots = Array.from(interactionArea.querySelectorAll('.g-slot'));
+        const emptyCount = slots.filter((s) => !slotMap[s.dataset.slot]).length;
+        if (emptyCount > 0) {
+          playTone('hint', muted);
+          setFeedback('hint', `Fill all ${slots.length} slots before checking! (${emptyCount} left to place.)`);
+          slots.forEach((s) => {
+            if (!slotMap[s.dataset.slot]) shakeEl(s);
+          });
+          return;
+        }
+
+        const wrongSlots = slots.filter((s) => slotMap[s.dataset.slot] !== s.dataset.expected);
+        if (wrongSlots.length === 0) {
+          slots.forEach((s) => {
+            s.classList.remove('is-wrong', 'is-hint-glow');
+            s.classList.add('is-correct');
+          });
+          handleWin(interactionArea, r.explain);
+          return;
+        }
+
+        attempts += 1;
+        slots.forEach((s) => {
+          const isRight = slotMap[s.dataset.slot] === s.dataset.expected;
+          s.classList.toggle('is-correct', isRight);
+          s.classList.toggle('is-wrong', !isRight);
+          if (!isRight) shakeEl(s);
+        });
+
+        if (attempts === 1) {
+          const firstWrong = wrongSlots[0];
+          firstWrong.classList.add('is-hint-glow');
+          let hintText = 'Hint: Tap any red slot to clear it and swap labels — green slots are already right!';
+          if (r.kind === 'label') {
+            const stg = r.stages.find((x) => String(x.num) === firstWrong.dataset.slot);
+            if (stg) {
+              updateLabelSVG(r, stg.stage);
+              hintText = `Hint: Look at glowing #${stg.num} on the scene (${stg.clue}). Tap a red slot to swap it!`;
+            }
+          } else {
+            const expInst = INSTRUMENTS[firstWrong.dataset.expected];
+            if (expInst) {
+              hintText = `Hint: ${expInst.clue} Tap any red slot to clear and try again!`;
+            }
+          }
+          playTone('hint', muted);
+          setFeedback('hint', hintText);
+          bridge.feedback({
+            kind: 'hint',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.prompt,
+            hintText,
+          });
+        } else {
+          // Reveal correct labels in all slots
+          slots.forEach((s) => {
+            const expected = s.dataset.expected;
+            slotMap[s.dataset.slot] = expected;
+            s.classList.remove('is-wrong', 'is-hint-glow');
+            s.classList.add('is-correct', 'is-filled');
+            const label =
+              r.kind === 'label'
+                ? r.stages.find((x) => x.stage === expected)?.label || expected
+                : INSTRUMENTS[expected]?.name || expected;
+            const textSpan = s.querySelector('[data-slot-text]');
+            if (textSpan) {
+              textSpan.className = 'wc-slot-val';
+              textSpan.textContent = label;
+            }
+          });
+          if (r.kind === 'label') updateLabelSVG(r, null);
+          handleMissSecond(r.explain);
+        }
+      }
+    }
+
+    // =========================================================================
+    // Guarded Round Advance & Summary
+    // =========================================================================
+    function advanceRound() {
+      if (advancing) return;
+      advancing = true;
+      clearPendingTimers();
+
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        renderRound();
+      }
+    }
+
+    function showSummary() {
+      cleanupTapController();
+      stopSpeech();
+      playView.hidden = true;
+      summaryView.hidden = false;
+
+      progressFill.style.width = '100%';
+      progressTrack.setAttribute('aria-valuenow', String(TOTAL_ROUNDS));
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS} Correct`;
+
+      if (stars === 3) {
+        summaryHeading.textContent = 'Master Meteorologist!';
+        summaryMsg.textContent = `Amazing science work! Best streak: ${bestStreak} in a row.`;
+      } else if (stars === 2) {
+        summaryHeading.textContent = 'Great Weather Explorer!';
+        summaryMsg.textContent = `Solid water cycle lab skills! Try Challenge mode or play a fresh round.`;
+      } else {
+        summaryHeading.textContent = 'Keep Exploring Earth’s Water!';
+        summaryMsg.textContent = `Every experiment helps you learn how sun, clouds, rain, and rivers connect.`;
+      }
+
+      summarySkills.innerHTML = SKILLS.map((s) => `<span class="g-skill-chip">${escapeHtml(s)}</span>`).join('');
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed: currentSeed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function startSession(newSeed) {
+      clearPendingTimers();
+      cleanupTapController();
+      stopSpeech();
+
+      currentSeed = newSeed;
+      const rng = createRng(currentSeed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      advancing = false;
+      roundResolved = false;
+
+      playView.hidden = false;
+      summaryView.hidden = true;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: currentSeed });
+      renderRound();
+    }
+
+    // =========================================================================
+    // Wire Global Controls & Boot
+    // =========================================================================
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession(randomSeed());
+      },
+    });
+
+    bindReadAloudButton(readBtn, getCurrentReadAloudText, () => muted);
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+      if (muted) stopSpeech();
+    });
+
+    checkBtn.addEventListener('click', handleCheckClick);
+    nextBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      advanceRound();
+    });
+    replayBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(randomSeed());
+    });
+
+    bridge.ready();
+    startSession(currentSeed);
+  </script>
+</body>
+</html>

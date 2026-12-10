@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decimal Grid &amp; Rounding Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .dg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .dg-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dg-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0e7ff;
+      border: 1.5px solid #a5b4fc;
+      color: #3730a3;
+    }
+
+    .dg-mode-badge.is-hill {
+      background: #ccfbf1;
+      border-color: #5eead4;
+      color: #115e59;
+    }
+
+    .dg-mode-badge.is-compare {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .dg-target-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .dg-stage {
+      border-radius: 18px;
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    /* 10x10 Hundredths Grid Mode */
+    .dg-grid-wrap {
+      width: 100%;
+      max-width: 344px;
+      margin: 0 auto;
+    }
+
+    .dg-grid-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .dg-cell {
+      cursor: pointer;
+      transition: fill 90ms ease;
+    }
+
+    .dg-col-btn {
+      cursor: pointer;
+    }
+
+    .dg-col-btn:hover rect {
+      fill: #c7d2fe;
+    }
+
+    .dg-readout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px auto 0;
+      max-width: 520px;
+    }
+
+    .dg-stat {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .dg-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-bottom: 2px;
+    }
+
+    .dg-stat-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: #4f46e5;
+      line-height: 1.2;
+    }
+
+    .dg-stat-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f766e;
+      margin-top: 1px;
+    }
+
+    .dg-quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .dg-qbtn {
+      appearance: none;
+      min-height: 48px;
+      min-width: 62px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .dg-qbtn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .dg-qbtn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .dg-qbtn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .dg-qbtn.is-tenth {
+      background: #eef2ff;
+      border-color: #818cf8;
+      color: #3730a3;
+    }
+
+    .dg-qbtn.is-hundredth {
+      background: #f0fdfa;
+      border-color: #2dd4bf;
+      color: #115e59;
+    }
+
+    .dg-qbtn.is-clear {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #9f1239;
+    }
+
+    /* Rounding Rollercoaster Mode */
+    .dg-hill-wrap {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .dg-hill-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .dg-hill-number-card {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: #eef2ff;
+      border: 2px solid #a5b4fc;
+      margin: 0 auto 10px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #1e1b4b;
+    }
+
+    .dg-hill-card-wrap {
+      text-align: center;
+    }
+
+    .dg-digit-target {
+      color: #4f46e5;
+      border-bottom: 3px solid #4f46e5;
+      padding: 0 1px;
+    }
+
+    .dg-digit-boss {
+      display: inline-block;
+      color: #b45309;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 8px;
+      padding: 0 4px;
+      margin-left: 1px;
+    }
+
+    .dg-hill-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 400px;
+      margin: 12px auto 0;
+    }
+
+    .dg-bench-btn {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 62px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2.5px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .dg-bench-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .dg-bench-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .dg-bench-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .dg-bench-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .dg-bench-btn.is-correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .dg-bench-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .dg-bench-dir {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+
+    .dg-bench-num {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .dg-valley-hit {
+      cursor: pointer;
+    }
+
+    /* Compare Decimals Mode */
+    .dg-compare-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .dg-compare-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .dg-compare-card.is-winner {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .dg-compare-card.is-hint {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .dg-compare-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .dg-compare-frac {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f766e;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .dg-mini-svg-wrap {
+      width: 100%;
+      max-width: 150px;
+      margin: 0 auto;
+    }
+
+    .dg-mini-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .dg-compare-slot {
+      min-width: 58px;
+      min-height: 58px;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .dg-symbol-tray {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .dg-sym-btn {
+      min-width: 64px;
+      min-height: 56px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .dg-sym-btn.is-wrong,
+    .dg-sym-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .dg-sym-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .dg-beam-wrap {
+      max-width: 300px;
+      margin: 10px auto 0;
+    }
+
+    .dg-beam-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    @media (max-width: 480px) {
+      .dg-stage {
+        padding: 10px 8px;
+      }
+      .dg-readout {
+        gap: 6px;
+      }
+      .dg-stat-val {
+        font-size: 15px;
+      }
+      .dg-stat-sub {
+        font-size: 10.5px;
+      }
+      .dg-qbtn {
+        min-width: 54px;
+        padding: 8px 9px;
+        font-size: 13px;
+      }
+      .dg-compare-stage {
+        gap: 6px;
+      }
+      .dg-compare-card {
+        padding: 8px 5px;
+      }
+      .dg-compare-num {
+        font-size: 20px;
+      }
+      .dg-compare-slot {
+        min-width: 48px;
+        min-height: 48px;
+        font-size: 24px;
+        padding: 4px;
+      }
+      .dg-hill-number-card {
+        font-size: 24px;
+        padding: 6px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Decimal Grid &amp; Rounding Lab</h1>
+      <div class="g-hud">
+        <span id="streakPill" class="g-streak is-empty" hidden aria-live="polite"></span>
+        <span id="roundPill" class="g-pill g-pill-primary">Round 1 / 8</span>
+        <span id="scorePill" class="g-pill">Score: 0</span>
+        <button id="muteBtn" class="g-btn g-btn-icon" type="button" aria-pressed="false" aria-label="Toggle sound">
+          &#128266; Sound
+        </button>
+      </div>
+    </header>
+
+    <div class="dg-toolbar">
+      <div id="diffBar"></div>
+      <button id="readAloudBtn" class="g-read-btn" type="button" hidden>
+        &#128264; Read Aloud
+      </button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div id="progressFill" class="g-progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section id="playCard" class="g-card" aria-live="polite">
+      <div class="dg-badges">
+        <span id="modeBadge" class="dg-mode-badge">Shade the Grid</span>
+        <span id="targetPill" class="dg-target-pill">Tenths &amp; Hundredths</span>
+      </div>
+
+      <h2 id="promptEl" class="g-prompt">Shade the decimal on the 10&times;10 grid.</h2>
+      <p id="subPromptEl" class="g-subprompt">Tap squares, tap a tenth column header, or use the quick-fill buttons.</p>
+
+      <!-- Mode A: 10x10 Hundredths Grid -->
+      <div id="gridPanel" class="dg-stage">
+        <div id="gridWrap" class="dg-grid-wrap"></div>
+
+        <div class="dg-readout" aria-live="polite">
+          <div class="dg-stat">
+            <div class="dg-stat-label">Decimal</div>
+            <div id="decReadout" class="dg-stat-val">0.00</div>
+            <div id="decSub" class="dg-stat-sub">0.0</div>
+          </div>
+          <div class="dg-stat">
+            <div class="dg-stat-label">Fraction</div>
+            <div id="fracReadout" class="dg-stat-val">0/100</div>
+            <div id="fracSub" class="dg-stat-sub">0/10</div>
+          </div>
+          <div class="dg-stat">
+            <div class="dg-stat-label">Place Value</div>
+            <div id="pvReadout" class="dg-stat-val">0t &middot; 0h</div>
+            <div id="pvSub" class="dg-stat-sub">0 squares</div>
+          </div>
+        </div>
+
+        <div class="dg-quick-bar" role="group" aria-label="Quick shade controls">
+          <button id="btnAddTenth" class="dg-qbtn is-tenth" type="button">+0.10</button>
+          <button id="btnSubTenth" class="dg-qbtn is-tenth" type="button">&minus;0.10</button>
+          <button id="btnAddHund" class="dg-qbtn is-hundredth" type="button">+0.01</button>
+          <button id="btnSubHund" class="dg-qbtn is-hundredth" type="button">&minus;0.01</button>
+          <button id="btnClearGrid" class="dg-qbtn is-clear" type="button">Clear</button>
+        </div>
+      </div>
+
+      <!-- Mode B: Rounding Rollercoaster -->
+      <div id="hillPanel" class="dg-stage" hidden>
+        <div class="dg-hill-card-wrap">
+          <div id="hillNumberCard" class="dg-hill-number-card" aria-label="Number to round">3.4</div>
+        </div>
+        <div id="hillWrap" class="dg-hill-wrap"></div>
+        <div class="dg-hill-choices">
+          <button id="benchLowBtn" class="dg-bench-btn" type="button">
+            <span class="dg-bench-dir">&#8592; Round Down</span>
+            <span id="benchLowNum" class="dg-bench-num">3</span>
+          </button>
+          <button id="benchHighBtn" class="dg-bench-btn" type="button">
+            <span class="dg-bench-dir">Round Up &#8594;</span>
+            <span id="benchHighNum" class="dg-bench-num">4</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode C: Compare Decimals -->
+      <div id="comparePanel" class="dg-stage" hidden>
+        <div class="dg-compare-stage">
+          <div id="leftCompareCard" class="dg-compare-card">
+            <div id="leftCompareNum" class="dg-compare-num">0.4</div>
+            <div id="leftMiniSvg" class="dg-mini-svg-wrap"></div>
+            <div id="leftCompareFrac" class="dg-compare-frac"></div>
+          </div>
+
+          <button
+            id="compareSlot"
+            class="g-slot dg-compare-slot"
+            type="button"
+            aria-label="Comparison symbol slot"
+            data-slot="compare"
+          >?</button>
+
+          <div id="rightCompareCard" class="dg-compare-card">
+            <div id="rightCompareNum" class="dg-compare-num">0.38</div>
+            <div id="rightMiniSvg" class="dg-mini-svg-wrap"></div>
+            <div id="rightCompareFrac" class="dg-compare-frac"></div>
+          </div>
+        </div>
+
+        <div id="beamWrap" class="dg-beam-wrap" aria-hidden="true"></div>
+
+        <div id="symbolTray" class="dg-symbol-tray" role="group" aria-label="Choose comparison symbol">
+          <button class="g-token dg-sym-btn" type="button" data-sym="<" aria-label="Less than">&lt;</button>
+          <button class="g-token dg-sym-btn" type="button" data-sym="=" aria-label="Equal to">=</button>
+          <button class="g-token dg-sym-btn" type="button" data-sym=">" aria-label="Greater than">&gt;</button>
+        </div>
+      </div>
+
+      <div id="feedbackEl" class="g-feedback is-empty" role="status" aria-live="polite">
+        Shade the grid or choose an answer to begin!
+      </div>
+
+      <div class="g-actions">
+        <button id="checkBtn" class="g-btn g-btn-primary" type="button">Check Answer</button>
+        <button id="nextBtn" class="g-btn g-btn-accent" type="button" hidden>Next Round &#8594;</button>
+      </div>
+    </section>
+
+    <section id="summaryCard" class="g-card g-summary" hidden aria-live="polite">
+      <div id="summaryStars" class="g-summary-stars" aria-label="Star rating"></div>
+      <h2 id="summaryHeadline" class="g-prompt">Lab Complete!</h2>
+      <div id="summaryScore" class="g-summary-score">0 / 8</div>
+      <p id="summaryText" class="g-subprompt"></p>
+      <div id="skillChips" class="g-skill-chips"></div>
+      <div class="g-actions">
+        <button id="playAgainBtn" class="g-btn g-btn-primary" type="button">Play Again (New Round)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/decimal-hundredths-grid-game';
+    const TOTAL_ROUNDS = 8;
+    const SKILLS = [
+      'Representing tenths and hundredths on a 10x10 area grid and as fractions',
+      'Comparing decimals to the hundredths place using visual hundredths grids',
+      'Rounding whole numbers and decimals to the nearest ten, whole, or tenth',
+      'Recognizing equivalent tenths and hundredths such as 0.4 = 0.40 = 4/10 = 40/100',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM references
+    const streakPill = document.getElementById('streakPill');
+    const roundPill = document.getElementById('roundPill');
+    const scorePill = document.getElementById('scorePill');
+    const muteBtn = document.getElementById('muteBtn');
+    const diffBarEl = document.getElementById('diffBar');
+    const readAloudBtn = document.getElementById('readAloudBtn');
+    const progressFill = document.getElementById('progressFill');
+
+    const playCard = document.getElementById('playCard');
+    const summaryCard = document.getElementById('summaryCard');
+    const modeBadge = document.getElementById('modeBadge');
+    const targetPill = document.getElementById('targetPill');
+    const promptEl = document.getElementById('promptEl');
+    const subPromptEl = document.getElementById('subPromptEl');
+
+    const gridPanel = document.getElementById('gridPanel');
+    const gridWrap = document.getElementById('gridWrap');
+    const decReadout = document.getElementById('decReadout');
+    const decSub = document.getElementById('decSub');
+    const fracReadout = document.getElementById('fracReadout');
+    const fracSub = document.getElementById('fracSub');
+    const pvReadout = document.getElementById('pvReadout');
+    const pvSub = document.getElementById('pvSub');
+    const btnAddTenth = document.getElementById('btnAddTenth');
+    const btnSubTenth = document.getElementById('btnSubTenth');
+    const btnAddHund = document.getElementById('btnAddHund');
+    const btnSubHund = document.getElementById('btnSubHund');
+    const btnClearGrid = document.getElementById('btnClearGrid');
+
+    const hillPanel = document.getElementById('hillPanel');
+    const hillNumberCard = document.getElementById('hillNumberCard');
+    const hillWrap = document.getElementById('hillWrap');
+    const benchLowBtn = document.getElementById('benchLowBtn');
+    const benchHighBtn = document.getElementById('benchHighBtn');
+    const benchLowNum = document.getElementById('benchLowNum');
+    const benchHighNum = document.getElementById('benchHighNum');
+
+    const comparePanel = document.getElementById('comparePanel');
+    const leftCompareCard = document.getElementById('leftCompareCard');
+    const rightCompareCard = document.getElementById('rightCompareCard');
+    const leftCompareNum = document.getElementById('leftCompareNum');
+    const rightCompareNum = document.getElementById('rightCompareNum');
+    const leftMiniSvg = document.getElementById('leftMiniSvg');
+    const rightMiniSvg = document.getElementById('rightMiniSvg');
+    const leftCompareFrac = document.getElementById('leftCompareFrac');
+    const rightCompareFrac = document.getElementById('rightCompareFrac');
+    const compareSlot = document.getElementById('compareSlot');
+    const beamWrap = document.getElementById('beamWrap');
+    const symbolTray = document.getElementById('symbolTray');
+
+    const feedbackEl = document.getElementById('feedbackEl');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const summaryStars = document.getElementById('summaryStars');
+    const summaryHeadline = document.getElementById('summaryHeadline');
+    const summaryScore = document.getElementById('summaryScore');
+    const summaryText = document.getElementById('summaryText');
+    const skillChips = document.getElementById('skillChips');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    // Game state
+    let muted = false;
+    let difficulty = 'practice';
+    let currentSeed = 0;
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let attempts = 0;
+    let roundResolved = false;
+    let roundToken = 0;
+    let pendingTimer = null;
+    let hillAnimRaf = 0;
+
+    // Interactive manipulative state per round
+    let cells = new Array(100).fill(false); // index = col * 10 + row (col 0..9 left->right, row 0..9 top->bottom)
+    let showGridHint = false;
+    let showHillHint = false;
+    let cartProgress = 0.5; // 0..1 on rounding hill
+    let selectedSymbol = '';
+    let showCompareHint = false;
+    let pointerPainting = false;
+    let paintTargetState = true;
+    let lastPaintedIndex = -1;
+
+    function parseInitialSeed() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const raw = sp.get('seed');
+        if (raw && /^\d+$/.test(raw)) return Number(raw);
+      } catch {
+        // Ignore URL errors in sandbox.
+      }
+      return randomSeed();
+    }
+
+    function clearPendingWork() {
+      if (pendingTimer) {
+        clearTimeout(pendingTimer);
+        pendingTimer = null;
+      }
+      if (hillAnimRaf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(hillAnimRaf);
+        hillAnimRaf = 0;
+      }
+    }
+
+    function prefersReducedMotion() {
+      try {
+        return (
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    function formatDecimal(hundredths, trimTrailingZero = false) {
+      const h = Math.max(0, Math.min(100, Math.round(hundredths)));
+      if (h === 100) return trimTrailingZero ? '1' : '1.00';
+      const str = (h / 100).toFixed(2);
+      if (trimTrailingZero && h % 10 === 0) {
+        return (h / 100).toFixed(1);
+      }
+      return str;
+    }
+
+    function countShaded() {
+      let c = 0;
+      for (let i = 0; i < 100; i++) if (cells[i]) c++;
+      return c;
+    }
+
+    function setShadedCountColumnMajor(target) {
+      const n = Math.max(0, Math.min(100, Math.round(target)));
+      for (let i = 0; i < 100; i++) {
+        cells[i] = i < n;
+      }
+    }
+
+    function addShaded(delta) {
+      if (roundResolved) return;
+      if (delta > 0) {
+        let remaining = delta;
+        for (let i = 0; i < 100 && remaining > 0; i++) {
+          if (!cells[i]) {
+            cells[i] = true;
+            remaining--;
+          }
+        }
+      } else if (delta < 0) {
+        let remaining = -delta;
+        for (let i = 99; i >= 0 && remaining > 0; i--) {
+          if (cells[i]) {
+            cells[i] = false;
+            remaining--;
+          }
+        }
+      }
+      playTone('pop', muted);
+      renderGrid();
+      updateGridReadout();
+    }
+
+    function toggleColumn(col) {
+      if (roundResolved) return;
+      const start = col * 10;
+      let colCount = 0;
+      for (let r = 0; r < 10; r++) if (cells[start + r]) colCount++;
+      const fill = colCount < 10;
+      for (let r = 0; r < 10; r++) cells[start + r] = fill;
+      playTone('pop', muted);
+      renderGrid();
+      updateGridReadout();
+    }
+
+    function toggleCell(idx, forceState = null) {
+      if (roundResolved || idx < 0 || idx >= 100) return;
+      const next = forceState === null ? !cells[idx] : forceState;
+      if (cells[idx] === next) return;
+      cells[idx] = next;
+      playTone('pop', muted);
+      renderGrid();
+      updateGridReadout();
+    }
+
+    // -----------------------------------------------------------------------
+    // Round Generators (8 seeded rounds per tier)
+    // -----------------------------------------------------------------------
+    function buildWarmupRounds(rng) {
+      // 4 tenths shade rounds + 4 rounding whole numbers to nearest 10
+      const tenthsPool = shuffle(rng, [10, 20, 30, 40, 50, 60, 70, 80, 90]).slice(0, 4);
+      const shadeRounds = tenthsPool.map((targetH, idx) => {
+        const t = targetH / 10;
+        const asFraction = idx % 2 === 1;
+        return {
+          mode: 'shade',
+          targetHundredths: targetH,
+          badge: 'Shade Tenths',
+          pill: asFraction ? `Fraction: ${t}/10` : `Decimal: 0.${t}`,
+          prompt: asFraction
+            ? `Shade ${t}/10 on the hundredths grid.`
+            : `Shade 0.${t} on the hundredths grid.`,
+          subPrompt: 'Tip: Each tall column is 1 tenth (0.10 = 10/100). Tap column headers or +0.10!',
+          speechText: asFraction
+            ? `Shade ${t} tenths on the hundredths grid.`
+            : `Shade zero point ${t} on the hundredths grid.`,
+          explain: `0.${t} equals ${t} full tenths columns, or ${targetH}/100 (${t}/10).`,
+        };
+      });
+
+      const wholePool = shuffle(rng, [
+        { val: 23, low: 20, high: 30, mid: 25, ans: 20, boss: '3', targetIdx: 0, bossIdx: 1 },
+        { val: 38, low: 30, high: 40, mid: 35, ans: 40, boss: '8', targetIdx: 0, bossIdx: 1 },
+        { val: 45, low: 40, high: 50, mid: 45, ans: 50, boss: '5', targetIdx: 0, bossIdx: 1 },
+        { val: 62, low: 60, high: 70, mid: 65, ans: 60, boss: '2', targetIdx: 0, bossIdx: 1 },
+        { val: 76, low: 70, high: 80, mid: 75, ans: 80, boss: '6', targetIdx: 0, bossIdx: 1 },
+        { val: 54, low: 50, high: 60, mid: 55, ans: 50, boss: '4', targetIdx: 0, bossIdx: 1 },
+        { val: 87, low: 80, high: 90, mid: 85, ans: 90, boss: '7', targetIdx: 0, bossIdx: 1 },
+        { val: 15, low: 10, high: 20, mid: 15, ans: 20, boss: '5', targetIdx: 0, bossIdx: 1 },
+      ]);
+      // Guarantee at least 1 midpoint (.5) and both round-down & round-up
+      const midItem = wholePool.find((x) => x.val % 10 === 5);
+      const downItems = wholePool.filter((x) => x.ans === x.low);
+      const upItems = wholePool.filter((x) => x.ans === x.high && x.val % 10 !== 5);
+      const pickedHills = shuffle(rng, [midItem, downItems[0], downItems[1], upItems[0]]);
+
+      const hillRounds = pickedHills.map((item) => ({
+        mode: 'hill',
+        value: item.val,
+        displayValue: String(item.val),
+        low: item.low,
+        high: item.high,
+        lowLabel: String(item.low),
+        highLabel: String(item.high),
+        midLabel: String(item.mid),
+        answer: item.ans,
+        answerLabel: String(item.ans),
+        targetDigitIdx: item.targetIdx,
+        bossDigitIdx: item.bossIdx,
+        placeName: 'nearest ten',
+        badge: 'Rounding Hill',
+        pill: 'Round to Nearest 10',
+        prompt: `Round ${item.val} to the nearest 10.`,
+        subPrompt: 'Look where the coaster sits on the hill, then tap the closer valley!',
+        speechText: `Round ${item.val} to the nearest ten. Is it closer to ${item.low} or ${item.high}?`,
+        explain:
+          item.val === item.mid
+            ? `${item.val} is right at the midpoint (${item.mid}) — 5 or more rolls forward up to ${item.high}!`
+            : `${item.val} is on the ${item.ans === item.low ? 'left' : 'right'} slope of ${item.mid}, so it rolls to ${item.ans}.`,
+      }));
+
+      // Interleave shade & hill smoothly
+      const out = [];
+      for (let i = 0; i < 4; i++) {
+        out.push(shadeRounds[i], hillRounds[i]);
+      }
+      return out;
+    }
+
+    function buildPracticeRounds(rng) {
+      // 4 hundredths shade rounds (0.05..0.95) + 4 compare decimals rounds (<, =, >)
+      const hundCandidates = shuffle(rng, [
+        14, 25, 35, 42, 56, 63, 78, 84, 91, 17, 29, 48, 67, 74, 85, 32,
+      ]).slice(0, 4);
+
+      const shadeRounds = hundCandidates.map((h, idx) => {
+        const dec = formatDecimal(h);
+        const asFraction = idx % 2 === 1;
+        const tenths = Math.floor(h / 10);
+        const onesH = h % 10;
+        return {
+          mode: 'shade',
+          targetHundredths: h,
+          badge: 'Shade Hundredths',
+          pill: asFraction ? `Fraction: ${h}/100` : `Decimal: ${dec}`,
+          prompt: asFraction
+            ? `Shade ${h}/100 on the hundredths grid.`
+            : `Shade ${dec} on the hundredths grid.`,
+          subPrompt: 'Use +0.10 for full tenths columns and +0.01 (or tap squares) for extra hundredths.',
+          speechText: asFraction
+            ? `Shade ${h} hundredths on the grid.`
+            : `Shade ${dec} on the hundredths grid.`,
+          explain: `${dec} = ${h}/100 = ${tenths} tenths + ${onesH} hundredths.`,
+        };
+      });
+
+      const comparePool = shuffle(rng, [
+        { lH: 40, rH: 38, lDisp: '0.4', rDisp: '0.38' },
+        { lH: 50, rH: 50, lDisp: '0.5', rDisp: '0.50' },
+        { lH: 27, rH: 72, lDisp: '0.27', rDisp: '0.72' },
+        { lH: 60, rH: 58, lDisp: '0.6', rDisp: '0.58' },
+        { lH: 9, rH: 10, lDisp: '0.09', rDisp: '0.1' },
+        { lH: 30, rH: 30, lDisp: '0.30', rDisp: '0.3' },
+        { lH: 79, rH: 80, lDisp: '0.79', rDisp: '0.8' },
+        { lH: 64, rH: 46, lDisp: '0.64', rDisp: '0.46' },
+        { lH: 70, rH: 70, lDisp: '0.7', rDisp: '0.70' },
+        { lH: 45, rH: 49, lDisp: '0.45', rDisp: '0.49' },
+      ]);
+      // Guarantee at least one '=', one '>', and one '<'
+      const eqItem = comparePool.find((c) => c.lH === c.rH);
+      const gtItem = comparePool.find((c) => c.lH > c.rH);
+      const ltItem = comparePool.find((c) => c.lH < c.rH);
+      const extraItem = comparePool.find((c) => c !== eqItem && c !== gtItem && c !== ltItem);
+      const pickedCompares = shuffle(rng, [eqItem, gtItem, ltItem, extraItem]);
+
+      const compareRounds = pickedCompares.map((c) => {
+        const answer = c.lH < c.rH ? '<' : c.lH > c.rH ? '>' : '=';
+        const word = answer === '<' ? 'less than' : answer === '>' ? 'greater than' : 'equal to';
+        return {
+          mode: 'compare',
+          leftH: c.lH,
+          rightH: c.rH,
+          leftDisplay: c.lDisp,
+          rightDisplay: c.rDisp,
+          answer,
+          badge: 'Compare Decimals',
+          pill: `${c.lDisp} ? ${c.rDisp}`,
+          prompt: `Compare ${c.lDisp} and ${c.rDisp}. Choose <, =, or >.`,
+          subPrompt: 'Compare how many hundredths squares are shaded in each 10×10 grid!',
+          speechText: `Compare ${c.lDisp} and ${c.rDisp}. Is ${c.lDisp} less than, equal to, or greater than ${c.rDisp}?`,
+          explain: `${c.lDisp} (${c.lH}/100) is ${word} ${c.rDisp} (${c.rH}/100), so ${c.lDisp} ${answer} ${c.rDisp}.`,
+        };
+      });
+
+      const out = [];
+      for (let i = 0; i < 4; i++) {
+        out.push(shadeRounds[i], compareRounds[i]);
+      }
+      return out;
+    }
+
+    function buildChallengeRounds(rng) {
+      // 4 decimal rounding rounds (2 nearest whole + 2 nearest tenth) + 4 equivalent tenths/hundredths shade rounds
+      const wholeDecPool = shuffle(rng, [
+        { val: 3.4, disp: '3.4', low: 3, high: 4, lowL: '3', highL: '4', midL: '3.5', ans: 3, ansL: '3', tIdx: 0, bIdx: 2 },
+        { val: 6.7, disp: '6.7', low: 6, high: 7, lowL: '6', highL: '7', midL: '6.5', ans: 7, ansL: '7', tIdx: 0, bIdx: 2 },
+        { val: 4.5, disp: '4.5', low: 4, high: 5, lowL: '4', highL: '5', midL: '4.5', ans: 5, ansL: '5', tIdx: 0, bIdx: 2 },
+        { val: 8.28, disp: '8.28', low: 8, high: 9, lowL: '8', highL: '9', midL: '8.5', ans: 8, ansL: '8', tIdx: 0, bIdx: 2 },
+        { val: 5.62, disp: '5.62', low: 5, high: 6, lowL: '5', highL: '6', midL: '5.5', ans: 6, ansL: '6', tIdx: 0, bIdx: 2 },
+      ]).slice(0, 2);
+
+      const tenthDecPool = shuffle(rng, [
+        { val: 4.68, disp: '4.68', low: 4.6, high: 4.7, lowL: '4.6', highL: '4.7', midL: '4.65', ans: 4.7, ansL: '4.7', tIdx: 2, bIdx: 3 },
+        { val: 2.34, disp: '2.34', low: 2.3, high: 2.4, lowL: '2.3', highL: '2.4', midL: '2.35', ans: 2.3, ansL: '2.3', tIdx: 2, bIdx: 3 },
+        { val: 7.15, disp: '7.15', low: 7.1, high: 7.2, lowL: '7.1', highL: '7.2', midL: '7.15', ans: 7.2, ansL: '7.2', tIdx: 2, bIdx: 3 },
+        { val: 1.82, disp: '1.82', low: 1.8, high: 1.9, lowL: '1.8', highL: '1.9', midL: '1.85', ans: 1.8, ansL: '1.8', tIdx: 2, bIdx: 3 },
+        { val: 9.47, disp: '9.47', low: 9.4, high: 9.5, lowL: '9.4', highL: '9.5', midL: '9.45', ans: 9.5, ansL: '9.5', tIdx: 2, bIdx: 3 },
+      ]).slice(0, 2);
+
+      const hillRounds = [
+        ...wholeDecPool.map((item) => ({
+          mode: 'hill',
+          value: item.val,
+          displayValue: item.disp,
+          low: item.low,
+          high: item.high,
+          lowLabel: item.lowL,
+          highLabel: item.highL,
+          midLabel: item.midL,
+          answer: item.ans,
+          answerLabel: item.ansL,
+          targetDigitIdx: item.tIdx,
+          bossDigitIdx: item.bIdx,
+          placeName: 'nearest whole number',
+          badge: 'Round to Whole',
+          pill: 'Nearest Whole',
+          prompt: `Round ${item.disp} to the nearest whole number.`,
+          subPrompt: 'Check the tenths digit (highlighted) and see which side of the midpoint it falls on!',
+          speechText: `Round ${item.disp} to the nearest whole number. Is it closer to ${item.lowL} or ${item.highL}?`,
+          explain:
+            Math.abs(item.val - (item.low + item.high) / 2) < 1e-6
+              ? `${item.disp} is at the midpoint (${item.midL}) — 5 tenths rolls forward up to ${item.highL}!`
+              : `${item.disp} is closer to ${item.ansL} than to ${item.ans === item.low ? item.highL : item.lowL}.`,
+        })),
+        ...tenthDecPool.map((item) => ({
+          mode: 'hill',
+          value: item.val,
+          displayValue: item.disp,
+          low: item.low,
+          high: item.high,
+          lowLabel: item.lowL,
+          highLabel: item.highL,
+          midLabel: item.midL,
+          answer: item.ans,
+          answerLabel: item.ansL,
+          targetDigitIdx: item.tIdx,
+          bossDigitIdx: item.bIdx,
+          placeName: 'nearest tenth',
+          badge: 'Round to Tenth',
+          pill: 'Nearest Tenth',
+          prompt: `Round ${item.disp} to the nearest tenth.`,
+          subPrompt: 'Zoomed-in hill! Look at the hundredths digit to see if the coaster rolls down or up.',
+          speechText: `Round ${item.disp} to the nearest tenth. Is it closer to ${item.lowL} or ${item.highL}?`,
+          explain:
+            Math.abs(item.val - (item.low + item.high) / 2) < 1e-6
+              ? `${item.disp} sits right on midpoint ${item.midL} — 5 hundredths rolls forward to ${item.highL}!`
+              : `${item.disp} lies on the ${item.ans === item.low ? 'left' : 'right'} slope of ${item.midL}, rounding to ${item.ansL}.`,
+        })),
+      ];
+
+      const equivPool = shuffle(rng, [
+        {
+          h: 60,
+          pill: 'Equivalent: 6/10 = ?/100',
+          prompt: 'Shade a decimal equivalent to 6/10 on the hundredths grid.',
+          speechText: 'Shade a decimal equivalent to 6 tenths on the hundredths grid.',
+          explain: '6/10 = 60/100 = 0.60 = 0.6 (6 full tenths columns).',
+        },
+        {
+          h: 37,
+          pill: 'Expanded: 3/10 + 7/100',
+          prompt: 'Shade 3/10 + 7/100 on the hundredths grid.',
+          speechText: 'Shade 3 tenths plus 7 hundredths on the hundredths grid.',
+          explain: '3/10 (30/100) + 7/100 = 37/100 = 0.37.',
+        },
+        {
+          h: 80,
+          pill: 'Equivalent: 0.8 = 0.80',
+          prompt: 'Shade an amount equivalent to 8 tenths (0.8) on the grid.',
+          speechText: 'Shade an amount equivalent to 8 tenths, or zero point eight, on the grid.',
+          explain: '0.8 = 0.80 = 8/10 = 80/100 (8 full tenths columns).',
+        },
+        {
+          h: 54,
+          pill: 'Expanded: 0.5 + 0.04',
+          prompt: 'Shade 0.5 + 0.04 on the hundredths grid.',
+          speechText: 'Shade zero point five plus zero point zero four on the hundredths grid.',
+          explain: '0.5 (50/100) + 0.04 (4/100) = 0.54 = 54/100.',
+        },
+        {
+          h: 29,
+          pill: 'Expanded: 2/10 + 9/100',
+          prompt: 'Shade 2/10 + 9/100 on the hundredths grid.',
+          speechText: 'Shade 2 tenths plus 9 hundredths on the hundredths grid.',
+          explain: '2/10 (20/100) + 9/100 = 29/100 = 0.29.',
+        },
+        {
+          h: 40,
+          pill: 'Equivalent: 4/10 = ?/100',
+          prompt: 'Shade a decimal equivalent to 4/10 on the hundredths grid.',
+          speechText: 'Shade a decimal equivalent to 4 tenths on the hundredths grid.',
+          explain: '4/10 = 40/100 = 0.40 = 0.4.',
+        },
+      ]).slice(0, 4);
+
+      const shadeRounds = equivPool.map((item) => ({
+        mode: 'shade',
+        targetHundredths: item.h,
+        badge: 'Equivalent Decimals',
+        pill: item.pill,
+        prompt: item.prompt,
+        subPrompt: 'Combine tenths columns (0.10) and hundredths squares (0.01) to match the value!',
+        speechText: item.speechText,
+        explain: item.explain,
+      }));
+
+      const out = [];
+      for (let i = 0; i < 4; i++) {
+        out.push(hillRounds[i], shadeRounds[i]);
+      }
+      return out;
+    }
+
+    function generateRounds(level, seed) {
+      const rng = createRng(seed);
+      if (level === 'warmup') return buildWarmupRounds(rng);
+      if (level === 'challenge') return buildChallengeRounds(rng);
+      return buildPracticeRounds(rng);
+    }
+
+    // -----------------------------------------------------------------------
+    // SVG Renderers
+    // -----------------------------------------------------------------------
+    function renderGrid(revealMode = false) {
+      const round = rounds[roundIdx];
+      const targetH = round ? round.targetHundredths : 0;
+      const cellSize = 28;
+      const ox = 30;
+      const oy = 42;
+      const gridW = cellSize * 10;
+
+      const colHeaders = [];
+      for (let c = 0; c < 10; c++) {
+        const x = ox + c * cellSize;
+        let colCount = 0;
+        for (let r = 0; r < 10; r++) if (cells[c * 10 + r]) colCount++;
+        const isFull = colCount === 10;
+        colHeaders.push(`
+          <g class="dg-col-btn" data-col="${c}" role="button" tabindex="0" aria-label="Toggle tenth column ${c + 1}">
+            <rect x="${x + 2}" y="8" width="${cellSize - 4}" height="26" rx="7"
+              fill="${isFull ? '#4f46e5' : '#eef2ff'}"
+              stroke="${isFull ? '#3730a3' : '#a5b4fc'}" stroke-width="1.5"/>
+            <text x="${x + cellSize / 2}" y="25" text-anchor="middle" font-size="10.5" font-weight="800"
+              fill="${isFull ? '#ffffff' : '#3730a3'}" font-family="system-ui, sans-serif">${c + 1 === 10 ? '1.0' : '.' + (c + 1)}</text>
+          </g>
+        `);
+      }
+
+      const cellRects = [];
+      for (let c = 0; c < 10; c++) {
+        for (let r = 0; r < 10; r++) {
+          const idx = c * 10 + r;
+          const x = ox + c * cellSize;
+          const y = oy + r * cellSize;
+          const filled = cells[idx];
+          let fill = '#ffffff';
+          if (filled) {
+            fill = revealMode ? '#16a34a' : c % 2 === 0 ? '#4f46e5' : '#6366f1';
+          }
+          cellRects.push(
+            `<rect class="dg-cell" data-idx="${idx}" x="${x}" y="${y}" width="${cellSize}" height="${cellSize}"
+              fill="${fill}" stroke="#cbd5e1" stroke-width="1"/>`
+          );
+        }
+      }
+
+      // Vertical tenth-column thick dividers
+      const tenthLines = [];
+      for (let c = 0; c <= 10; c++) {
+        const x = ox + c * cellSize;
+        tenthLines.push(
+          `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + gridW}"
+            stroke="${c === 0 || c === 10 ? '#1e293b' : '#94a3b8'}"
+            stroke-width="${c === 0 || c === 10 ? '2.6' : '1.8'}" pointer-events="none"/>`
+        );
+      }
+      // Horizontal outer borders
+      const outerH = `
+        <line x1="${ox}" y1="${oy}" x2="${ox + gridW}" y2="${oy}" stroke="#1e293b" stroke-width="2.6" pointer-events="none"/>
+        <line x1="${ox}" y1="${oy + gridW}" x2="${ox + gridW}" y2="${oy + gridW}" stroke="#1e293b" stroke-width="2.6" pointer-events="none"/>
+      `;
+
+      // Hint overlay: dashed amber guide showing exact target tenths + remaining hundredths
+      let hintOverlay = '';
+      if (showGridHint && !revealMode && targetH > 0) {
+        const fullCols = Math.floor(targetH / 10);
+        const remRows = targetH % 10;
+        const parts = [];
+        if (fullCols > 0) {
+          parts.push(
+            `<rect x="${ox + 1.5}" y="${oy + 1.5}" width="${fullCols * cellSize - 3}" height="${gridW - 3}"
+              fill="rgba(245, 158, 11, 0.12)" stroke="#d97706" stroke-width="3" stroke-dasharray="7 4" rx="4" pointer-events="none"/>`
+          );
+        }
+        if (remRows > 0) {
+          const rx = ox + fullCols * cellSize + 1.5;
+          parts.push(
+            `<rect x="${rx}" y="${oy + 1.5}" width="${cellSize - 3}" height="${remRows * cellSize - 3}"
+              fill="rgba(245, 158, 11, 0.16)" stroke="#d97706" stroke-width="3" stroke-dasharray="6 3" rx="3" pointer-events="none"/>`
+          );
+        }
+        hintOverlay = parts.join('');
+      }
+
+      // Bottom axis caption
+      const footerLabel = `
+        <text x="${ox + gridW / 2}" y="${oy + gridW + 22}" text-anchor="middle" font-size="12" font-weight="800"
+          fill="#475569" font-family="system-ui, sans-serif">1 Whole = 10 Tenths = 100 Hundredths</text>
+      `;
+
+      gridWrap.innerHTML = `<svg id="hundredthsSvg" viewBox="0 0 340 352" role="img"
+        aria-label="Interactive 10 by 10 hundredths grid with ${countShaded()} of 100 squares shaded"
+        xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="340" height="352" rx="14" fill="#f8fafc"/>
+        ${colHeaders.join('')}
+        ${cellRects.join('')}
+        ${tenthLines.join('')}
+        ${outerH}
+        ${hintOverlay}
+        ${footerLabel}
+      </svg>`;
+    }
+
+    function updateGridReadout() {
+      const n = countShaded();
+      const tenths = Math.floor(n / 10);
+      const hundredths = n % 10;
+      decReadout.textContent = formatDecimal(n);
+      decSub.textContent = n % 10 === 0 ? `= ${formatDecimal(n, true)}` : `${n} hundredths`;
+      fracReadout.textContent = `${n}/100`;
+      fracSub.textContent = n % 10 === 0 ? `= ${n / 10}/10` : `${tenths}/10 + ${hundredths}/100`;
+      pvReadout.textContent = `${tenths}t · ${hundredths}h`;
+      pvSub.textContent = `${n} ${n === 1 ? 'square' : 'squares'}`;
+
+      btnAddTenth.disabled = roundResolved || n >= 100;
+      btnSubTenth.disabled = roundResolved || n <= 0;
+      btnAddHund.disabled = roundResolved || n >= 100;
+      btnSubHund.disabled = roundResolved || n <= 0;
+      btnClearGrid.disabled = roundResolved || n === 0;
+    }
+
+    function renderMiniGridSVG(hundredths, colorHex) {
+      const cell = 12;
+      const ox = 10;
+      const oy = 10;
+      const rects = [];
+      for (let c = 0; c < 10; c++) {
+        for (let r = 0; r < 10; r++) {
+          const idx = c * 10 + r;
+          const fill = idx < hundredths ? colorHex : '#ffffff';
+          rects.push(
+            `<rect x="${ox + c * cell}" y="${oy + r * cell}" width="${cell}" height="${cell}"
+              fill="${fill}" stroke="#cbd5e1" stroke-width="0.7"/>`
+          );
+        }
+      }
+      const cols = [];
+      for (let c = 0; c <= 10; c++) {
+        const x = ox + c * cell;
+        cols.push(
+          `<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + 120}"
+            stroke="${c === 0 || c === 10 ? '#1e293b' : '#94a3b8'}"
+            stroke-width="${c === 0 || c === 10 ? '2' : '1.1'}"/>`
+        );
+      }
+      return `<svg viewBox="0 0 140 140" role="img" aria-label="Grid showing ${hundredths} hundredths" xmlns="http://www.w3.org/2000/svg">
+        ${rects.join('')}
+        ${cols.join('')}
+        <line x1="${ox}" y1="${oy}" x2="${ox + 120}" y2="${oy}" stroke="#1e293b" stroke-width="2"/>
+        <line x1="${ox}" y1="${oy + 120}" x2="${ox + 120}" y2="${oy + 120}" stroke="#1e293b" stroke-width="2"/>
+      </svg>`;
+    }
+
+    function renderBalanceBeam(symbol) {
+      let angle = 0;
+      let stroke = '#94a3b8';
+      if (symbol === '<') {
+        angle = 8; // right is heavier/larger
+        stroke = '#4f46e5';
+      } else if (symbol === '>') {
+        angle = -8; // left is heavier/larger
+        stroke = '#4f46e5';
+      } else if (symbol === '=') {
+        angle = 0;
+        stroke = '#0d9488';
+      }
+      beamWrap.innerHTML = `<svg viewBox="0 0 240 44" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="120,24 108,40 132,40" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+        <g transform="rotate(${angle} 120 22)">
+          <line x1="24" y1="22" x2="216" y2="22" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="24" cy="22" r="5" fill="${stroke}"/>
+          <circle cx="216" cy="22" r="5" fill="${stroke}"/>
+        </g>
+        <circle cx="120" cy="22" r="4.5" fill="#1e293b"/>
+      </svg>`;
+    }
+
+    // Hill parabola coordinates for t in [0, 1]
+    function hillPoint(t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      const x = 58 + clamped * 304;
+      // Smooth hill peaking at t=0.5 (y=68) and valleys at t=0,1 (y=164)
+      const u = (clamped - 0.5) * 2; // -1..1
+      const y = 68 + 96 * u * u;
+      // Slope dy/dx for cart rotation
+      const dyDt = 96 * 4 * (clamped - 0.5) * 2; // Wait: d/dt(96 * 4*(t-0.5)^2) = 768*(t-0.5)
+      const dxDt = 304;
+      const angleDeg = (Math.atan2(dyDt, dxDt) * 180) / Math.PI;
+      return { x, y, angleDeg };
+    }
+
+    function renderHillNumberCard(round) {
+      const chars = round.displayValue.split('');
+      const html = chars
+        .map((ch, idx) => {
+          if (idx === round.targetDigitIdx) {
+            return `<span class="dg-digit-target">${ch}</span>`;
+          }
+          if (showHillHint && idx === round.bossDigitIdx) {
+            return `<span class="dg-digit-boss">${ch}</span>`;
+          }
+          return `<span>${ch}</span>`;
+        })
+        .join('');
+      hillNumberCard.innerHTML = html;
+      hillNumberCard.setAttribute('aria-label', `Number to round: ${round.displayValue}`);
+    }
+
+    function renderHillSVG(round, tVal, outcome = '') {
+      // Sample smooth polyline for hill track
+      const samples = [];
+      for (let i = 0; i <= 40; i++) {
+        const p = hillPoint(i / 40);
+        samples.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+      }
+      const trackPoints = samples.join(' ');
+      const areaPoints = `58,195 ${trackPoints} 362,195`;
+
+      const tickDots = [];
+      for (let i = 0; i <= 10; i++) {
+        const p = hillPoint(i / 10);
+        const isMid = i === 5;
+        const isEnd = i === 0 || i === 10;
+        tickDots.push(
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isMid ? 5.5 : isEnd ? 5 : 3}"
+            fill="${isMid ? '#f59e0b' : isEnd ? '#4f46e5' : '#94a3b8'}" stroke="#ffffff" stroke-width="1.5"/>`
+        );
+      }
+
+      const midPt = hillPoint(0.5);
+      const cartPt = hillPoint(tVal);
+      const cartFill = outcome === 'good' ? '#16a34a' : outcome === 'bad' ? '#dc2626' : '#4f46e5';
+
+      // Hint arrow showing which slope the coaster rolls down
+      let hintArrow = '';
+      if (showHillHint) {
+        const goRight = round.answer === round.high;
+        const arrowPath = goRight
+          ? 'M 224 84 Q 290 96 334 146'
+          : 'M 196 84 Q 130 96 86 146';
+        const tip = goRight ? '336,148 324,144 332,135' : '84,148 96,144 88,135';
+        hintArrow = `
+          <path d="${arrowPath}" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+          <polygon points="${tip}" fill="#d97706"/>
+        `;
+      }
+
+      hillWrap.innerHTML = `<svg viewBox="0 0 420 218" role="img"
+        aria-label="Rounding rollercoaster hill between ${round.lowLabel} and ${round.highLabel} with midpoint ${round.midLabel}"
+        xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hillSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#eef2ff"/>
+            <stop offset="100%" stop-color="#f8fafc"/>
+          </linearGradient>
+          <linearGradient id="hillBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ccfbf1"/>
+            <stop offset="100%" stop-color="#e0e7ff"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="218" rx="16" fill="url(#hillSky)"/>
+        <polygon points="${areaPoints}" fill="url(#hillBody)" opacity="0.85"/>
+
+        <!-- Midpoint summit divider & label cleanly below summit inside the hill -->
+        <line x1="${midPt.x}" y1="${midPt.y + 6}" x2="${midPt.x}" y2="190"
+          stroke="${showHillHint ? '#d97706' : '#f59e0b'}" stroke-width="${showHillHint ? '2.6' : '2'}" stroke-dasharray="5 4"/>
+        <rect x="${midPt.x - 42}" y="${midPt.y + 34}" width="84" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="${midPt.x}" y="${midPt.y + 50}" text-anchor="middle" font-size="11.5" font-weight="800"
+          fill="#92400e" font-family="system-ui, sans-serif">Mid ${round.midLabel}</text>
+
+        <polyline points="${trackPoints}" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        ${hintArrow}
+        ${tickDots.join('')}
+
+        <!-- Left valley clickable station -->
+        <g class="dg-valley-hit" data-valley="low">
+          <rect x="16" y="172" width="84" height="34" rx="10" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="58" y="194" text-anchor="middle" font-size="16" font-weight="900"
+            fill="#1e1b4b" font-family="system-ui, sans-serif">${round.lowLabel}</text>
+        </g>
+
+        <!-- Right valley clickable station -->
+        <g class="dg-valley-hit" data-valley="high">
+          <rect x="320" y="172" width="84" height="34" rx="10" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="362" y="194" text-anchor="middle" font-size="16" font-weight="900"
+            fill="#1e1b4b" font-family="system-ui, sans-serif">${round.highLabel}</text>
+        </g>
+
+        <!-- Rollercoaster cart -->
+        <g transform="translate(${cartPt.x.toFixed(1)} ${cartPt.y.toFixed(1)}) rotate(${cartPt.angleDeg.toFixed(1)})">
+          <rect x="-20" y="-22" width="40" height="16" rx="6" fill="${cartFill}" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="-11" cy="-4" r="4.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="11" cy="-4" r="4.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.5"/>
+          <rect x="-22" y="-44" width="44" height="19" rx="9" fill="#0f172a"/>
+          <text x="0" y="-31" text-anchor="middle" font-size="11" font-weight="800"
+            fill="#ffffff" font-family="system-ui, sans-serif">${round.displayValue}</text>
+        </g>
+      </svg>`;
+    }
+
+    function animateCartTo(round, targetT, outcome = '') {
+      if (hillAnimRaf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(hillAnimRaf);
+        hillAnimRaf = 0;
+      }
+      if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+        cartProgress = targetT;
+        renderHillSVG(round, cartProgress, outcome);
+        return;
+      }
+      const startT = cartProgress;
+      const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const dur = 420;
+      const token = roundToken;
+      const step = (nowTs) => {
+        if (token !== roundToken) return;
+        const now = typeof nowTs === 'number' ? nowTs : Date.now();
+        const p = Math.min(1, (now - startTime) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        cartProgress = startT + (targetT - startT) * eased;
+        renderHillSVG(round, cartProgress, outcome);
+        if (p < 1) {
+          hillAnimRaf = requestAnimationFrame(step);
+        } else {
+          hillAnimRaf = 0;
+        }
+      };
+      hillAnimRaf = requestAnimationFrame(step);
+    }
+
+    // -----------------------------------------------------------------------
+    // UI Helpers & HUD
+    // -----------------------------------------------------------------------
+    function setFeedback(kind, text) {
+      feedbackEl.className = `g-feedback ${kind}`;
+      feedbackEl.textContent = text;
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      const pct = Math.round((roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (streak >= 2) {
+        streakPill.hidden = false;
+        streakPill.classList.remove('is-empty');
+        streakPill.textContent = `🔥 ${streak}x Streak`;
+        streakPill.classList.toggle('is-hot', streak >= 3);
+      } else {
+        streakPill.hidden = true;
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function renderRound() {
+      clearPendingWork();
+      stopSpeech();
+      roundToken++;
+      attempts = 0;
+      roundResolved = false;
+      showGridHint = false;
+      showHillHint = false;
+      showCompareHint = false;
+      selectedSymbol = '';
+
+      const round = rounds[roundIdx];
+      updateHud();
+
+      modeBadge.textContent = round.badge;
+      modeBadge.className = `dg-mode-badge ${
+        round.mode === 'hill' ? 'is-hill' : round.mode === 'compare' ? 'is-compare' : ''
+      }`;
+      targetPill.textContent = round.pill;
+      promptEl.textContent = round.prompt;
+      subPromptEl.textContent = round.subPrompt;
+
+      gridPanel.hidden = round.mode !== 'shade';
+      hillPanel.hidden = round.mode !== 'hill';
+      comparePanel.hidden = round.mode !== 'compare';
+
+      nextBtn.hidden = true;
+
+      if (round.mode === 'shade') {
+        cells.fill(false);
+        renderGrid(false);
+        updateGridReadout();
+        checkBtn.hidden = false;
+        checkBtn.disabled = false;
+        checkBtn.textContent = 'Check Shading';
+        setFeedback('is-empty', 'Tap squares or column buttons, then press Check Shading.');
+      } else if (round.mode === 'hill') {
+        cartProgress = (round.value - round.low) / (round.high - round.low);
+        benchLowNum.textContent = round.lowLabel;
+        benchHighNum.textContent = round.highLabel;
+        benchLowBtn.className = 'dg-bench-btn';
+        benchHighBtn.className = 'dg-bench-btn';
+        benchLowBtn.disabled = false;
+        benchHighBtn.disabled = false;
+        renderHillNumberCard(round);
+        renderHillSVG(round, cartProgress);
+        checkBtn.hidden = true;
+        setFeedback('is-empty', 'Tap either benchmark button (or a valley on the hill) to round!');
+      } else if (round.mode === 'compare') {
+        leftCompareNum.textContent = round.leftDisplay;
+        rightCompareNum.textContent = round.rightDisplay;
+        leftMiniSvg.innerHTML = renderMiniGridSVG(round.leftH, '#4f46e5');
+        rightMiniSvg.innerHTML = renderMiniGridSVG(round.rightH, '#0d9488');
+        leftCompareFrac.textContent = '';
+        rightCompareFrac.textContent = '';
+        leftCompareCard.className = 'dg-compare-card';
+        rightCompareCard.className = 'dg-compare-card';
+        compareSlot.textContent = '?';
+        compareSlot.className = 'g-slot dg-compare-slot';
+        symbolTray.querySelectorAll('.dg-sym-btn').forEach((btn) => {
+          btn.disabled = false;
+          btn.classList.remove('is-selected', 'is-wrong');
+          btn.setAttribute('aria-pressed', 'false');
+        });
+        renderBalanceBeam('');
+        checkBtn.hidden = false;
+        checkBtn.disabled = true;
+        checkBtn.textContent = 'Check Comparison';
+        setFeedback('is-empty', 'Tap or drag <, =, or > into the center box, then check!');
+      }
+
+      bridge.reportHeight();
+    }
+
+    // -----------------------------------------------------------------------
+    // Evaluation & 2-Step Scaffolding
+    // -----------------------------------------------------------------------
+    function handleCorrect(anchorEl, explanation) {
+      if (roundResolved) return;
+      roundResolved = true;
+      score++;
+      streak++;
+      if (streak > maxStreak) maxStreak = streak;
+      updateHud();
+
+      const isHot = streak >= 3;
+      playTone(isHot ? 'streak' : 'correct', muted);
+      popEl(anchorEl || playCard);
+      showFloatingBadge(anchorEl || scorePill, isHot ? `${streak}x Streak!` : '+1');
+      if (isHot) launchConfetti(32);
+
+      setFeedback('is-good', `Spot on! ${explanation}`);
+      bridge.feedback({
+        kind: isHot ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+      nextBtn.focus();
+    }
+
+    function handleFirstMiss(hintText, anchorEl) {
+      attempts = 1;
+      streak = 0;
+      updateHud();
+      playTone('hint', muted);
+      shakeEl(anchorEl || playCard);
+      setFeedback('is-hint', `Hint: ${hintText}`);
+      bridge.feedback({
+        kind: 'hint',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+        hintText,
+      });
+    }
+
+    function handleSecondMiss(explanation, anchorEl) {
+      if (roundResolved) return;
+      roundResolved = true;
+      streak = 0;
+      updateHud();
+      playTone('wrong', muted);
+      shakeEl(anchorEl || playCard);
+      setFeedback('is-bad', `Good try! ${explanation}`);
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: rounds[roundIdx].prompt,
+        hintText: explanation,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+      nextBtn.focus();
+    }
+
+    function checkShadeRound() {
+      if (roundResolved) return;
+      const round = rounds[roundIdx];
+      const shaded = countShaded();
+      if (shaded === round.targetHundredths) {
+        renderGrid(true);
+        updateGridReadout();
+        handleCorrect(gridWrap, round.explain);
+        return;
+      }
+
+      const diff = round.targetHundredths - shaded;
+      if (attempts === 0) {
+        showGridHint = true;
+        renderGrid(false);
+        const dirText =
+          diff > 0
+            ? `You shaded ${formatDecimal(shaded)} (${shaded}/100). Add ${formatDecimal(diff)} (${diff} more squares) to match the amber outline!`
+            : `You shaded ${formatDecimal(shaded)} (${shaded}/100). Remove ${formatDecimal(-diff)} (${-diff} squares) to match the amber outline!`;
+        handleFirstMiss(dirText, gridWrap);
+      } else {
+        showGridHint = false;
+        setShadedCountColumnMajor(round.targetHundredths);
+        renderGrid(true);
+        updateGridReadout();
+        handleSecondMiss(round.explain, gridWrap);
+      }
+    }
+
+    function checkHillChoice(choice) {
+      const chosenBtn = choice === 'low' ? benchLowBtn : benchHighBtn;
+      if (roundResolved || chosenBtn.disabled) return;
+      const round = rounds[roundIdx];
+      const chosenVal = choice === 'low' ? round.low : round.high;
+      const correctChoice = round.answer === round.low ? 'low' : 'high';
+      const correctBtn = correctChoice === 'low' ? benchLowBtn : benchHighBtn;
+
+      if (Math.abs(chosenVal - round.answer) < 1e-6) {
+        benchLowBtn.disabled = true;
+        benchHighBtn.disabled = true;
+        chosenBtn.classList.add('is-correct');
+        animateCartTo(round, choice === 'low' ? 0 : 1, 'good');
+        handleCorrect(chosenBtn, round.explain);
+        return;
+      }
+
+      if (attempts === 0) {
+        showHillHint = true;
+        chosenBtn.disabled = true;
+        chosenBtn.classList.add('is-wrong');
+        renderHillNumberCard(round);
+        renderHillSVG(round, cartProgress);
+        const isMid = Math.abs(round.value - (round.low + round.high) / 2) < 1e-6;
+        const hint = isMid
+          ? `${round.displayValue} is right on the midpoint (${round.midLabel}). Remember: 5 or more rolls forward to the right!`
+          : `Check the highlighted digit and the midpoint (${round.midLabel}) — which slope is ${round.displayValue} sitting on?`;
+        handleFirstMiss(hint, chosenBtn);
+      } else {
+        showHillHint = true;
+        benchLowBtn.disabled = true;
+        benchHighBtn.disabled = true;
+        chosenBtn.classList.add('is-wrong');
+        correctBtn.classList.add('is-correct');
+        renderHillNumberCard(round);
+        animateCartTo(round, correctChoice === 'low' ? 0 : 1, 'bad');
+        handleSecondMiss(round.explain, hillWrap);
+      }
+    }
+
+    function selectCompareSymbol(sym) {
+      if (roundResolved) return;
+      const matchBtn = symbolTray.querySelector(`.dg-sym-btn[data-sym="${sym}"]`);
+      if (!matchBtn || matchBtn.disabled) return;
+      selectedSymbol = sym;
+      compareSlot.textContent = sym;
+      compareSlot.classList.add('is-filled');
+      compareSlot.classList.remove('is-wrong', 'is-correct');
+      symbolTray.querySelectorAll('.dg-sym-btn').forEach((btn) => {
+        const active = btn.dataset.sym === sym;
+        btn.classList.toggle('is-selected', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      renderBalanceBeam(sym);
+      checkBtn.disabled = false;
+      playTone('pop', muted);
+    }
+
+    function checkCompareRound() {
+      if (roundResolved || !selectedSymbol) return;
+      const round = rounds[roundIdx];
+      if (selectedSymbol === round.answer) {
+        compareSlot.classList.add('is-correct');
+        leftCompareFrac.textContent = `${round.leftH}/100`;
+        rightCompareFrac.textContent = `${round.rightH}/100`;
+        if (round.answer === '>') leftCompareCard.classList.add('is-winner');
+        if (round.answer === '<') rightCompareCard.classList.add('is-winner');
+        if (round.answer === '=') {
+          leftCompareCard.classList.add('is-winner');
+          rightCompareCard.classList.add('is-winner');
+        }
+        symbolTray.querySelectorAll('.dg-sym-btn').forEach((b) => (b.disabled = true));
+        handleCorrect(compareSlot, round.explain);
+        return;
+      }
+
+      if (attempts === 0) {
+        showCompareHint = true;
+        const wrongBtn = symbolTray.querySelector(`.dg-sym-btn[data-sym="${selectedSymbol}"]`);
+        if (wrongBtn) {
+          wrongBtn.disabled = true;
+          wrongBtn.classList.remove('is-selected');
+          wrongBtn.classList.add('is-wrong');
+          wrongBtn.setAttribute('aria-pressed', 'false');
+        }
+        selectedSymbol = '';
+        checkBtn.disabled = true;
+        compareSlot.classList.add('is-wrong');
+        leftCompareCard.classList.add('is-hint');
+        rightCompareCard.classList.add('is-hint');
+        leftCompareFrac.textContent = `= ${round.leftH}/100`;
+        rightCompareFrac.textContent = `= ${round.rightH}/100`;
+        const hint = `Count the hundredths! ${round.leftDisplay} = ${round.leftH}/100 and ${round.rightDisplay} = ${round.rightH}/100. Choose a different symbol!`;
+        handleFirstMiss(hint, compareSlot);
+      } else {
+        selectedSymbol = round.answer;
+        compareSlot.textContent = round.answer;
+        compareSlot.className = 'g-slot dg-compare-slot is-filled is-correct';
+        leftCompareCard.classList.remove('is-hint');
+        rightCompareCard.classList.remove('is-hint');
+        leftCompareFrac.textContent = `= ${round.leftH}/100`;
+        rightCompareFrac.textContent = `= ${round.rightH}/100`;
+        renderBalanceBeam(round.answer);
+        symbolTray.querySelectorAll('.dg-sym-btn').forEach((b) => (b.disabled = true));
+        handleSecondMiss(round.explain, compareSlot);
+      }
+    }
+
+    // Guarded advanceRound() prevents double-click / timer race bugs
+    function advanceRound() {
+      if (!roundResolved) return;
+      const expectedToken = roundToken;
+      if (expectedToken !== roundToken) return;
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx++;
+        renderRound();
+      }
+    }
+
+    function showSummary() {
+      clearPendingWork();
+      stopSpeech();
+      progressFill.style.width = '100%';
+      playCard.hidden = true;
+      summaryCard.hidden = false;
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeadline.textContent =
+        stars === 3
+          ? 'Decimal Master!'
+          : stars === 2
+          ? 'Great Rounding & Shading!'
+          : 'Solid Lab Practice!';
+      summaryText.textContent =
+        maxStreak >= 3
+          ? `Best combo streak: ${maxStreak} in a row! Try another tier or play a fresh seeded round.`
+          : 'Every grid and rounding hill builds sharper place-value intuition. Play again for new decimals!';
+
+      skillChips.innerHTML = SKILLS.map(
+        (s) => `<span class="g-skill-chip">${s}</span>`
+      ).join('');
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed: currentSeed,
+        details: { difficulty, maxStreak, stars },
+      });
+    }
+
+    function startSession(seedOverride = null) {
+      clearPendingWork();
+      stopSpeech();
+      currentSeed = seedOverride !== null ? seedOverride : randomSeed();
+      rounds = generateRounds(difficulty, currentSeed);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      maxStreak = 0;
+
+      summaryCard.hidden = true;
+      playCard.hidden = false;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: currentSeed });
+      renderRound();
+    }
+
+    // -----------------------------------------------------------------------
+    // Event Listeners
+    // -----------------------------------------------------------------------
+    gridWrap.addEventListener('pointerdown', (e) => {
+      if (roundResolved) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target) return;
+
+      const colBtn = target.closest('.dg-col-btn');
+      if (colBtn) {
+        const c = Number(colBtn.dataset.col);
+        if (Number.isInteger(c)) toggleColumn(c);
+        return;
+      }
+
+      const cellEl = target.closest('.dg-cell');
+      if (cellEl) {
+        const idx = Number(cellEl.dataset.idx);
+        if (Number.isInteger(idx)) {
+          pointerPainting = true;
+          paintTargetState = !cells[idx];
+          lastPaintedIndex = idx;
+          toggleCell(idx, paintTargetState);
+        }
+      }
+    });
+
+    gridWrap.addEventListener('pointermove', (e) => {
+      if (!pointerPainting || roundResolved) return;
+      try {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const cellEl = el instanceof Element ? el.closest('.dg-cell') : null;
+        if (cellEl) {
+          const idx = Number(cellEl.dataset.idx);
+          if (Number.isInteger(idx) && idx !== lastPaintedIndex) {
+            lastPaintedIndex = idx;
+            toggleCell(idx, paintTargetState);
+          }
+        }
+      } catch {
+        // Ignore pointer move lookup errors.
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      pointerPainting = false;
+      lastPaintedIndex = -1;
+    });
+
+    gridWrap.addEventListener('keydown', (e) => {
+      if (roundResolved) return;
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const colBtn = e.target instanceof Element ? e.target.closest('.dg-col-btn') : null;
+      if (colBtn) {
+        e.preventDefault();
+        toggleColumn(Number(colBtn.dataset.col));
+      }
+    });
+
+    btnAddTenth.addEventListener('click', () => addShaded(10));
+    btnSubTenth.addEventListener('click', () => addShaded(-10));
+    btnAddHund.addEventListener('click', () => addShaded(1));
+    btnSubHund.addEventListener('click', () => addShaded(-1));
+    btnClearGrid.addEventListener('click', () => {
+      if (roundResolved) return;
+      cells.fill(false);
+      playTone('pop', muted);
+      renderGrid();
+      updateGridReadout();
+    });
+
+    // Rounding hill interactions (buttons + SVG valley stations)
+    benchLowBtn.addEventListener('click', () => checkHillChoice('low'));
+    benchHighBtn.addEventListener('click', () => checkHillChoice('high'));
+    hillWrap.addEventListener('click', (e) => {
+      if (roundResolved) return;
+      const valley = e.target instanceof Element ? e.target.closest('.dg-valley-hit') : null;
+      if (valley && (valley.dataset.valley === 'low' || valley.dataset.valley === 'high')) {
+        checkHillChoice(valley.dataset.valley);
+      }
+    });
+
+    // Compare interactions (tap OR drag-and-drop onto center slot)
+    symbolTray.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('.dg-sym-btn') : null;
+      if (!btn || btn.disabled) return;
+      selectCompareSymbol(btn.dataset.sym);
+    });
+
+    symbolTray.querySelectorAll('.dg-sym-btn').forEach((btn) => {
+      btn.setAttribute('draggable', 'true');
+      btn.addEventListener('dragstart', (e) => {
+        if (roundResolved || btn.disabled) {
+          e.preventDefault();
+          return;
+        }
+        btn.classList.add('is-dragging');
+        try {
+          e.dataTransfer?.setData('text/plain', btn.dataset.sym || '');
+        } catch {
+          // Ignore DataTransfer errors.
+        }
+      });
+      btn.addEventListener('dragend', () => btn.classList.remove('is-dragging'));
+    });
+
+    compareSlot.addEventListener('dragover', (e) => {
+      if (roundResolved) return;
+      e.preventDefault();
+      compareSlot.classList.add('is-over');
+    });
+    compareSlot.addEventListener('dragleave', () => compareSlot.classList.remove('is-over'));
+    compareSlot.addEventListener('drop', (e) => {
+      e.preventDefault();
+      compareSlot.classList.remove('is-over');
+      if (roundResolved) return;
+      try {
+        const sym = e.dataTransfer?.getData('text/plain');
+        if (sym === '<' || sym === '=' || sym === '>') {
+          selectCompareSymbol(sym);
+        }
+      } catch {
+        // Ignore DataTransfer errors.
+      }
+    });
+
+    checkBtn.addEventListener('click', () => {
+      const round = rounds[roundIdx];
+      if (!round) return;
+      if (round.mode === 'shade') checkShadeRound();
+      else if (round.mode === 'compare') checkCompareRound();
+    });
+
+    nextBtn.addEventListener('click', advanceRound);
+    playAgainBtn.addEventListener('click', () => startSession());
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.innerHTML = muted ? '&#128263; Muted' : '&#128266; Sound';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLevel) => {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bindReadAloudButton(
+      readAloudBtn,
+      () => {
+        const round = rounds[roundIdx];
+        return round ? `${round.speechText} ${round.subPrompt}` : '';
+      },
+      () => muted
+    );
+
+    // Boot
+    bridge.ready();
+    startSession(parseInitialSeed());
+  </script>
+</body>
+</html>

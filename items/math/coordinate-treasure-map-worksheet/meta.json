@@ -1,0 +1,38 @@
+{
+  "id": "math/coordinate-treasure-map-worksheet",
+  "slug": "coordinate-treasure-map-worksheet",
+  "subject": "math",
+  "title": "Coordinate Plane & Rectangular Volume Sheet",
+  "description": "Read ordered pairs (x, y) for plotted landmarks on a Quadrant I coordinate treasure map, plot new points from coordinates, and calculate the volume of isometric unit-cube rectangular prisms using V = L x W x H. Seeded printable Grades 4–5 sheet with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "coordinate-plane",
+    "ordered-pairs",
+    "volume",
+    "rectangular-prisms",
+    "geometry"
+  ],
+  "grades": [
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [9, 11],
+  "skills": [
+    "Reading ordered pairs (x, y) on a Quadrant I coordinate plane",
+    "Plotting and labeling points from (x, y) coordinates",
+    "Counting unit cubes to identify length, width, and height of prisms",
+    "Computing rectangular prism volume using V = L x W x H in cubic units"
+  ],
+  "standards": [
+    "CCSS.MATH.5.G.A.1",
+    "CCSS.MATH.5.MD.C.5"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 15,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

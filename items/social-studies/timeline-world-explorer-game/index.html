@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timeline &amp; World Geography Explorer — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    :root {
+      --tw-ocean-top: #bae6fd;
+      --tw-ocean-bot: #7dd3fc;
+      --tw-atlas-border: #38bdf8;
+      --tw-gold: #d97706;
+      --tw-gold-soft: #fef3c7;
+      --tw-teal: #0d9488;
+      --tw-indigo: #4f46e5;
+    }
+
+    .tw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Mission Header Banner */
+    .tw-clue-card {
+      border-radius: 16px;
+      border: 2px solid #c7d2fe;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .tw-clue-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tw-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #4338ca;
+      color: #ffffff;
+    }
+
+    .tw-mode-pill.is-timeline {
+      background: #0f766e;
+    }
+
+    .tw-mode-pill.is-span {
+      background: #b45309;
+    }
+
+    .tw-clue-prompt {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #1e1b4b;
+      line-height: 1.38;
+      text-align: center;
+    }
+
+    .tw-clue-sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      text-align: center;
+    }
+
+    /* Board A: Interactive SVG World Map */
+    .tw-map-frame {
+      border-radius: 16px;
+      border: 2px solid #0284c7;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      padding: 8px;
+      margin-bottom: 10px;
+      box-shadow: inset 0 2px 8px rgba(2, 132, 199, 0.14);
+      overflow: hidden;
+    }
+
+    .tw-map-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tw-continent {
+      cursor: pointer;
+      transition: filter 130ms ease, transform 130ms ease, opacity 130ms ease;
+    }
+
+    .tw-continent path {
+      stroke: #ffffff;
+      stroke-width: 2;
+      stroke-linejoin: round;
+      transition: fill 140ms ease, stroke 140ms ease, stroke-width 140ms ease;
+    }
+
+    .tw-continent:hover path,
+    .tw-continent:focus-visible path {
+      stroke: #0f172a;
+      stroke-width: 3;
+      filter: brightness(1.06);
+    }
+
+    .tw-continent.is-selected path {
+      stroke: #f59e0b;
+      stroke-width: 3.6;
+    }
+
+    .tw-continent.is-correct path {
+      fill: #16a34a !important;
+      stroke: #14532d;
+      stroke-width: 3.6;
+    }
+
+    .tw-continent.is-wrong path {
+      fill: #f87171 !important;
+      stroke: #991b1b;
+      stroke-width: 3;
+    }
+
+    .tw-ocean-zone {
+      cursor: pointer;
+      transition: opacity 130ms ease;
+    }
+
+    .tw-ocean-zone rect {
+      fill: rgba(255, 255, 255, 0.84);
+      stroke: #0369a1;
+      stroke-width: 1.8;
+      transition: fill 130ms ease, stroke 130ms ease, stroke-width 130ms ease;
+    }
+
+    .tw-ocean-zone:hover rect,
+    .tw-ocean-zone:focus-visible rect {
+      fill: #ffffff;
+      stroke: #1e40af;
+      stroke-width: 2.6;
+    }
+
+    .tw-ocean-zone.is-selected rect {
+      fill: #fef3c7;
+      stroke: #d97706;
+      stroke-width: 2.8;
+    }
+
+    .tw-ocean-zone.is-correct rect {
+      fill: #dcfce7;
+      stroke: #16a34a;
+      stroke-width: 3;
+    }
+
+    .tw-ocean-zone.is-wrong rect {
+      fill: #fee2e2;
+      stroke: #dc2626;
+      stroke-width: 2.8;
+    }
+
+    .tw-ocean-zone text {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      fill: #0c4a6e;
+      pointer-events: none;
+    }
+
+    .tw-map-hint-band {
+      fill: rgba(250, 204, 21, 0.24);
+      stroke: #d97706;
+      stroke-width: 2.2;
+      stroke-dasharray: 6 4;
+      pointer-events: none;
+    }
+
+    .tw-atlas-strip-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      text-align: center;
+      margin: 0 0 8px;
+    }
+
+    .tw-atlas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tw-region-btn {
+      appearance: none;
+      min-height: 48px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: transform 90ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .tw-region-btn:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .tw-region-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .tw-region-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .tw-region-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .tw-region-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tw-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(15, 23, 42, 0.25);
+    }
+
+    /* Board B: Animated SVG Timeline Rail */
+    .tw-rail-wrap {
+      border-radius: 16px;
+      border: 2px solid #99f6e4;
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+      padding: 10px 10px 8px;
+      margin-bottom: 12px;
+    }
+
+    .tw-rail-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .tw-year-tip {
+      margin: 6px 0 0;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .tw-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .tw-slots-grid.is-four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tw-slot-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .tw-slot-badge {
+      align-self: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    .tw-tl-slot {
+      width: 100%;
+      min-height: 82px;
+      padding: 9px;
+      border-radius: 14px;
+      border: 2.5px dashed #94a3b8;
+      background: #f8fafc;
+      color: #64748b;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .tw-tl-slot.is-armed,
+    .tw-tl-slot.is-over {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      color: #0f766e;
+    }
+
+    .tw-tl-slot.is-filled {
+      border-style: solid;
+      border-color: #0d9488;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 3px 0 rgba(13, 148, 136, 0.22);
+    }
+
+    .tw-tl-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #14532d;
+    }
+
+    .tw-tl-slot.is-wrong {
+      border-style: solid;
+      border-color: #d97706;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .tw-span-slot {
+      width: 100%;
+      max-width: 440px;
+      min-height: 58px;
+      margin: 6px auto 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2.5px dashed #d97706;
+      background: #fffbeb;
+      color: #92400e;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .tw-span-slot.is-armed,
+    .tw-span-slot.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .tw-span-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #1e1b4b;
+    }
+
+    .tw-span-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .tw-span-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tw-tray-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      text-align: center;
+      margin: 0 0 8px;
+    }
+
+    .tw-event-tray {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      border: 2px dashed #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .tw-event-token {
+      appearance: none;
+      width: 100%;
+      min-height: 54px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      border: 2px solid #0d9488;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 rgba(13, 148, 136, 0.24);
+      transition: transform 90ms ease, background 120ms ease, opacity 120ms ease;
+    }
+
+    .tw-event-token:hover:not(.is-used):not(:disabled) {
+      background: #f0fdfa;
+    }
+
+    .tw-event-token:active:not(.is-used):not(:disabled) {
+      cursor: grabbing;
+      transform: scale(0.98);
+    }
+
+    .tw-event-token:focus-visible,
+    .tw-tl-slot:focus-visible,
+    .tw-span-slot:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .tw-event-token.is-selected {
+      outline: 3.5px solid #f59e0b;
+      outline-offset: 2px;
+      background: #fffbeb;
+      border-color: #d97706;
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22);
+    }
+
+    .tw-event-token.is-used {
+      opacity: 0.34;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .tw-icon-box {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tw-icon-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tw-ev-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tw-year-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .tw-year-tag.is-earliest {
+      background: #fde68a;
+      color: #78350f;
+      box-shadow: 0 0 0 1.5px #f59e0b;
+    }
+
+    .tw-ev-name {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .tw-slot-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .tw-summary-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #ccfbf1;
+      border: 1.5px solid #0d9488;
+      color: #115e59;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .tw-slots-grid,
+      .tw-slots-grid.is-four {
+        grid-template-columns: 1fr;
+      }
+      .tw-tl-slot {
+        min-height: 62px;
+      }
+      .tw-slot-chip {
+        flex-direction: row;
+        text-align: left;
+        gap: 8px;
+      }
+      .tw-clue-prompt {
+        font-size: 15px;
+      }
+      .tw-atlas-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tw-event-tray {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Timeline &amp; World Explorer</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill g-pill-primary" id="round-pill">Stop 1 / 8</span>
+        <span class="g-pill" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">
+          Sound: On
+        </button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%;"></div>
+    </div>
+
+    <div class="tw-toolbar">
+      <div id="diff-bar"></div>
+      <span class="g-pill" id="tier-pill">Warm-up: World Map</span>
+    </div>
+
+    <section class="g-card" id="game-card" aria-live="polite">
+      <div class="tw-clue-card" id="clue-card">
+        <div class="tw-clue-top">
+          <span class="tw-mode-pill" id="mode-pill">World Map Explorer</span>
+          <button type="button" class="g-read-btn" id="read-btn">
+            <span aria-hidden="true">&#128266;</span> Read Clue
+          </button>
+        </div>
+        <p class="tw-clue-prompt" id="clue-prompt"></p>
+        <p class="tw-clue-sub" id="clue-sub"></p>
+      </div>
+
+      <div id="board-area"></div>
+
+      <div class="g-actions" id="action-row">
+        <button type="button" class="g-btn" id="clear-btn" hidden>Clear</button>
+        <button type="button" class="g-btn g-btn-primary" id="check-btn" hidden>Check Timeline</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Stop &#8594;</button>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Use the world map or timeline rail to complete this expedition!
+      </div>
+    </section>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="tw-summary-badge" id="summary-badge">Master World &amp; Time Explorer</div>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <div class="g-summary-score" id="summary-score"></div>
+      <p id="summary-msg" style="margin: 0 0 12px; color: var(--g-muted); font-weight: 600;"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">7 Continents</span>
+        <span class="g-skill-chip">5 World Oceans</span>
+        <span class="g-skill-chip">Chronological Timelines</span>
+        <span class="g-skill-chip">Decades &amp; Centuries</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Expedition)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'social-studies/timeline-world-explorer-game';
+    const SKILLS = [
+      'Locating all 7 continents and 5 oceans on a world map',
+      'Matching geographic landmarks and climate clues to world regions',
+      'Ordering historical inventions and milestones chronologically on a timeline',
+      'Calculating decade and century time spans between historical events',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    /* =====================================================================
+       World Map Region Catalog (7 Continents + 5 Oceans)
+       ===================================================================== */
+    const REGIONS = {
+      'north-america': {
+        id: 'north-america',
+        name: 'North America',
+        kind: 'continent',
+        color: '#22c55e',
+        pin: [128, 102],
+        hintBand: { x: 40, y: 40, w: 190, h: 136, label: 'Northern & Western Hemisphere' },
+      },
+      'south-america': {
+        id: 'south-america',
+        name: 'South America',
+        kind: 'continent',
+        color: '#10b981',
+        pin: [196, 224],
+        hintBand: { x: 140, y: 168, w: 120, h: 132, label: 'Southern & Western Hemisphere' },
+      },
+      europe: {
+        id: 'europe',
+        name: 'Europe',
+        kind: 'continent',
+        color: '#8b5cf6',
+        pin: [324, 86],
+        hintBand: { x: 266, y: 44, w: 118, h: 82, label: 'North of Africa, West of Asia' },
+      },
+      africa: {
+        id: 'africa',
+        name: 'Africa',
+        kind: 'continent',
+        color: '#f59e0b',
+        pin: [334, 188],
+        hintBand: { x: 262, y: 122, w: 142, h: 152, label: 'Crossed by the Equator' },
+      },
+      asia: {
+        id: 'asia',
+        name: 'Asia',
+        kind: 'continent',
+        color: '#ef4444',
+        pin: [468, 106],
+        hintBand: { x: 372, y: 40, w: 224, h: 148, label: 'Largest Continent (Eastern Hemisphere)' },
+      },
+      australia: {
+        id: 'australia',
+        name: 'Australia',
+        kind: 'continent',
+        color: '#f97316',
+        pin: [524, 238],
+        hintBand: { x: 466, y: 196, w: 126, h: 88, label: 'Southeast Southern Hemisphere' },
+      },
+      antarctica: {
+        id: 'antarctica',
+        name: 'Antarctica',
+        kind: 'continent',
+        color: '#94a3b8',
+        pin: [324, 318],
+        hintBand: { x: 98, y: 296, w: 452, h: 40, label: 'South Pole Polar Zone' },
+      },
+      pacific: {
+        id: 'pacific',
+        name: 'Pacific Ocean',
+        kind: 'ocean',
+        color: '#0284c7',
+        pin: [60, 224],
+        hintBand: { x: 6, y: 152, w: 126, h: 124, label: 'Spans Both Edges of the World Map' },
+      },
+      atlantic: {
+        id: 'atlantic',
+        name: 'Atlantic Ocean',
+        kind: 'ocean',
+        color: '#0369a1',
+        pin: [238, 148],
+        hintBand: { x: 186, y: 92, w: 100, h: 140, label: 'Between the Americas & Europe/Africa' },
+      },
+      indian: {
+        id: 'indian',
+        name: 'Indian Ocean',
+        kind: 'ocean',
+        color: '#0891b2',
+        pin: [436, 224],
+        hintBand: { x: 388, y: 176, w: 100, h: 98, label: 'South of Asia, Between Africa & Australia' },
+      },
+      arctic: {
+        id: 'arctic',
+        name: 'Arctic Ocean',
+        kind: 'ocean',
+        color: '#0ea5e9',
+        pin: [320, 24],
+        hintBand: { x: 110, y: 4, w: 420, h: 38, label: 'North Pole Polar Zone' },
+      },
+      southern: {
+        id: 'southern',
+        name: 'Southern Ocean',
+        kind: 'ocean',
+        color: '#1d4ed8',
+        pin: [320, 286],
+        hintBand: { x: 100, y: 270, w: 440, h: 32, label: 'Circles Antarctica near the South Pole' },
+      },
+    };
+
+    const CONTINENT_IDS = ['north-america', 'south-america', 'europe', 'africa', 'asia', 'australia', 'antarctica'];
+    const OCEAN_IDS = ['pacific', 'atlantic', 'indian', 'arctic', 'southern'];
+
+    const MAP_CLUES_WARMUP = [
+      {
+        target: 'south-america',
+        clue: 'Home to the Amazon Rainforest and the towering Andes Mountains!',
+        hint: 'Look in the Southern Hemisphere, directly south of North America.',
+        fact: 'South America is home to the Amazon River, Amazon Rainforest, and Andes Mountains.',
+      },
+      {
+        target: 'africa',
+        clue: 'Home to the vast Sahara Desert, the Nile River, and savanna elephants!',
+        hint: 'Look directly south of Europe — the Equator runs right across this continent.',
+        fact: 'Africa is crossed by the Equator and features the Sahara Desert and Nile River.',
+      },
+      {
+        target: 'asia',
+        clue: 'Earth’s largest continent, home to Mount Everest and the Great Wall!',
+        hint: 'Look in the Eastern Hemisphere — it is the biggest landmass on the map!',
+        fact: 'Asia is the largest continent by both land area and population.',
+      },
+      {
+        target: 'north-america',
+        clue: 'Home to the Grand Canyon, Rocky Mountains, and the Great Lakes!',
+        hint: 'Look in the upper-left (Northwestern) part of the world map.',
+        fact: 'North America stretches from Arctic Canada down through the United States and Mexico.',
+      },
+      {
+        target: 'europe',
+        clue: 'Home to the Eiffel Tower, the Alps mountains, and ancient Greece!',
+        hint: 'Look in the Northern Hemisphere, directly north of Africa and west of Asia.',
+        fact: 'Europe sits between the Atlantic Ocean and Asia in the Northern Hemisphere.',
+      },
+      {
+        target: 'australia',
+        clue: 'The smallest continent, famous for kangaroos, koalas, and the Great Barrier Reef!',
+        hint: 'Look in the lower-right corner (Southeast) of the world map, surrounded by ocean.',
+        fact: 'Australia is both a country and Earth’s smallest continent, located in the Southern Hemisphere.',
+      },
+      {
+        target: 'antarctica',
+        clue: 'An icy, frozen continent surrounding the South Pole where penguins live!',
+        hint: 'Look all the way at the bottom edge of the world map.',
+        fact: 'Antarctica is the coldest, windiest continent and surrounds the South Pole.',
+      },
+      {
+        target: 'pacific',
+        clue: 'The largest and deepest ocean on Earth — it stretches across both sides of the flat map!',
+        hint: 'Look west of the Americas and east of Asia and Australia.',
+        fact: 'The Pacific Ocean covers nearly one-third of Earth’s entire surface!',
+      },
+      {
+        target: 'atlantic',
+        clue: 'The second-largest ocean, lying between the Americas on the west and Europe & Africa on the east!',
+        hint: 'Look right down the S-shaped water channel in the middle-left of the map.',
+        fact: 'The Atlantic Ocean separates North and South America from Europe and Africa.',
+      },
+      {
+        target: 'indian',
+        clue: 'The warm ocean bordered by Africa on the west, Asia (India) to the north, and Australia on the east!',
+        hint: 'Look in the water basin tucked underneath India and Asia.',
+        fact: 'The Indian Ocean is named after India and lies mostly in the Southern Hemisphere.',
+      },
+      {
+        target: 'arctic',
+        clue: 'The smallest and coldest ocean, surrounding the icy North Pole at the very top of Earth!',
+        hint: 'Look across the very top edge of the world map.',
+        fact: 'The Arctic Ocean lies around the North Pole and stays covered with sea ice much of the year.',
+      },
+      {
+        target: 'southern',
+        clue: 'The chilly ocean whose swirling currents circle all the way around Antarctica!',
+        hint: 'Look in the band of water right above Antarctica near the bottom of the map.',
+        fact: 'The Southern Ocean surrounds Antarctica and connects the Pacific, Atlantic, and Indian Oceans.',
+      },
+    ];
+
+    const MAP_CLUES_CHALLENGE = [
+      {
+        target: 'indian',
+        clue: 'Explorer Riddle: Sail east from Madagascar (Africa) toward western Australia — which ocean are you crossing?',
+        hint: 'Find Africa and Australia on the map, then tap the warm ocean right between them!',
+        fact: 'Sailing east from Africa to Australia takes you straight across the Indian Ocean.',
+      },
+      {
+        target: 'south-america',
+        clue: 'Explorer Riddle: Cross the Atlantic Ocean west from Africa below the Equator — which continent do you reach?',
+        hint: 'Start at Africa, stay south of the Equator, and look west across the Atlantic.',
+        fact: 'Brazil and South America sit directly across the South Atlantic from Africa.',
+      },
+      {
+        target: 'europe',
+        clue: 'Explorer Riddle: Travel north across the Mediterranean Sea from Africa — which continent are you visiting?',
+        hint: 'Look immediately north of Africa in the Northern Hemisphere.',
+        fact: 'Europe lies directly across the Mediterranean Sea to the north of Africa.',
+      },
+      {
+        target: 'pacific',
+        clue: 'Explorer Riddle: Ring of Fire volcanoes border this giant ocean between Japan and California!',
+        hint: 'Which huge ocean touches both eastern Asia and western North America?',
+        fact: 'The Pacific Ocean’s rim is known as the Ring of Fire because of its many volcanoes.',
+      },
+      {
+        target: 'arctic',
+        clue: 'Explorer Riddle: Polar bears hunt on sea ice floating atop the northernmost ocean on our planet!',
+        hint: 'Check the very top polar water zone on the world map.',
+        fact: 'The Arctic Ocean surrounds the North Pole at the top of the globe.',
+      },
+      {
+        target: 'australia',
+        clue: 'Explorer Riddle: This island continent sits completely in the Southern and Eastern Hemispheres!',
+        hint: 'Look southeast of Asia, across the Indian Ocean from Africa.',
+        fact: 'Australia lies entirely in both the Southern and Eastern Hemispheres.',
+      },
+    ];
+
+    /* =====================================================================
+       Inline SVG Icons for Historical Milestones
+       ===================================================================== */
+    const HIST_ICONS = {
+      press: `<svg viewBox="0 0 24 24"><rect x="4" y="15" width="16" height="5" rx="1.5" fill="#78350f"/><rect x="7" y="5" width="10" height="8" rx="1.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/><line x1="9" y1="8" x2="15" y2="8" stroke="#78350f" stroke-width="1.6"/><line x1="9" y1="10.5" x2="14" y2="10.5" stroke="#78350f" stroke-width="1.6"/></svg>`,
+      quill: `<svg viewBox="0 0 24 24"><path d="M5 19 L10 14 C14 10 18 5 20 4 C19 8 16 12 12 15 L5 19 Z" fill="#4f46e5"/><line x1="4" y1="20" x2="19" y2="20" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>`,
+      plane: `<svg viewBox="0 0 24 24"><path d="M3 14 L21 10 L13 15 L15 20 L11 16 L6 17 Z" fill="#0d9488"/><rect x="5" y="7" width="14" height="2.6" rx="1.2" fill="#f59e0b"/></svg>`,
+      rocket: `<svg viewBox="0 0 24 24"><path d="M12 3 C15 6 16 11 15 16 H9 C8 11 9 6 12 3 Z" fill="#4f46e5"/><circle cx="12" cy="10" r="2" fill="#38bdf8"/><polygon points="9,16 15,16 12,21" fill="#f97316"/></svg>`,
+      web: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#0284c7" stroke-width="2"/><ellipse cx="12" cy="12" rx="3.8" ry="8" fill="none" stroke="#0284c7" stroke-width="1.6"/><line x1="4" y1="12" x2="20" y2="12" stroke="#0284c7" stroke-width="1.6"/></svg>`,
+      bulb: `<svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.8"/><rect x="9.5" y="15" width="5" height="4" rx="1" fill="#64748b"/></svg>`,
+      train: `<svg viewBox="0 0 24 24"><rect x="4" y="8" width="14" height="9" rx="2" fill="#dc2626"/><rect x="14" y="4" width="3" height="4" fill="#334155"/><circle cx="8" cy="18" r="2.2" fill="#0f172a"/><circle cx="15" cy="18" r="2.2" fill="#0f172a"/></svg>`,
+      phone: `<svg viewBox="0 0 24 24"><path d="M6 10 C8 7 16 7 18 10 L19 13 L15 13 L14.5 11 C13 10.5 11 10.5 9.5 11 L9 13 L5 13 Z" fill="#0f172a"/><rect x="7" y="13" width="10" height="6" rx="2" fill="#475569"/></svg>`,
+      scope: `<svg viewBox="0 0 24 24"><line x1="5" y1="13" x2="19" y2="7" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/><line x1="12" y1="11" x2="8" y2="20" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/><line x1="12" y1="11" x2="16" y2="20" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      compass: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><polygon points="12,6 14.5,12 12,18 9.5,12" fill="#ef4444"/></svg>`,
+      dna: `<svg viewBox="0 0 24 24"><path d="M7 4 C17 8 7 16 17 20" fill="none" stroke="#0d9488" stroke-width="2.4"/><path d="M17 4 C7 8 17 16 7 20" fill="none" stroke="#4f46e5" stroke-width="2.4"/></svg>`,
+      rover: `<svg viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="6" rx="1.5" fill="#f97316"/><line x1="14" y1="10" x2="16" y2="5" stroke="#475569" stroke-width="2"/><circle cx="8" cy="18" r="2.2" fill="#1e293b"/><circle cx="16" cy="18" r="2.2" fill="#1e293b"/></svg>`,
+    };
+
+    /* =====================================================================
+       Chronological Timeline Sets (3-Event Practice & 4-Event Challenge)
+       ===================================================================== */
+    const TIMELINE_3_BANK = [
+      {
+        id: 'tl3-flight-web',
+        title: 'From Flight to the Web',
+        prompt: 'Order these 3 famous milestones from EARLIEST to LATEST on the timeline!',
+        events: [
+          { year: 1776, label: 'Declaration of Independence', icon: 'quill' },
+          { year: 1903, label: 'Wright Brothers’ Flyer', icon: 'plane' },
+          { year: 1969, label: 'Apollo 11 Moon Landing', icon: 'rocket' },
+        ],
+        explanation: '1776 came first, followed by the Wright Flyer in 1903, and the Moon Landing in 1969!',
+      },
+      {
+        id: 'tl3-communication',
+        title: 'Sharing Ideas Across Time',
+        prompt: 'Snap these 3 communication breakthroughs in chronological order!',
+        events: [
+          { year: 1440, label: 'Gutenberg Printing Press', icon: 'press' },
+          { year: 1876, label: 'First Telephone Call', icon: 'phone' },
+          { year: 1989, label: 'World Wide Web Invented', icon: 'web' },
+        ],
+        explanation: 'Books were printed in 1440, the telephone rang in 1876, and the World Wide Web arrived in 1989!',
+      },
+      {
+        id: 'tl3-space',
+        title: 'Reaching for the Stars',
+        prompt: 'Order these 3 space exploration milestones from EARLIEST to LATEST!',
+        events: [
+          { year: 1609, label: 'Galileo’s Telescope', icon: 'scope' },
+          { year: 1957, label: 'Sputnik 1 Satellite', icon: 'web' },
+          { year: 2012, label: 'Curiosity Rover on Mars', icon: 'rover' },
+        ],
+        explanation: 'Galileo peered through his telescope in 1609, Sputnik orbited in 1957, and Curiosity landed on Mars in 2012.',
+      },
+      {
+        id: 'tl3-travel',
+        title: 'Faster Ways to Travel',
+        prompt: 'Put these 3 transportation inventions in order from earliest to latest!',
+        events: [
+          { year: 1804, label: 'First Steam Locomotive', icon: 'train' },
+          { year: 1903, label: 'First Powered Airplane', icon: 'plane' },
+          { year: 1969, label: 'Saturn V Moon Rocket', icon: 'rocket' },
+        ],
+        explanation: 'Steam trains rolled in 1804, airplanes flew in 1903, and Moon rockets launched in 1969!',
+      },
+      {
+        id: 'tl3-science',
+        title: 'Bright Science Breakthroughs',
+        prompt: 'Order these 3 science & medicine milestones from earliest to latest!',
+        events: [
+          { year: 1879, label: 'Practical Light Bulb', icon: 'bulb' },
+          { year: 1928, label: 'Penicillin Discovered', icon: 'dna' },
+          { year: 1990, label: 'Hubble Space Telescope', icon: 'scope' },
+        ],
+        explanation: 'The light bulb glowed in 1879, penicillin was discovered in 1928, and Hubble launched in 1990!',
+      },
+      {
+        id: 'tl3-explore',
+        title: 'Navigation & Discovery',
+        prompt: 'Snap these 3 exploration milestones into chronological order!',
+        events: [
+          { year: 1100, label: 'Magnetic Sea Compass', icon: 'compass' },
+          { year: 1869, label: 'Transcontinental Railroad', icon: 'train' },
+          { year: 1977, label: 'Voyager Space Probes', icon: 'rocket' },
+        ],
+        explanation: 'Sailors used the magnetic compass by 1100, trains crossed America in 1869, and Voyager launched in 1977.',
+      },
+      {
+        id: 'tl3-modern',
+        title: '20th Century Milestones',
+        prompt: 'Look closely at the decades! Order these 1900s milestones from earliest to latest!',
+        events: [
+          { year: 1903, label: 'Wright Brothers’ Flight', icon: 'plane' },
+          { year: 1953, label: 'DNA Double Helix Found', icon: 'dna' },
+          { year: 1989, label: 'World Wide Web Born', icon: 'web' },
+        ],
+        explanation: '1903 comes before 1953, and 1989 comes last (36 years after 1953)!',
+      },
+      {
+        id: 'tl3-america',
+        title: 'Building a Connected Nation',
+        prompt: 'Put these 3 historical milestones in exact chronological order!',
+        events: [
+          { year: 1776, label: 'Declaration Signed', icon: 'quill' },
+          { year: 1869, label: 'Golden Spike Railroad', icon: 'train' },
+          { year: 1958, label: 'NASA Space Agency Founded', icon: 'rocket' },
+        ],
+        explanation: 'The Declaration was signed in 1776, the railroad finished in 1869, and NASA was founded in 1958.',
+      },
+      {
+        id: 'tl3-inventions',
+        title: 'Everyday Inventions Timeline',
+        prompt: 'Snap these 3 world-changing inventions from EARLIEST to LATEST!',
+        events: [
+          { year: 1440, label: 'Movable-Type Printing Press', icon: 'press' },
+          { year: 1879, label: 'Incandescent Light Bulb', icon: 'bulb' },
+          { year: 1969, label: 'First Moon Walk', icon: 'rocket' },
+        ],
+        explanation: '1440 (Printing Press) \u2192 1879 (Light Bulb) \u2192 1969 (First Moon Walk).',
+      },
+    ];
+
+    const TIMELINE_4_BANK = [
+      {
+        id: 'tl4-grand',
+        title: 'Grand Inventions Rail (4 Stops)',
+        prompt: 'Challenge: Order all 4 major historical milestones from EARLIEST to LATEST!',
+        events: [
+          { year: 1776, label: 'Declaration Signed', icon: 'quill' },
+          { year: 1903, label: 'Wright Flyer', icon: 'plane' },
+          { year: 1969, label: 'Moon Landing', icon: 'rocket' },
+          { year: 1989, label: 'World Wide Web', icon: 'web' },
+        ],
+        explanation: '1776 \u2192 1903 \u2192 1969 \u2192 1989 spans over two centuries of human progress!',
+      },
+      {
+        id: 'tl4-science',
+        title: 'Science & Sky Rail (4 Stops)',
+        prompt: 'Challenge: Place all 4 science milestones in chronological order!',
+        events: [
+          { year: 1609, label: 'Galileo’s Telescope', icon: 'scope' },
+          { year: 1879, label: 'Light Bulb', icon: 'bulb' },
+          { year: 1953, label: 'DNA Structure', icon: 'dna' },
+          { year: 2012, label: 'Mars Curiosity Rover', icon: 'rover' },
+        ],
+        explanation: '1609 \u2192 1879 \u2192 1953 \u2192 2012 follows over 400 years of scientific discovery!',
+      },
+      {
+        id: 'tl4-connect',
+        title: 'Connecting the Globe (4 Stops)',
+        prompt: 'Challenge: Snap all 4 global connection breakthroughs from earliest to latest!',
+        events: [
+          { year: 1440, label: 'Printing Press', icon: 'press' },
+          { year: 1869, label: 'Transcontinental Railroad', icon: 'train' },
+          { year: 1876, label: 'First Telephone', icon: 'phone' },
+          { year: 1957, label: 'Sputnik Satellite', icon: 'web' },
+        ],
+        explanation: 'Notice 1869 came just 7 years before 1876! Full order: 1440 \u2192 1869 \u2192 1876 \u2192 1957.',
+      },
+      {
+        id: 'tl4-century',
+        title: '20th Century Sprint (4 Stops)',
+        prompt: 'Challenge: All 4 events happened in the 1900s! Order them carefully by decade!',
+        events: [
+          { year: 1903, label: 'Wright Flyer', icon: 'plane' },
+          { year: 1928, label: 'Penicillin Found', icon: 'dna' },
+          { year: 1969, label: 'Moon Landing', icon: 'rocket' },
+          { year: 1990, label: 'Hubble Telescope', icon: 'scope' },
+        ],
+        explanation: '1903 \u2192 1928 \u2192 1969 \u2192 1990 steps cleanly across the 20th century!',
+      },
+    ];
+
+    /* =====================================================================
+       Decade & Century Time-Span Challenges (Challenge Tier)
+       ===================================================================== */
+    const SPAN_BANK = [
+      {
+        id: 'span-web',
+        startYear: 1969,
+        startLabel: 'Moon Landing',
+        endYear: 1989,
+        endLabel: 'World Wide Web',
+        prompt: 'Time-Span Clue: How much time passed between the 1969 Moon Landing and the 1989 World Wide Web?',
+        options: [
+          { text: '2 decades (20 years)', correct: true },
+          { text: '1 century (100 years)', correct: false },
+          { text: '5 decades (50 years)', correct: false },
+        ],
+        hint: 'Subtract the years: 1989 \u2212 1969 = 20 years. Remember, 1 decade = 10 years!',
+        explanation: '1989 \u2212 1969 = 20 years, which equals exactly 2 decades!',
+      },
+      {
+        id: 'span-century-phone',
+        startYear: 1776,
+        startLabel: 'Declaration Signed',
+        endYear: 1876,
+        endLabel: 'First Telephone',
+        prompt: 'Time-Span Clue: How much time passed from 1776 (Declaration) to 1876 (Telephone)?',
+        options: [
+          { text: '1 century (100 years)', correct: true },
+          { text: '1 decade (10 years)', correct: false },
+          { text: '2 centuries (200 years)', correct: false },
+        ],
+        hint: 'Subtract: 1876 \u2212 1776 = 100 years. What special word means 100 years?',
+        explanation: '1876 \u2212 1776 = 100 years, which is exactly 1 century!',
+      },
+      {
+        id: 'span-flight-dna',
+        startYear: 1903,
+        startLabel: 'Wright Flyer',
+        endYear: 1953,
+        endLabel: 'DNA Discovered',
+        prompt: 'Time-Span Clue: How many decades passed from the 1903 Wright Flyer to the 1953 DNA discovery?',
+        options: [
+          { text: '5 decades (50 years)', correct: true },
+          { text: '3 decades (30 years)', correct: false },
+          { text: '1 century (100 years)', correct: false },
+        ],
+        hint: 'Subtract: 1953 \u2212 1903 = 50 years. Divide by 10 to count decades!',
+        explanation: '1953 \u2212 1903 = 50 years, which is 5 decades (half a century)!',
+      },
+      {
+        id: 'span-rail-moon',
+        startYear: 1869,
+        startLabel: 'Transcontinental Railroad',
+        endYear: 1969,
+        endLabel: 'Moon Landing',
+        prompt: 'Time-Span Clue: How much time passed from the 1869 Transcontinental Railroad to the 1969 Moon Landing?',
+        options: [
+          { text: '1 century (100 years)', correct: true },
+          { text: '5 decades (50 years)', correct: false },
+          { text: '2 decades (20 years)', correct: false },
+        ],
+        hint: 'Look at the hundreds digits: 1969 \u2212 1869 = 100 years!',
+        explanation: '1969 \u2212 1869 = 100 years — humanity went from cross-country rails to the Moon in just 1 century!',
+      },
+      {
+        id: 'span-pen-nasa',
+        startYear: 1928,
+        startLabel: 'Penicillin Found',
+        endYear: 1958,
+        endLabel: 'NASA Founded',
+        prompt: 'Time-Span Clue: How many decades passed between Penicillin (1928) and NASA’s founding (1958)?',
+        options: [
+          { text: '3 decades (30 years)', correct: true },
+          { text: '6 decades (60 years)', correct: false },
+          { text: '1 century (100 years)', correct: false },
+        ],
+        hint: 'Subtract: 1958 \u2212 1928 = 30 years. Remember: 10 years = 1 decade!',
+        explanation: '1958 \u2212 1928 = 30 years, which equals exactly 3 decades!',
+      },
+    ];
+
+    /* =====================================================================
+       State, Bridge & DOM Setup
+       ===================================================================== */
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && /^\d+$/.test(s)) return Number(s);
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    const els = {
+      diffBar: document.getElementById('diff-bar'),
+      tierPill: document.getElementById('tier-pill'),
+      streakPill: document.getElementById('streak-pill'),
+      roundPill: document.getElementById('round-pill'),
+      scorePill: document.getElementById('score-pill'),
+      progressFill: document.getElementById('progress-fill'),
+      muteBtn: document.getElementById('mute-btn'),
+      readBtn: document.getElementById('read-btn'),
+      modePill: document.getElementById('mode-pill'),
+      cluePrompt: document.getElementById('clue-prompt'),
+      clueSub: document.getElementById('clue-sub'),
+      clueCard: document.getElementById('clue-card'),
+      boardArea: document.getElementById('board-area'),
+      clearBtn: document.getElementById('clear-btn'),
+      checkBtn: document.getElementById('check-btn'),
+      nextBtn: document.getElementById('next-btn'),
+      feedbackBox: document.getElementById('feedback-box'),
+      gameCard: document.getElementById('game-card'),
+      summaryCard: document.getElementById('summary-card'),
+      summaryBadge: document.getElementById('summary-badge'),
+      summaryStars: document.getElementById('summary-stars'),
+      summaryScore: document.getElementById('summary-score'),
+      summaryMsg: document.getElementById('summary-msg'),
+      playAgainBtn: document.getElementById('play-again-btn'),
+    };
+
+    const TIER_LABELS = {
+      warmup: 'Warm-up: World Map',
+      practice: 'Practice: Timelines',
+      challenge: 'Challenge: Mixed Explorer',
+    };
+
+    let tapController = null;
+
+    let state = {
+      level: 'warmup',
+      seed: getInitialSeed(),
+      rng: null,
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      attempts: 0,
+      roundFinished: false,
+      advancing: false,
+      muted: false,
+      hintActive: false,
+      // Per-round state
+      wrongRegions: new Set(),
+      chosenRegion: null,
+      tlSlots: [],         // array of event card indices or null
+      placedSpanIdx: null, // for span mode
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function ensureScrambled(items, rng) {
+      if (items.length <= 1) return [...items];
+      const out = shuffle(rng, items);
+      if (out.every((item, idx) => item.origIdx === idx)) {
+        const tmp = out[0];
+        out[0] = out[1];
+        out[1] = tmp;
+      }
+      return out;
+    }
+
+    function buildRounds(level, rng) {
+      if (level === 'warmup') {
+        // 5 Continents + 3 Oceans = 8 rounds on interactive SVG World Map
+        const contClues = shuffle(
+          rng,
+          MAP_CLUES_WARMUP.filter((c) => REGIONS[c.target].kind === 'continent')
+        ).slice(0, 5);
+        const oceanClues = shuffle(
+          rng,
+          MAP_CLUES_WARMUP.filter((c) => REGIONS[c.target].kind === 'ocean')
+        ).slice(0, 3);
+        const combined = [
+          contClues[0],
+          oceanClues[0],
+          contClues[1],
+          contClues[2],
+          oceanClues[1],
+          contClues[3],
+          oceanClues[2],
+          contClues[4],
+        ];
+        return combined.map((c) => ({ mode: 'map', hideMapLabels: false, ...c }));
+      }
+
+      if (level === 'practice') {
+        // 8 rounds of 3-event Chronological Timelines
+        const sets = shuffle(rng, TIMELINE_3_BANK).slice(0, TOTAL_ROUNDS);
+        return sets.map((set) => ({
+          mode: 'timeline',
+          slotCount: 3,
+          ...set,
+          cards: ensureScrambled(
+            set.events.map((ev, origIdx) => ({ ...ev, origIdx })),
+            rng
+          ),
+        }));
+      }
+
+      // Challenge: 3 tricky World Map + 3 four-event Timelines + 2 Decade/Century Spans = 8 rounds
+      const maps = shuffle(rng, MAP_CLUES_CHALLENGE).slice(0, 3).map((c) => ({
+        mode: 'map',
+        hideMapLabels: true,
+        ...c,
+      }));
+      const tl4 = shuffle(rng, TIMELINE_4_BANK).slice(0, 3).map((set) => ({
+        mode: 'timeline',
+        slotCount: 4,
+        ...set,
+        cards: ensureScrambled(
+          set.events.map((ev, origIdx) => ({ ...ev, origIdx })),
+          rng
+        ),
+      }));
+      const spans = shuffle(rng, SPAN_BANK).slice(0, 2).map((item) => ({
+        mode: 'span',
+        ...item,
+        shuffledOptions: shuffle(
+          rng,
+          item.options.map((opt, origIdx) => ({ ...opt, origIdx }))
+        ),
+      }));
+
+      return [maps[0], tl4[0], spans[0], maps[1], tl4[1], spans[1], maps[2], tl4[2]];
+    }
+
+    function getCurrentRound() {
+      return state.rounds[state.roundIdx];
+    }
+
+    function getReadAloudText() {
+      const round = getCurrentRound();
+      if (!round) return '';
+      if (round.mode === 'map') {
+        const targetKind = REGIONS[round.target].kind === 'continent' ? 'continent' : 'ocean';
+        return `Find this ${targetKind} on the world map. ${round.clue}`;
+      }
+      if (round.mode === 'timeline') {
+        const names = round.cards.map((c) => `${c.label}, ${c.year}`).join('. ');
+        return `${round.prompt} The events are: ${names}.`;
+      }
+      return round.prompt;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+      els.roundPill.textContent = `Stop ${displayRound} / ${TOTAL_ROUNDS}`;
+      els.scorePill.textContent = `Score: ${state.score}`;
+      els.tierPill.textContent = TIER_LABELS[state.level] || TIER_LABELS.warmup;
+      const pct = Math.round((state.roundIdx / TOTAL_ROUNDS) * 100);
+      els.progressFill.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        els.streakPill.textContent = `${state.streak}x Streak!`;
+        els.streakPill.classList.remove('is-empty');
+      } else {
+        els.streakPill.textContent = '';
+        els.streakPill.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(kind, text) {
+      els.feedbackBox.className = `g-feedback ${kind}`;
+      els.feedbackBox.textContent = text;
+    }
+
+    function destroyTapController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+    }
+
+    /* =====================================================================
+       Board A: Interactive SVG World Map Renderer
+       ===================================================================== */
+    function buildWorldMapSvg(round) {
+      const regionClass = (id, base) => {
+        let cls = base;
+        if (state.roundFinished && id === round.target) cls += ' is-correct';
+        else if (state.wrongRegions.has(id)) cls += ' is-wrong';
+        else if (state.chosenRegion === id) cls += ' is-selected';
+        return cls;
+      };
+
+      const targetInfo = REGIONS[round.target];
+      const showHintBand = state.hintActive && !state.roundFinished;
+      const hb = targetInfo.hintBand;
+
+      const hintOverlay = showHintBand
+        ? `<g aria-hidden="true">
+            <rect class="tw-map-hint-band" x="${hb.x}" y="${hb.y}" width="${hb.w}" height="${hb.h}" rx="12"/>
+            <rect x="${Math.min(440, Math.max(12, hb.x + 6))}" y="${Math.max(8, hb.y + 6)}" width="186" height="20" rx="10" fill="#d97706"/>
+            <text x="${Math.min(440, Math.max(12, hb.x + 6)) + 93}" y="${Math.max(8, hb.y + 6) + 14}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${escapeHtml(hb.label)}</text>
+          </g>`
+        : '';
+
+      let pinOverlay = '';
+      if (state.roundFinished) {
+        const [px, py] = targetInfo.pin;
+        const labelW = Math.max(96, targetInfo.name.length * 7.8 + 18);
+        const lx = Math.max(8, Math.min(632 - labelW, px - labelW / 2));
+        const ly = py > 54 ? py - 42 : py + 18;
+        pinOverlay = `<g aria-hidden="true">
+          <circle cx="${px}" cy="${py}" r="11" fill="#16a34a" stroke="#ffffff" stroke-width="3"/>
+          <circle cx="${px}" cy="${py}" r="4" fill="#ffffff"/>
+          <rect x="${lx}" y="${ly}" width="${labelW}" height="24" rx="12" fill="#14532d"/>
+          <text x="${lx + labelW / 2}" y="${ly + 16}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${escapeHtml(targetInfo.name)}</text>
+        </g>`;
+      }
+
+      const showOceanText = !round.hideMapLabels || state.roundFinished;
+
+      return `<svg class="tw-map-svg" viewBox="0 0 640 340" role="group" aria-label="Interactive World Map with 7 Continents and 5 Oceans" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="oceanBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bae6fd"/>
+            <stop offset="50%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#93c5fd"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="640" height="340" rx="12" fill="url(#oceanBg)"/>
+
+        <!-- Subtle Grid & Equator -->
+        <g stroke="#ffffff" stroke-width="1" opacity="0.4" pointer-events="none">
+          <line x1="0" y1="90" x2="640" y2="90"/>
+          <line x1="0" y1="260" x2="640" y2="260"/>
+          <line x1="160" y1="0" x2="160" y2="340"/>
+          <line x1="320" y1="0" x2="320" y2="340"/>
+          <line x1="480" y1="0" x2="480" y2="340"/>
+        </g>
+        <line x1="0" y1="180" x2="640" y2="180" stroke="#0369a1" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.55" pointer-events="none"/>
+        <text x="14" y="175" font-size="9.5" font-weight="800" fill="#0369a1" opacity="0.8" font-family="system-ui, sans-serif" pointer-events="none">EQUATOR</text>
+
+        <!-- Compass Rose -->
+        <g transform="translate(36 46)" pointer-events="none" opacity="0.85">
+          <circle cx="0" cy="0" r="17" fill="rgba(255,255,255,0.75)" stroke="#0369a1" stroke-width="1.5"/>
+          <polygon points="0,-13 3.5,-2 0,-4 -3.5,-2" fill="#dc2626"/>
+          <polygon points="0,13 3.5,2 0,4 -3.5,2" fill="#334155"/>
+          <text x="0" y="-15.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#0f172a" font-family="system-ui, sans-serif">N</text>
+        </g>
+
+        <!-- 7 CONTINENTS -->
+        <g class="${regionClass('north-america', 'tw-continent')}" data-region="north-america" role="button" tabindex="0" aria-label="North America">
+          <path fill="${REGIONS['north-america'].color}" d="M56 76 L88 54 L148 52 L192 66 L194 94 L166 116 L154 146 L168 164 L152 168 L130 144 L112 142 L94 114 L64 96 Z"/>
+          <path fill="${REGIONS['north-america'].color}" d="M196 42 L226 40 L234 58 L212 72 L194 58 Z"/>
+        </g>
+
+        <g class="${regionClass('south-america', 'tw-continent')}" data-region="south-america" role="button" tabindex="0" aria-label="South America">
+          <path fill="${REGIONS['south-america'].color}" d="M168 172 L206 174 L240 202 L232 238 L206 274 L190 294 L178 286 L176 244 L158 206 Z"/>
+        </g>
+
+        <g class="${regionClass('europe', 'tw-continent')}" data-region="europe" role="button" tabindex="0" aria-label="Europe">
+          <path fill="${REGIONS.europe.color}" d="M280 96 L296 72 L316 52 L346 50 L372 64 L374 106 L348 118 L324 116 L312 108 L292 116 L276 112 Z"/>
+          <path fill="${REGIONS.europe.color}" d="M276 74 L288 72 L288 86 L276 86 Z"/>
+        </g>
+
+        <g class="${regionClass('africa', 'tw-continent')}" data-region="africa" role="button" tabindex="0" aria-label="Africa">
+          <path fill="${REGIONS.africa.color}" d="M278 130 L328 126 L364 138 L390 170 L376 206 L362 248 L338 268 L316 254 L308 212 L274 186 L268 156 Z"/>
+          <path fill="${REGIONS.africa.color}" d="M382 224 L394 222 L392 244 L380 242 Z"/>
+        </g>
+
+        <g class="${regionClass('asia', 'tw-continent')}" data-region="asia" role="button" tabindex="0" aria-label="Asia">
+          <path fill="${REGIONS.asia.color}" d="M374 58 L442 46 L526 52 L578 72 L564 104 L536 128 L520 156 L494 166 L474 146 L450 172 L430 146 L402 156 L380 132 L374 106 Z"/>
+          <path fill="${REGIONS.asia.color}" d="M556 106 L568 104 L566 124 L554 122 Z"/>
+          <path fill="${REGIONS.asia.color}" d="M498 176 L538 178 L544 190 L500 188 Z"/>
+        </g>
+
+        <g class="${regionClass('australia', 'tw-continent')}" data-region="australia" role="button" tabindex="0" aria-label="Australia">
+          <path fill="${REGIONS.australia.color}" d="M482 216 L516 204 L554 214 L562 246 L540 266 L502 260 L480 242 Z"/>
+          <path fill="${REGIONS.australia.color}" d="M570 256 L584 252 L582 272 L568 270 Z"/>
+        </g>
+
+        <g class="${regionClass('antarctica', 'tw-continent')}" data-region="antarctica" role="button" tabindex="0" aria-label="Antarctica">
+          <path fill="${REGIONS.antarctica.color}" d="M116 328 L156 306 L248 308 L334 304 L438 308 L528 310 L544 332 L106 334 Z"/>
+        </g>
+
+        <!-- 5 CLICKABLE OCEANS -->
+        <g class="${regionClass('arctic', 'tw-ocean-zone')}" data-region="arctic" role="button" tabindex="0" aria-label="Arctic Ocean">
+          <rect x="256" y="10" width="128" height="24" rx="12"/>
+          <text x="320" y="26" text-anchor="middle">${showOceanText ? 'ARCTIC OCEAN' : 'OCEAN #1'}</text>
+        </g>
+
+        <g class="${regionClass('pacific', 'tw-ocean-zone')}" data-region="pacific" role="button" tabindex="0" aria-label="Pacific Ocean">
+          <rect x="12" y="210" width="114" height="26" rx="13"/>
+          <text x="69" y="227" text-anchor="middle">${showOceanText ? 'PACIFIC' : 'OCEAN #2'}</text>
+        </g>
+
+        <g class="${regionClass('pacific', 'tw-ocean-zone')}" data-region="pacific" role="button" tabindex="0" aria-label="Pacific Ocean East">
+          <rect x="556" y="150" width="76" height="26" rx="13"/>
+          <text x="594" y="167" text-anchor="middle">${showOceanText ? 'PACIFIC' : 'OCEAN #2'}</text>
+        </g>
+
+        <g class="${regionClass('atlantic', 'tw-ocean-zone')}" data-region="atlantic" role="button" tabindex="0" aria-label="Atlantic Ocean">
+          <rect x="190" y="136" width="96" height="26" rx="13"/>
+          <text x="238" y="153" text-anchor="middle">${showOceanText ? 'ATLANTIC' : 'OCEAN #3'}</text>
+        </g>
+
+        <g class="${regionClass('indian', 'tw-ocean-zone')}" data-region="indian" role="button" tabindex="0" aria-label="Indian Ocean">
+          <rect x="394" y="210" width="84" height="26" rx="13"/>
+          <text x="436" y="227" text-anchor="middle">${showOceanText ? 'INDIAN' : 'OCEAN #4'}</text>
+        </g>
+
+        <g class="${regionClass('southern', 'tw-ocean-zone')}" data-region="southern" role="button" tabindex="0" aria-label="Southern Ocean">
+          <rect x="252" y="274" width="136" height="24" rx="12"/>
+          <text x="320" y="290" text-anchor="middle">${showOceanText ? 'SOUTHERN OCEAN' : 'OCEAN #5'}</text>
+        </g>
+
+        ${hintOverlay}
+        ${pinOverlay}
+      </svg>`;
+    }
+
+    function renderMapBoard(round) {
+      const targetKind = REGIONS[round.target].kind;
+      const buttonIds = targetKind === 'continent' ? CONTINENT_IDS : OCEAN_IDS;
+
+      const btnsHtml = buttonIds
+        .map((id) => {
+          const r = REGIONS[id];
+          let cls = 'tw-region-btn';
+          const isWrong = state.wrongRegions.has(id);
+          if (state.roundFinished && id === round.target) cls += ' is-correct';
+          else if (isWrong) cls += ' is-wrong';
+          return `<button type="button" class="${cls}" data-region-btn="${id}" ${state.roundFinished || isWrong ? 'disabled' : ''}>
+            <span class="tw-swatch" style="background:${r.color};" aria-hidden="true"></span>
+            <span>${escapeHtml(r.name)}</span>
+          </button>`;
+        })
+        .join('');
+
+      els.boardArea.innerHTML = `
+        <div class="tw-map-frame" id="map-frame">${buildWorldMapSvg(round)}</div>
+        <p class="tw-atlas-strip-label">Tap right on the world map OR pick from the ${targetKind === 'continent' ? '7 Continents' : '5 Oceans'} compass:</p>
+        <div class="tw-atlas-grid">${btnsHtml}</div>
+      `;
+
+      // Bind interactive SVG continent/ocean clicks + keyboard Enter/Space
+      els.boardArea.querySelectorAll('[data-region]').forEach((el) => {
+        const regionId = el.getAttribute('data-region');
+        const pick = () => handleMapGuess(regionId);
+        el.addEventListener('click', pick);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pick();
+          }
+        });
+      });
+
+      // Bind >=48px compass buttons
+      els.boardArea.querySelectorAll('[data-region-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          handleMapGuess(btn.getAttribute('data-region-btn'));
+        });
+      });
+    }
+
+    function handleMapGuess(regionId) {
+      const round = getCurrentRound();
+      if (!round || round.mode !== 'map' || state.roundFinished) return;
+      if (!REGIONS[regionId] || state.wrongRegions.has(regionId)) return;
+
+      state.chosenRegion = regionId;
+
+      if (regionId === round.target) {
+        state.roundFinished = true;
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        const isHot = state.streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', state.muted);
+        renderMapBoard(round);
+        const frame = document.getElementById('map-frame');
+        popEl(frame);
+        showFloatingBadge(
+          frame,
+          isHot ? `${state.streak}x Explorer Streak!` : `${REGIONS[regionId].name}!`
+        );
+        if (isHot) {
+          els.streakPill.classList.add('is-hot');
+          setTimeout(() => els.streakPill.classList.remove('is-hot'), 420);
+          launchConfetti(36);
+        }
+
+        updateHud();
+        updateActionButtons();
+        setFeedback('is-good', `Spot on! ${round.fact}`);
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.clue,
+        });
+        bridge.progress({
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          score: state.score,
+        });
+        return;
+      }
+
+      // Wrong region -> 2-step visual scaffold
+      state.attempts += 1;
+      state.streak = 0;
+      state.wrongRegions.add(regionId);
+      updateHud();
+
+      if (state.attempts === 1) {
+        state.hintActive = true;
+        playTone('hint', state.muted);
+        renderMapBoard(round);
+        shakeEl(document.getElementById('map-frame'));
+
+        const pickedName = REGIONS[regionId].name;
+        const hintMsg = `Not ${pickedName} — check the glowing gold hint zone on the map! ${round.hint}`;
+        setFeedback('is-hint', hintMsg);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.clue,
+          hintText: hintMsg,
+        });
+      } else {
+        state.roundFinished = true;
+        state.hintActive = true;
+        playTone('wrong', state.muted);
+        renderMapBoard(round);
+        updateActionButtons();
+        setFeedback('is-bad', `That’s ${REGIONS[round.target].name}! ${round.fact}`);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.clue,
+          hintText: round.fact,
+        });
+        bridge.progress({
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          score: state.score,
+        });
+      }
+    }
+
+    /* =====================================================================
+       Board B: Animated SVG Timeline Rail Renderer (3-Event & 4-Event)
+       ===================================================================== */
+    function buildTimelineRailSvg(round) {
+      const count = round.slotCount;
+      const filledCount = state.tlSlots.filter((v) => v !== null).length;
+      const startX = 64;
+      const endX = 496;
+      const y = 42;
+      const span = endX - startX;
+      const progressW = state.roundFinished
+        ? span
+        : count > 1
+        ? Math.round((filledCount / count) * span)
+        : 0;
+
+      const nodes = [];
+      for (let i = 0; i < count; i++) {
+        const cx = startX + (span * i) / (count - 1);
+        const cardIdx = state.tlSlots[i];
+        const isFilled = cardIdx !== null;
+        const ev = isFilled ? round.cards[cardIdx] : null;
+        let fill = '#ffffff';
+        let stroke = '#94a3b8';
+        if (state.roundFinished) {
+          fill = '#16a34a';
+          stroke = '#14532d';
+        } else if (isFilled) {
+          fill = state.hintActive && ev.origIdx !== i ? '#f59e0b' : '#0d9488';
+          stroke = state.hintActive && ev.origIdx !== i ? '#b45309' : '#0f766e';
+        }
+
+        nodes.push(`
+          <circle cx="${cx}" cy="${y}" r="11" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+          <text x="${cx}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${isFilled || state.roundFinished ? '#ffffff' : '#475569'}" font-family="system-ui, sans-serif">${i + 1}</text>
+          <text x="${cx}" y="${y + 28}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isFilled ? '#0f172a' : '#64748b'}" font-family="system-ui, sans-serif">${ev ? ev.year : '???'}</text>
+        `);
+      }
+
+      return `<svg class="tw-rail-svg" viewBox="0 0 560 82" role="img" aria-label="Chronological Timeline Rail from Earliest to Latest" xmlns="http://www.w3.org/2000/svg">
+        <text x="16" y="20" font-size="10.5" font-weight="800" fill="#0f766e" font-family="system-ui, sans-serif">&#9664; EARLIER</text>
+        <text x="544" y="20" text-anchor="end" font-size="10.5" font-weight="800" fill="#0f766e" font-family="system-ui, sans-serif">LATER &#9654;</text>
+        <line x1="${startX}" y1="${y}" x2="${endX}" y2="${y}" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+        <line x1="${startX}" y1="${y}" x2="${startX + progressW}" y2="${y}" stroke="${state.roundFinished ? '#16a34a' : '#0d9488'}" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="${endX + 16},${y} ${endX + 4},${y - 7} ${endX + 4},${y + 7}" fill="${state.roundFinished ? '#16a34a' : '#0d9488'}"/>
+        ${nodes.join('')}
+      </svg>`;
+    }
+
+    function renderTimelineBoard(round) {
+      const slotLabels =
+        round.slotCount === 4
+          ? ['1. Earliest', '2. Second', '3. Third', '4. Latest']
+          : ['1. Earliest', '2. Middle', '3. Latest'];
+
+      const earliestYear = Math.min(...round.events.map((e) => e.year));
+
+      const slotsHtml = slotLabels
+        .map((lbl, slotIdx) => {
+          const cardIdx = state.tlSlots[slotIdx];
+          const isFilled = cardIdx !== null;
+          const ev = isFilled ? round.cards[cardIdx] : null;
+          let cls = 'tw-tl-slot';
+          if (isFilled) cls += ' is-filled';
+          if (state.roundFinished) cls += ' is-correct';
+          else if (state.hintActive && isFilled) {
+            cls += ev.origIdx === slotIdx ? ' is-correct' : ' is-wrong';
+          }
+
+          let inner = `<span>Tap or drop milestone #${slotIdx + 1}</span>`;
+          if (isFilled) {
+            const iconSvg = HIST_ICONS[ev.icon] || HIST_ICONS.compass;
+            inner = `<span class="tw-slot-chip" data-slot-chip="${slotIdx}">
+              <span class="tw-icon-box" aria-hidden="true">${iconSvg}</span>
+              <span class="tw-ev-body">
+                <span class="tw-year-tag">${ev.year}</span>
+                <span class="tw-ev-name">${escapeHtml(ev.label)}</span>
+              </span>
+            </span>`;
+          }
+
+          return `<div class="tw-slot-col">
+            <span class="tw-slot-badge">${lbl}</span>
+            <button type="button" class="${cls}" data-slot-idx="${slotIdx}" data-filled="${isFilled ? 'true' : 'false'}" ${state.roundFinished ? 'disabled' : ''}>
+              ${inner}
+            </button>
+          </div>`;
+        })
+        .join('');
+
+      const used = new Set(state.tlSlots.filter((v) => v !== null));
+      const tokensHtml = round.cards
+        .map((ev, cardIdx) => {
+          const isUsed = used.has(cardIdx);
+          const iconSvg = HIST_ICONS[ev.icon] || HIST_ICONS.compass;
+          const highlightEarliest = state.hintActive && !state.roundFinished && ev.year === earliestYear;
+          return `<button type="button" class="tw-event-token ${isUsed ? 'is-used' : ''}" data-card-idx="${cardIdx}" aria-pressed="false" ${state.roundFinished ? 'disabled' : ''}>
+            <span class="tw-icon-box" aria-hidden="true">${iconSvg}</span>
+            <span class="tw-ev-body">
+              <span class="tw-year-tag ${highlightEarliest ? 'is-earliest' : ''}">${ev.year}</span>
+              <span class="tw-ev-name">${escapeHtml(ev.label)}</span>
+            </span>
+          </button>`;
+        })
+        .join('');
+
+      const yearTip =
+        state.hintActive && !state.roundFinished
+          ? `<div class="tw-year-tip">Timeline Hint: Smaller years happened EARLIER! Start with <strong>${earliestYear}</strong> in Slot 1.</div>`
+          : '';
+
+      els.boardArea.innerHTML = `
+        <div class="tw-rail-wrap" id="rail-wrap">
+          ${buildTimelineRailSvg(round)}
+          ${yearTip}
+        </div>
+        <div class="tw-slots-grid ${round.slotCount === 4 ? 'is-four' : ''}">${slotsHtml}</div>
+        <p class="tw-tray-title">Tap a historical card, then tap a timeline slot (or drag &amp; drop)</p>
+        <div class="tw-event-tray">${tokensHtml}</div>
+      `;
+
+      els.boardArea.querySelectorAll('[data-slot-chip]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (tapController?.getSelected()) return;
+        });
+      });
+
+      if (!state.roundFinished) {
+        tapController = createTapSlotController({
+          sourceSelector: '.tw-event-token',
+          slotSelector: '.tw-tl-slot',
+          container: els.boardArea,
+          onPlace(sourceEl, slotEl) {
+            if (state.roundFinished) return;
+            const cardIdx = Number(sourceEl.dataset.cardIdx);
+            const slotIdx = Number(slotEl.dataset.slotIdx);
+            if (!Number.isInteger(cardIdx) || !Number.isInteger(slotIdx)) return;
+            state.tlSlots = state.tlSlots.map((v) => (v === cardIdx ? null : v));
+            state.tlSlots[slotIdx] = cardIdx;
+            playTone('pop', state.muted);
+            renderBoard(round);
+            updateActionButtons();
+          },
+          onClear(slotEl) {
+            if (state.roundFinished) return;
+            if (tapController?.getSelected()) return;
+            const slotIdx = Number(slotEl.dataset.slotIdx);
+            if (!Number.isInteger(slotIdx)) return;
+            state.tlSlots[slotIdx] = null;
+            playTone('tap', state.muted);
+            renderBoard(round);
+            updateActionButtons();
+          },
+        });
+      }
+    }
+
+    /* =====================================================================
+       Board C: Decade & Century Time-Span Timeline (Challenge Tier)
+       ===================================================================== */
+    function renderSpanBoard(round) {
+      const placedIdx = state.placedSpanIdx;
+      const isFilled = placedIdx !== null;
+      const placedOpt = isFilled ? round.shuffledOptions[placedIdx] : null;
+      const diffYears = round.endYear - round.startYear;
+
+      let slotCls = 'tw-span-slot';
+      if (isFilled) slotCls += ' is-filled';
+      if (state.roundFinished) slotCls += ' is-correct';
+      else if (state.hintActive && isFilled && !placedOpt.correct) slotCls += ' is-wrong';
+
+      const arcColor = state.roundFinished ? '#16a34a' : '#d97706';
+      const arcLabel = state.roundFinished
+        ? `${diffYears} years!`
+        : state.hintActive
+        ? `${round.endYear} \u2212 ${round.startYear} = ?`
+        : '? years';
+
+      const spanSvg = `<svg class="tw-rail-svg" viewBox="0 0 560 112" role="img" aria-label="Timeline span from ${round.startYear} to ${round.endYear}" xmlns="http://www.w3.org/2000/svg">
+        <line x1="50" y1="74" x2="510" y2="74" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+        <path d="M120 66 Q280 6 440 66" fill="none" stroke="${arcColor}" stroke-width="4" stroke-dasharray="${state.roundFinished ? 'none' : '7 5'}"/>
+        <rect x="210" y="12" width="140" height="24" rx="12" fill="${arcColor}"/>
+        <text x="280" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${escapeHtml(arcLabel)}</text>
+
+        <circle cx="120" cy="74" r="11" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+        <text x="120" y="102" text-anchor="middle" font-size="13" font-weight="900" fill="#1e1b4b" font-family="system-ui, sans-serif">${round.startYear} \u2022 ${escapeHtml(round.startLabel)}</text>
+
+        <circle cx="440" cy="74" r="11" fill="#0d9488" stroke="#ffffff" stroke-width="3"/>
+        <text x="440" y="102" text-anchor="middle" font-size="13" font-weight="900" fill="#115e59" font-family="system-ui, sans-serif">${round.endYear} \u2022 ${escapeHtml(round.endLabel)}</text>
+      </svg>`;
+
+      const tokensHtml = round.shuffledOptions
+        .map((opt, idx) => {
+          const isUsed = placedIdx === idx;
+          return `<button type="button" class="tw-event-token tw-span-token ${isUsed ? 'is-used' : ''}" data-opt-idx="${idx}" aria-pressed="false" ${state.roundFinished ? 'disabled' : ''}>
+            <span class="tw-year-tag">${['A', 'B', 'C'][idx]}</span>
+            <span class="tw-ev-name">${escapeHtml(opt.text)}</span>
+          </button>`;
+        })
+        .join('');
+
+      const keyTip = state.hintActive && !state.roundFinished
+        ? `<div class="tw-year-tip">Time Key: <strong>1 decade = 10 years</strong> &nbsp;|&nbsp; <strong>1 century = 100 years</strong></div>`
+        : '';
+
+      els.boardArea.innerHTML = `
+        <div class="tw-rail-wrap" id="rail-wrap">
+          ${spanSvg}
+          ${keyTip}
+          <button type="button" class="${slotCls}" data-filled="${isFilled ? 'true' : 'false'}" ${state.roundFinished ? 'disabled' : ''}>
+            ${isFilled ? `<span data-slot-chip="span">${escapeHtml(placedOpt.text)}</span>` : 'Tap or drop the matching TIME SPAN card here!'}
+          </button>
+        </div>
+        <p class="tw-tray-title">Tap a time-span card, then tap the slot (or drag &amp; drop)</p>
+        <div class="tw-event-tray">${tokensHtml}</div>
+      `;
+
+      els.boardArea.querySelectorAll('[data-slot-chip]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (tapController?.getSelected()) return;
+        });
+      });
+
+      if (!state.roundFinished) {
+        tapController = createTapSlotController({
+          sourceSelector: '.tw-span-token',
+          slotSelector: '.tw-span-slot',
+          container: els.boardArea,
+          onPlace(sourceEl) {
+            if (state.roundFinished) return;
+            const optIdx = Number(sourceEl.dataset.optIdx);
+            if (!Number.isInteger(optIdx)) return;
+            state.placedSpanIdx = optIdx;
+            playTone('pop', state.muted);
+            renderBoard(round);
+            updateActionButtons();
+          },
+          onClear() {
+            if (state.roundFinished) return;
+            if (tapController?.getSelected()) return;
+            state.placedSpanIdx = null;
+            playTone('tap', state.muted);
+            renderBoard(round);
+            updateActionButtons();
+          },
+        });
+      }
+    }
+
+    function renderBoard(round) {
+      destroyTapController();
+      if (round.mode === 'map') {
+        renderMapBoard(round);
+      } else if (round.mode === 'timeline') {
+        renderTimelineBoard(round);
+      } else {
+        renderSpanBoard(round);
+      }
+    }
+
+    function canCheckCurrentRound() {
+      const round = getCurrentRound();
+      if (!round || state.roundFinished) return false;
+      if (round.mode === 'timeline') {
+        return state.tlSlots.every((v) => v !== null);
+      }
+      if (round.mode === 'span') {
+        return state.placedSpanIdx !== null;
+      }
+      return false;
+    }
+
+    function updateActionButtons() {
+      const round = getCurrentRound();
+      if (!round) return;
+      if (state.roundFinished) {
+        els.clearBtn.hidden = true;
+        els.checkBtn.hidden = true;
+        els.nextBtn.hidden = false;
+        els.nextBtn.textContent =
+          state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Explorer Log \u2192' : 'Next Stop \u2192';
+      } else if (round.mode === 'map') {
+        els.clearBtn.hidden = true;
+        els.checkBtn.hidden = true;
+        els.nextBtn.hidden = true;
+      } else {
+        els.clearBtn.hidden = false;
+        els.checkBtn.hidden = false;
+        els.checkBtn.textContent = round.mode === 'span' ? 'Check Span' : 'Check Timeline';
+        els.checkBtn.disabled = !canCheckCurrentRound();
+        els.nextBtn.hidden = true;
+      }
+    }
+
+    function renderRound() {
+      stopSpeech();
+      const round = getCurrentRound();
+      if (!round) return;
+
+      state.attempts = 0;
+      state.roundFinished = false;
+      state.advancing = false;
+      state.hintActive = false;
+      state.wrongRegions = new Set();
+      state.chosenRegion = null;
+      state.tlSlots = round.mode === 'timeline' ? Array(round.slotCount).fill(null) : [];
+      state.placedSpanIdx = null;
+
+      updateHud();
+
+      if (round.mode === 'map') {
+        const targetKind = REGIONS[round.target].kind === 'continent' ? 'Continent' : 'Ocean';
+        els.modePill.className = 'tw-mode-pill';
+        els.modePill.textContent = `World Map \u2022 Find the ${targetKind}`;
+        els.cluePrompt.textContent = round.clue;
+        els.clueSub.textContent = `Tap the ${targetKind.toLowerCase()} directly on the SVG map or choose from the compass below!`;
+      } else if (round.mode === 'timeline') {
+        els.modePill.className = 'tw-mode-pill is-timeline';
+        els.modePill.textContent = `History Timeline \u2022 ${round.title}`;
+        els.cluePrompt.textContent = round.prompt;
+        els.clueSub.textContent = 'Arrange the historical years from smallest (earliest) to largest (latest).';
+      } else {
+        els.modePill.className = 'tw-mode-pill is-span';
+        els.modePill.textContent = 'Decade & Century Span';
+        els.cluePrompt.textContent = round.prompt;
+        els.clueSub.textContent = '1 decade = 10 years \u2022 1 century = 100 years';
+      }
+
+      renderBoard(round);
+      updateActionButtons();
+      setFeedback(
+        'is-empty',
+        round.mode === 'map'
+          ? 'Tap the matching continent or ocean on the atlas!'
+          : 'Snap the cards onto the timeline rail, then press Check!'
+      );
+      bridge.reportHeight();
+    }
+
+    function handleCheckTimelineOrSpan() {
+      const round = getCurrentRound();
+      if (!round || state.roundFinished || !canCheckCurrentRound()) return;
+
+      let correct = false;
+      if (round.mode === 'timeline') {
+        correct = state.tlSlots.every(
+          (cardIdx, slotIdx) => cardIdx !== null && round.cards[cardIdx].origIdx === slotIdx
+        );
+      } else if (round.mode === 'span') {
+        correct = Boolean(round.shuffledOptions[state.placedSpanIdx]?.correct);
+      }
+
+      if (correct) {
+        state.roundFinished = true;
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        const isHot = state.streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', state.muted);
+        renderBoard(round);
+        const rail = document.getElementById('rail-wrap');
+        popEl(rail);
+        showFloatingBadge(
+          els.checkBtn,
+          isHot ? `${state.streak}x Explorer Streak!` : 'Timeline Locked!'
+        );
+        if (isHot) {
+          els.streakPill.classList.add('is-hot');
+          setTimeout(() => els.streakPill.classList.remove('is-hot'), 420);
+          launchConfetti(36);
+        }
+
+        updateHud();
+        updateActionButtons();
+        setFeedback('is-good', `Awesome! ${round.explanation}`);
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.prompt,
+        });
+        bridge.progress({
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          score: state.score,
+        });
+        return;
+      }
+
+      // Wrong attempt -> 2-step visual scaffold
+      state.attempts += 1;
+      state.streak = 0;
+      updateHud();
+
+      if (state.attempts === 1) {
+        state.hintActive = true;
+        playTone('hint', state.muted);
+        renderBoard(round);
+        shakeEl(document.getElementById('rail-wrap'));
+
+        let hintMsg = round.hint || 'Check the years carefully and try again!';
+        if (round.mode === 'timeline') {
+          const rightCount = state.tlSlots.filter(
+            (cardIdx, slotIdx) => cardIdx !== null && round.cards[cardIdx].origIdx === slotIdx
+          ).length;
+          const earliest = Math.min(...round.events.map((e) => e.year));
+          hintMsg =
+            rightCount > 0
+              ? `Hint: ${rightCount} milestone(s) are green! Look at the amber slot(s) — smaller years like ${earliest} go earlier on the left.`
+              : `Hint: Compare the year numbers from smallest to largest! Put ${earliest} first in Slot 1.`;
+        }
+        setFeedback('is-hint', hintMsg);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.prompt,
+          hintText: hintMsg,
+        });
+      } else {
+        // 2nd wrong attempt -> auto-reveal visual solution
+        state.roundFinished = true;
+        state.hintActive = true;
+        playTone('wrong', state.muted);
+
+        if (round.mode === 'timeline') {
+          const solved = Array(round.slotCount).fill(null);
+          round.cards.forEach((c, idx) => {
+            solved[c.origIdx] = idx;
+          });
+          state.tlSlots = solved;
+        } else if (round.mode === 'span') {
+          const correctIdx = round.shuffledOptions.findIndex((o) => o.correct);
+          state.placedSpanIdx = correctIdx >= 0 ? correctIdx : 0;
+        }
+
+        renderBoard(round);
+        updateActionButtons();
+        setFeedback('is-bad', `Here is the exact timeline: ${round.explanation}`);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.prompt,
+          hintText: round.explanation,
+        });
+        bridge.progress({
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          score: state.score,
+        });
+      }
+    }
+
+    function handleClear() {
+      const round = getCurrentRound();
+      if (!round || state.roundFinished) return;
+      playTone('tap', state.muted);
+      if (round.mode === 'timeline') {
+        state.tlSlots = Array(round.slotCount).fill(null);
+      } else if (round.mode === 'span') {
+        state.placedSpanIdx = null;
+      }
+      renderBoard(round);
+      updateActionButtons();
+    }
+
+    function advanceRound() {
+      if (state.advancing || !state.roundFinished) return;
+      state.advancing = true;
+      stopSpeech();
+
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+        return;
+      }
+      state.roundIdx += 1;
+      renderRound();
+    }
+
+    function showSummary() {
+      destroyTapController();
+      els.progressFill.style.width = '100%';
+      els.gameCard.hidden = true;
+      els.summaryCard.hidden = false;
+
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      els.summaryStars.textContent = '\u2605'.repeat(stars) + '\u2606'.repeat(3 - stars);
+      els.summaryScore.textContent = `${state.score} / ${TOTAL_ROUNDS} Stops Mastered`;
+
+      if (stars === 3) {
+        els.summaryBadge.textContent = 'Grand Atlas & Time Captain!';
+        els.summaryMsg.textContent = `Brilliant navigation across Earth and history! Best streak: ${state.bestStreak}. Try another tier for new clues!`;
+      } else if (stars === 2) {
+        els.summaryBadge.textContent = 'Skilled World Navigator!';
+        els.summaryMsg.textContent = `Great exploring across continents, oceans, and timelines! Best streak: ${state.bestStreak}.`;
+      } else {
+        els.summaryBadge.textContent = 'Junior Expedition Scout!';
+        els.summaryMsg.textContent = 'Nice work! Watch the hemisphere hints and compare historical years from smallest to largest on your next voyage.';
+      }
+
+      playTone('complete', state.muted);
+      launchConfetti(64);
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed: state.seed,
+        details: {
+          level: state.level,
+          stars,
+          bestStreak: state.bestStreak,
+        },
+      });
+    }
+
+    function startSession({ level = state.level, seed = randomSeed() } = {}) {
+      stopSpeech();
+      state.level = level;
+      state.seed = seed;
+      state.rng = createRng(seed);
+      state.rounds = buildRounds(level, state.rng);
+      state.roundIdx = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.roundFinished = false;
+      state.advancing = false;
+
+      els.summaryCard.hidden = true;
+      els.gameCard.hidden = false;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: state.seed });
+      renderRound();
+    }
+
+    // Controls
+    createDifficultyBar({
+      container: els.diffBar,
+      current: state.level,
+      onChange(nextLevel) {
+        playTone('tap', state.muted);
+        startSession({ level: nextLevel, seed: randomSeed() });
+      },
+    });
+
+    bindReadAloudButton(els.readBtn, getReadAloudText, () => state.muted);
+
+    els.muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      els.muteBtn.textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      els.muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      if (state.muted) stopSpeech();
+    });
+
+    els.clearBtn.addEventListener('click', handleClear);
+    els.checkBtn.addEventListener('click', handleCheckTimelineOrSpan);
+    els.nextBtn.addEventListener('click', advanceRound);
+    els.playAgainBtn.addEventListener('click', () => {
+      playTone('tap', state.muted);
+      startSession({ level: state.level, seed: randomSeed() });
+    });
+
+    // Boot
+    bridge.ready();
+    startSession({ level: state.level, seed: state.seed });
+  </script>
+</body>
+</html>

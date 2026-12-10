@@ -1,0 +1,40 @@
+{
+  "id": "math/decimal-hundredths-grid-worksheet",
+  "slug": "decimal-hundredths-grid-worksheet",
+  "subject": "math",
+  "title": "Decimals, Hundredths Grids & Rounding Sheet",
+  "description": "Read and shade 10x10 hundredths grids to connect decimals and fractions, compare decimal pairs using <, =, and >, and round decimals to the nearest whole number or tenth. Seeded printable Grades 3–5 sheet with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "decimals",
+    "hundredths",
+    "place-value",
+    "comparing-decimals",
+    "rounding"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [8, 11],
+  "skills": [
+    "Reading and shading 10x10 hundredths grids as decimals and fractions",
+    "Converting between tenths/hundredths fractions and decimal notation",
+    "Comparing decimals to the hundredths place using <, =, and >",
+    "Rounding decimals to the nearest whole number or nearest tenth"
+  ],
+  "standards": [
+    "CCSS.MATH.4.NF.C.6",
+    "CCSS.MATH.5.NBT.A.3",
+    "CCSS.MATH.5.NBT.A.4"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 15,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

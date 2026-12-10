@@ -1,0 +1,43 @@
+{
+  "id": "math/decimal-hundredths-grid-game",
+  "slug": "decimal-hundredths-grid-game",
+  "subject": "math",
+  "title": "Decimal Grid & Rounding Lab",
+  "description": "Interactive 10x10 hundredths grid and rounding rollercoaster lab where learners shade tenths and hundredths, compare decimals visually, build equivalent fractions, and round numbers on place-value hills.",
+  "type": "game",
+  "topics": [
+    "decimals",
+    "tenths",
+    "hundredths",
+    "rounding",
+    "place-value"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    8,
+    11
+  ],
+  "skills": [
+    "Representing tenths and hundredths on a 10x10 area grid and as fractions",
+    "Comparing decimals to the hundredths place using visual hundredths grids",
+    "Rounding whole numbers and decimals to the nearest ten, whole, or tenth",
+    "Recognizing equivalent tenths and hundredths such as 0.4 = 0.40 = 4/10 = 40/100"
+  ],
+  "standards": [
+    "CCSS.MATH.4.NF.C.6",
+    "CCSS.MATH.5.NBT.A.3",
+    "CCSS.MATH.5.NBT.A.4"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 8,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

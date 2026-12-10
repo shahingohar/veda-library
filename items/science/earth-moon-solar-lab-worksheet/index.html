@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moon Phases &amp; Solar System Practice Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 6px;
+    }
+
+    /* Word bank strip */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      margin-bottom: 7px;
+      background: var(--ws-soft);
+      border: 1.25px solid var(--ws-border);
+      border-radius: 8px;
+    }
+    .word-bank-label {
+      font-size: 10.8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ws-muted);
+      margin-right: 3px;
+    }
+    .word-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1.2px solid var(--ws-ink);
+      background: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+
+    /* Section 1: Moon Phases */
+    .moon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .moon-card {
+      border: 1.4px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 8px 8px 9px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      break-inside: avoid;
+    }
+    .moon-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .moon-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--ws-ink);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .moon-svg {
+      width: 78px;
+      height: 78px;
+      display: block;
+    }
+    .moon-line {
+      width: 100%;
+      border-bottom: 1.5px solid var(--ws-ink);
+      min-height: 21px;
+      text-align: center;
+      font-size: 12px;
+      padding-top: 2px;
+    }
+
+    /* Section 2: Solar System Orbit Diagram */
+    .solar-card {
+      padding: 7px 9px 9px;
+    }
+    .solar-svg {
+      width: 100%;
+      height: 162px;
+      display: block;
+    }
+    .planet-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px 10px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--ws-border);
+    }
+    .planet-slot {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .planet-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background: var(--ws-ink);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .planet-write {
+      flex: 1 1 auto;
+      border-bottom: 1.4px solid var(--ws-ink);
+      min-height: 20px;
+      padding: 0 4px 1px;
+      font-size: 12.5px;
+    }
+
+    /* Section 3: Rotation vs. Revolution */
+    .motion-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .motion-card {
+      padding: 7px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .motion-clue {
+      margin: 0;
+      font-size: 11.8px;
+      line-height: 1.32;
+      color: var(--ws-ink);
+    }
+    .motion-options {
+      display: flex;
+      gap: 8px;
+    }
+    .motion-pill {
+      flex: 1 1 0;
+      text-align: center;
+      padding: 4px 8px;
+      border: 1.35px solid var(--ws-ink);
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--ws-ink);
+    }
+    .bonus-strip {
+      margin-top: 8px;
+      padding: 7px 11px;
+      border: 1.35px solid var(--ws-border);
+      border-radius: 9px;
+      background: var(--ws-soft);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ws-ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 14px;
+    }
+    .inline-fill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 62px;
+      height: 20px;
+      border-bottom: 1.5px solid var(--ws-ink);
+      padding: 0 4px;
+      margin: 0 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+      vertical-align: baseline;
+    }
+
+    @media (max-width: 680px) {
+      .moon-grid,
+      .planet-grid,
+      .motion-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media print {
+      .moon-grid,
+      .planet-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+      .motion-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #7248</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Moon Phases &amp; Solar System Practice Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Space Science &bull; Moon Phases, Planet Order &amp; Earth&rsquo;s Motion (Grades 3&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; science/earth-moon-solar-lab-worksheet</span>
+        <span id="ws-footer-seed">Sheet #7248</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+    const SHADOW = '#334155';
+
+    const MOON_PHASES = [
+      {
+        id: 'new-moon',
+        label: 'New Moon',
+        litDesc: '0% lit',
+        draw: (patId) => `
+          <rect x="2" y="2" width="92" height="92" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+          <circle cx="15" cy="17" r="1.4" fill="#64748b"/>
+          <circle cx="80" cy="21" r="1.2" fill="#64748b"/>
+          <circle cx="77" cy="79" r="1.5" fill="#64748b"/>
+          <circle cx="18" cy="76" r="1.2" fill="#64748b"/>
+          <circle cx="48" cy="48" r="29" fill="${SHADOW}" stroke="${INK}" stroke-width="2.2"/>
+          <circle cx="48" cy="48" r="29" fill="url(#${patId})"/>`,
+      },
+      {
+        id: 'first-quarter',
+        label: 'First Quarter',
+        litDesc: 'Right half lit',
+        draw: (patId) => `
+          <rect x="2" y="2" width="92" height="92" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+          <circle cx="16" cy="18" r="1.3" fill="#64748b"/>
+          <circle cx="80" cy="20" r="1.5" fill="#64748b"/>
+          <circle cx="79" cy="77" r="1.2" fill="#64748b"/>
+          <circle cx="17" cy="78" r="1.4" fill="#64748b"/>
+          <!-- Lit white full circle base -->
+          <circle cx="48" cy="48" r="29" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/>
+          <!-- Left half shaded dark -->
+          <path d="M 48,19 A 29,29 0 0,0 48,77 Z" fill="${SHADOW}"/>
+          <path d="M 48,19 A 29,29 0 0,0 48,77 Z" fill="url(#${patId})"/>
+          <line x1="48" y1="19" x2="48" y2="77" stroke="${INK}" stroke-width="1.6"/>
+          <!-- Subtle craters on sunlit right half -->
+          <circle cx="60" cy="37" r="4.5" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="65" cy="54" r="3" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="56" cy="63" r="3.5" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="48" cy="48" r="29" fill="none" stroke="${INK}" stroke-width="2.2"/>`,
+      },
+      {
+        id: 'full-moon',
+        label: 'Full Moon',
+        litDesc: '100% lit',
+        draw: () => `
+          <rect x="2" y="2" width="92" height="92" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+          <circle cx="17" cy="19" r="1.5" fill="#64748b"/>
+          <circle cx="78" cy="17" r="1.2" fill="#64748b"/>
+          <circle cx="81" cy="76" r="1.4" fill="#64748b"/>
+          <circle cx="16" cy="79" r="1.2" fill="#64748b"/>
+          <circle cx="48" cy="48" r="29" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/>
+          <circle cx="37" cy="38" r="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="58" cy="35" r="3.8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="55" cy="57" r="5.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="36" cy="59" r="3.2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="46" cy="46" r="2.2" fill="none" stroke="#94a3b8" stroke-width="1.1"/>`,
+      },
+      {
+        id: 'third-quarter',
+        label: 'Third Quarter',
+        litDesc: 'Left half lit',
+        draw: (patId) => `
+          <rect x="2" y="2" width="92" height="92" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+          <circle cx="16" cy="16" r="1.2" fill="#64748b"/>
+          <circle cx="80" cy="19" r="1.4" fill="#64748b"/>
+          <circle cx="78" cy="79" r="1.3" fill="#64748b"/>
+          <circle cx="18" cy="76" r="1.5" fill="#64748b"/>
+          <circle cx="48" cy="48" r="29" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/>
+          <!-- Right half shaded dark -->
+          <path d="M 48,19 A 29,29 0 0,1 48,77 Z" fill="${SHADOW}"/>
+          <path d="M 48,19 A 29,29 0 0,1 48,77 Z" fill="url(#${patId})"/>
+          <line x1="48" y1="19" x2="48" y2="77" stroke="${INK}" stroke-width="1.6"/>
+          <!-- Subtle craters on sunlit left half -->
+          <circle cx="36" cy="37" r="4.5" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="31" cy="53" r="3.2" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="39" cy="63" r="3.4" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="48" cy="48" r="29" fill="none" stroke="${INK}" stroke-width="2.2"/>`,
+      },
+    ];
+
+    const PLANETS = [
+      { num: 1, name: 'Mercury', x: 108, y: 80, r: 7.5, fill: '#e2e8f0', detail: (x, y) => `<circle cx="${x - 2}" cy="${y - 1.5}" r="1.6" fill="none" stroke="${INK}" stroke-width="0.9"/><circle cx="${x + 2.5}" cy="${y + 2}" r="1.2" fill="none" stroke="${INK}" stroke-width="0.9"/>` },
+      { num: 2, name: 'Venus', x: 162, y: 102, r: 10.5, fill: '#fef3c7', detail: (x, y) => `<path d="M ${x - 8},${y - 2} Q ${x},${y - 5} ${x + 8},${y - 1}" fill="none" stroke="#94a3b8" stroke-width="1.1"/><path d="M ${x - 7},${y + 3} Q ${x},${y + 1} ${x + 7},${y + 4}" fill="none" stroke="#94a3b8" stroke-width="1.1"/>` },
+      { num: 3, name: 'Earth', x: 222, y: 66, r: 11.5, fill: '#dbeafe', detail: (x, y) => `<path d="M ${x - 6},${y - 4} Q ${x - 1},${y - 7} ${x + 2},${y - 2} Q ${x - 2},${y + 3} ${x - 6},${y + 1} Z" fill="#dcfce7" stroke="${INK}" stroke-width="0.9"/><path d="M ${x + 3},${y + 1} Q ${x + 8},${y + 1} ${x + 6},${y + 6} Q ${x + 2},${y + 5} ${x + 3},${y + 1} Z" fill="#dcfce7" stroke="${INK}" stroke-width="0.9"/>` },
+      { num: 4, name: 'Mars', x: 282, y: 106, r: 9, fill: '#fee2e2', detail: (x, y) => `<path d="M ${x - 4},${y - 7.5} Q ${x},${y - 5.5} ${x + 4},${y - 7.5}" fill="none" stroke="#ffffff" stroke-width="1.6"/><circle cx="${x + 2}" cy="${y + 1}" r="2" fill="none" stroke="#94a3b8" stroke-width="0.9"/>` },
+      { num: 5, name: 'Jupiter', x: 378, y: 74, r: 23, fill: '#ffedd5', detail: (x, y) => `<line x1="${x - 21}" y1="${y - 8}" x2="${x + 21}" y2="${y - 8}" stroke="${INK}" stroke-width="1.2" opacity="0.55"/><line x1="${x - 22.5}" y1="${y}" x2="${x + 22.5}" y2="${y}" stroke="${INK}" stroke-width="1.4" opacity="0.55"/><line x1="${x - 20}" y1="${y + 9}" x2="${x + 20}" y2="${y + 9}" stroke="${INK}" stroke-width="1.2" opacity="0.55"/><ellipse cx="${x + 6}" cy="${y + 5}" rx="5" ry="3" fill="#fecaca" stroke="${INK}" stroke-width="1"/>` },
+      { num: 6, name: 'Saturn', x: 478, y: 92, r: 17.5, fill: '#fef9c3', hasRing: true, detail: (x, y) => `<line x1="${x - 16}" y1="${y - 4}" x2="${x + 16}" y2="${y - 4}" stroke="${INK}" stroke-width="1" opacity="0.45"/><line x1="${x - 16}" y1="${y + 4}" x2="${x + 16}" y2="${y + 4}" stroke="${INK}" stroke-width="1" opacity="0.45"/>` },
+      { num: 7, name: 'Uranus', x: 564, y: 68, r: 13.5, fill: '#e0f2fe', hasTiltRing: true, detail: () => '' },
+      { num: 8, name: 'Neptune', x: 634, y: 100, r: 13, fill: '#e0e7ff', detail: (x, y) => `<path d="M ${x - 10},${y - 3} Q ${x},${y - 5} ${x + 10},${y - 3}" fill="none" stroke="${INK}" stroke-width="1" opacity="0.5"/><path d="M ${x - 9},${y + 4} Q ${x},${y + 2} ${x + 9},${y + 4}" fill="none" stroke="${INK}" stroke-width="1" opacity="0.5"/>` },
+    ];
+
+    const ROTATION_CLUES = [
+      { id: 'rot-day-night', clue: 'Causes <strong>day and night</strong> as different sides of Earth turn toward and away from the Sun.', answer: 'Rotation' },
+      { id: 'rot-24h', hasTime: true, clue: 'Takes about <strong>24 hours</strong> (1 full day) for Earth to complete one spin.', answer: 'Rotation' },
+      { id: 'rot-axis', clue: 'Earth spins like a top on its tilted imaginary line called an <strong>axis</strong>.', answer: 'Rotation' },
+      { id: 'rot-sun-rise', clue: 'Makes the Sun appear to rise in the East and set in the West each day.', answer: 'Rotation' },
+    ];
+
+    const REVOLUTION_CLUES = [
+      { id: 'rev-365d', hasTime: true, clue: 'Takes about <strong>365 days</strong> (1 full year) for Earth to travel completely around the Sun.', answer: 'Revolution' },
+      { id: 'rev-orbit', clue: 'Earth travels along a giant curved path called an <strong>orbit</strong> around the Sun.', answer: 'Revolution' },
+      { id: 'rev-seasons', clue: 'Combined with Earth&rsquo;s tilted axis, this yearly journey creates the <strong>four seasons</strong>.', answer: 'Revolution' },
+      { id: 'rev-stars', clue: 'Changes which star constellations are visible in the night sky from winter to summer.', answer: 'Revolution' },
+    ];
+
+    const BONUS_CHECKS = [
+      {
+        usesTime: true,
+        part1Label: '1 Earth Rotation =',
+        part1Ans: '24 hours',
+        part1Unit: '(1 day)',
+        part2Label: '1 Earth Revolution =',
+        part2Ans: '365 days',
+        part2Unit: '(1 year)',
+      },
+      {
+        usesTime: false,
+        part1Label: 'Planet closest to the Sun:',
+        part1Ans: 'Mercury',
+        part1Unit: '',
+        part2Label: 'Largest planet (5th from Sun):',
+        part2Ans: 'Jupiter',
+        part2Unit: '',
+      },
+    ];
+
+    function buildSolarSystemSvg() {
+      const orbitRadii = [122, 176, 236, 296, 392, 492, 578, 648];
+      const orbitsHtml = orbitRadii.map((r) => `
+        <circle cx="-14" cy="84" r="${r}" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+      `).join('');
+
+      // Subtle asteroid belt arc between Mars (296) and Jupiter (392)
+      const beltHtml = `
+        <circle cx="-14" cy="84" r="335" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="1.5 7" stroke-linecap="round"/>
+        <text x="323" y="152" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">Asteroid Belt</text>
+      `;
+
+      const planetsHtml = PLANETS.map((p) => {
+        const badgeY = p.y - p.r - 12 < 16 ? p.y + p.r + 14 : p.y - p.r - 12;
+        const backRing = p.hasRing
+          ? `<ellipse cx="${p.x}" cy="${p.y}" rx="31" ry="8.5" transform="rotate(-18 ${p.x} ${p.y})" fill="none" stroke="${INK}" stroke-width="2.2"/>`
+          : p.hasTiltRing
+            ? `<ellipse cx="${p.x}" cy="${p.y}" rx="6.5" ry="20" transform="rotate(14 ${p.x} ${p.y})" fill="none" stroke="#64748b" stroke-width="1.4"/>`
+            : '';
+        const frontRing = p.hasRing
+          ? `<path d="M ${p.x - 29.5},${p.y + 9.5} A 31,8.5 -18 0,0 ${p.x + 29.5},${p.y - 9.5}" fill="none" stroke="${INK}" stroke-width="2.2"/>`
+          : '';
+        return `
+          <g>
+            ${backRing}
+            <circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.fill}" stroke="${INK}" stroke-width="1.7"/>
+            ${p.detail(p.x, p.y)}
+            ${frontRing}
+            <circle cx="${p.x}" cy="${badgeY}" r="9.5" fill="${INK}"/>
+            <text x="${p.x}" y="${badgeY + 3.5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${p.num}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg class="solar-svg" viewBox="0 0 680 162" role="img" aria-label="Solar System orbital diagram showing the Sun and 8 numbered planets in order">
+          <rect x="2" y="2" width="676" height="158" rx="9" fill="#f8fafc" stroke="${INK}" stroke-width="1.4"/>
+          <!-- Decorative stars -->
+          <g fill="#94a3b8">
+            <circle cx="136" cy="22" r="1.3"/><circle cx="258" cy="24" r="1.5"/>
+            <circle cx="348" cy="18" r="1.2"/><circle cx="442" cy="26" r="1.4"/>
+            <circle cx="526" cy="20" r="1.3"/><circle cx="622" cy="28" r="1.5"/>
+            <circle cx="192" cy="144" r="1.2"/><circle cx="426" cy="146" r="1.4"/>
+            <circle cx="542" cy="140" r="1.3"/><circle cx="654" cy="144" r="1.2"/>
+          </g>
+
+          <!-- Orbit paths & Asteroid belt -->
+          <clipPath id="solar-clip"><rect x="3" y="3" width="674" height="156" rx="8"/></clipPath>
+          <g clip-path="url(#solar-clip)">
+            ${orbitsHtml}
+            ${beltHtml}
+            <!-- Sun on left edge -->
+            <circle cx="-14" cy="84" r="76" fill="#fef3c7" stroke="${INK}" stroke-width="2"/>
+            <circle cx="-14" cy="84" r="82" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <text x="27" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="${INK}">SUN</text>
+            ${planetsHtml}
+          </g>
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'science/earth-moon-solar-lab-worksheet',
+      defaultSeed: '7248',
+      render({ container, shuffle, pick }) {
+        // Section 1: Shuffle Moon phases order + word bank order independently
+        const moonBank = shuffle(MOON_PHASES);
+        const moonCards = shuffle(MOON_PHASES);
+
+        // Section 2: Shuffled planet word bank
+        const planetBank = shuffle(PLANETS);
+
+        // Section 3: Pick Quick Check first, then 2 Rotation + 2 Revolution clues with zero overlap
+        const bonus = pick(BONUS_CHECKS);
+        const rotPool = bonus.usesTime ? ROTATION_CLUES.filter((c) => !c.hasTime) : ROTATION_CLUES;
+        const revPool = bonus.usesTime ? REVOLUTION_CLUES.filter((c) => !c.hasTime) : REVOLUTION_CLUES;
+        const rotSample = shuffle(rotPool).slice(0, 2);
+        const revSample = shuffle(revPool).slice(0, 2);
+        const motionClues = shuffle([...rotSample, ...revSample]);
+        const LABELS = ['A', 'B', 'C', 'D'];
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Label the Moon Phases</h2>
+            <p class="ws-directions">Look at the sunlit (white) part of each Moon as seen from Earth. Use the Word Bank to write each phase name.</p>
+            <div class="word-bank">
+              <span class="word-bank-label">Moon Word Bank:</span>
+              ${moonBank.map((m) => `<span class="word-chip">${m.label}</span>`).join('')}
+            </div>
+            <div class="moon-grid">
+              ${moonCards.map((m, idx) => {
+                const patId = `moon-hatch-${idx}`;
+                return `
+                  <div class="moon-card">
+                    <div class="moon-top">
+                      <span class="moon-num">${idx + 1}</span>
+                      <span>${m.litDesc}</span>
+                    </div>
+                    <svg class="moon-svg" viewBox="0 0 96 96" role="img" aria-label="Moon phase ${idx + 1}">
+                      <defs>
+                        <pattern id="${patId}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                          <line x1="0" y1="0" x2="0" y2="6" stroke="#1e293b" stroke-width="1.6"/>
+                        </pattern>
+                      </defs>
+                      ${m.draw(patId)}
+                    </svg>
+                    <div class="moon-line"><span class="ws-answer">${m.label}</span></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Order the 8 Planets from the Sun</h2>
+            <p class="ws-directions">Use the Planet Word Bank to label planets 1&ndash;8 in order from closest (1) to farthest (8) from the Sun.</p>
+            <div class="word-bank">
+              <span class="word-bank-label">Planet Word Bank:</span>
+              ${planetBank.map((p) => `<span class="word-chip">${p.name}</span>`).join('')}
+            </div>
+            <div class="ws-card solar-card">
+              ${buildSolarSystemSvg()}
+              <div class="planet-grid">
+                ${PLANETS.map((p) => `
+                  <div class="planet-slot">
+                    <span class="planet-badge">${p.num}</span>
+                    <span class="planet-write"><span class="ws-answer">${p.name}</span></span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Earth&rsquo;s Motion: Rotation vs. Revolution</h2>
+            <p class="ws-directions">Circle <strong>Rotation</strong> or <strong>Revolution</strong> for each clue (A&ndash;D), then complete the quick check below.</p>
+            <div class="motion-grid">
+              ${motionClues.map((item, idx) => `
+                <div class="ws-card motion-card">
+                  <p class="motion-clue"><strong>${LABELS[idx]}.</strong> ${item.clue}</p>
+                  <div class="motion-options">
+                    <span class="motion-pill"${item.answer === 'Rotation' ? ' data-correct="true"' : ''}>Rotation</span>
+                    <span class="motion-pill"${item.answer === 'Revolution' ? ' data-correct="true"' : ''}>Revolution</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="bonus-strip">
+              <span><strong>Quick Check:</strong> ${bonus.part1Label} <span class="inline-fill"><span class="ws-answer">${bonus.part1Ans}</span></span> ${bonus.part1Unit}</span>
+              <span>${bonus.part2Label} <span class="inline-fill"><span class="ws-answer">${bonus.part2Ans}</span></span> ${bonus.part2Unit}</span>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>
