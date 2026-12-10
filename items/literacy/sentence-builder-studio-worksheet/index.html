@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentence Building &amp; Punctuation Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 6px;
+      margin-bottom: 9px;
+      gap: 6px;
+    }
+    .ws-section {
+      margin-bottom: 10px;
+    }
+    .ws-directions {
+      margin: 0 0 6px;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Section 1: Scrambled Word Banks */
+    .unscramble-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .unscramble-card {
+      padding: 6px 10px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tile-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .word-tile {
+      display: inline-block;
+      padding: 2px 9px;
+      border: 1.4px solid #64748b;
+      border-radius: 7px;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .primary-line-box {
+      position: relative;
+      height: 28px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1.6px solid #111827;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 6px 2px;
+    }
+    .primary-line-box::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      border-top: 1px dashed #94a3b8;
+      pointer-events: none;
+    }
+    .primary-line-box .ws-answer {
+      position: relative;
+      z-index: 1;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 0 3px;
+    }
+
+    /* Section 2: End Punctuation Circle */
+    .punct-card {
+      padding: 4px 12px;
+    }
+    .punct-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .punct-row:last-child {
+      border-bottom: none;
+    }
+    .punct-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+    }
+    .end-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: 1.5px solid #111827;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 800;
+      margin-left: 2px;
+      flex-shrink: 0;
+    }
+    .punct-choices {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .punct-bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1.6px solid #111827;
+      font-size: 15px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
+    /* Section 3: Fix-the-Sentence Editing Box */
+    .edit-box {
+      border: 2px solid #111827;
+      border-radius: 10px;
+      padding: 9px 12px 10px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+    .edit-checklist {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 7px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px dashed #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .edit-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mini-box {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 1.4px solid #111827;
+      border-radius: 2px;
+    }
+    .edit-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .edit-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .broken-sentence {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .broken-pill {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #111827;
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #7405</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Sentence Building &amp; Punctuation Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Literacy &bull; Complete Sentences, Capitalization &amp; Punctuation (Grades 1&ndash;3)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; literacy/sentence-builder-studio-worksheet</span>
+        <span id="ws-footer-seed">Sheet #7405</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    // Section 1 pool: unambiguous sentences with 5-6 words, lowercased as tiles
+    const SCRAMBLE_POOL = [
+      { words: ['the', 'happy', 'puppy', 'chased', 'the', 'ball'], answer: 'The happy puppy chased the ball.' },
+      { words: ['a', 'busy', 'bird', 'built', 'a', 'nest'], answer: 'A busy bird built a nest.' },
+      { words: ['the', 'bright', 'kite', 'flew', 'very', 'high'], answer: 'The bright kite flew very high.' },
+      { words: ['our', 'class', 'planted', 'six', 'tall', 'sunflowers'], answer: 'Our class planted six tall sunflowers.' },
+      { words: ['a', 'clever', 'fox', 'jumped', 'over', 'logs'], answer: 'A clever fox jumped over logs.' },
+      { words: ['the', 'busy', 'bees', 'make', 'sweet', 'honey'], answer: 'The busy bees make sweet honey.' },
+      { words: ['my', 'older', 'sister', 'painted', 'a', 'rainbow'], answer: 'My older sister painted a rainbow.' },
+      { words: ['two', 'sleepy', 'frogs', 'sat', 'on', 'rocks'], answer: 'Two sleepy frogs sat on rocks.' },
+      { words: ['the', 'fast', 'train', 'crossed', 'a', 'bridge'], answer: 'The fast train crossed a bridge.' },
+      { words: ['the', 'kind', 'baker', 'made', 'warm', 'bread'], answer: 'The kind baker made warm bread.' },
+    ];
+
+    // Section 2 pool: sentences grouped by clear punctuation intent (., ?, !)
+    const PUNCT_STATEMENTS = [
+      { stem: 'The library opens at nine o’clock every morning', mark: '.' },
+      { stem: 'My bicycle has a shiny silver bell on the handlebar', mark: '.' },
+      { stem: 'Turtles carry hard shells on their backs for safety', mark: '.' },
+      { stem: 'We packed crisp apples and cheese for the picnic', mark: '.' },
+      { stem: 'Autumn leaves turn bright orange and gold in October', mark: '.' },
+    ];
+
+    const PUNCT_QUESTIONS = [
+      { stem: 'Where did you hide the treasure map', mark: '?' },
+      { stem: 'Which planet in our solar system has bright rings', mark: '?' },
+      { stem: 'Can we build a tall sandcastle near the waves', mark: '?' },
+      { stem: 'What kind of story would you like to read next', mark: '?' },
+      { stem: 'How many legs does a fuzzy caterpillar have', mark: '?' },
+    ];
+
+    const PUNCT_EXCLAMATIONS = [
+      { stem: 'Watch out for that giant puddle on the sidewalk', mark: '!' },
+      { stem: 'Hooray, our team just scored the winning goal', mark: '!' },
+      { stem: 'What an amazing rainbow across the whole sky', mark: '!' },
+      { stem: 'Look how fast that shooting star zoomed by', mark: '!' },
+      { stem: 'Wow, you solved that tricky puzzle all by yourself', mark: '!' },
+    ];
+
+    // Section 3 pool: Fix-the-Sentence editing items (first-word cap + proper noun / I + end mark)
+    const EDIT_POOL = [
+      {
+        broken: 'my friend sam and i rode bikes at oak park',
+        fixed: 'My friend Sam and I rode bikes at Oak Park.',
+      },
+      {
+        broken: 'did emma see the giant blue whale at the museum',
+        fixed: 'Did Emma see the giant blue whale at the museum?',
+      },
+      {
+        broken: 'maya and i baked blueberry muffins on friday',
+        fixed: 'Maya and I baked blueberry muffins on Friday.',
+      },
+      {
+        broken: 'watch out for the giant puddle on oak street',
+        fixed: 'Watch out for the giant puddle on Oak Street!',
+      },
+      {
+        broken: 'can noah and i borrow your crayons on monday',
+        fixed: 'Can Noah and I borrow your crayons on Monday?',
+      },
+      {
+        broken: 'our dog max loves to splash in maple creek',
+        fixed: 'Our dog Max loves to splash in Maple Creek.',
+      },
+    ];
+
+    function guaranteedScramble(words, shuffle) {
+      const orig = words.join(' ');
+      for (let tries = 0; tries < 25; tries++) {
+        const mixed = shuffle(words);
+        if (mixed.join(' ') !== orig) return mixed;
+      }
+      return [...words.slice(1), words[0]];
+    }
+
+    initWorksheet({
+      itemId: 'literacy/sentence-builder-studio-worksheet',
+      defaultSeed: '7405',
+      render({ container, shuffle }) {
+        // Section 1: 4 scrambled sentences
+        const scrambles = shuffle(SCRAMBLE_POOL).slice(0, 4).map((item) => ({
+          tiles: guaranteedScramble(item.words, shuffle),
+          answer: item.answer,
+        }));
+
+        // Section 2: 5 punctuation sentences (always includes ., ?, and !)
+        const stmt = shuffle(PUNCT_STATEMENTS);
+        const ques = shuffle(PUNCT_QUESTIONS);
+        const excl = shuffle(PUNCT_EXCLAMATIONS);
+        const punctItems = shuffle([stmt[0], stmt[1], ques[0], ques[1], excl[0]]);
+
+        // Section 3: 2 editing sentences
+        const editItems = shuffle(EDIT_POOL).slice(0, 2);
+
+        const scrambleHtml = scrambles
+          .map(
+            (item, idx) => `
+            <div class="ws-card unscramble-card">
+              <div class="tile-row">
+                <span class="q-badge">${idx + 1}</span>
+                ${item.tiles.map((w) => `<span class="word-tile">${w}</span>`).join('')}
+              </div>
+              <div class="primary-line-box">
+                <span class="ws-answer">${item.answer}</span>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+
+        const punctHtml = punctItems
+          .map((item, idx) => {
+            const marks = ['.', '?', '!'];
+            const bubbles = marks
+              .map(
+                (m) => `<span class="punct-bubble" ${m === item.mark ? 'data-correct="true"' : ''}>${m}</span>`
+              )
+              .join('');
+            return `
+              <div class="punct-row">
+                <div class="punct-text">
+                  <span class="q-badge">${idx + 1}</span>
+                  <span>${item.stem}<span class="end-box"><span class="ws-answer">${item.mark}</span></span></span>
+                </div>
+                <div class="punct-choices">${bubbles}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const editHtml = editItems
+          .map(
+            (item, idx) => `
+            <div class="edit-item">
+              <div class="broken-sentence">
+                <span class="q-badge">${idx + 1}</span>
+                <span>Fix:</span>
+                <span class="broken-pill">${item.broken}</span>
+              </div>
+              <div class="primary-line-box">
+                <span class="ws-answer">${item.fixed}</span>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">1</span>
+              Unscramble &amp; Build Complete Sentences
+            </h2>
+            <p class="ws-directions">Put the word tiles in order to write a complete sentence. Start with a capital letter and end with a period.</p>
+            <div class="unscramble-stack">${scrambleHtml}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">2</span>
+              Pick the End Punctuation Mark
+            </h2>
+            <p class="ws-directions">Read each sentence. Circle the matching punctuation mark (<strong>.</strong> statement, <strong>?</strong> question, <strong>!</strong> strong feeling) and write it in the box.</p>
+            <div class="ws-card punct-card">${punctHtml}</div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">3</span>
+              Fix-the-Sentence Editing Box
+            </h2>
+            <p class="ws-directions">Find every capitalization and punctuation mistake, then rewrite each sentence correctly on the line.</p>
+            <div class="edit-box">
+              <div class="edit-checklist">
+                <span class="edit-check-item"><span class="mini-box"></span> Capitalize the first word</span>
+                <span class="edit-check-item"><span class="mini-box"></span> Capitalize names, places, days &amp; I</span>
+                <span class="edit-check-item"><span class="mini-box"></span> Add the right end mark (. ? !)</span>
+              </div>
+              <div class="edit-items">${editHtml}</div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 20,
+  "totalItems": 24,
   "items": [
     {
       "id": "math/area-perimeter-architect-game",
@@ -612,6 +612,180 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/math/number-bonds-to-10-worksheet/index.html"
+    },
+    {
+      "id": "math/number-line-hopper-game",
+      "slug": "number-line-hopper-game",
+      "subject": "math",
+      "title": "Number Line Hopper: Add & Subtract",
+      "description": "Hop a friendly frog along an interactive 0 to 20 number line with visual jump arcs to practice addition, subtraction, bridging ten, and missing addends.",
+      "type": "game",
+      "topics": [
+        "addition",
+        "subtraction",
+        "number-lines",
+        "fact-fluency"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Representing addition and subtraction as forward and backward jumps on a number line",
+        "Adding and subtracting fluently within 10 and within 20",
+        "Using make-a-ten jump strategies when crossing 10",
+        "Solving missing-addend and two-step hop equations within 20"
+      ],
+      "standards": [
+        "CCSS.MATH.K.OA.A.1",
+        "CCSS.MATH.1.OA.C.6",
+        "CCSS.MATH.2.OA.B.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/number-line-hopper-game/index.html"
+    },
+    {
+      "id": "math/number-line-hopper-worksheet",
+      "slug": "number-line-hopper-worksheet",
+      "subject": "math",
+      "title": "Number Line Addition & Subtraction Sheet",
+      "description": "Draw forward and backward hops on 0–20 number lines to solve addition and subtraction equations, practice quick facts within 20, and tackle missing-addend challenges. Seeded printable K–2 worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "addition",
+        "subtraction",
+        "number-lines",
+        "fact-fluency"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Modeling addition by hopping forward on a 0–20 number line",
+        "Modeling subtraction by hopping backward on a 0–20 number line",
+        "Building addition and subtraction fact fluency within 20",
+        "Solving missing-addend equations within 20"
+      ],
+      "standards": [
+        "CCSS.MATH.K.OA.A.1",
+        "CCSS.MATH.1.OA.C.6",
+        "CCSS.MATH.2.OA.B.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/number-line-hopper-worksheet/index.html"
+    },
+    {
+      "id": "math/picture-bar-graph-lab-game",
+      "slug": "picture-bar-graph-lab-game",
+      "subject": "math",
+      "title": "Picture & Bar Graph Lab",
+      "description": "Build colorful picture graphs and bar graphs from class survey tallies, then read and compare data to answer how many more and total questions—including scaled graphs!",
+      "type": "game",
+      "topics": [
+        "graphs",
+        "data",
+        "bar-graphs",
+        "picture-graphs",
+        "measurement"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Organizing and representing categorical data in picture graphs and bar graphs",
+        "Reading scaled picture and bar graphs where each icon or step equals 2",
+        "Solving how-many-more, how-many-fewer, and total comparison questions from graphs",
+        "Matching tally marks and data tables to visual chart heights"
+      ],
+      "standards": [
+        "CCSS.MATH.1.MD.C.4",
+        "CCSS.MATH.2.MD.D.10",
+        "CCSS.MATH.3.MD.B.3"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/picture-bar-graph-lab-game/index.html"
+    },
+    {
+      "id": "math/picture-bar-graph-lab-worksheet",
+      "slug": "picture-bar-graph-lab-worksheet",
+      "subject": "math",
+      "title": "Picture & Bar Graph Practice Sheet",
+      "description": "Count tally marks from a classroom survey, shade bars on a blank bar graph grid to match the data, and answer comparison questions about most, fewest, differences, and totals. Seeded printable 1–3 math worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "graphs",
+        "data",
+        "bar-graphs",
+        "picture-graphs",
+        "measurement"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Reading and counting tally marks in groups of five",
+        "Constructing a bar graph to represent categorical survey data",
+        "Comparing data categories using most, fewest, and how many more",
+        "Finding the total number of responses in a data set"
+      ],
+      "standards": [
+        "CCSS.MATH.1.MD.C.4",
+        "CCSS.MATH.2.MD.D.10",
+        "CCSS.MATH.3.MD.B.3"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/picture-bar-graph-lab-worksheet/index.html"
     },
     {
       "id": "math/place-value-blocks-game",

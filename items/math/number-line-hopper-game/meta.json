@@ -1,0 +1,42 @@
+{
+  "id": "math/number-line-hopper-game",
+  "slug": "number-line-hopper-game",
+  "subject": "math",
+  "title": "Number Line Hopper: Add & Subtract",
+  "description": "Hop a friendly frog along an interactive 0 to 20 number line with visual jump arcs to practice addition, subtraction, bridging ten, and missing addends.",
+  "type": "game",
+  "topics": [
+    "addition",
+    "subtraction",
+    "number-lines",
+    "fact-fluency"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    5,
+    8
+  ],
+  "skills": [
+    "Representing addition and subtraction as forward and backward jumps on a number line",
+    "Adding and subtracting fluently within 10 and within 20",
+    "Using make-a-ten jump strategies when crossing 10",
+    "Solving missing-addend and two-step hop equations within 20"
+  ],
+  "standards": [
+    "CCSS.MATH.K.OA.A.1",
+    "CCSS.MATH.1.OA.C.6",
+    "CCSS.MATH.2.OA.B.2"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

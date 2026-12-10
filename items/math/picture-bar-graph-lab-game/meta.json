@@ -1,0 +1,43 @@
+{
+  "id": "math/picture-bar-graph-lab-game",
+  "slug": "picture-bar-graph-lab-game",
+  "subject": "math",
+  "title": "Picture & Bar Graph Lab",
+  "description": "Build colorful picture graphs and bar graphs from class survey tallies, then read and compare data to answer how many more and total questions—including scaled graphs!",
+  "type": "game",
+  "topics": [
+    "graphs",
+    "data",
+    "bar-graphs",
+    "picture-graphs",
+    "measurement"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [
+    6,
+    9
+  ],
+  "skills": [
+    "Organizing and representing categorical data in picture graphs and bar graphs",
+    "Reading scaled picture and bar graphs where each icon or step equals 2",
+    "Solving how-many-more, how-many-fewer, and total comparison questions from graphs",
+    "Matching tally marks and data tables to visual chart heights"
+  ],
+  "standards": [
+    "CCSS.MATH.1.MD.C.4",
+    "CCSS.MATH.2.MD.D.10",
+    "CCSS.MATH.3.MD.B.3"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

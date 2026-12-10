@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant Grower &amp; Life Cycle Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pl-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pl-station-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #dcfce7;
+      border: 1.5px solid #86efac;
+      color: #166534;
+      margin-bottom: 8px;
+    }
+
+    .pl-stage {
+      border-radius: 18px;
+      border: 2px solid #bbf7d0;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0fdf4 68%, #ecfdf5 100%);
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .pl-svg-frame {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .pl-svg-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Live growth meters */
+    .pl-meters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pl-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #475569;
+    }
+
+    .pl-meter.is-met {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .pl-meter.is-missing {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+
+    .pl-stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #166534;
+    }
+
+    /* Resource / choice buttons */
+    .pl-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0 4px;
+    }
+
+    .pl-action-btn {
+      appearance: none;
+      min-height: 58px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .pl-action-btn:hover:not(:disabled) {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .pl-action-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .pl-action-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .pl-action-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .pl-action-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      opacity: 1;
+    }
+
+    .pl-action-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .pl-action-btn.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+    }
+
+    .pl-action-btn svg {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    /* Life Cycle Sequencing Slots + Tray */
+    .pl-cycle-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .pl-cycle-slot {
+      min-height: 112px;
+      padding: 8px 4px;
+      border-radius: 16px;
+      border: 2.5px dashed #94a3b8;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .pl-cycle-slot.is-armed,
+    .pl-cycle-slot.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .pl-cycle-slot.is-filled {
+      border-style: solid;
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+
+    .pl-cycle-slot.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .pl-cycle-slot.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .pl-slot-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .pl-cycle-slot.is-correct .pl-slot-num {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .pl-slot-placeholder {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+      text-align: center;
+      margin-top: 12px;
+      pointer-events: none;
+    }
+
+    .pl-stage-card {
+      appearance: none;
+      min-width: 72px;
+      min-height: 82px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 2px solid #0d9488;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: grab;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(13, 148, 136, 0.22);
+    }
+
+    .pl-stage-card svg {
+      width: 44px;
+      height: 44px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .pl-stage-card-label {
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .pl-placed-chip {
+      appearance: none;
+      width: 100%;
+      min-height: 68px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 2px solid #0d9488;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pl-placed-chip svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .pl-placed-chip span {
+      font-size: 11.5px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    /* Interactive SVG plant anatomy hotspots */
+    .pl-part-hit {
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+
+    .pl-part-hit:hover .pl-part-halo,
+    .pl-part-hit:focus-visible .pl-part-halo {
+      opacity: 0.7;
+    }
+
+    .pl-part-hit:focus-visible {
+      outline: none;
+    }
+
+    @media (max-width: 440px) {
+      .pl-cycle-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pl-action-btn {
+        padding: 8px 9px;
+        font-size: 13.5px;
+        gap: 6px;
+      }
+      .pl-action-btn svg {
+        width: 28px;
+        height: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Plant Grower &amp; Life Cycle Lab</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">&#128266; Sound</button>
+      </div>
+    </header>
+
+    <div class="pl-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">&#128264; Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <main class="g-card" id="game-card">
+      <div style="text-align:center;">
+        <span class="pl-station-badge" id="station-badge">Greenhouse Grower</span>
+      </div>
+      <p class="g-prompt" id="prompt-text">Help this seed grow into a flowering plant!</p>
+      <p class="g-subprompt" id="subprompt-text">Tap the things a living plant needs to grow tall and bloom.</p>
+
+      <div class="pl-stage" id="pl-stage">
+        <div class="pl-svg-frame" id="svg-frame"></div>
+        <div class="pl-meters" id="meters-row" hidden></div>
+        <div class="pl-stage-bar" id="stage-bar" hidden></div>
+      </div>
+
+      <!-- Grow / Parts / Doctor / Dispersal action buttons -->
+      <div class="pl-btn-grid" id="action-grid" hidden></div>
+
+      <!-- Life Cycle Ordering workspace -->
+      <div id="cycle-workspace" hidden>
+        <div class="pl-cycle-row" id="cycle-slots"></div>
+        <div class="g-manip-tray" id="cycle-tray" aria-label="Life cycle stage cards"></div>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Tap a button to begin!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="check-btn" hidden>Check Order</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Round &#8594;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 style="margin:0 0 4px;font-size:22px;font-weight:900;" id="summary-heading">Master Botanist!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p style="margin:0;color:var(--g-muted);font-size:14.5px;" id="summary-sub"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Plant Needs</span>
+        <span class="g-skill-chip">4-Stage Life Cycle</span>
+        <span class="g-skill-chip">Roots, Stem, Leaves, Flower</span>
+        <span class="g-skill-chip">Pollination &amp; Seeds</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar, createTapSlotController } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/plant-grower-lab-game';
+    const SKILLS = [
+      'Identifying what plants need to survive and grow (sunlight, water, air, and soil nutrients)',
+      'Sequencing the four stages of a flowering plant life cycle from seed to flower',
+      'Matching plant structures (roots, stem, leaves, flower) to their biological jobs',
+      'Diagnosing missing plant needs and explaining pollination and seed dispersal',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM refs
+    const streakPill = document.getElementById('streak-pill');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const stationBadge = document.getElementById('station-badge');
+    const promptText = document.getElementById('prompt-text');
+    const subpromptText = document.getElementById('subprompt-text');
+    const plStage = document.getElementById('pl-stage');
+    const svgFrame = document.getElementById('svg-frame');
+    const metersRow = document.getElementById('meters-row');
+    const stageBar = document.getElementById('stage-bar');
+    const actionGrid = document.getElementById('action-grid');
+    const cycleWorkspace = document.getElementById('cycle-workspace');
+    const cycleSlotsEl = document.getElementById('cycle-slots');
+    const cycleTrayEl = document.getElementById('cycle-tray');
+    const feedbackBox = document.getElementById('feedback-box');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summarySub = document.getElementById('summary-sub');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // State
+    let difficulty = 'practice';
+    let seed = getInitialSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attempts = 0;
+    let solvedThisRound = false;
+    let showHint = false;
+
+    // Station-specific state
+    let givenNeeds = new Set(); // for Grow station
+    let disabledIds = new Set(); // disabled wrong buttons on attempt 1
+    let slotValues = [null, null, null, null]; // for Life Cycle station
+    let tapController = null;
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && s.trim()) return Number(s) || s.trim();
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    // Small crisp icons (36x36 viewBox) for buttons
+    function miniIcon(id) {
+      const map = {
+        sun: `<circle cx="18" cy="18" r="7" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><g stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="3" x2="18" y2="7"/><line x1="18" y1="29" x2="18" y2="33"/><line x1="3" y1="18" x2="7" y2="18"/><line x1="29" y1="18" x2="33" y2="18"/><line x1="8" y1="8" x2="11" y2="11"/><line x1="25" y1="25" x2="28" y2="28"/><line x1="28" y1="8" x2="25" y2="11"/><line x1="11" y1="25" x2="8" y2="28"/></g>`,
+        water: `<path d="M18 5 C18 5 9 16 9 22 A9 9 0 0 0 27 22 C27 16 18 5 18 5 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/><path d="M14 23 A4 4 0 0 0 18 26" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>`,
+        soil: `<path d="M5 27 Q12 16 18 19 Q24 14 31 27 Z" fill="#92400e" stroke="#78350f" stroke-width="1.6"/><circle cx="13" cy="23" r="1.5" fill="#fde68a"/><circle cx="20" cy="24" r="1.7" fill="#fde68a"/><circle cx="25" cy="22" r="1.4" fill="#fde68a"/><path d="M18 18 L18 11 M18 14 Q23 11 23 14" stroke="#16a34a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+        air: `<path d="M5 13 H22 A3.5 3.5 0 1 0 22 7" fill="none" stroke="#0ea5e9" stroke-width="2.4" stroke-linecap="round"/><path d="M7 20 H27 A3.5 3.5 0 1 1 27 26" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/><path d="M5 26 H16" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/>`,
+        candy: `<rect x="11" y="11" width="14" height="14" rx="7" fill="#ec4899" stroke="#be185d" stroke-width="1.6"/><polygon points="11,18 4,13 4,23" fill="#f472b6"/><polygon points="25,18 32,13 32,23" fill="#f472b6"/><path d="M15 12 Q18 18 15 24 M21 12 Q18 18 21 24" fill="none" stroke="#ffffff" stroke-width="1.6"/>`,
+        soda: `<rect x="11" y="8" width="14" height="21" rx="3" fill="#ef4444" stroke="#991b1b" stroke-width="1.6"/><rect x="11" y="14" width="14" height="7" fill="#ffffff"/><line x1="18" y1="8" x2="22" y2="3" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>`,
+        toy: `<rect x="7" y="16" width="22" height="10" rx="3" fill="#6366f1"/><path d="M11 16 L14 10 H23 L26 16 Z" fill="#818cf8"/><circle cx="12" cy="26" r="3.5" fill="#1e293b"/><circle cx="24" cy="26" r="3.5" fill="#1e293b"/>`,
+        roots: `<path d="M18 6 V14 M18 14 Q12 20 8 29 M18 14 Q16 22 15 31 M18 14 Q23 20 27 29 M14 21 L9 23 M22 21 L27 23" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>`,
+        stem: `<path d="M18 31 V7" stroke="#15803d" stroke-width="5" stroke-linecap="round"/><path d="M18 22 L12 18 M18 16 L24 12" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"/>`,
+        leaves: `<path d="M6 24 Q10 8 28 8 Q26 26 6 24 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/><path d="M8 23 Q17 17 26 10" fill="none" stroke="#dcfce7" stroke-width="1.6" stroke-linecap="round"/>`,
+        flower: `<circle cx="18" cy="10" r="5" fill="#facc15"/><circle cx="26" cy="16" r="5" fill="#facc15"/><circle cx="23" cy="25" r="5" fill="#facc15"/><circle cx="13" cy="25" r="5" fill="#facc15"/><circle cx="10" cy="16" r="5" fill="#facc15"/><circle cx="18" cy="18" r="5.5" fill="#92400e"/>`,
+        bee: `<ellipse cx="14" cy="11" rx="5" ry="3.5" fill="#e0f2fe" stroke="#94a3b8"/><ellipse cx="22" cy="11" rx="5" ry="3.5" fill="#e0f2fe" stroke="#94a3b8"/><ellipse cx="18" cy="20" rx="10" ry="7" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/><line x1="14" y1="13.5" x2="14" y2="26.5" stroke="#0f172a" stroke-width="2.6"/><line x1="20" y1="13.5" x2="20" y2="26.5" stroke="#0f172a" stroke-width="2.6"/>`,
+        wind: `<path d="M4 14 H23 A4 4 0 1 0 23 7" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round"/><path d="M6 22 H28 A3.5 3.5 0 1 1 28 28" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>`,
+        animal: `<circle cx="18" cy="20" r="8.5" fill="#d97706"/><ellipse cx="10" cy="17" rx="3.5" ry="6" fill="#92400e"/><ellipse cx="26" cy="17" rx="3.5" ry="6" fill="#92400e"/><circle cx="15" cy="18" r="1.5" fill="#0f172a"/><circle cx="21" cy="18" r="1.5" fill="#0f172a"/><circle cx="18" cy="22" r="2" fill="#0f172a"/>`,
+        waterflow: `<path d="M4 22 Q11 17 18 22 Q25 27 32 22" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/><path d="M4 28 Q11 23 18 28 Q25 33 32 28" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="14" r="4.5" fill="#a16207"/>`,
+      };
+      return `<svg viewBox="0 0 36 36" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${map[id] || map.sun}</svg>`;
+    }
+
+    // Greenhouse SVG for Grow-the-Plant & Plant Doctor
+    function greenhouseSVG({
+      stage = 0, // 0=seed, 1=sprout, 2=seedling, 3=flowering
+      hasSun = false,
+      hasWater = false,
+      hasSoil = false,
+      hasAir = false,
+      symptom = 'healthy', // 'healthy' | 'wilted' | 'pale' | 'poor-soil'
+      flowerColor = '#facc15',
+      petalCenter = '#92400e',
+    }) {
+      const skyBg = symptom === 'pale' ? '#cbd5e1' : hasSun ? '#bae6fd' : '#e0f2fe';
+      const soilColor = symptom === 'wilted' ? '#d6b28f' : symptom === 'poor-soil' ? '#cbd5e1' : hasSoil ? '#6b3e19' : '#925426';
+      const stemColor = symptom === 'pale' ? '#d9f99d' : symptom === 'wilted' ? '#84a98c' : '#16a34a';
+      const leafColor = symptom === 'pale' ? '#fef08a' : symptom === 'wilted' ? '#a3b18a' : '#22c55e';
+
+      let sunMarkup = '';
+      if (symptom === 'pale') {
+        // Dark clouds blocking sunlight
+        sunMarkup = `<g aria-hidden="true">
+          <path d="M210 56 H276 A14 14 0 0 0 276 28 A20 20 0 0 0 232 28 A14 14 0 0 0 210 56 Z" fill="#64748b"/>
+          <path d="M235 64 H286 A11 11 0 0 0 286 44 A15 15 0 0 0 254 44 A11 11 0 0 0 235 64 Z" fill="#94a3b8"/>
+        </g>`;
+      } else if (hasSun) {
+        sunMarkup = `<g aria-hidden="true">
+          <circle cx="256" cy="40" r="22" fill="#facc15" stroke="#f59e0b" stroke-width="2.5"/>
+          <g stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity="0.85">
+            <line x1="256" y1="8" x2="256" y2="14"/>
+            <line x1="256" y1="66" x2="256" y2="72"/>
+            <line x1="224" y1="40" x2="230" y2="40"/>
+            <line x1="282" y1="40" x2="288" y2="40"/>
+            <line x1="232" y1="18" x2="237" y2="23"/>
+            <line x1="275" y1="57" x2="280" y2="62"/>
+            <line x1="230" y1="62" x2="205" y2="96" stroke-dasharray="5 5"/>
+            <line x1="246" y1="68" x2="225" y2="108" stroke-dasharray="5 5"/>
+          </g>
+        </g>`;
+      } else {
+        sunMarkup = `<circle cx="256" cy="40" r="18" fill="#fef08a" opacity="0.45"/>`;
+      }
+
+      const waterMarkup = hasWater
+        ? `<g fill="#38bdf8" aria-hidden="true">
+            <path d="M62 56 C62 56 56 66 56 70 A6 6 0 0 0 68 70 C68 66 62 56 62 56 Z"/>
+            <path d="M88 76 C88 76 83 84 83 88 A5 5 0 0 0 93 88 C93 84 88 76 88 76 Z"/>
+            <path d="M114 58 C114 58 109 66 109 70 A5 5 0 0 0 119 70 C119 66 114 58 114 58 Z"/>
+          </g>`
+        : '';
+
+      const airMarkup = hasAir
+        ? `<g fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round" opacity="0.78" aria-hidden="true">
+            <path d="M26 112 H76 A7 7 0 1 0 76 98"/>
+            <path d="M36 128 H92 A6 6 0 1 1 92 140"/>
+          </g>`
+        : '';
+
+      const soilSparkles =
+        hasSoil && symptom !== 'poor-soil'
+          ? `<g fill="#fde68a" aria-hidden="true">
+              <circle cx="132" cy="176" r="2.6"/><circle cx="152" cy="182" r="2.2"/>
+              <circle cx="176" cy="175" r="2.8"/><circle cx="192" cy="183" r="2.2"/>
+            </g>`
+          : '';
+
+      const dryCracks =
+        symptom === 'wilted'
+          ? `<path d="M126 174 L138 182 L134 188 M172 173 L184 180 L180 187" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>`
+          : '';
+
+      let plantMarkup = '';
+      if (symptom === 'wilted') {
+        // Drooping wilted plant
+        plantMarkup = `<g aria-hidden="true">
+          <path d="M160 172 Q158 122 184 114 Q198 110 202 128" fill="none" stroke="${stemColor}" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="145" cy="144" rx="18" ry="8" transform="rotate(34 145 144)" fill="${leafColor}" stroke="#52796f" stroke-width="1.6"/>
+          <ellipse cx="182" cy="136" rx="18" ry="8" transform="rotate(-38 182 136)" fill="${leafColor}" stroke="#52796f" stroke-width="1.6"/>
+          <circle cx="204" cy="134" r="10" fill="#fde047" opacity="0.7"/>
+          <circle cx="204" cy="134" r="5" fill="#92400e"/>
+        </g>`;
+      } else if (stage === 0) {
+        // Seed snug in soil
+        plantMarkup = `<g aria-hidden="true">
+          <ellipse cx="160" cy="176" rx="10" ry="7" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <path d="M155 176 Q160 172 165 176" fill="none" stroke="#fef3c7" stroke-width="1.5"/>
+        </g>`;
+      } else if (stage === 1) {
+        // Tiny green sprout
+        plantMarkup = `<g aria-hidden="true">
+          <path d="M160 174 Q160 152 160 144" stroke="${stemColor}" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="149" cy="146" rx="11" ry="6" transform="rotate(-25 149 146)" fill="${leafColor}" stroke="#15803d" stroke-width="1.5"/>
+          <ellipse cx="171" cy="146" rx="11" ry="6" transform="rotate(25 171 146)" fill="${leafColor}" stroke="#15803d" stroke-width="1.5"/>
+        </g>`;
+      } else if (stage === 2) {
+        // Leafy seedling
+        plantMarkup = `<g aria-hidden="true">
+          <path d="M160 174 Q158 135 160 106" stroke="${stemColor}" stroke-width="6.5" stroke-linecap="round"/>
+          <ellipse cx="139" cy="142" rx="18" ry="9" transform="rotate(-22 139 142)" fill="${leafColor}" stroke="#15803d" stroke-width="1.8"/>
+          <ellipse cx="181" cy="136" rx="18" ry="9" transform="rotate(22 181 136)" fill="${leafColor}" stroke="#15803d" stroke-width="1.8"/>
+          <ellipse cx="145" cy="112" rx="15" ry="7.5" transform="rotate(-32 145 112)" fill="${leafColor}" stroke="#15803d" stroke-width="1.6"/>
+          <ellipse cx="175" cy="110" rx="15" ry="7.5" transform="rotate(32 175 110)" fill="${leafColor}" stroke="#15803d" stroke-width="1.6"/>
+        </g>`;
+      } else {
+        // Tall flowering plant!
+        const petals = [];
+        for (let i = 0; i < 8; i++) {
+          const rad = (i * 45 * Math.PI) / 180;
+          const px = (160 + Math.cos(rad) * 19).toFixed(1);
+          const py = (72 + Math.sin(rad) * 19).toFixed(1);
+          petals.push(`<circle cx="${px}" cy="${py}" r="10.5" fill="${flowerColor}" stroke="#ca8a04" stroke-width="1.3"/>`);
+        }
+        plantMarkup = `<g aria-hidden="true">
+          <path d="M160 174 Q157 125 160 76" stroke="${stemColor}" stroke-width="7.5" stroke-linecap="round"/>
+          <ellipse cx="136" cy="144" rx="22" ry="10" transform="rotate(-24 136 144)" fill="${leafColor}" stroke="#15803d" stroke-width="1.8"/>
+          <ellipse cx="184" cy="136" rx="22" ry="10" transform="rotate(24 184 136)" fill="${leafColor}" stroke="#15803d" stroke-width="1.8"/>
+          <ellipse cx="140" cy="110" rx="17" ry="8.5" transform="rotate(-30 140 110)" fill="${leafColor}" stroke="#15803d" stroke-width="1.6"/>
+          <ellipse cx="180" cy="106" rx="17" ry="8.5" transform="rotate(30 180 106)" fill="${leafColor}" stroke="#15803d" stroke-width="1.6"/>
+          ${petals.join('')}
+          <circle cx="160" cy="72" r="12.5" fill="${petalCenter}"/>
+          <circle cx="156" cy="70" r="1.8" fill="#fef08a"/>
+          <circle cx="164" cy="70" r="1.8" fill="#fef08a"/>
+          <path d="M156 76 Q160 79 164 76" fill="none" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/>
+        </g>`;
+      }
+
+      return `<svg viewBox="0 0 320 226" role="img" aria-label="Greenhouse plant pot showing growth stage" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="6" width="308" height="214" rx="18" fill="${skyBg}" stroke="#94a3b8" stroke-width="2.5"/>
+        <!-- Greenhouse glass ribs -->
+        <line x1="108" y1="6" x2="108" y2="196" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
+        <line x1="212" y1="6" x2="212" y2="196" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
+        <rect x="6" y="192" width="308" height="28" rx="0" fill="#d1fae5"/>
+        ${sunMarkup}
+        ${waterMarkup}
+        ${airMarkup}
+        ${plantMarkup}
+        <!-- Soil mound & terracotta pot -->
+        <ellipse cx="160" cy="176" rx="46" ry="12" fill="${soilColor}"/>
+        ${soilSparkles}
+        ${dryCracks}
+        <polygon points="112,174 208,174 196,214 124,214" fill="#ea580c" stroke="#9a3412" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="106" y="166" width="108" height="14" rx="5" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>
+      </svg>`;
+    }
+
+    // Interactive Cutaway Plant Anatomy SVG for Plant Parts Detective
+    function plantPartsSVG({ targetPart, highlightPart = null, hintPart = null }) {
+      const halo = (part) => {
+        if (highlightPart === part) return { stroke: '#16a34a', fill: 'rgba(34,197,94,0.24)', op: '1' };
+        if (hintPart === part) return { stroke: '#f59e0b', fill: 'rgba(250,204,21,0.28)', op: '1' };
+        return { stroke: '#4f46e5', fill: 'rgba(79,70,229,0.16)', op: '0' };
+      };
+      const fH = halo('flower');
+      const lH = halo('leaves');
+      const sH = halo('stem');
+      const rH = halo('roots');
+
+      // Visual science clues on Attempt 1 hint!
+      let clueAnim = '';
+      if (hintPart === 'roots') {
+        clueAnim = `<g fill="#0284c7" aria-hidden="true">
+          <circle cx="116" cy="202" r="4"/><circle cx="204" cy="204" r="4"/><circle cx="144" cy="222" r="3.5"/><circle cx="182" cy="222" r="3.5"/>
+        </g>`;
+      } else if (hintPart === 'stem') {
+        clueAnim = `<g stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" fill="none" aria-hidden="true">
+          <path d="M148 162 V132 M144 137 L148 131 L152 137"/>
+          <path d="M172 162 V132 M168 137 L172 131 L176 137"/>
+        </g>`;
+      } else if (hintPart === 'leaves') {
+        clueAnim = `<g stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="5 4" aria-hidden="true">
+          <line x1="258" y1="36" x2="210" y2="108"/>
+          <line x1="242" y1="32" x2="196" y2="102"/>
+          <circle cx="268" cy="28" r="14" fill="#facc15" stroke="none"/>
+        </g>`;
+      } else if (hintPart === 'flower') {
+        clueAnim = `<g transform="translate(208, 34)" aria-hidden="true">
+          <ellipse cx="14" cy="14" rx="9" ry="6" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/>
+          <line x1="11" y1="8.5" x2="11" y2="19.5" stroke="#0f172a" stroke-width="2.2"/>
+          <line x1="17" y1="8.5" x2="17" y2="19.5" stroke="#0f172a" stroke-width="2.2"/>
+          <ellipse cx="12" cy="7" rx="4" ry="3" fill="#e0f2fe" stroke="#94a3b8"/>
+        </g>`;
+      }
+
+      const petals = [];
+      for (let i = 0; i < 8; i++) {
+        const rad = (i * 45 * Math.PI) / 180;
+        const px = (160 + Math.cos(rad) * 20).toFixed(1);
+        const py = (52 + Math.sin(rad) * 20).toFixed(1);
+        petals.push(`<circle cx="${px}" cy="${py}" r="11" fill="#f43f5e" stroke="#be123c" stroke-width="1.4"/>`);
+      }
+
+      return `<svg viewBox="0 0 320 246" role="group" aria-label="Interactive plant diagram with flower, leaves, stem, and roots" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="6" width="308" height="234" rx="18" fill="#f0f9ff" stroke="#94a3b8" stroke-width="2"/>
+        <!-- Cutaway soil underground box -->
+        <rect x="6" y="170" width="308" height="70" rx="0" fill="#a16207" opacity="0.24"/>
+        <line x1="6" y1="170" x2="314" y2="170" stroke="#92400e" stroke-width="3"/>
+
+        <!-- ROOTS -->
+        <g class="pl-part-hit" role="button" tabindex="0" data-part="roots" aria-label="Roots">
+          <rect class="pl-part-halo" x="96" y="174" width="128" height="60" rx="14" fill="${rH.fill}" stroke="${rH.stroke}" stroke-width="2.6" opacity="${rH.op}"/>
+          <path d="M160 170 V192 M160 180 Q138 196 118 224 M160 184 Q148 206 144 228 M160 180 Q182 196 202 224 M160 186 Q174 206 178 228 M136 202 L114 206 M184 202 L206 206" fill="none" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- STEM -->
+        <g class="pl-part-hit" role="button" tabindex="0" data-part="stem" aria-label="Stem">
+          <rect class="pl-part-halo" x="142" y="84" width="36" height="86" rx="12" fill="${sH.fill}" stroke="${sH.stroke}" stroke-width="2.6" opacity="${sH.op}"/>
+          <line x1="160" y1="170" x2="160" y2="76" stroke="#15803d" stroke-width="10" stroke-linecap="round"/>
+        </g>
+
+        <!-- LEAVES -->
+        <g class="pl-part-hit" role="button" tabindex="0" data-part="leaves" aria-label="Leaves">
+          <ellipse class="pl-part-halo" cx="112" cy="126" rx="34" ry="20" transform="rotate(-18 112 126)" fill="${lH.fill}" stroke="${lH.stroke}" stroke-width="2.6" opacity="${lH.op}"/>
+          <ellipse class="pl-part-halo" cx="208" cy="118" rx="34" ry="20" transform="rotate(18 208 118)" fill="${lH.fill}" stroke="${lH.stroke}" stroke-width="2.6" opacity="${lH.op}"/>
+          <path d="M156 134 Q118 106 84 122 Q112 152 156 138 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <path d="M164 126 Q202 98 236 114 Q208 144 164 130 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <path d="M152 135 Q122 126 94 123" fill="none" stroke="#dcfce7" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M168 127 Q198 118 226 115" fill="none" stroke="#dcfce7" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+
+        <!-- FLOWER -->
+        <g class="pl-part-hit" role="button" tabindex="0" data-part="flower" aria-label="Flower">
+          <circle class="pl-part-halo" cx="160" cy="52" r="36" fill="${fH.fill}" stroke="${fH.stroke}" stroke-width="2.6" opacity="${fH.op}"/>
+          ${petals.join('')}
+          <circle cx="160" cy="52" r="13.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.8"/>
+          <circle cx="156" cy="49" r="1.8" fill="#92400e"/><circle cx="164" cy="49" r="1.8" fill="#92400e"/><circle cx="160" cy="56" r="1.8" fill="#92400e"/>
+        </g>
+
+        ${clueAnim}
+      </svg>`;
+    }
+
+    // Life Cycle stage card SVGs
+    function stageCardSVG(stageId, accentColor = '#facc15') {
+      if (stageId === 'seed') {
+        return `<svg viewBox="0 0 60 60" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="34" width="52" height="22" rx="6" fill="#92400e"/>
+          <ellipse cx="30" cy="42" rx="10" ry="7" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+          <circle cx="30" cy="18" r="7" fill="#fde047"/>
+        </svg>`;
+      }
+      if (stageId === 'sprout') {
+        return `<svg viewBox="0 0 60 60" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="38" width="52" height="18" rx="6" fill="#92400e"/>
+          <path d="M30 42 Q26 48 24 52 M30 42 Q34 48 36 52" stroke="#fde68a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <line x1="30" y1="39" x2="30" y2="23" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="22" cy="24" rx="8" ry="4.5" transform="rotate(-24 22 24)" fill="#22c55e"/>
+          <ellipse cx="38" cy="24" rx="8" ry="4.5" transform="rotate(24 38 24)" fill="#22c55e"/>
+        </svg>`;
+      }
+      if (stageId === 'seedling') {
+        return `<svg viewBox="0 0 60 60" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="42" width="52" height="14" rx="6" fill="#92400e"/>
+          <line x1="30" y1="44" x2="30" y2="12" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="19" cy="31" rx="11" ry="5.5" transform="rotate(-20 19 31)" fill="#22c55e"/>
+          <ellipse cx="41" cy="29" rx="11" ry="5.5" transform="rotate(20 41 29)" fill="#22c55e"/>
+          <ellipse cx="21" cy="17" rx="9" ry="4.5" transform="rotate(-28 21 17)" fill="#4ade80"/>
+          <ellipse cx="39" cy="17" rx="9" ry="4.5" transform="rotate(28 39 17)" fill="#4ade80"/>
+        </svg>`;
+      }
+      // flower / fruit
+      return `<svg viewBox="0 0 60 60" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="44" width="52" height="12" rx="6" fill="#92400e"/>
+        <line x1="30" y1="46" x2="30" y2="20" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
+        <ellipse cx="20" cy="34" rx="9" ry="5" transform="rotate(-22 20 34)" fill="#22c55e"/>
+        <ellipse cx="40" cy="34" rx="9" ry="5" transform="rotate(22 40 34)" fill="#22c55e"/>
+        <circle cx="30" cy="10" r="6" fill="${accentColor}"/>
+        <circle cx="39" cy="16" r="6" fill="${accentColor}"/>
+        <circle cx="36" cy="25" r="6" fill="${accentColor}"/>
+        <circle cx="24" cy="25" r="6" fill="${accentColor}"/>
+        <circle cx="21" cy="16" r="6" fill="${accentColor}"/>
+        <circle cx="30" cy="18" r="6.5" fill="#92400e"/>
+      </svg>`;
+    }
+
+    // Pollination & Seed Dispersal scene SVGs (Challenge)
+    function dispersalSceneSVG(sceneId) {
+      if (sceneId === 'bee-pollen') {
+        return `<svg viewBox="0 0 320 190" role="img" aria-label="Honeybee carrying yellow pollen between two flowers" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="308" height="178" rx="18" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="6" y="152" width="308" height="32" fill="#86efac"/>
+          <!-- Flower 1 -->
+          <line x1="78" y1="158" x2="78" y2="96" stroke="#15803d" stroke-width="6"/>
+          <circle cx="78" cy="76" r="14" fill="#f472b6"/><circle cx="64" cy="90" r="14" fill="#f472b6"/><circle cx="92" cy="90" r="14" fill="#f472b6"/><circle cx="78" cy="104" r="14" fill="#f472b6"/>
+          <circle cx="78" cy="90" r="11" fill="#facc15"/>
+          <!-- Flower 2 -->
+          <line x1="242" y1="158" x2="242" y2="96" stroke="#15803d" stroke-width="6"/>
+          <circle cx="242" cy="76" r="14" fill="#a855f7"/><circle cx="228" cy="90" r="14" fill="#a855f7"/><circle cx="256" cy="90" r="14" fill="#a855f7"/><circle cx="242" cy="104" r="14" fill="#a855f7"/>
+          <circle cx="242" cy="90" r="11" fill="#facc15"/>
+          <!-- Dashed flight path with pollen dots -->
+          <path d="M96 76 Q160 28 224 76" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 5"/>
+          <circle cx="132" cy="54" r="3" fill="#facc15"/><circle cx="186" cy="54" r="3" fill="#facc15"/>
+          <!-- Bee -->
+          <g transform="translate(142, 34)">
+            <ellipse cx="14" cy="10" rx="7" ry="5" fill="#ffffff" stroke="#94a3b8"/>
+            <ellipse cx="24" cy="10" rx="7" ry="5" fill="#ffffff" stroke="#94a3b8"/>
+            <ellipse cx="18" cy="20" rx="14" ry="9.5" fill="#facc15" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="13" y1="11" x2="13" y2="29" stroke="#0f172a" stroke-width="3"/>
+            <line x1="21" y1="11" x2="21" y2="29" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="28" cy="18" r="2" fill="#0f172a"/>
+          </g>
+        </svg>`;
+      }
+      if (sceneId === 'wind-dandelion') {
+        return `<svg viewBox="0 0 320 190" role="img" aria-label="Fluffy dandelion seeds floating through the breeze" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="308" height="178" rx="18" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="6" y="152" width="308" height="32" fill="#86efac"/>
+          <path d="M74 158 Q72 118 82 88" fill="none" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="82" cy="84" r="24" fill="#ffffff" opacity="0.88" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="82" cy="84" r="8" fill="#a16207"/>
+          <!-- Wind swirls -->
+          <path d="M118 68 H222 A10 10 0 1 0 222 48" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          <path d="M132 104 H256 A9 9 0 1 1 256 122" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>
+          <!-- Parachute seeds -->
+          <g stroke="#64748b" stroke-width="1.8">
+            <line x1="168" y1="68" x2="164" y2="82"/><path d="M158 64 Q168 58 178 64" fill="none" stroke="#ffffff" stroke-width="2.4"/><circle cx="164" cy="84" r="2.6" fill="#78350f"/>
+            <line x1="214" y1="90" x2="210" y2="104"/><path d="M204 86 Q214 80 224 86" fill="none" stroke="#ffffff" stroke-width="2.4"/><circle cx="210" cy="106" r="2.6" fill="#78350f"/>
+            <line x1="264" y1="62" x2="260" y2="76"/><path d="M254 58 Q264 52 274 58" fill="none" stroke="#ffffff" stroke-width="2.4"/><circle cx="260" cy="78" r="2.6" fill="#78350f"/>
+          </g>
+        </svg>`;
+      }
+      // animal-burrs
+      return `<svg viewBox="0 0 320 190" role="img" aria-label="Friendly furry dog walking past a bush with sticky seed burrs on its coat" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="6" width="308" height="178" rx="18" fill="#f0fdf4" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="6" y="150" width="308" height="34" fill="#86efac"/>
+        <!-- Bush -->
+        <circle cx="54" cy="134" r="28" fill="#16a34a"/><circle cx="84" cy="140" r="24" fill="#22c55e"/>
+        <!-- Friendly dog -->
+        <ellipse cx="182" cy="126" rx="40" ry="22" fill="#d97706"/>
+        <circle cx="222" cy="104" r="18" fill="#d97706"/>
+        <ellipse cx="212" cy="104" rx="6" ry="12" fill="#92400e"/>
+        <circle cx="228" cy="100" r="2.4" fill="#0f172a"/>
+        <circle cx="239" cy="106" r="3" fill="#0f172a"/>
+        <rect x="152" y="142" width="10" height="22" rx="4" fill="#b45309"/>
+        <rect x="200" y="142" width="10" height="22" rx="4" fill="#b45309"/>
+        <path d="M142 122 Q128 106 136 98" fill="none" stroke="#b45309" stroke-width="7" stroke-linecap="round"/>
+        <!-- Sticky burrs on fur! -->
+        <g fill="#78350f" stroke="#451a03" stroke-width="1.5">
+          <circle cx="170" cy="116" r="6"/><circle cx="192" cy="122" r="5.5"/><circle cx="178" cy="132" r="5"/>
+        </g>
+        <text x="182" y="44" text-anchor="middle" font-size="13" font-weight="900" fill="#166534" font-family="system-ui, sans-serif">Sticky seed burrs hitch a ride!</text>
+      </svg>`;
+    }
+
+    const GROW_CHALLENGES = [
+      {
+        plantName: 'Sunflower',
+        flowerColor: '#facc15',
+        petalCenter: '#78350f',
+        required: ['sun', 'water', 'soil', 'air'],
+        distractors: ['candy', 'toy'],
+        prompt: 'Grow this Sunflower seed! Tap ALL 4 things a living plant needs to grow.',
+        speech: 'Grow this sunflower seed! Tap all 4 things a living plant needs: watch out for things plants do not need.',
+      },
+      {
+        plantName: 'Pink Tulip',
+        flowerColor: '#f472b6',
+        petalCenter: '#facc15',
+        required: ['sun', 'water', 'soil', 'air'],
+        distractors: ['soda', 'candy'],
+        prompt: 'Nurture this Pink Tulip! Choose the 4 real plant needs so it blooms.',
+        speech: 'Help this pink tulip bloom by tapping the 4 real things plants need to grow.',
+      },
+      {
+        plantName: 'Daisy',
+        flowerColor: '#ffffff',
+        petalCenter: '#f59e0b',
+        required: ['sun', 'water', 'soil', 'air'],
+        distractors: ['toy', 'soda'],
+        prompt: 'Give this Daisy seed what it needs to sprout, grow leaves, and flower!',
+        speech: 'Give this daisy seed everything it needs to sprout, grow leaves, and bloom.',
+      },
+    ];
+
+    const NEED_META = {
+      sun: { id: 'sun', label: 'Sunlight', real: true },
+      water: { id: 'water', label: 'Water', real: true },
+      soil: { id: 'soil', label: 'Soil Nutrients', real: true },
+      air: { id: 'air', label: 'Fresh Air', real: true },
+      candy: { id: 'candy', label: 'Candy', real: false },
+      soda: { id: 'soda', label: 'Soda Pop', real: false },
+      toy: { id: 'toy', label: 'Toy Car', real: false },
+    };
+
+    const CYCLE_SPECIES = [
+      { name: 'Sunflower', accent: '#facc15', stage4: 'Flower' },
+      { name: 'Tomato Plant', accent: '#ef4444', stage4: 'Flower & Fruit' },
+      { name: 'Pumpkin Vine', accent: '#f97316', stage4: 'Flower & Pumpkin' },
+      { name: 'Pink Tulip', accent: '#ec4899', stage4: 'Flower' },
+    ];
+
+    const PARTS_BANK = [
+      {
+        part: 'roots',
+        label: 'Roots',
+        prompt: 'Tap the plant part that absorbs water from the soil and holds the plant in place.',
+        speech: 'Which part of the plant absorbs water from the soil and anchors the plant in the ground?',
+        hint: 'Look underground in the soil where the water droplets are flowing!',
+        explain: 'Roots grow underground to drink up water and minerals and anchor the plant!',
+      },
+      {
+        part: 'stem',
+        label: 'Stem',
+        prompt: 'Tap the plant part that acts like a straw, carrying water up and holding the plant tall.',
+        speech: 'Which part acts like a straw to carry water upward and hold up the leaves and flower?',
+        hint: 'Look at the sturdy green stalk in the middle carrying water upward!',
+        explain: 'The stem supports the plant and carries water and nutrients from roots to leaves!',
+      },
+      {
+        part: 'leaves',
+        label: 'Leaves',
+        prompt: 'Tap the plant part that catches sunlight to make food for the plant.',
+        speech: 'Which green flat part catches sunlight to make food for the whole plant?',
+        hint: 'Follow the sunbeams shining onto the wide green parts on the sides!',
+        explain: 'Leaves catch sunlight and air to make food (photosynthesis) for the plant!',
+      },
+      {
+        part: 'flower',
+        label: 'Flower',
+        prompt: 'Tap the colorful plant part that attracts bees and makes seeds for new plants.',
+        speech: 'Which bright colorful part attracts bees and makes seeds so new plants can grow?',
+        hint: 'Look up top where the honeybee is buzzing!',
+        explain: 'Flowers attract pollinators like bees and produce seeds for new plants!',
+      },
+    ];
+
+    const DOCTOR_BANK = [
+      {
+        symptom: 'wilted',
+        answer: 'water',
+        meters: { sun: true, water: false, soil: true, air: true },
+        prompt: 'Plant Doctor! The soil is dry and cracked and the leaves are drooping. What is missing?',
+        speech: 'Plant doctor challenge! Look at the dry cracked soil and drooping leaves. What does this plant need right now?',
+        hint: 'Check the red meter and look at the dry cracked soil in the pot!',
+        explain: 'Without water, plant cells lose firmness and wilt. Watering perks the leaves right back up!',
+      },
+      {
+        symptom: 'pale',
+        answer: 'sun',
+        meters: { sun: false, water: true, soil: true, air: true },
+        prompt: 'Plant Doctor! Dark clouds are blocking the window and the leaves turned pale yellow. What is missing?',
+        speech: 'Plant doctor challenge! The greenhouse is dark and the leaves look pale yellow. What does this plant need?',
+        hint: 'Leaves need energy from the sky to stay bright green and make food!',
+        explain: 'Plants need sunlight to stay green and make food in their leaves!',
+      },
+      {
+        symptom: 'poor-soil',
+        answer: 'soil',
+        meters: { sun: true, water: true, soil: false, air: true },
+        prompt: 'Plant Doctor! This seedling has sun, water, and air, but sits in empty gravel with no minerals. What is missing?',
+        speech: 'Plant doctor challenge! This plant has sunlight, water, and air, but no rich dirt or minerals. What does it need?',
+        hint: 'Roots soak up healthy minerals from rich brown earth!',
+        explain: 'Rich soil gives roots essential minerals and nutrients so plants grow strong!',
+      },
+    ];
+
+    const DISPERSAL_BANK = [
+      {
+        scene: 'bee-pollen',
+        answer: 'bee',
+        choices: [
+          { id: 'bee', label: 'Bees carry pollen' },
+          { id: 'wind', label: 'Rocks roll pollen' },
+          { id: 'waterflow', label: 'Rain freezes petals' },
+          { id: 'soil', label: 'Roots fly in the sky' },
+        ],
+        prompt: 'Pollination Lab! How does pollen travel from one flower to another here?',
+        speech: 'Pollination lab! Look closely at the scene. How does pollen travel from one flower to another?',
+        hint: 'Watch the fuzzy yellow insect visiting both flowers!',
+        explain: 'Bees and butterflies carry sticky pollen from flower to flower so plants can make seeds!',
+      },
+      {
+        scene: 'wind-dandelion',
+        answer: 'wind',
+        choices: [
+          { id: 'wind', label: 'Wind blows fluffy seeds' },
+          { id: 'animal', label: 'Fish swim with them' },
+          { id: 'sun', label: 'Sunlight melts seeds' },
+          { id: 'soil', label: 'Stones push seeds' },
+        ],
+        prompt: 'Seed Dispersal! How do these lightweight parachute dandelion seeds travel to new soil?',
+        speech: 'Seed dispersal! How do fluffy parachute dandelion seeds travel to a new spot to grow?',
+        hint: 'Look at the blue swirling breeze carrying the parachute seeds through the air!',
+        explain: 'Wind carries fluffy dandelion parachute seeds far away so new plants have room to grow!',
+      },
+      {
+        scene: 'animal-burrs',
+        answer: 'animal',
+        choices: [
+          { id: 'animal', label: 'Animals carry burrs on fur' },
+          { id: 'wind', label: 'Lightning zaps seeds' },
+          { id: 'waterflow', label: 'Snow hides seeds' },
+          { id: 'sun', label: 'Clouds catch burrs' },
+        ],
+        prompt: 'Seed Dispersal! How do spiky seed burrs move to a new garden spot?',
+        speech: 'Seed dispersal! Look at the furry puppy walking past the bush. How do spiky seed burrs move to a new place?',
+        hint: 'Look closely at the brown spiky burrs stuck to the dog’s fur!',
+        explain: 'Hooked seed burrs cling to passing animals’ fur and drop off in new places to sprout!',
+      },
+    ];
+
+    function generateRounds() {
+      const rng = createRng(`${seed}:${difficulty}`);
+      const growPool = shuffle(rng, [...GROW_CHALLENGES]);
+      const cyclePool = shuffle(rng, [...CYCLE_SPECIES]);
+      const partsPool = shuffle(rng, [...PARTS_BANK]);
+      const doctorPool = shuffle(rng, [...DOCTOR_BANK]);
+      const dispersalPool = shuffle(rng, [...DISPERSAL_BANK]);
+
+      const list = [];
+      const addGrow = (idx) => {
+        const g = growPool[idx % growPool.length];
+        const buttons = shuffle(rng, [...g.required, ...g.distractors]).map((id) => NEED_META[id]);
+        list.push({
+          station: 'grow',
+          badge: 'Grow the Plant',
+          ...g,
+          buttons,
+        });
+      };
+      const addCycle = (idx) => {
+        const sp = cyclePool[idx % cyclePool.length];
+        const ordered = [
+          { id: 'seed', label: 'Seed' },
+          { id: 'sprout', label: 'Sprout' },
+          { id: 'seedling', label: 'Seedling' },
+          { id: 'flower', label: sp.stage4 },
+        ];
+        list.push({
+          station: 'cycle',
+          badge: 'Order the Life Cycle',
+          species: sp,
+          ordered,
+          shuffled: shuffle(rng, [...ordered]),
+          prompt: `Put the ${sp.name} life cycle in order from 1 to 4!`,
+          speech: `Put the four stages of the ${sp.name} life cycle in order from 1 to 4, starting with the seed.`,
+        });
+      };
+      const addPart = (idx) => {
+        const p = partsPool[idx % partsPool.length];
+        list.push({
+          station: 'parts',
+          badge: 'Plant Parts Detective',
+          ...p,
+          buttons: shuffle(rng, [
+            { id: 'roots', label: 'Roots' },
+            { id: 'stem', label: 'Stem' },
+            { id: 'leaves', label: 'Leaves' },
+            { id: 'flower', label: 'Flower' },
+          ]),
+        });
+      };
+      const addDoctor = (idx) => {
+        const d = doctorPool[idx % doctorPool.length];
+        list.push({
+          station: 'doctor',
+          badge: 'Plant Doctor Lab',
+          ...d,
+          buttons: shuffle(rng, [NEED_META.sun, NEED_META.water, NEED_META.soil, NEED_META.air]),
+        });
+      };
+      const addDispersal = (idx) => {
+        const dp = dispersalPool[idx % dispersalPool.length];
+        list.push({
+          station: 'dispersal',
+          badge: 'Pollination & Seeds',
+          ...dp,
+          buttons: shuffle(rng, [...dp.choices]),
+        });
+      };
+
+      if (difficulty === 'warmup') {
+        // Plant needs + basic stages + parts
+        addGrow(0);
+        addPart(0);
+        addCycle(0);
+        addGrow(1);
+        addPart(1);
+        addCycle(1);
+        addPart(2);
+        addGrow(2);
+      } else if (difficulty === 'practice') {
+        // Balanced mix: 4-stage life cycle + plant parts + greenhouse grow
+        addCycle(0);
+        addPart(0);
+        addGrow(0);
+        addCycle(1);
+        addPart(1);
+        addPart(2);
+        addCycle(2);
+        addPart(3);
+      } else {
+        // Challenge: Plant doctor diagnostics + pollination/seed dispersal + cycle + parts
+        addDoctor(0);
+        addDispersal(0);
+        addDoctor(1);
+        addCycle(0);
+        addDispersal(1);
+        addDoctor(2);
+        addDispersal(2);
+        addPart(0);
+      }
+      return list;
+    }
+
+    function setFeedback(cls, text) {
+      feedbackBox.className = `g-feedback ${cls}`;
+      feedbackBox.textContent = text;
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        streakPill.textContent = `🔥 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+        streakPill.classList.add('is-hot');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function destroyTapController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+    }
+
+    function finishRoundWin(anchorEl, explain) {
+      const r = rounds[roundIdx];
+      solvedThisRound = true;
+      showHint = false;
+      score += 1;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+
+      renderCurrentStation();
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+      setFeedback('is-good', `Wonderful! ${explain}`);
+
+      if (streak >= 3) {
+        playTone('streak', muted);
+        showFloatingBadge(anchorEl || plStage, `${streak}x Streak!`);
+        launchConfetti(36);
+      } else {
+        playTone('correct', muted);
+        showFloatingBadge(anchorEl || plStage, '+1 ★');
+      }
+      popEl(plStage);
+      updateHud();
+
+      bridge.feedback({
+        kind: streak >= 3 ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.prompt,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+    }
+
+    function finishRoundReveal(explain) {
+      const r = rounds[roundIdx];
+      solvedThisRound = true;
+      showHint = false;
+      renderCurrentStation();
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+      setFeedback('is-bad', `Let's learn it together: ${explain}`);
+      playTone('wrong', muted);
+      shakeEl(plStage);
+
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.prompt,
+        hintText: explain,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+    }
+
+    // ---- Station 1: Grow the Plant ----
+    function renderGrowStation(r) {
+      const count = givenNeeds.size;
+      const growthStage = count >= 4 ? 3 : count >= 3 ? 2 : count >= 1 ? 1 : 0;
+      const stageNames = ['Seed', 'Sprout', 'Seedling', `Blooming ${r.plantName}!`];
+
+      svgFrame.innerHTML = greenhouseSVG({
+        stage: growthStage,
+        hasSun: givenNeeds.has('sun'),
+        hasWater: givenNeeds.has('water'),
+        hasSoil: givenNeeds.has('soil'),
+        hasAir: givenNeeds.has('air'),
+        flowerColor: r.flowerColor,
+        petalCenter: r.petalCenter,
+      });
+
+      metersRow.hidden = false;
+      metersRow.innerHTML = r.required
+        .map((id) => {
+          const met = givenNeeds.has(id);
+          return `<span class="pl-meter ${met ? 'is-met' : ''}">${met ? '✓' : '○'} ${NEED_META[id].label}</span>`;
+        })
+        .join('');
+
+      stageBar.hidden = false;
+      stageBar.textContent = `Stage: ${stageNames[growthStage]} (${count} / 4 needs)`;
+
+      actionGrid.hidden = false;
+      actionGrid.innerHTML = '';
+      r.buttons.forEach((b) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pl-action-btn';
+        btn.innerHTML = `${miniIcon(b.id)}<span>${b.label}</span>`;
+        if (givenNeeds.has(b.id)) {
+          btn.classList.add('is-correct');
+          btn.disabled = true;
+        } else if (disabledIds.has(b.id)) {
+          btn.classList.add('is-wrong');
+          btn.disabled = true;
+        } else if (solvedThisRound) {
+          btn.disabled = true;
+        } else if (showHint && b.real) {
+          btn.classList.add('is-hint-glow');
+        }
+        btn.addEventListener('click', () => handleGrowTap(b, btn));
+        actionGrid.appendChild(btn);
+      });
+    }
+
+    function handleGrowTap(item, btnEl) {
+      if (solvedThisRound || givenNeeds.has(item.id) || disabledIds.has(item.id)) return;
+      const r = rounds[roundIdx];
+      if (item.real) {
+        givenNeeds.add(item.id);
+        playTone('pop', muted);
+        popEl(svgFrame);
+        if (givenNeeds.size >= r.required.length) {
+          finishRoundWin(
+            btnEl,
+            `Plants need Sunlight, Water, Soil Nutrients, and Fresh Air to grow from a seed into a flowering ${r.plantName}!`
+          );
+        } else {
+          renderGrowStation(r);
+          const left = r.required.length - givenNeeds.size;
+          setFeedback('is-empty', `Great! ${item.label} helped the plant grow! Pick ${left} more real plant need${left === 1 ? '' : 's'}.`);
+        }
+        return;
+      }
+
+      // Distractor tapped
+      attempts += 1;
+      streak = 0;
+      disabledIds.add(item.id);
+      updateHud();
+
+      if (attempts === 1) {
+        showHint = true;
+        renderGrowStation(r);
+        const hintText = `Hint: Living plants can't use ${item.label.toLowerCase()}! Look for the glowing natural needs (Sunlight, Water, Soil Nutrients, Fresh Air).`;
+        setFeedback('is-hint', hintText);
+        playTone('hint', muted);
+        shakeEl(btnEl);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        r.required.forEach((id) => givenNeeds.add(id));
+        finishRoundReveal(
+          `Plants need Sunlight, Water, Soil Nutrients, and Fresh Air — never candy, soda, or toys!`
+        );
+      }
+    }
+
+    // ---- Station 2: Order the Life Cycle ----
+    function renderCycleStation(r) {
+      svgFrame.innerHTML = `<svg viewBox="0 0 320 76" role="img" aria-label="Life cycle path from step 1 to step 4" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="8" width="308" height="60" rx="14" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+        <text x="160" y="33" text-anchor="middle" font-size="15" font-weight="900" fill="#166534" font-family="system-ui, sans-serif">${r.species.name} Life Cycle</text>
+        <text x="160" y="53" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569" font-family="system-ui, sans-serif">Tap a card below, then tap slot 1–4 (or drag!)</text>
+      </svg>`;
+      metersRow.hidden = true;
+      stageBar.hidden = true;
+      actionGrid.hidden = true;
+      cycleWorkspace.hidden = false;
+      checkBtn.hidden = solvedThisRound;
+      checkBtn.textContent = 'Check Order';
+
+      // Render slots
+      cycleSlotsEl.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'pl-cycle-slot';
+        slot.dataset.slotIdx = String(i);
+        slot.setAttribute('role', 'button');
+        slot.setAttribute('tabindex', '0');
+        slot.setAttribute('aria-label', `Stage ${i + 1} slot`);
+        slot.addEventListener('keydown', (e) => {
+          if (e.target !== slot) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            slot.click();
+          }
+        });
+
+        const numBadge = document.createElement('span');
+        numBadge.className = 'pl-slot-num';
+        numBadge.textContent = String(i + 1);
+        slot.appendChild(numBadge);
+
+        const placedId = slotValues[i];
+        if (placedId) {
+          const stObj = r.ordered.find((o) => o.id === placedId);
+          slot.classList.add('is-filled');
+          slot.dataset.filled = 'true';
+
+          if (solvedThisRound) {
+            slot.classList.add('is-correct');
+          } else if (showHint) {
+            slot.classList.add(placedId === r.ordered[i].id ? 'is-correct' : 'is-wrong');
+          }
+
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'pl-placed-chip';
+          chip.innerHTML = `${stageCardSVG(stObj.id, r.species.accent)}<span>${stObj.label}</span>`;
+          chip.setAttribute('aria-label', `Remove ${stObj.label} from stage ${i + 1}`);
+          chip.addEventListener('click', (e) => {
+            if (solvedThisRound) return;
+            // IMPORTANT: Let tapController handle placement/swap if a source token is currently selected!
+            if (tapController?.getSelected()) return;
+            e.stopPropagation();
+            slotValues[i] = null;
+            playTone('pop', muted);
+            renderCycleStation(r);
+          });
+          slot.appendChild(chip);
+        } else {
+          slot.dataset.filled = 'false';
+          const ph = document.createElement('span');
+          ph.className = 'pl-slot-placeholder';
+          ph.textContent = `Step ${i + 1}`;
+          slot.appendChild(ph);
+        }
+
+        cycleSlotsEl.appendChild(slot);
+      }
+
+      // Render tray of stage cards
+      const usedSet = new Set(slotValues.filter(Boolean));
+      cycleTrayEl.innerHTML = '';
+      r.shuffled.forEach((st) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'g-token pl-stage-card';
+        card.dataset.stageId = st.id;
+        card.dataset.value = st.id;
+        card.innerHTML = `${stageCardSVG(st.id, r.species.accent)}<span class="pl-stage-card-label">${st.label}</span>`;
+        if (usedSet.has(st.id) || solvedThisRound) {
+          card.classList.add('is-used');
+          card.disabled = true;
+        }
+        cycleTrayEl.appendChild(card);
+      });
+
+      // Re-bind createTapSlotController on cycleWorkspace
+      destroyTapController();
+      if (!solvedThisRound) {
+        tapController = createTapSlotController({
+          sourceSelector: '.pl-stage-card',
+          slotSelector: '.pl-cycle-slot',
+          container: cycleWorkspace,
+          onPlace: (sourceEl, slotEl) => {
+            if (solvedThisRound) return;
+            const stageId = sourceEl.dataset.stageId;
+            const slotIdx = Number(slotEl.dataset.slotIdx);
+            if (!stageId || Number.isNaN(slotIdx)) return;
+            // Remove from any previous slot if somehow present, then place into slotIdx
+            slotValues = slotValues.map((v) => (v === stageId ? null : v));
+            slotValues[slotIdx] = stageId;
+            playTone('pop', muted);
+            renderCycleStation(r);
+          },
+          onClear: (slotEl) => {
+            if (solvedThisRound) return;
+            const slotIdx = Number(slotEl.dataset.slotIdx);
+            if (!Number.isNaN(slotIdx) && slotValues[slotIdx]) {
+              slotValues[slotIdx] = null;
+              playTone('pop', muted);
+              renderCycleStation(r);
+            }
+          },
+        });
+      }
+    }
+
+    function handleCheckCycle() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      if (slotValues.some((v) => !v)) {
+        setFeedback('is-hint', 'Place all 4 life cycle cards into slots 1, 2, 3, and 4 first!');
+        playTone('hint', muted);
+        shakeEl(cycleWorkspace);
+        return;
+      }
+
+      const allRight = r.ordered.every((st, i) => slotValues[i] === st.id);
+      if (allRight) {
+        destroyTapController();
+        finishRoundWin(
+          checkBtn,
+          `Every ${r.species.name} grows in order: Seed → Sprout → Seedling → ${r.species.stage4}!`
+        );
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      updateHud();
+
+      if (attempts === 1) {
+        showHint = true;
+        renderCycleStation(r);
+        const hintText = `Hint: Green slots are in the right place! Remember: a plant begins as a Seed (1), then a tiny Sprout pops up (2), grows into a leafy Seedling (3), and finally blooms (4).`;
+        setFeedback('is-hint', hintText);
+        playTone('hint', muted);
+        shakeEl(cycleWorkspace);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        destroyTapController();
+        slotValues = r.ordered.map((o) => o.id);
+        finishRoundReveal(
+          `The correct life cycle order is 1: Seed → 2: Sprout → 3: Seedling → 4: ${r.species.stage4}.`
+        );
+      }
+    }
+
+    // ---- Station 3: Plant Parts Detective ----
+    function renderPartsStation(r) {
+      svgFrame.innerHTML = plantPartsSVG({
+        targetPart: r.part,
+        highlightPart: solvedThisRound ? r.part : null,
+        hintPart: !solvedThisRound && showHint ? r.part : null,
+      });
+
+      // Allow tapping directly on SVG plant parts!
+      svgFrame.querySelectorAll('.pl-part-hit').forEach((g) => {
+        const partId = g.getAttribute('data-part');
+        const pickPart = () => {
+          if (solvedThisRound || disabledIds.has(partId)) return;
+          handlePartsPick(partId, g);
+        };
+        g.addEventListener('click', pickPart);
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pickPart();
+          }
+        });
+      });
+
+      metersRow.hidden = true;
+      stageBar.hidden = true;
+      cycleWorkspace.hidden = true;
+      actionGrid.hidden = false;
+      actionGrid.innerHTML = '';
+
+      r.buttons.forEach((b) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pl-action-btn';
+        btn.innerHTML = `${miniIcon(b.id)}<span>${b.label}</span>`;
+        if (disabledIds.has(b.id)) {
+          btn.disabled = true;
+          btn.classList.add('is-wrong');
+        }
+        if (solvedThisRound) {
+          btn.disabled = true;
+          if (b.id === r.part) btn.classList.add('is-correct');
+        }
+        btn.addEventListener('click', () => handlePartsPick(b.id, btn));
+        actionGrid.appendChild(btn);
+      });
+    }
+
+    function handlePartsPick(partId, anchorEl) {
+      if (solvedThisRound || disabledIds.has(partId)) return;
+      const r = rounds[roundIdx];
+      if (partId === r.part) {
+        finishRoundWin(anchorEl, r.explain);
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      disabledIds.add(partId);
+      updateHud();
+
+      if (attempts === 1) {
+        showHint = true;
+        renderPartsStation(r);
+        setFeedback('is-hint', `Hint: ${r.hint}`);
+        playTone('hint', muted);
+        shakeEl(anchorEl);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hint,
+        });
+      } else {
+        finishRoundReveal(r.explain);
+      }
+    }
+
+    // ---- Station 4: Plant Doctor (Challenge) ----
+    function renderDoctorStation(r) {
+      const cured = solvedThisRound;
+      svgFrame.innerHTML = greenhouseSVG({
+        stage: cured ? 3 : 2,
+        hasSun: cured ? true : r.meters.sun,
+        hasWater: cured ? true : r.meters.water,
+        hasSoil: cured ? true : r.meters.soil,
+        hasAir: cured ? true : r.meters.air,
+        symptom: cured ? 'healthy' : r.symptom,
+      });
+
+      metersRow.hidden = false;
+      metersRow.innerHTML = ['sun', 'water', 'soil', 'air']
+        .map((id) => {
+          const ok = cured ? true : r.meters[id];
+          return `<span class="pl-meter ${ok ? 'is-met' : 'is-missing'}">${ok ? '✓' : '!'} ${NEED_META[id].label}</span>`;
+        })
+        .join('');
+      stageBar.hidden = true;
+      cycleWorkspace.hidden = true;
+      actionGrid.hidden = false;
+      actionGrid.innerHTML = '';
+
+      r.buttons.forEach((b) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pl-action-btn';
+        btn.innerHTML = `${miniIcon(b.id)}<span>Give ${b.label}</span>`;
+        if (disabledIds.has(b.id)) {
+          btn.disabled = true;
+          btn.classList.add('is-wrong');
+        }
+        if (solvedThisRound) {
+          btn.disabled = true;
+          if (b.id === r.answer) btn.classList.add('is-correct');
+        } else if (showHint && b.id === r.answer) {
+          btn.classList.add('is-hint-glow');
+        }
+        btn.addEventListener('click', () => handleDoctorOrDispersalPick(b.id, btn));
+        actionGrid.appendChild(btn);
+      });
+    }
+
+    // ---- Station 5: Pollination & Seed Dispersal (Challenge) ----
+    function renderDispersalStation(r) {
+      svgFrame.innerHTML = dispersalSceneSVG(r.scene);
+      metersRow.hidden = true;
+      stageBar.hidden = true;
+      cycleWorkspace.hidden = true;
+      actionGrid.hidden = false;
+      actionGrid.innerHTML = '';
+
+      r.buttons.forEach((b) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pl-action-btn';
+        btn.innerHTML = `${miniIcon(b.id)}<span>${b.label}</span>`;
+        if (disabledIds.has(b.id)) {
+          btn.disabled = true;
+          btn.classList.add('is-wrong');
+        }
+        if (solvedThisRound) {
+          btn.disabled = true;
+          if (b.id === r.answer) btn.classList.add('is-correct');
+        } else if (showHint && b.id === r.answer) {
+          btn.classList.add('is-hint-glow');
+        }
+        btn.addEventListener('click', () => handleDoctorOrDispersalPick(b.id, btn));
+        actionGrid.appendChild(btn);
+      });
+    }
+
+    function handleDoctorOrDispersalPick(choiceId, btnEl) {
+      if (solvedThisRound || disabledIds.has(choiceId)) return;
+      const r = rounds[roundIdx];
+      if (choiceId === r.answer) {
+        finishRoundWin(btnEl, r.explain);
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      disabledIds.add(choiceId);
+      updateHud();
+
+      if (attempts === 1) {
+        showHint = true;
+        renderCurrentStation();
+        setFeedback('is-hint', `Hint: ${r.hint}`);
+        playTone('hint', muted);
+        shakeEl(btnEl);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hint,
+        });
+      } else {
+        finishRoundReveal(r.explain);
+      }
+    }
+
+    function renderCurrentStation() {
+      const r = rounds[roundIdx];
+      if (!r) return;
+      if (r.station === 'grow') renderGrowStation(r);
+      else if (r.station === 'cycle') renderCycleStation(r);
+      else if (r.station === 'parts') renderPartsStation(r);
+      else if (r.station === 'doctor') renderDoctorStation(r);
+      else if (r.station === 'dispersal') renderDispersalStation(r);
+    }
+
+    function loadRound() {
+      stopSpeech();
+      destroyTapController();
+      const r = rounds[roundIdx];
+      attempts = 0;
+      solvedThisRound = false;
+      showHint = false;
+      givenNeeds = new Set();
+      disabledIds = new Set();
+      slotValues = [null, null, null, null];
+
+      stationBadge.textContent = r.badge;
+      promptText.textContent = r.prompt;
+      subpromptText.textContent =
+        r.station === 'grow'
+          ? 'Tap the 4 real plant needs so the greenhouse lights up and your plant blooms!'
+          : r.station === 'cycle'
+          ? 'Tap a stage card, then tap a numbered slot 1 to 4 (or drag and drop), then tap Check Order.'
+          : r.station === 'parts'
+          ? 'Tap directly on the plant diagram OR tap one of the 4 part buttons below!'
+          : r.station === 'doctor'
+          ? 'Inspect the greenhouse clues and health meters to heal the plant!'
+          : 'Look closely at how nature moves pollen or seeds, then tap the best match!';
+
+      cycleWorkspace.hidden = r.station !== 'cycle';
+      checkBtn.hidden = r.station !== 'cycle';
+      nextBtn.hidden = true;
+
+      renderCurrentStation();
+      setFeedback('is-empty', 'Explore the greenhouse and make your choice!');
+      updateHud();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      destroyTapController();
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeading.textContent =
+        stars === 3 ? 'Green-Thumb Botanist!' : stars === 2 ? 'Super Plant Scientist!' : 'Great Garden Practice!';
+      summarySub.textContent = `Best streak: ${bestStreak} in a row on ${
+        difficulty === 'warmup' ? 'Warm-up' : difficulty === 'challenge' ? 'Challenge' : 'Practice'
+      } mode.`;
+
+      playTone('complete', muted);
+      launchConfetti(64);
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx += 1;
+        loadRound();
+      }
+    }
+
+    function startSession(newSeed = seed) {
+      stopSpeech();
+      destroyTapController();
+      seed = newSeed;
+      rounds = generateRounds();
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    // Wire UI
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLvl) => {
+        difficulty = nextLvl;
+        playTone('tap', muted);
+        startSession(randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[roundIdx];
+        return r ? r.speech : promptText.textContent;
+      },
+      () => muted
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    });
+
+    checkBtn.addEventListener('click', handleCheckCycle);
+    nextBtn.addEventListener('click', advanceRound);
+    playAgainBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(randomSeed());
+    });
+
+    // Boot
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

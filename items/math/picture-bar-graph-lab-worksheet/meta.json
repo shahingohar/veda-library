@@ -1,0 +1,40 @@
+{
+  "id": "math/picture-bar-graph-lab-worksheet",
+  "slug": "picture-bar-graph-lab-worksheet",
+  "subject": "math",
+  "title": "Picture & Bar Graph Practice Sheet",
+  "description": "Count tally marks from a classroom survey, shade bars on a blank bar graph grid to match the data, and answer comparison questions about most, fewest, differences, and totals. Seeded printable 1–3 math worksheet with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "graphs",
+    "data",
+    "bar-graphs",
+    "picture-graphs",
+    "measurement"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [6, 9],
+  "skills": [
+    "Reading and counting tally marks in groups of five",
+    "Constructing a bar graph to represent categorical survey data",
+    "Comparing data categories using most, fewest, and how many more",
+    "Finding the total number of responses in a data set"
+  ],
+  "standards": [
+    "CCSS.MATH.1.MD.C.4",
+    "CCSS.MATH.2.MD.D.10",
+    "CCSS.MATH.3.MD.B.3"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 15,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

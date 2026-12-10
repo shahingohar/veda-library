@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Number Line Hopper: Add &amp; Subtract — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .nl-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nl-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #dcfce7;
+      border: 1.5px solid #86efac;
+      color: #166534;
+      margin-bottom: 8px;
+    }
+
+    .nl-equation-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 2px solid #c7d2fe;
+      font-size: 26px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.01em;
+    }
+
+    .nl-eq-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 2.5px dashed #4f46e5;
+      background: #ffffff;
+      color: #4f46e5;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .nl-eq-blank.is-solved {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .nl-stage {
+      border-radius: 18px;
+      border: 2px solid #bae6fd;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0fdf4 68%, #dcfce7 100%);
+      padding: 12px 8px 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .nl-svg-box {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .nl-svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .nl-tick-hit {
+      cursor: pointer;
+    }
+
+    .nl-tick-hit:hover .nl-tick-ring,
+    .nl-tick-hit:focus-visible .nl-tick-ring {
+      opacity: 1;
+    }
+
+    .nl-tick-hit:focus-visible {
+      outline: none;
+    }
+
+    .nl-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .nl-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .nl-stat-chip strong {
+      color: #4f46e5;
+      font-size: 15px;
+    }
+
+    .nl-stat-chip.is-hops strong {
+      color: #0d9488;
+    }
+
+    .nl-hop-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .nl-hop-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      min-height: 50px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2.5px solid transparent;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+      transition: transform 90ms ease, filter 120ms ease;
+    }
+
+    .nl-hop-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .nl-hop-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .nl-hop-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .nl-hop-btn.is-plus {
+      background: #0d9488;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    .nl-hop-btn.is-plus:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .nl-hop-btn.is-minus {
+      background: #ea580c;
+      border-color: #c2410c;
+      color: #ffffff;
+    }
+
+    .nl-hop-btn.is-minus:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .nl-hop-btn.is-util {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+
+    .nl-hop-btn.is-util:hover:not(:disabled) {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .nl-missing-panel {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .nl-missing-label {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .nl-choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .nl-choice-btn {
+      appearance: none;
+      min-width: 68px;
+      min-height: 52px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .nl-choice-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .nl-choice-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .nl-choice-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .nl-choice-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .nl-choice-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      opacity: 1;
+    }
+
+    .nl-choice-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .nl-frog-group {
+      transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nl-frog-group {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nl-equation-banner {
+        font-size: 22px;
+        padding: 10px;
+      }
+      .nl-eq-blank {
+        min-width: 42px;
+        height: 38px;
+        font-size: 20px;
+      }
+      .nl-hop-btn {
+        min-width: 52px;
+        min-height: 48px;
+        padding: 6px 11px;
+        font-size: 16px;
+      }
+      .nl-choice-btn {
+        min-width: 60px;
+        min-height: 48px;
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Number Line Hopper</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">&#128266; Sound</button>
+      </div>
+    </header>
+
+    <div class="nl-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">&#128264; Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <main class="g-card" id="game-card">
+      <div style="text-align:center;">
+        <span class="nl-mode-badge" id="mode-badge">Addition Hops</span>
+      </div>
+      <p class="g-prompt" id="prompt-text">Hop the frog to solve the equation!</p>
+      <p class="g-subprompt" id="subprompt-text">Tap the hop buttons or tap any number on the line.</p>
+
+      <div class="nl-equation-banner" id="equation-banner" aria-live="polite"></div>
+
+      <div class="nl-stage" id="nl-stage">
+        <div class="nl-svg-box" id="nl-svg-box"></div>
+        <div class="nl-status-strip">
+          <span class="nl-stat-chip">Frog at: <strong id="pos-readout">0</strong></span>
+          <span class="nl-stat-chip is-hops">Net hops: <strong id="hops-readout">0</strong></span>
+        </div>
+      </div>
+
+      <div class="nl-hop-controls" id="hop-controls" role="group" aria-label="Frog hop controls"></div>
+
+      <div class="nl-missing-panel" id="missing-panel" hidden>
+        <p class="nl-missing-label" id="missing-label">How many hops did it take to reach the lily pad?</p>
+        <div class="nl-choice-grid" id="missing-choices"></div>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Tap +1 or -1 (or tap a tick) to hop the frog!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Hop</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Round &#8594;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 style="margin:0 0 4px;font-size:22px;font-weight:900;" id="summary-heading">Great Hopping!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p style="margin:0;color:var(--g-muted);font-size:14.5px;" id="summary-sub"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Number Line Jumps</span>
+        <span class="g-skill-chip">Add &amp; Subtract to 20</span>
+        <span class="g-skill-chip">Bridge Through 10</span>
+        <span class="g-skill-chip">Missing Addends</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/number-line-hopper-game';
+    const SKILLS = [
+      'Representing addition and subtraction as forward and backward jumps on a number line',
+      'Adding and subtracting fluently within 10 and within 20',
+      'Using make-a-ten jump strategies when crossing 10',
+      'Solving missing-addend and two-step hop equations within 20',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM refs
+    const streakPill = document.getElementById('streak-pill');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const modeBadge = document.getElementById('mode-badge');
+    const promptText = document.getElementById('prompt-text');
+    const subpromptText = document.getElementById('subprompt-text');
+    const equationBanner = document.getElementById('equation-banner');
+    const nlStage = document.getElementById('nl-stage');
+    const nlSvgBox = document.getElementById('nl-svg-box');
+    const posReadout = document.getElementById('pos-readout');
+    const hopsReadout = document.getElementById('hops-readout');
+    const hopControls = document.getElementById('hop-controls');
+    const missingPanel = document.getElementById('missing-panel');
+    const missingLabel = document.getElementById('missing-label');
+    const missingChoices = document.getElementById('missing-choices');
+    const feedbackBox = document.getElementById('feedback-box');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summarySub = document.getElementById('summary-sub');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // State
+    let difficulty = 'practice';
+    let seed = getInitialSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attempts = 0;
+    let solvedThisRound = false;
+    let frogPos = 0;
+    let hops = []; // { from, to, delta }
+    let hintArcs = []; // dashed visual scaffold arcs
+    let solutionArcs = []; // green reveal arcs
+    let disabledMissingChoices = new Set();
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && s.trim()) return Number(s) || s.trim();
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function makeWarmupRounds(rng) {
+      const list = [];
+      const seen = new Set();
+      const pattern = ['add', 'sub', 'add', 'sub', 'add', 'sub', 'add', 'sub'];
+      for (const kind of pattern) {
+        let a, b, answer, key;
+        for (let tries = 0; tries < 40; tries++) {
+          if (kind === 'add') {
+            a = randInt(rng, 1, 7);
+            b = randInt(rng, 1, 10 - a);
+            answer = a + b;
+          } else {
+            a = randInt(rng, 4, 10);
+            b = randInt(rng, 1, a - 1);
+            answer = a - b;
+          }
+          key = `${kind}:${a}:${b}`;
+          if (!seen.has(key)) break;
+        }
+        seen.add(key);
+        list.push({
+          kind,
+          lineMax: 10,
+          start: a,
+          op1: kind === 'add' ? '+' : '−',
+          val1: b,
+          targetPos: answer,
+          answer,
+          badge: kind === 'add' ? 'Addition Hops' : 'Subtraction Hops',
+          prompt:
+            kind === 'add'
+              ? `Start at ${a} and hop forward ${b}. Where does the frog land?`
+              : `Start at ${a} and hop backward ${b}. Where does the frog land?`,
+          speech:
+            kind === 'add'
+              ? `Start at ${a} and add ${b}. Hop forward ${b} spaces to find the sum.`
+              : `Start at ${a} and subtract ${b}. Hop backward ${b} spaces to find the difference.`,
+        });
+      }
+      return list;
+    }
+
+    function makePracticeRounds(rng) {
+      const list = [];
+      const seen = new Set();
+      // Crossing-10 addition and subtraction within 20
+      const pattern = ['add10', 'sub10', 'add10', 'sub10', 'add10', 'sub10', 'add10', 'sub10'];
+      for (const kind of pattern) {
+        let a, b, answer, key;
+        for (let tries = 0; tries < 50; tries++) {
+          if (kind === 'add10') {
+            a = randInt(rng, 5, 9);
+            const minB = 11 - a;
+            const maxB = Math.min(9, 20 - a);
+            b = randInt(rng, minB, maxB);
+            answer = a + b;
+          } else {
+            a = randInt(rng, 11, 18);
+            const minB = a - 9;
+            const maxB = Math.min(9, a - 2);
+            b = randInt(rng, minB, maxB);
+            answer = a - b;
+          }
+          key = `${kind}:${a}:${b}`;
+          if (!seen.has(key)) break;
+        }
+        seen.add(key);
+        const isAdd = kind === 'add10';
+        list.push({
+          kind: isAdd ? 'add' : 'sub',
+          bridgesTen: true,
+          lineMax: 20,
+          start: a,
+          op1: isAdd ? '+' : '−',
+          val1: b,
+          targetPos: answer,
+          answer,
+          badge: isAdd ? 'Bridge-10 Addition' : 'Bridge-10 Subtraction',
+          prompt: isAdd
+            ? `Hop from ${a} forward ${b} across 10 to solve ${a} + ${b}!`
+            : `Hop from ${a} backward ${b} across 10 to solve ${a} − ${b}!`,
+          speech: isAdd
+            ? `Start at ${a} and hop forward ${b} to solve ${a} plus ${b}. Try hopping to 10 first!`
+            : `Start at ${a} and hop backward ${b} to solve ${a} minus ${b}. Try hopping back to 10 first!`,
+        });
+      }
+      return list;
+    }
+
+    function buildDistinctChoices(rng, correct, minVal, maxVal) {
+      const set = new Set([correct]);
+      const offsets = shuffle(rng, [-3, -2, -1, 1, 2, 3, 4]);
+      for (const off of offsets) {
+        if (set.size >= 4) break;
+        const cand = correct + off;
+        if (cand >= minVal && cand <= maxVal) set.add(cand);
+      }
+      while (set.size < 4) {
+        set.add(randInt(rng, minVal, maxVal));
+      }
+      return [...set].sort((x, y) => x - y);
+    }
+
+    function makeChallengeRounds(rng) {
+      const list = [];
+      const seen = new Set();
+      const pattern = [
+        'missing-add',
+        'two-step',
+        'missing-add',
+        'missing-sub',
+        'two-step',
+        'missing-add',
+        'missing-sub',
+        'two-step',
+      ];
+      for (const kind of pattern) {
+        if (kind === 'missing-add') {
+          let a, missing, goal, key;
+          for (let tries = 0; tries < 50; tries++) {
+            a = randInt(rng, 4, 9);
+            goal = randInt(rng, 11, 19);
+            missing = goal - a;
+            key = `ma:${a}:${goal}`;
+            if (missing >= 3 && missing <= 12 && !seen.has(key)) break;
+          }
+          seen.add(key);
+          list.push({
+            kind: 'missing-add',
+            lineMax: 20,
+            start: a,
+            goal,
+            targetPos: goal,
+            answer: missing,
+            choices: buildDistinctChoices(rng, missing, 2, Math.min(14, 20 - a)),
+            badge: 'Missing Addend',
+            prompt: `Hop the frog from ${a} to the lily pad at ${goal}, then pick the missing jump!`,
+            speech: `Start at ${a}. How many hops forward reach ${goal}? ${a} plus what number equals ${goal}?`,
+          });
+        } else if (kind === 'missing-sub') {
+          let a, missing, goal, key;
+          for (let tries = 0; tries < 50; tries++) {
+            a = randInt(rng, 12, 19);
+            goal = randInt(rng, 3, 9);
+            missing = a - goal;
+            key = `ms:${a}:${goal}`;
+            if (missing >= 3 && missing <= 12 && !seen.has(key)) break;
+          }
+          seen.add(key);
+          list.push({
+            kind: 'missing-sub',
+            lineMax: 20,
+            start: a,
+            goal,
+            targetPos: goal,
+            answer: missing,
+            choices: buildDistinctChoices(rng, missing, 2, Math.min(14, a)),
+            badge: 'Missing Subtrahend',
+            prompt: `Hop the frog back from ${a} to the lily pad at ${goal}, then pick how far back!`,
+            speech: `Start at ${a}. How many hops backward reach ${goal}? ${a} minus what number equals ${goal}?`,
+          });
+        } else {
+          // two-step: a + b - c = ? or a - b + c = ?
+          let a, b, c, op1, op2, mid, answer, key;
+          for (let tries = 0; tries < 60; tries++) {
+            const addFirst = rng() < 0.5;
+            if (addFirst) {
+              a = randInt(rng, 4, 10);
+              b = randInt(rng, 4, Math.min(9, 20 - a));
+              mid = a + b;
+              c = randInt(rng, 2, Math.min(8, mid - 1));
+              op1 = '+';
+              op2 = '−';
+              answer = mid - c;
+            } else {
+              a = randInt(rng, 10, 17);
+              b = randInt(rng, 3, Math.min(8, a - 2));
+              mid = a - b;
+              c = randInt(rng, 3, Math.min(9, 20 - mid));
+              op1 = '−';
+              op2 = '+';
+              answer = mid + c;
+            }
+            key = `2s:${a}:${op1}:${b}:${op2}:${c}`;
+            if (answer >= 1 && answer <= 20 && answer !== a && !seen.has(key)) break;
+          }
+          seen.add(key);
+          list.push({
+            kind: 'two-step',
+            lineMax: 20,
+            start: a,
+            op1,
+            val1: b,
+            op2,
+            val2: c,
+            mid,
+            targetPos: answer,
+            answer,
+            badge: '2-Step Hops',
+            prompt: `Make two jumps: start at ${a}, ${op1 === '+' ? 'add' : 'subtract'} ${b}, then ${
+              op2 === '+' ? 'add' : 'subtract'
+            } ${c}!`,
+            speech: `Two-step challenge! Start at ${a}, ${op1 === '+' ? 'plus' : 'minus'} ${b}, then ${
+              op2 === '+' ? 'plus' : 'minus'
+            } ${c}. Where does the frog land?`,
+          });
+        }
+      }
+      return list;
+    }
+
+    function generateRounds() {
+      const rng = createRng(`${seed}:${difficulty}`);
+      if (difficulty === 'warmup') return makeWarmupRounds(rng);
+      if (difficulty === 'challenge') return makeChallengeRounds(rng);
+      return makePracticeRounds(rng);
+    }
+
+    function renderEquation(r) {
+      const solvedCls = solvedThisRound ? ' is-solved' : '';
+      if (r.kind === 'missing-add') {
+        const val = solvedThisRound ? r.answer : '?';
+        equationBanner.innerHTML = `<span>${r.start}</span><span>+</span><span class="nl-eq-blank${solvedCls}">${val}</span><span>=</span><span>${r.goal}</span>`;
+      } else if (r.kind === 'missing-sub') {
+        const val = solvedThisRound ? r.answer : '?';
+        equationBanner.innerHTML = `<span>${r.start}</span><span>−</span><span class="nl-eq-blank${solvedCls}">${val}</span><span>=</span><span>${r.goal}</span>`;
+      } else if (r.kind === 'two-step') {
+        const val = solvedThisRound ? r.answer : '?';
+        equationBanner.innerHTML = `<span>${r.start}</span><span>${r.op1}</span><span>${r.val1}</span><span>${r.op2}</span><span>${r.val2}</span><span>=</span><span class="nl-eq-blank${solvedCls}">${val}</span>`;
+      } else {
+        const val = solvedThisRound ? r.answer : '?';
+        equationBanner.innerHTML = `<span>${r.start}</span><span>${r.op1}</span><span>${r.val1}</span><span>=</span><span class="nl-eq-blank${solvedCls}">${val}</span>`;
+      }
+    }
+
+    function buildFrogSVG(x, y) {
+      // Cute inline SVG frog sitting above tick (x, y)
+      return `<g class="nl-frog-group" transform="translate(${x.toFixed(1)}, ${(y - 26).toFixed(1)})" aria-hidden="true">
+        <ellipse cx="0" cy="14" rx="15" ry="4.5" fill="rgba(15, 23, 42, 0.14)"/>
+        <ellipse cx="-11" cy="10" rx="6" ry="4" fill="#16a34a" stroke="#14532d" stroke-width="1.6"/>
+        <ellipse cx="11" cy="10" rx="6" ry="4" fill="#16a34a" stroke="#14532d" stroke-width="1.6"/>
+        <ellipse cx="0" cy="4" rx="15" ry="12" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
+        <ellipse cx="0" cy="7" rx="9" ry="6.5" fill="#bbf7d0"/>
+        <circle cx="-7" cy="-7" r="6" fill="#22c55e" stroke="#14532d" stroke-width="1.6"/>
+        <circle cx="7" cy="-7" r="6" fill="#22c55e" stroke="#14532d" stroke-width="1.6"/>
+        <circle cx="-7" cy="-7.5" r="3.6" fill="#ffffff"/>
+        <circle cx="7" cy="-7.5" r="3.6" fill="#ffffff"/>
+        <circle cx="-6.3" cy="-7.8" r="2" fill="#0f172a"/>
+        <circle cx="7.7" cy="-7.8" r="2" fill="#0f172a"/>
+        <circle cx="-5.5" cy="-8.8" r="0.8" fill="#ffffff"/>
+        <circle cx="8.5" cy="-8.8" r="0.8" fill="#ffffff"/>
+        <circle cx="-9" cy="2" r="2.2" fill="#fb7185" opacity="0.55"/>
+        <circle cx="9" cy="2" r="2.2" fill="#fb7185" opacity="0.55"/>
+        <path d="M -6 3 Q 0 8 6 3" fill="none" stroke="#14532d" stroke-width="1.8" stroke-linecap="round"/>
+      </g>`;
+    }
+
+    function renderArcs(arcList, valueToX, lineY, opts = {}) {
+      const { dashed = false, overrideColor = null, lift = 0 } = opts;
+      return arcList
+        .map((arc, idx) => {
+          const x1 = valueToX(arc.from);
+          const x2 = valueToX(arc.to);
+          if (Math.abs(x2 - x1) < 1) return '';
+          const midX = (x1 + x2) / 2;
+          const span = Math.abs(x2 - x1);
+          const baseH = Math.min(72, Math.max(30, span * 0.34));
+          const stagger = (idx % 3) * 7 + lift;
+          const arcTop = Math.max(16, lineY - baseH - stagger);
+          const isForward = arc.to >= arc.from;
+          const color = overrideColor || (isForward ? '#0d9488' : '#ea580c');
+          const deltaVal = arc.to - arc.from;
+          const label = arc.label || (deltaVal > 0 ? `+${deltaVal}` : `${deltaVal}`);
+          const dir = x2 >= x1 ? 1 : -1;
+          const dashAttr = dashed ? ' stroke-dasharray="6 5"' : '';
+          const labelY = Math.max(14, arcTop - 4);
+          return `<g aria-hidden="true">
+            <path d="M ${x1.toFixed(1)} ${lineY - 8} Q ${midX.toFixed(1)} ${arcTop.toFixed(1)} ${x2.toFixed(
+              1
+            )} ${lineY - 8}" fill="none" stroke="${color}" stroke-width="${
+              dashed ? '2.6' : '3'
+            }" stroke-linecap="round"${dashAttr}/>
+            <polygon points="${x2.toFixed(1)},${lineY - 7} ${(x2 - dir * 7).toFixed(1)},${
+              lineY - 15
+            } ${(x2 - dir * 1.5).toFixed(1)},${lineY - 16}" fill="${color}"/>
+            <rect x="${(midX - 18).toFixed(1)}" y="${(labelY - 11).toFixed(1)}" width="36" height="16" rx="8" fill="#ffffff" stroke="${color}" stroke-width="1.4"/>
+            <text x="${midX.toFixed(1)}" y="${(labelY + 1).toFixed(
+              1
+            )}" text-anchor="middle" font-size="11" font-weight="900" fill="${color}" font-family="system-ui, sans-serif">${label}</text>
+          </g>`;
+        })
+        .join('');
+    }
+
+    function renderNumberLine() {
+      const r = rounds[roundIdx];
+      const maxVal = r.lineMax;
+      const width = 660;
+      const height = 186;
+      const padX = 32;
+      const lineY = 128;
+      const usableW = width - padX * 2;
+      const valueToX = (v) => padX + (v / maxVal) * usableW;
+      const stepW = usableW / maxVal;
+
+      const tickParts = [];
+      for (let v = 0; v <= maxVal; v++) {
+        const x = valueToX(v);
+        const isTen = v === 10 && maxVal === 20;
+        const isStart = v === r.start;
+        const isGoal = (r.kind === 'missing-add' || r.kind === 'missing-sub') && v === r.goal;
+        const isCurrent = v === frogPos;
+
+        // Lily pad highlight on goal or start
+        let badge = '';
+        if (isGoal) {
+          badge = `<g aria-hidden="true">
+            <ellipse cx="${x.toFixed(1)}" cy="${lineY + 2}" rx="14" ry="7" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+            <text x="${x.toFixed(1)}" y="${lineY + 50}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#a16207" font-family="system-ui, sans-serif">GOAL</text>
+          </g>`;
+        } else if (isStart) {
+          badge = `<text x="${x.toFixed(1)}" y="${lineY + 50}" text-anchor="middle" font-size="10" font-weight="800" fill="#4f46e5" font-family="system-ui, sans-serif">START</text>`;
+        } else if (isTen) {
+          badge = `<circle cx="${x.toFixed(1)}" cy="${lineY}" r="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>`;
+        }
+
+        const tickH = v % 5 === 0 ? 13 : 8;
+        const numColor = isCurrent ? '#15803d' : isTen ? '#b45309' : isStart ? '#4f46e5' : '#0f172a';
+        const hitW = Math.max(24, Math.min(44, stepW));
+
+        tickParts.push(`<g class="nl-tick-hit" role="button" tabindex="0" data-tick="${v}" aria-label="Hop to ${v}">
+          <rect x="${(x - hitW / 2).toFixed(1)}" y="${lineY - 26}" width="${hitW.toFixed(
+            1
+          )}" height="68" fill="transparent"/>
+          <circle class="nl-tick-ring" cx="${x.toFixed(1)}" cy="${lineY}" r="12" fill="rgba(79,70,229,0.14)" opacity="0"/>
+          ${badge}
+          <line x1="${x.toFixed(1)}" y1="${lineY - tickH}" x2="${x.toFixed(1)}" y2="${
+            lineY + tickH
+          }" stroke="${isTen ? '#d97706' : '#1e293b'}" stroke-width="${
+            v % 5 === 0 ? '3' : '2'
+          }" stroke-linecap="round"/>
+          <text x="${x.toFixed(1)}" y="${lineY + 34}" text-anchor="middle" font-size="${
+            maxVal === 10 ? '17' : '14'
+          }" font-weight="${isCurrent || isTen ? '900' : '800'}" fill="${numColor}" font-family="system-ui, sans-serif">${v}</text>
+        </g>`);
+      }
+
+      const activeArcsSvg =
+        solutionArcs.length > 0
+          ? renderArcs(solutionArcs, valueToX, lineY, { overrideColor: '#16a34a' })
+          : renderArcs(hops, valueToX, lineY);
+      const hintArcsSvg =
+        hintArcs.length > 0 && solutionArcs.length === 0
+          ? renderArcs(hintArcs, valueToX, lineY, { dashed: true, overrideColor: '#d97706', lift: 10 })
+          : '';
+
+      const frogSvg = buildFrogSVG(valueToX(frogPos), lineY);
+
+      nlSvgBox.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Interactive number line from 0 to ${maxVal}. Frog is at ${frogPos}." xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="${lineY + 12}" width="${width}" height="${height - lineY - 12}" fill="rgba(187, 247, 208, 0.35)"/>
+        <line x1="${padX - 14}" y1="${lineY}" x2="${width - padX + 14}" y2="${lineY}" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="${padX - 22},${lineY} ${padX - 11},${lineY - 6} ${padX - 11},${lineY + 6}" fill="#334155"/>
+        <polygon points="${width - padX + 22},${lineY} ${width - padX + 11},${lineY - 6} ${
+          width - padX + 11
+        },${lineY + 6}" fill="#334155"/>
+        ${tickParts.join('')}
+        ${hintArcsSvg}
+        ${activeArcsSvg}
+        ${frogSvg}
+      </svg>`;
+
+      // Attach click & keyboard handlers to ticks
+      nlSvgBox.querySelectorAll('.nl-tick-hit').forEach((g) => {
+        const tickVal = Number(g.getAttribute('data-tick'));
+        const activate = () => {
+          if (solvedThisRound) return;
+          hopTo(tickVal);
+        };
+        g.addEventListener('click', activate);
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      // Update live readouts
+      posReadout.textContent = String(frogPos);
+      const net = frogPos - r.start;
+      hopsReadout.textContent = net > 0 ? `+${net}` : String(net);
+
+      updateHopButtonsState();
+    }
+
+    function renderHopControls() {
+      const r = rounds[roundIdx];
+      let deltas;
+      if (difficulty === 'warmup') {
+        deltas = [-1, 1];
+      } else if (difficulty === 'practice') {
+        deltas = [-5, -1, 1, 5];
+      } else {
+        deltas = [-10, -5, -1, 1, 5, 10];
+      }
+
+      hopControls.innerHTML = '';
+      for (const d of deltas) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `nl-hop-btn ${d > 0 ? 'is-plus' : 'is-minus'}`;
+        btn.dataset.delta = String(d);
+        btn.textContent = d > 0 ? `+${d}` : String(d);
+        btn.setAttribute('aria-label', d > 0 ? `Hop forward ${d}` : `Hop backward ${Math.abs(d)}`);
+        btn.addEventListener('click', () => {
+          if (solvedThisRound) return;
+          hopBy(d);
+        });
+        hopControls.appendChild(btn);
+      }
+
+      const undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.id = 'undo-btn';
+      undoBtn.className = 'nl-hop-btn is-util';
+      undoBtn.textContent = 'Undo';
+      undoBtn.addEventListener('click', () => {
+        if (solvedThisRound || hops.length === 0) return;
+        const last = hops.pop();
+        frogPos = last.from;
+        playTone('pop', muted);
+        renderNumberLine();
+      });
+      hopControls.appendChild(undoBtn);
+
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.id = 'reset-btn';
+      resetBtn.className = 'nl-hop-btn is-util';
+      resetBtn.textContent = 'Reset';
+      resetBtn.addEventListener('click', () => {
+        if (solvedThisRound) return;
+        frogPos = r.start;
+        hops = [];
+        playTone('pop', muted);
+        renderNumberLine();
+      });
+      hopControls.appendChild(resetBtn);
+
+      updateHopButtonsState();
+    }
+
+    function updateHopButtonsState() {
+      const r = rounds[roundIdx];
+      if (!r) return;
+      hopControls.querySelectorAll('[data-delta]').forEach((btn) => {
+        const d = Number(btn.dataset.delta);
+        const nextPos = frogPos + d;
+        btn.disabled = solvedThisRound || nextPos < 0 || nextPos > r.lineMax;
+      });
+      const undoBtn = document.getElementById('undo-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      if (undoBtn) undoBtn.disabled = solvedThisRound || hops.length === 0;
+      if (resetBtn) resetBtn.disabled = solvedThisRound || hops.length === 0;
+    }
+
+    function hopBy(delta) {
+      const r = rounds[roundIdx];
+      const target = frogPos + delta;
+      if (target < 0 || target > r.lineMax) {
+        shakeEl(nlStage);
+        return;
+      }
+      hops.push({ from: frogPos, to: target, delta });
+      frogPos = target;
+      playTone('pop', muted);
+      renderNumberLine();
+
+      if ((r.kind === 'missing-add' || r.kind === 'missing-sub') && frogPos === r.goal) {
+        const dist = Math.abs(r.goal - r.start);
+        setFeedback(
+          'is-empty',
+          `Nice! You hopped ${dist} spaces from ${r.start} to ${r.goal}. Now tap ${dist} below!`
+        );
+      }
+    }
+
+    function hopTo(tickVal) {
+      const r = rounds[roundIdx];
+      if (tickVal === frogPos || tickVal < 0 || tickVal > r.lineMax) return;
+      hopBy(tickVal - frogPos);
+    }
+
+    function renderMissingChoices(r) {
+      const isMissing = r.kind === 'missing-add' || r.kind === 'missing-sub';
+      missingPanel.hidden = !isMissing;
+      checkBtn.hidden = isMissing || solvedThisRound;
+      if (!isMissing) return;
+
+      missingLabel.textContent =
+        r.kind === 'missing-add'
+          ? `Tap the missing addend (? in ${r.start} + ? = ${r.goal}):`
+          : `Tap the missing number (? in ${r.start} − ? = ${r.goal}):`;
+
+      missingChoices.innerHTML = '';
+      for (const val of r.choices) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nl-choice-btn';
+        btn.textContent = String(val);
+        btn.dataset.value = String(val);
+        if (disabledMissingChoices.has(val)) {
+          btn.disabled = true;
+          btn.classList.add('is-wrong');
+        }
+        if (solvedThisRound) {
+          btn.disabled = true;
+          if (val === r.answer) btn.classList.add('is-correct');
+        }
+        btn.addEventListener('click', () => handleMissingChoice(val, btn));
+        missingChoices.appendChild(btn);
+      }
+    }
+
+    function handleMissingChoice(val, btnEl) {
+      if (solvedThisRound || disabledMissingChoices.has(val)) return;
+      const r = rounds[roundIdx];
+      if (val === r.answer) {
+        // Visually demonstrate the winning hop onto the goal
+        if (frogPos !== r.goal) {
+          hops = [{ from: r.start, to: r.goal, delta: r.goal - r.start }];
+          frogPos = r.goal;
+        }
+        handleRoundWin(btnEl);
+      } else {
+        // Show where that wrong jump actually lands!
+        const dir = r.kind === 'missing-add' ? 1 : -1;
+        const trueLanding = r.start + dir * val;
+        const clampedLanding = Math.max(0, Math.min(r.lineMax, trueLanding));
+        hops = [{ from: r.start, to: clampedLanding, delta: clampedLanding - r.start }];
+        frogPos = clampedLanding;
+        disabledMissingChoices.add(val);
+        handleRoundMiss(btnEl, { chosenMissing: val, landing: trueLanding });
+      }
+    }
+
+    function buildSolutionArcs(r) {
+      if (r.kind === 'two-step') {
+        return [
+          { from: r.start, to: r.mid, label: `${r.op1 === '+' ? '+' : '-'}${r.val1}` },
+          { from: r.mid, to: r.targetPos, label: `${r.op2 === '+' ? '+' : '-'}${r.val2}` },
+        ];
+      }
+      if (r.kind === 'missing-add' || r.kind === 'missing-sub') {
+        if ((r.start < 10 && r.goal > 10) || (r.start > 10 && r.goal < 10)) {
+          const d1 = 10 - r.start;
+          const d2 = r.goal - 10;
+          return [
+            { from: r.start, to: 10, label: d1 > 0 ? `+${d1}` : `${d1}` },
+            { from: 10, to: r.goal, label: d2 > 0 ? `+${d2}` : `${d2}` },
+          ];
+        }
+        const d = r.goal - r.start;
+        return [{ from: r.start, to: r.goal, label: d > 0 ? `+${d}` : `${d}` }];
+      }
+      if (r.bridgesTen) {
+        const d1 = 10 - r.start;
+        const d2 = r.targetPos - 10;
+        return [
+          { from: r.start, to: 10, label: d1 > 0 ? `+${d1}` : `${d1}` },
+          { from: 10, to: r.targetPos, label: d2 > 0 ? `+${d2}` : `${d2}` },
+        ];
+      }
+      const d = r.targetPos - r.start;
+      return [{ from: r.start, to: r.targetPos, label: d > 0 ? `+${d}` : `${d}` }];
+    }
+
+    function buildHintScaffold(r, extra = {}) {
+      if (r.kind === 'missing-add') {
+        const toTen = 10 - r.start;
+        hintArcs = toTen > 0 ? [{ from: r.start, to: 10, label: `+${toTen}` }] : [];
+        return extra.chosenMissing !== undefined
+          ? `${r.start} + ${extra.chosenMissing} lands on ${extra.landing}, not ${r.goal}. From ${r.start} to 10 is +${toTen} — how many more to reach ${r.goal}?`
+          : `Hint: Hop from ${r.start} to 10 (+${toTen}), then count the extra hops to ${r.goal}!`;
+      }
+      if (r.kind === 'missing-sub') {
+        const toTen = r.start - 10;
+        hintArcs = toTen > 0 ? [{ from: r.start, to: 10, label: `-${toTen}` }] : [];
+        return extra.chosenMissing !== undefined
+          ? `${r.start} − ${extra.chosenMissing} lands on ${extra.landing}, not ${r.goal}. From ${r.start} back to 10 is −${toTen} — how many more back to ${r.goal}?`
+          : `Hint: Hop back from ${r.start} to 10 (−${toTen}), then count back to ${r.goal}!`;
+      }
+      if (r.kind === 'two-step') {
+        hintArcs = [{ from: r.start, to: r.mid, label: `${r.op1 === '+' ? '+' : '-'}${r.val1}` }];
+        return `Hint: Step 1 takes you from ${r.start} to ${r.mid} (${r.start} ${r.op1} ${r.val1} = ${r.mid}). Now do ${r.op2} ${r.val2}!`;
+      }
+      if (r.bridgesTen) {
+        const toTen = 10 - r.start;
+        const rem = r.val1 - Math.abs(toTen);
+        hintArcs = [{ from: r.start, to: 10, label: toTen > 0 ? `+${toTen}` : `${toTen}` }];
+        return r.kind === 'add'
+          ? `Hint: Bridge 10! Hop +${toTen} from ${r.start} to 10, then hop +${rem} more!`
+          : `Hint: Bridge 10! Hop −${Math.abs(toTen)} from ${r.start} back to 10, then hop −${rem} more!`;
+      }
+      const stepHint = r.kind === 'add' ? Math.min(r.start + 1, r.lineMax) : Math.max(r.start - 1, 0);
+      hintArcs = [{ from: r.start, to: stepHint, label: r.kind === 'add' ? '+1' : '-1' }];
+      return r.kind === 'add'
+        ? `Hint: Addition hops right! Start at ${r.start} and count ${r.val1} hops forward.`
+        : `Hint: Subtraction hops left! Start at ${r.start} and count ${r.val1} hops backward.`;
+    }
+
+    function buildExplainText(r) {
+      if (r.kind === 'missing-add') {
+        return `From ${r.start} to ${r.goal} is +${r.answer} hops, so ${r.start} + ${r.answer} = ${r.goal}.`;
+      }
+      if (r.kind === 'missing-sub') {
+        return `From ${r.start} back to ${r.goal} is −${r.answer} hops, so ${r.start} − ${r.answer} = ${r.goal}.`;
+      }
+      if (r.kind === 'two-step') {
+        return `${r.start} ${r.op1} ${r.val1} = ${r.mid}, and ${r.mid} ${r.op2} ${r.val2} = ${r.answer}!`;
+      }
+      if (r.bridgesTen) {
+        const d1 = Math.abs(10 - r.start);
+        const d2 = Math.abs(r.targetPos - 10);
+        return r.kind === 'add'
+          ? `${r.start} + ${d1} = 10, then 10 + ${d2} = ${r.answer}!`
+          : `${r.start} − ${d1} = 10, then 10 − ${d2} = ${r.answer}!`;
+      }
+      return `${r.start} ${r.op1} ${r.val1} = ${r.answer}!`;
+    }
+
+    function setFeedback(cls, text) {
+      feedbackBox.className = `g-feedback ${cls}`;
+      feedbackBox.textContent = text;
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        streakPill.textContent = `🔥 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+        streakPill.classList.add('is-hot');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function handleRoundWin(anchorEl) {
+      const r = rounds[roundIdx];
+      solvedThisRound = true;
+      score += 1;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+      solutionArcs = buildSolutionArcs(r);
+      hintArcs = [];
+
+      renderEquation(r);
+      renderNumberLine();
+      renderMissingChoices(r);
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+
+      const msg = `Spot on! ${buildExplainText(r)}`;
+      setFeedback('is-good', msg);
+
+      if (streak >= 3) {
+        playTone('streak', muted);
+        showFloatingBadge(anchorEl || nlStage, `${streak}x Streak!`);
+        launchConfetti(36);
+      } else {
+        playTone('correct', muted);
+        showFloatingBadge(anchorEl || nlStage, '+1 ★');
+      }
+      popEl(equationBanner);
+      updateHud();
+
+      bridge.feedback({
+        kind: streak >= 3 ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.prompt,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+    }
+
+    function handleRoundMiss(anchorEl, extra = {}) {
+      const r = rounds[roundIdx];
+      attempts += 1;
+      streak = 0;
+      updateHud();
+
+      if (attempts === 1) {
+        const hintText = buildHintScaffold(r, extra);
+        setFeedback('is-hint', hintText);
+        playTone('hint', muted);
+        shakeEl(anchorEl || nlStage);
+        renderNumberLine();
+        renderMissingChoices(r);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        solvedThisRound = true;
+        frogPos = r.targetPos;
+        hintArcs = [];
+        solutionArcs = buildSolutionArcs(r);
+        renderEquation(r);
+        renderNumberLine();
+        renderMissingChoices(r);
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+
+        const explain = `Let's see it together: ${buildExplainText(r)}`;
+        setFeedback('is-bad', explain);
+        playTone('wrong', muted);
+        shakeEl(nlStage);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: explain,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function handleCheckHop() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      if (frogPos === r.targetPos) {
+        handleRoundWin(checkBtn);
+      } else {
+        handleRoundMiss(checkBtn);
+      }
+    }
+
+    function loadRound() {
+      stopSpeech();
+      const r = rounds[roundIdx];
+      attempts = 0;
+      solvedThisRound = false;
+      frogPos = r.start;
+      hops = [];
+      hintArcs = [];
+      solutionArcs = [];
+      disabledMissingChoices = new Set();
+
+      modeBadge.textContent = r.badge;
+      promptText.textContent = r.prompt;
+      subpromptText.textContent =
+        r.kind === 'missing-add' || r.kind === 'missing-sub'
+          ? 'Use the frog hops to measure the jump to the golden lily pad, then tap the missing number!'
+          : 'Tap the hop buttons or tap any tick on the line, then tap Check Hop.';
+
+      renderEquation(r);
+      renderHopControls();
+      renderNumberLine();
+      renderMissingChoices(r);
+      nextBtn.hidden = true;
+      setFeedback('is-empty', 'Tap a hop button or tick on the number line to move the frog!');
+      updateHud();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeading.textContent =
+        stars === 3 ? 'Super Hopper Champion!' : stars === 2 ? 'Great Number-Line Work!' : 'Nice Practice Hopping!';
+      summarySub.textContent = `Best streak: ${bestStreak} in a row on ${
+        difficulty === 'warmup' ? 'Warm-up' : difficulty === 'challenge' ? 'Challenge' : 'Practice'
+      } mode.`;
+
+      playTone('complete', muted);
+      launchConfetti(64);
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx += 1;
+        loadRound();
+      }
+    }
+
+    function startSession(newSeed = seed) {
+      stopSpeech();
+      seed = newSeed;
+      rounds = generateRounds();
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    // Wire UI
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLvl) => {
+        difficulty = nextLvl;
+        playTone('tap', muted);
+        startSession(randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[roundIdx];
+        return r ? r.speech : promptText.textContent;
+      },
+      () => muted
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    });
+
+    checkBtn.addEventListener('click', handleCheckHop);
+    nextBtn.addEventListener('click', advanceRound);
+    playAgainBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(randomSeed());
+    });
+
+    // Boot
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

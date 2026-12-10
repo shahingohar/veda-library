@@ -1,0 +1,39 @@
+{
+  "id": "math/number-line-hopper-worksheet",
+  "slug": "number-line-hopper-worksheet",
+  "subject": "math",
+  "title": "Number Line Addition & Subtraction Sheet",
+  "description": "Draw forward and backward hops on 0–20 number lines to solve addition and subtraction equations, practice quick facts within 20, and tackle missing-addend challenges. Seeded printable K–2 worksheet with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "addition",
+    "subtraction",
+    "number-lines",
+    "fact-fluency"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [5, 8],
+  "skills": [
+    "Modeling addition by hopping forward on a 0–20 number line",
+    "Modeling subtraction by hopping backward on a 0–20 number line",
+    "Building addition and subtraction fact fluency within 20",
+    "Solving missing-addend equations within 20"
+  ],
+  "standards": [
+    "CCSS.MATH.K.OA.A.1",
+    "CCSS.MATH.1.OA.C.6",
+    "CCSS.MATH.2.OA.B.2"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

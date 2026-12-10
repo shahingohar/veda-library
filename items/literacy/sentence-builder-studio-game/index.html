@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentence Builder Studio — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .sb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sb-studio {
+      border-radius: 18px;
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      padding: 14px 12px;
+      margin-bottom: 14px;
+    }
+
+    .sb-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sb-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #e0e7ff;
+      border: 1.5px solid #a5b4fc;
+      color: #3730a3;
+    }
+
+    .sb-mode-pill.is-noun {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e40af;
+    }
+
+    .sb-mode-pill.is-verb {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
+    }
+
+    .sb-mode-pill.is-adj {
+      background: #fef3c7;
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+
+    .sb-scene-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sb-scene-svg {
+      width: 64px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      padding: 4px;
+    }
+
+    /* Primary lined magnetic sentence strip */
+    .sb-strip {
+      position: relative;
+      border-radius: 14px;
+      border: 2.5px solid #93c5fd;
+      background:
+        linear-gradient(180deg,
+          transparent 0%, transparent 18%,
+          rgba(59, 130, 246, 0.22) 18%, rgba(59, 130, 246, 0.22) 20%,
+          transparent 20%, transparent 49%,
+          rgba(239, 68, 68, 0.24) 49%, rgba(239, 68, 68, 0.24) 51%,
+          transparent 51%, transparent 80%,
+          rgba(59, 130, 246, 0.28) 80%, rgba(59, 130, 246, 0.28) 82%,
+          transparent 82%
+        ),
+        #ffffff;
+      min-height: 82px;
+      padding: 12px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .sb-strip-placeholder {
+      color: #64748b;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .sb-mag-tile {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 2px solid #4f46e5;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.28);
+      transition: transform 90ms ease, background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+    }
+
+    .sb-mag-tile:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #eef2ff;
+    }
+
+    .sb-mag-tile:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .sb-mag-tile:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .sb-mag-tile:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .sb-mag-tile.is-placed {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      color: #312e81;
+    }
+
+    .sb-mag-tile.is-conj {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      color: #115e59;
+      box-shadow: 0 3px 0 rgba(13, 148, 136, 0.25);
+    }
+
+    .sb-mag-tile.is-cap-on {
+      border-color: #d97706;
+      background: #fef3c7;
+      color: #78350f;
+      box-shadow: 0 3px 0 rgba(217, 119, 6, 0.3);
+    }
+
+    .sb-mag-tile.is-correct {
+      opacity: 1;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      box-shadow: 0 3px 0 rgba(22, 163, 74, 0.3);
+    }
+
+    .sb-mag-tile.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sb-end-slot {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 50px;
+      min-height: 48px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2.5px dashed #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      font: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sb-end-slot.is-filled {
+      border-style: solid;
+      border-color: #d97706;
+      background: #fef3c7;
+      color: #78350f;
+    }
+
+    .sb-end-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .sb-end-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sb-tray-label {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sb-word-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #e2e8f0;
+      border: 2px dashed #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .sb-punct-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sb-punct-btn {
+      appearance: none;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      min-height: 62px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .sb-punct-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .sb-punct-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .sb-punct-btn.is-active {
+      border-color: #d97706;
+      background: #fef3c7;
+      box-shadow: 0 3px 0 #f59e0b;
+    }
+
+    .sb-punct-btn.is-correct {
+      opacity: 1;
+      border-color: #16a34a;
+      background: #dcfce7;
+      box-shadow: 0 3px 0 #16a34a;
+    }
+
+    .sb-punct-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .sb-punct-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .sb-punct-sym {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+      color: #4f46e5;
+    }
+
+    .sb-punct-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .sb-pos-legend {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0 auto 10px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .sb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .sb-mag-tile {
+        font-size: 15.5px;
+        padding: 7px 10px;
+      }
+      .sb-punct-btn {
+        min-width: 84px;
+        min-height: 58px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Sentence Builder Studio</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill g-pill-primary" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          Sound: On
+        </button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section class="g-card" id="game-card">
+      <div class="sb-toolbar">
+        <div id="diff-bar"></div>
+        <button type="button" class="g-read-btn" id="read-btn">&#128266; Read Aloud</button>
+      </div>
+
+      <h2 class="g-prompt" id="prompt-heading">Build the sentence on the magnetic strip!</h2>
+      <p class="g-subprompt" id="subprompt-text">Tap word tiles in order and snap the right end mark.</p>
+
+      <div class="sb-studio" id="studio-board">
+        <div class="sb-header-row">
+          <span class="sb-mode-pill" id="mode-pill">Unscramble &amp; Punctuate</span>
+          <span class="g-pill" id="tier-pill">Grade 1</span>
+        </div>
+
+        <div class="sb-scene-box" id="scene-box">
+          <div class="sb-scene-svg" id="scene-svg" aria-hidden="true"></div>
+          <div id="pos-legend" class="sb-pos-legend" hidden></div>
+        </div>
+
+        <div class="sb-strip" id="sentence-strip" aria-label="Magnetic sentence strip"></div>
+
+        <div id="word-tray-wrap">
+          <p class="sb-tray-label" id="tray-label">Magnetic Word Tiles</p>
+          <div class="sb-word-tray" id="word-tray" role="group" aria-label="Magnetic word tiles"></div>
+        </div>
+
+        <div id="punct-wrap">
+          <p class="sb-tray-label" id="punct-label">Snap End Punctuation</p>
+          <div class="sb-punct-row" id="punct-row" role="group" aria-label="End punctuation choices"></div>
+        </div>
+
+        <div class="sb-controls" id="check-controls">
+          <button type="button" class="g-btn" id="clear-btn">Reset Strip</button>
+          <button type="button" class="g-btn g-btn-accent" id="check-btn">Check Sentence</button>
+        </div>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Tap the magnetic tiles to build your sentence!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="next-btn" hidden>Next Sentence &#8594;</button>
+      </div>
+    </section>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 class="g-title" style="font-size: 22px;">Super Sentence Author!</h2>
+      <div class="g-summary-score" id="summary-score"></div>
+      <p class="g-subprompt" id="summary-msg" style="margin-top: 2px;"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Sentence Order</span>
+        <span class="g-skill-chip">End Punctuation</span>
+        <span class="g-skill-chip">Capitalization</span>
+        <span class="g-skill-chip">Parts of Speech</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/sentence-builder-studio-game';
+    const SKILLS = [
+      'Arranging words in order to build complete sentences',
+      'Selecting correct end punctuation (period, question mark, exclamation point)',
+      'Applying sentence-start capitalization and compound conjunctions',
+      'Identifying nouns, verbs, and adjectives in context',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const SCENES = {
+      dog: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#dbeafe"/><ellipse cx="32" cy="44" rx="24" ry="8" fill="#86efac"/><ellipse cx="32" cy="30" rx="14" ry="10" fill="#d97706"/><circle cx="22" cy="22" r="8" fill="#f59e0b"/><ellipse cx="16" cy="24" rx="3" ry="6" fill="#92400e"/><circle cx="20" cy="20" r="1.5" fill="#0f172a"/><circle cx="17" cy="23" r="1.8" fill="#0f172a"/><path d="M44 26 Q52 20 48 16" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/></svg>',
+      cat: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#fef3c7"/><polygon points="20,20 25,10 29,19" fill="#fb923c"/><polygon points="44,20 39,10 35,19" fill="#fb923c"/><circle cx="32" cy="27" r="12" fill="#fdba74"/><circle cx="27" cy="25" r="1.8" fill="#0f172a"/><circle cx="37" cy="25" r="1.8" fill="#0f172a"/><polygon points="30,29 34,29 32,32" fill="#f43f5e"/><rect x="24" y="40" width="16" height="8" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/></svg>',
+      sun: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#e0f2fe"/><circle cx="32" cy="26" r="12" fill="#facc15"/><g stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="11"/><line x1="32" y1="41" x2="32" y2="46"/><line x1="12" y1="26" x2="17" y2="26"/><line x1="47" y1="26" x2="52" y2="26"/><line x1="18" y1="12" x2="21" y2="15"/><line x1="43" y1="37" x2="46" y2="40"/><line x1="46" y1="12" x2="43" y2="15"/><line x1="21" y1="37" x2="18" y2="40"/></g></svg>',
+      frog: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#dcfce7"/><ellipse cx="32" cy="36" rx="22" ry="9" fill="#38bdf8"/><circle cx="24" cy="18" r="5" fill="#22c55e"/><circle cx="40" cy="18" r="5" fill="#22c55e"/><circle cx="24" cy="18" r="2" fill="#0f172a"/><circle cx="40" cy="18" r="2" fill="#0f172a"/><ellipse cx="32" cy="28" rx="14" ry="10" fill="#22c55e"/><path d="M26 30 Q32 35 38 30" fill="none" stroke="#14532d" stroke-width="2" stroke-linecap="round"/></svg>',
+      school: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#e0e7ff"/><polygon points="32,8 12,24 52,24" fill="#ef4444"/><rect x="16" y="24" width="32" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/><rect x="28" y="33" width="8" height="13" fill="#92400e"/><rect x="20" y="28" width="6" height="6" fill="#38bdf8"/><rect x="38" y="28" width="6" height="6" fill="#38bdf8"/></svg>',
+      hat: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#fce7f3"/><path d="M18 32 Q20 14 32 14 Q44 14 46 32 Z" fill="#ec4899"/><ellipse cx="32" cy="34" rx="22" ry="6" fill="#be185d"/><rect x="20" y="27" width="24" height="4" fill="#fde047"/></svg>',
+      flower: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#ecfdf5"/><line x1="32" y1="26" x2="32" y2="46" stroke="#16a34a" stroke-width="3"/><circle cx="32" cy="14" r="6" fill="#facc15"/><circle cx="41" cy="21" r="6" fill="#facc15"/><circle cx="38" cy="31" r="6" fill="#facc15"/><circle cx="26" cy="31" r="6" fill="#facc15"/><circle cx="23" cy="21" r="6" fill="#facc15"/><circle cx="32" cy="23" r="6" fill="#d97706"/></svg>',
+      rain: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#e0f2fe"/><path d="M16 28 A16 16 0 0 1 48 28 Z" fill="#6366f1"/><line x1="32" y1="28" x2="32" y2="44" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/><path d="M32 44 Q32 47 28 46" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/><line x1="16" y1="10" x2="14" y2="16" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/><line x1="48" y1="10" x2="46" y2="16" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/></svg>',
+      star: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#1e1b4b"/><polygon points="32,7 37,20 51,20 40,28 44,42 32,34 20,42 24,28 13,20 27,20" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/></svg>',
+      rocket: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#0f172a"/><path d="M32 8 Q41 18 40 34 L24 34 Q23 18 32 8 Z" fill="#f8fafc"/><circle cx="32" cy="22" r="4" fill="#38bdf8"/><polygon points="24,28 16,36 24,35" fill="#ef4444"/><polygon points="40,28 48,36 40,35" fill="#ef4444"/><polygon points="28,34 36,34 32,45" fill="#f59e0b"/></svg>',
+      whale: '<svg viewBox="0 0 64 52"><rect width="64" height="52" rx="8" fill="#bae6fd"/><ellipse cx="30" cy="30" rx="18" ry="11" fill="#0284c7"/><polygon points="46,28 56,21 54,34" fill="#0284c7"/><circle cx="20" cy="28" r="2" fill="#0f172a"/><path d="M28 18 Q26 10 22 12 M28 18 Q30 10 34 12" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>',
+    };
+
+    const PUNCT_META = {
+      '.': { name: 'Period', desc: 'Telling sentence', aria: 'Period for a telling sentence' },
+      '?': { name: 'Question', desc: 'Asking sentence', aria: 'Question mark for an asking sentence' },
+      '!': { name: 'Exclaim', desc: 'Strong feeling', aria: 'Exclamation point for excitement' },
+    };
+
+    const TIER_DATA = {
+      warmup: {
+        label: 'Grade 1 Warm-up',
+        unscramble: [
+          { words: ['The', 'dog', 'runs', 'fast'], endMark: '.', scene: 'dog', allowedPunct: ['.', '?'], clue: 'Start with "The" and end a telling sentence with a period.' },
+          { words: ['Can', 'you', 'see', 'me'], endMark: '?', scene: 'sun', allowedPunct: ['.', '?'], clue: 'Start with "Can" — it asks a question, so end with "?".' },
+          { words: ['My', 'cat', 'likes', 'milk'], endMark: '.', scene: 'cat', allowedPunct: ['.', '?'], clue: 'Start with "My" and end this telling sentence with ".".' },
+          { words: ['Where', 'is', 'my', 'hat'], endMark: '?', scene: 'hat', allowedPunct: ['.', '?'], clue: '"Where" starts an asking sentence — end with "?".' },
+          { words: ['We', 'play', 'at', 'school'], endMark: '.', scene: 'school', allowedPunct: ['.', '?'], clue: 'Start with "We" and finish with a period ".".' },
+          { words: ['Did', 'she', 'win', 'today'], endMark: '?', scene: 'star', allowedPunct: ['.', '?'], clue: '"Did" starts a question — snap "?" at the end.' },
+        ],
+        punctPick: [
+          { text: 'The yellow sun is bright', endMark: '.', scene: 'sun', allowedPunct: ['.', '?'], clue: 'This tells a fact about the sun, so it ends with a period ".".' },
+          { text: 'Do you like red apples', endMark: '?', scene: 'school', allowedPunct: ['.', '?'], clue: 'It starts with "Do you..." and asks something, so it needs "?".' },
+          { text: 'My green frog sits on a log', endMark: '.', scene: 'frog', allowedPunct: ['.', '?'], clue: 'It tells where the frog sits, so it ends with a period ".".' },
+          { text: 'Who left this shiny hat here', endMark: '?', scene: 'hat', allowedPunct: ['.', '?'], clue: '"Who" asks a question, so snap a question mark "?".' },
+        ],
+      },
+      practice: {
+        label: 'Grade 2 Practice',
+        unscramble: [
+          { words: ['Wow,', 'that', 'little', 'frog', 'jumped', 'high'], endMark: '!', scene: 'frog', allowedPunct: ['.', '?', '!'], clue: '"Wow," shows strong surprise — start with "Wow, that little frog..." and end with "!"!' },
+          { words: ['Where', 'did', 'our', 'red', 'hat', 'go'], endMark: '?', scene: 'hat', allowedPunct: ['.', '?', '!'], clue: 'Start with "Where did..." and end a question with "?".' },
+          { words: ['Our', 'class', 'planted', 'bright', 'yellow', 'flowers'], endMark: '.', scene: 'flower', allowedPunct: ['.', '?', '!'], clue: 'Start with "Our class planted..." and end with ".".' },
+          { words: ['Watch', 'out', 'for', 'that', 'big', 'puddle'], endMark: '!', scene: 'rain', allowedPunct: ['.', '?', '!'], clue: '"Watch out" is an excited warning, so end with "!".' },
+          { words: ['Can', 'we', 'visit', 'the', 'science', 'museum'], endMark: '?', scene: 'school', allowedPunct: ['.', '?', '!'], clue: '"Can we..." asks a question — end with "?".' },
+        ],
+        capFix: [
+          { words: ['hooray,', 'maya', 'won', 'the', 'big', 'race'], capIndices: [0, 1], endMark: '!', scene: 'star', allowedPunct: ['.', '?', '!'], clue: 'Capitalize the first word "Hooray," and the name "Maya", and end with "!" for excitement.' },
+          { words: ['did', 'leo', 'bring', 'his', 'green', 'hat'], capIndices: [0, 1], endMark: '?', scene: 'hat', allowedPunct: ['.', '?', '!'], clue: 'Capitalize the start word "Did" and the name "Leo", then snap "?".' },
+          { words: ['on', 'monday', 'we', 'walked', 'to', 'school'], capIndices: [0, 1], endMark: '.', scene: 'school', allowedPunct: ['.', '?', '!'], clue: 'Capitalize the first word "On" and the day "Monday", then snap ".".' },
+        ],
+        punctPick: [
+          { text: 'Hooray, our rocket blasted into space', endMark: '!', scene: 'rocket', allowedPunct: ['.', '?', '!'], clue: '"Hooray" shows strong excitement — choose "!".' },
+          { text: 'How many stars can you count tonight', endMark: '?', scene: 'star', allowedPunct: ['.', '?', '!'], clue: '"How many..." asks a question, so choose "?".' },
+          { text: 'Raindrops tapped softly on our window', endMark: '.', scene: 'rain', allowedPunct: ['.', '?', '!'], clue: 'This calmly describes what happened, so choose ".".' },
+        ],
+      },
+      challenge: {
+        label: 'Grade 3 Challenge',
+        compound: [
+          { words: ['It started to rain,', 'so', 'we opened', 'our umbrellas'], conj: 'so', endMark: '.', scene: 'rain', allowedPunct: ['.', '?', '!'], clue: 'Put the cause first ("It started to rain,"), then "so", then the result!' },
+          { words: ['I wanted to skate,', 'but', 'my laces', 'were untied'], conj: 'but', endMark: '.', scene: 'school', allowedPunct: ['.', '?', '!'], clue: 'Start with "I wanted to skate,", connect with "but", then finish the thought.' },
+          { words: ['Mia packed lunch,', 'and', 'Leo carried', 'the water'], conj: 'and', endMark: '.', scene: 'sun', allowedPunct: ['.', '?', '!'], clue: 'Join the two matching ideas with "and" in the middle.' },
+          { words: ['Yay, the sun came out,', 'so', 'we cheered', 'loudly'], conj: 'so', endMark: '!', scene: 'sun', allowedPunct: ['.', '?', '!'], clue: 'Start with "Yay, the sun came out,", connect with "so", and end with "!" because "Yay" shows excitement!' },
+          { words: ['The cake smelled yummy,', 'but', 'we waited', 'for dinner'], conj: 'but', endMark: '.', scene: 'star', allowedPunct: ['.', '?', '!'], clue: 'Put "The cake smelled yummy," first, then "but", then "we waited for dinner".' },
+        ],
+        pos: [
+          { targetPos: 'adjective', posLabel: 'ADJECTIVE', posExplain: 'describing word', words: ['The', 'fluffy', 'kitten', 'sleeps.'], answerIdx: 1, scene: 'cat', clue: 'An adjective describes how something looks or feels. Which word describes "kitten"?' },
+          { targetPos: 'verb', posLabel: 'VERB', posExplain: 'action word', words: ['Two', 'birds', 'sang', 'softly.'], answerIdx: 2, scene: 'sun', clue: 'A verb tells what someone or something DOES. What did the birds do?' },
+          { targetPos: 'noun', posLabel: 'NOUN', posExplain: 'person, place, or thing', words: ['She', 'quickly', 'opened', 'the', 'box.'], answerIdx: 4, scene: 'school', clue: 'A noun names a person, place, or thing. Which word names an object you can hold?' },
+          { targetPos: 'adjective', posLabel: 'ADJECTIVE', posExplain: 'describing word', words: ['We', 'saw', 'a', 'huge', 'whale.'], answerIdx: 3, scene: 'whale', clue: 'An adjective tells what kind or what size. Which word describes the whale?' },
+          { targetPos: 'verb', posLabel: 'VERB', posExplain: 'action word', words: ['Leo', 'painted', 'a', 'rocket.'], answerIdx: 1, scene: 'rocket', clue: 'A verb is an action! What action did Leo do?' },
+          { targetPos: 'noun', posLabel: 'NOUN', posExplain: 'person, place, or thing', words: ['They', 'climbed', 'up', 'the', 'steep', 'hill.'], answerIdx: 5, scene: 'flower', clue: 'A noun names a person, place, or thing. Which word names a place in nature?' },
+        ],
+      },
+    };
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && /^\d+$/.test(s)) return Number(s);
+      } catch {
+        // Sandboxed fallback.
+      }
+      return randomSeed();
+    }
+
+    const els = {
+      diffBar: document.getElementById('diff-bar'),
+      tierPill: document.getElementById('tier-pill'),
+      streakPill: document.getElementById('streak-pill'),
+      roundPill: document.getElementById('round-pill'),
+      scorePill: document.getElementById('score-pill'),
+      progressFill: document.getElementById('progress-fill'),
+      muteBtn: document.getElementById('mute-btn'),
+      readBtn: document.getElementById('read-btn'),
+      promptHeading: document.getElementById('prompt-heading'),
+      subpromptText: document.getElementById('subprompt-text'),
+      modePill: document.getElementById('mode-pill'),
+      sceneSvg: document.getElementById('scene-svg'),
+      posLegend: document.getElementById('pos-legend'),
+      sentenceStrip: document.getElementById('sentence-strip'),
+      wordTrayWrap: document.getElementById('word-tray-wrap'),
+      trayLabel: document.getElementById('tray-label'),
+      wordTray: document.getElementById('word-tray'),
+      punctWrap: document.getElementById('punct-wrap'),
+      punctLabel: document.getElementById('punct-label'),
+      punctRow: document.getElementById('punct-row'),
+      checkControls: document.getElementById('check-controls'),
+      clearBtn: document.getElementById('clear-btn'),
+      checkBtn: document.getElementById('check-btn'),
+      feedbackBox: document.getElementById('feedback-box'),
+      nextBtn: document.getElementById('next-btn'),
+      gameCard: document.getElementById('game-card'),
+      summaryCard: document.getElementById('summary-card'),
+      summaryStars: document.getElementById('summary-stars'),
+      summaryScore: document.getElementById('summary-score'),
+      summaryMsg: document.getElementById('summary-msg'),
+      playAgainBtn: document.getElementById('play-again-btn'),
+    };
+
+    let state = {
+      level: 'warmup',
+      seed: getInitialSeed(),
+      rng: null,
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      attempts: 0,
+      solvedThisRound: false,
+      muted: false,
+      placedTiles: [],
+      selectedPunct: null,
+      toggledCaps: new Set(),
+    };
+
+    function capitalizeWord(w) {
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }
+
+    function ensureScrambled(items, rng) {
+      if (items.length <= 1) return [...items];
+      let out = shuffle(rng, items);
+      if (out.every((item, idx) => item.origIdx === idx)) {
+        const tmp = out[0];
+        out[0] = out[1];
+        out[1] = tmp;
+      }
+      return out;
+    }
+
+    function buildRounds(level, rng) {
+      const data = TIER_DATA[level] || TIER_DATA.warmup;
+      const rounds = [];
+
+      if (level === 'warmup') {
+        const u = shuffle(rng, data.unscramble).slice(0, 5).map((item, i) => ({
+          kind: 'unscramble',
+          ...item,
+          tiles: ensureScrambled(item.words.map((w, idx) => ({ id: `u-${i}-${idx}`, text: w, origIdx: idx })), rng),
+        }));
+        const p = shuffle(rng, data.punctPick).slice(0, 3).map((item) => ({
+          kind: 'punct',
+          ...item,
+        }));
+        // Interleave nicely
+        rounds.push(u[0], p[0], u[1], u[2], p[1], u[3], p[2], u[4]);
+      } else if (level === 'practice') {
+        const u = shuffle(rng, data.unscramble).slice(0, 4).map((item, i) => ({
+          kind: 'unscramble',
+          ...item,
+          tiles: ensureScrambled(item.words.map((w, idx) => ({ id: `u-${i}-${idx}`, text: w, origIdx: idx })), rng),
+        }));
+        const c = shuffle(rng, data.capFix).slice(0, 2).map((item) => ({
+          kind: 'capfix',
+          ...item,
+        }));
+        const p = shuffle(rng, data.punctPick).slice(0, 2).map((item) => ({
+          kind: 'punct',
+          ...item,
+        }));
+        rounds.push(u[0], c[0], p[0], u[1], u[2], c[1], p[1], u[3]);
+      } else {
+        const comp = shuffle(rng, data.compound).slice(0, 4).map((item, i) => ({
+          kind: 'unscramble',
+          isCompound: true,
+          ...item,
+          tiles: ensureScrambled(item.words.map((w, idx) => ({
+            id: `c-${i}-${idx}`,
+            text: w,
+            origIdx: idx,
+            isConj: w === item.conj,
+          })), rng),
+        }));
+        const pos = shuffle(rng, data.pos).slice(0, 4).map((item) => ({
+          kind: 'pos',
+          ...item,
+        }));
+        rounds.push(pos[0], comp[0], pos[1], comp[1], pos[2], comp[2], pos[3], comp[3]);
+      }
+
+      return rounds;
+    }
+
+    function getCurrentRound() {
+      return state.rounds[state.roundIdx];
+    }
+
+    function getExpectedSentence(round) {
+      if (round.kind === 'unscramble') {
+        return `${round.words.join(' ')}${round.endMark}`;
+      }
+      if (round.kind === 'capfix') {
+        const words = round.words.map((w, i) => (round.capIndices.includes(i) ? capitalizeWord(w) : w));
+        return `${words.join(' ')}${round.endMark}`;
+      }
+      if (round.kind === 'punct') {
+        return `${round.text}${round.endMark}`;
+      }
+      return round.words.join(' ');
+    }
+
+    function updateHud() {
+      els.roundPill.textContent = `Round ${Math.min(state.roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      els.scorePill.textContent = `Score: ${state.score}`;
+      els.tierPill.textContent = (TIER_DATA[state.level] || TIER_DATA.warmup).label;
+      const pct = Math.round(((state.roundIdx + (state.solvedThisRound ? 1 : 0)) / TOTAL_ROUNDS) * 100);
+      els.progressFill.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        els.streakPill.textContent = `${state.streak}x Streak`;
+        els.streakPill.classList.remove('is-empty');
+        els.streakPill.hidden = false;
+      } else {
+        els.streakPill.classList.add('is-empty');
+        els.streakPill.hidden = true;
+      }
+    }
+
+    function setFeedback(kind, text) {
+      els.feedbackBox.className = `g-feedback is-${kind}`;
+      els.feedbackBox.textContent = text;
+    }
+
+    function renderPunctButtons(round, directSubmit) {
+      els.punctRow.innerHTML = '';
+      round.allowedPunct.forEach((sym) => {
+        const meta = PUNCT_META[sym];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sb-punct-btn';
+        btn.dataset.punct = sym;
+        btn.setAttribute('aria-label', meta.aria);
+        btn.innerHTML = `<span class="sb-punct-sym">${sym}</span><span class="sb-punct-name">${meta.name}</span>`;
+        if (!directSubmit && state.selectedPunct === sym) {
+          btn.classList.add('is-active');
+        }
+        if (state.solvedThisRound) {
+          btn.disabled = true;
+          if (sym === round.endMark) btn.classList.add('is-correct');
+        }
+        btn.addEventListener('click', () => {
+          if (state.solvedThisRound) return;
+          if (directSubmit) {
+            handlePunctDirectChoice(sym, btn);
+          } else {
+            state.selectedPunct = sym;
+            playTone('pop', state.muted);
+            renderInteractiveState(round);
+          }
+        });
+        els.punctRow.appendChild(btn);
+      });
+    }
+
+    function renderInteractiveState(round) {
+      if (round.kind === 'unscramble') {
+        els.sentenceStrip.innerHTML = '';
+        if (state.placedTiles.length === 0) {
+          const ph = document.createElement('span');
+          ph.className = 'sb-strip-placeholder';
+          ph.textContent = 'Tap magnetic tiles below to snap words here...';
+          els.sentenceStrip.appendChild(ph);
+        } else {
+          state.placedTiles.forEach((tile, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `sb-mag-tile is-placed${tile.isConj ? ' is-conj' : ''}`;
+            btn.textContent = tile.text;
+            btn.setAttribute('aria-label', `${tile.text}. Tap to return to tray.`);
+            if (state.solvedThisRound) {
+              btn.classList.add('is-correct');
+              btn.disabled = true;
+            }
+            btn.addEventListener('click', () => {
+              if (state.solvedThisRound) return;
+              state.placedTiles.splice(idx, 1);
+              playTone('pop', state.muted);
+              renderInteractiveState(round);
+            });
+            els.sentenceStrip.appendChild(btn);
+          });
+        }
+
+        const endSlot = document.createElement('button');
+        endSlot.type = 'button';
+        endSlot.className = `sb-end-slot${state.selectedPunct ? ' is-filled' : ''}${state.solvedThisRound ? ' is-correct' : ''}`;
+        endSlot.textContent = state.selectedPunct || '?';
+        if (!state.selectedPunct) {
+          endSlot.textContent = '[ ]';
+          endSlot.style.fontSize = '15px';
+        }
+        endSlot.setAttribute('aria-label', state.selectedPunct ? `End mark ${state.selectedPunct}. Tap to clear.` : 'Empty end punctuation slot');
+        endSlot.addEventListener('click', () => {
+          if (state.solvedThisRound || !state.selectedPunct) return;
+          state.selectedPunct = null;
+          playTone('pop', state.muted);
+          renderInteractiveState(round);
+        });
+        els.sentenceStrip.appendChild(endSlot);
+
+        const placedIds = new Set(state.placedTiles.map((t) => t.id));
+        els.wordTray.innerHTML = '';
+        round.tiles.forEach((tile) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `sb-mag-tile${tile.isConj ? ' is-conj' : ''}`;
+          btn.textContent = tile.text;
+          const used = placedIds.has(tile.id);
+          if (used || state.solvedThisRound) btn.disabled = true;
+          btn.addEventListener('click', () => {
+            if (state.solvedThisRound || used) return;
+            state.placedTiles.push(tile);
+            playTone('pop', state.muted);
+            renderInteractiveState(round);
+          });
+          els.wordTray.appendChild(btn);
+        });
+
+        renderPunctButtons(round, false);
+        const ready = state.placedTiles.length === round.words.length && Boolean(state.selectedPunct);
+        els.checkBtn.disabled = state.solvedThisRound || !ready;
+        els.clearBtn.disabled = state.solvedThisRound || (state.placedTiles.length === 0 && !state.selectedPunct);
+      } else if (round.kind === 'capfix') {
+        els.sentenceStrip.innerHTML = '';
+        round.words.forEach((rawWord, idx) => {
+          const isCap = state.toggledCaps.has(idx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `sb-mag-tile${isCap ? ' is-cap-on' : ''}`;
+          btn.textContent = isCap ? capitalizeWord(rawWord) : rawWord;
+          btn.setAttribute('aria-pressed', isCap ? 'true' : 'false');
+          btn.setAttribute('aria-label', `Word ${btn.textContent}. Tap to toggle capital letter.`);
+          if (state.solvedThisRound) {
+            btn.disabled = true;
+            if (round.capIndices.includes(idx)) btn.classList.add('is-correct');
+          }
+          btn.addEventListener('click', () => {
+            if (state.solvedThisRound) return;
+            if (state.toggledCaps.has(idx)) state.toggledCaps.delete(idx);
+            else state.toggledCaps.add(idx);
+            playTone('pop', state.muted);
+            renderInteractiveState(round);
+          });
+          els.sentenceStrip.appendChild(btn);
+        });
+
+        const endSlot = document.createElement('button');
+        endSlot.type = 'button';
+        endSlot.className = `sb-end-slot${state.selectedPunct ? ' is-filled' : ''}${state.solvedThisRound ? ' is-correct' : ''}`;
+        endSlot.textContent = state.selectedPunct || '[ ]';
+        if (!state.selectedPunct) endSlot.style.fontSize = '15px';
+        endSlot.setAttribute('aria-label', state.selectedPunct ? `End mark ${state.selectedPunct}. Tap to clear.` : 'Empty end punctuation slot');
+        endSlot.addEventListener('click', () => {
+          if (state.solvedThisRound || !state.selectedPunct) return;
+          state.selectedPunct = null;
+          playTone('pop', state.muted);
+          renderInteractiveState(round);
+        });
+        els.sentenceStrip.appendChild(endSlot);
+
+        renderPunctButtons(round, false);
+        els.checkBtn.disabled = state.solvedThisRound || !state.selectedPunct;
+        els.clearBtn.disabled = state.solvedThisRound || (state.toggledCaps.size === 0 && !state.selectedPunct);
+      }
+    }
+
+    function renderRound() {
+      stopSpeech();
+      const round = getCurrentRound();
+      state.attempts = 0;
+      state.solvedThisRound = false;
+      state.placedTiles = [];
+      state.selectedPunct = null;
+      state.toggledCaps = new Set();
+
+      els.nextBtn.hidden = true;
+      els.sceneSvg.innerHTML = SCENES[round.scene] || SCENES.sun;
+      els.posLegend.hidden = true;
+      els.modePill.className = 'sb-mode-pill';
+
+      if (round.kind === 'unscramble') {
+        els.modePill.textContent = round.isCompound ? 'Compound Sentence Builder' : 'Unscramble & Punctuate';
+        els.promptHeading.textContent = round.isCompound
+          ? 'Build a compound sentence and snap the end mark!'
+          : 'Unscramble the words and snap the end punctuation!';
+        els.subpromptText.textContent = 'Tap tiles in order to place them on the strip (tap a placed tile to remove it).';
+        els.wordTrayWrap.hidden = false;
+        els.punctWrap.hidden = false;
+        els.checkControls.hidden = false;
+        els.trayLabel.textContent = round.isCompound ? 'Clauses & Conjunction Tiles' : 'Magnetic Word Tiles';
+        renderInteractiveState(round);
+        setFeedback('empty', 'Snap every word tile in order and choose the right end mark!');
+      } else if (round.kind === 'capfix') {
+        els.modePill.textContent = 'Capitalize & Punctuate';
+        els.promptHeading.textContent = 'Fix the capital letters and snap the end mark!';
+        els.subpromptText.textContent = 'Tap any word on the strip that needs a CAPITAL letter, then pick . ? or !';
+        els.wordTrayWrap.hidden = true;
+        els.punctWrap.hidden = false;
+        els.checkControls.hidden = false;
+        renderInteractiveState(round);
+        setFeedback('empty', 'Hint: Remember to capitalize sentence starts, names, and days of the week!');
+      } else if (round.kind === 'punct') {
+        els.modePill.textContent = 'Punctuation Picker';
+        els.promptHeading.textContent = 'Which end mark completes this sentence?';
+        els.subpromptText.textContent = 'Read the sentence aloud, then snap the matching punctuation magnet!';
+        els.wordTrayWrap.hidden = true;
+        els.punctWrap.hidden = false;
+        els.checkControls.hidden = true;
+
+        els.sentenceStrip.innerHTML = '';
+        const textSpan = document.createElement('span');
+        textSpan.style.fontSize = '19px';
+        textSpan.style.fontWeight = '800';
+        textSpan.style.color = '#0f172a';
+        textSpan.textContent = round.text;
+        els.sentenceStrip.appendChild(textSpan);
+
+        const endSlot = document.createElement('span');
+        endSlot.className = 'sb-end-slot';
+        endSlot.id = 'punct-live-slot';
+        endSlot.textContent = '[ ]';
+        endSlot.style.fontSize = '15px';
+        els.sentenceStrip.appendChild(endSlot);
+
+        renderPunctButtons(round, true);
+        setFeedback('empty', 'Is it telling (.), asking (?), or showing strong feeling (!)?');
+      } else if (round.kind === 'pos') {
+        const pillClass = round.targetPos === 'noun' ? 'is-noun' : round.targetPos === 'verb' ? 'is-verb' : 'is-adj';
+        els.modePill.classList.add(pillClass);
+        els.modePill.textContent = `Spotlight: ${round.posLabel}`;
+        els.promptHeading.textContent = `Tap the ${round.posLabel} in this sentence!`;
+        els.subpromptText.textContent = `A ${round.targetPos} is a ${round.posExplain}.`;
+        els.posLegend.textContent = `Find the ${round.posLabel} (${round.posExplain})`;
+        els.posLegend.hidden = false;
+        els.wordTrayWrap.hidden = true;
+        els.punctWrap.hidden = true;
+        els.checkControls.hidden = true;
+
+        els.sentenceStrip.innerHTML = '';
+        round.words.forEach((word, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sb-mag-tile';
+          btn.dataset.idx = String(idx);
+          btn.textContent = word;
+          btn.addEventListener('click', () => handlePosChoice(idx, btn));
+          els.sentenceStrip.appendChild(btn);
+        });
+        setFeedback('empty', `Tap the word that is the ${round.targetPos} (${round.posExplain}).`);
+      }
+
+      updateHud();
+      bridge.reportHeight();
+    }
+
+    function finishRoundWin(anchorEl, msg) {
+      const round = getCurrentRound();
+      state.solvedThisRound = true;
+      state.score += 1;
+      state.streak += 1;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+      const isHot = state.streak >= 3;
+      popEl(els.sentenceStrip);
+      playTone(isHot ? 'streak' : 'correct', state.muted);
+      showFloatingBadge(anchorEl || els.sentenceStrip, isHot ? `${state.streak}x Streak!` : 'Awesome!');
+      if (isHot) {
+        els.streakPill.classList.add('is-hot');
+        launchConfetti(30);
+      }
+
+      setFeedback('good', msg);
+      els.nextBtn.textContent = state.roundIdx === TOTAL_ROUNDS - 1 ? 'See Results \u2192' : 'Next Sentence \u2192';
+      els.nextBtn.hidden = false;
+      updateHud();
+
+      bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+      bridge.feedback({
+        kind: isHot ? 'streak' : 'correct',
+        streak: state.streak,
+        round: state.roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: getExpectedSentence(round),
+      });
+    }
+
+    function finishRoundReveal(msg) {
+      const round = getCurrentRound();
+      state.solvedThisRound = true;
+      state.streak = 0;
+
+      playTone('wrong', state.muted);
+      setFeedback('bad', msg);
+      els.nextBtn.textContent = state.roundIdx === TOTAL_ROUNDS - 1 ? 'See Results \u2192' : 'Next Sentence \u2192';
+      els.nextBtn.hidden = false;
+      updateHud();
+
+      bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: state.roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: getExpectedSentence(round),
+        hintText: msg,
+      });
+    }
+
+    function handlePunctDirectChoice(sym, btn) {
+      if (state.solvedThisRound || btn.disabled) return;
+      const round = getCurrentRound();
+      const liveSlot = document.getElementById('punct-live-slot');
+
+      if (sym === round.endMark) {
+        if (liveSlot) {
+          liveSlot.textContent = sym;
+          liveSlot.style.fontSize = '22px';
+          liveSlot.classList.add('is-correct');
+        }
+        els.punctRow.querySelectorAll('.sb-punct-btn').forEach((b) => { b.disabled = true; });
+        btn.classList.add('is-correct');
+        finishRoundWin(btn, `Spot on! "${round.text}${round.endMark}" — ${round.clue}`);
+        return;
+      }
+
+      state.attempts += 1;
+      btn.classList.add('is-wrong');
+      btn.disabled = true;
+      shakeEl(btn);
+
+      if (state.attempts === 1) {
+        state.streak = 0;
+        playTone('hint', state.muted);
+        setFeedback('hint', `Not quite! Hint: ${round.clue}`);
+        updateHud();
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.text,
+          hintText: round.clue,
+        });
+      } else {
+        if (liveSlot) {
+          liveSlot.textContent = round.endMark;
+          liveSlot.style.fontSize = '22px';
+          liveSlot.classList.add('is-correct');
+        }
+        els.punctRow.querySelectorAll('.sb-punct-btn').forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.punct === round.endMark) b.classList.add('is-correct');
+        });
+        finishRoundReveal(`The sentence is "${round.text}${round.endMark}". ${round.clue}`);
+      }
+    }
+
+    function handlePosChoice(idx, btn) {
+      if (state.solvedThisRound || btn.disabled) return;
+      const round = getCurrentRound();
+
+      if (idx === round.answerIdx) {
+        els.sentenceStrip.querySelectorAll('.sb-mag-tile').forEach((b) => { b.disabled = true; });
+        btn.classList.add('is-correct');
+        const cleanWord = round.words[idx].replace(/[.?!,]+$/, '');
+        finishRoundWin(btn, `Yes! "${cleanWord}" is the ${round.targetPos} (${round.posExplain})!`);
+        return;
+      }
+
+      state.attempts += 1;
+      btn.classList.add('is-wrong');
+      btn.disabled = true;
+      shakeEl(btn);
+
+      if (state.attempts === 1) {
+        state.streak = 0;
+        playTone('hint', state.muted);
+        setFeedback('hint', `Try again! ${round.clue}`);
+        updateHud();
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.words.join(' '),
+          hintText: round.clue,
+        });
+      } else {
+        els.sentenceStrip.querySelectorAll('.sb-mag-tile').forEach((b) => {
+          b.disabled = true;
+          if (Number(b.dataset.idx) === round.answerIdx) b.classList.add('is-correct');
+        });
+        const cleanWord = round.words[round.answerIdx].replace(/[.?!,]+$/, '');
+        finishRoundReveal(`"${cleanWord}" is the ${round.targetPos} (${round.posExplain}). ${round.clue}`);
+      }
+    }
+
+    function handleCheckSentence() {
+      if (state.solvedThisRound) return;
+      const round = getCurrentRound();
+
+      if (round.kind === 'unscramble') {
+        if (state.placedTiles.length !== round.words.length || !state.selectedPunct) return;
+        const wordsMatch = state.placedTiles.every((t, i) => t.text === round.words[i]);
+        const punctMatch = state.selectedPunct === round.endMark;
+
+        if (wordsMatch && punctMatch) {
+          state.solvedThisRound = true;
+          renderInteractiveState(round);
+          state.solvedThisRound = false;
+          finishRoundWin(els.sentenceStrip, `Complete sentence! "${getExpectedSentence(round)}"`);
+          return;
+        }
+
+        state.attempts += 1;
+        shakeEl(els.sentenceStrip);
+
+        if (state.attempts === 1) {
+          state.streak = 0;
+          // Visual scaffold: highlight right-position tiles green, wrong-position amber/red
+          const tileBtns = els.sentenceStrip.querySelectorAll('.sb-mag-tile');
+          tileBtns.forEach((b, i) => {
+            if (state.placedTiles[i] && state.placedTiles[i].text === round.words[i]) {
+              b.classList.add('is-correct');
+            } else {
+              b.classList.add('is-wrong');
+            }
+          });
+          const endSlot = els.sentenceStrip.querySelector('.sb-end-slot');
+          if (endSlot) {
+            endSlot.classList.add(punctMatch ? 'is-correct' : 'is-wrong');
+          }
+          playTone('hint', state.muted);
+          setFeedback('hint', `Almost! Green tiles are in the right spot. ${round.clue}`);
+          updateHud();
+          bridge.feedback({
+            kind: 'hint',
+            streak: 0,
+            round: state.roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: getExpectedSentence(round),
+            hintText: round.clue,
+          });
+        } else {
+          state.placedTiles = round.words.map((w, idx) => ({
+            id: `ans-${idx}`,
+            text: w,
+            origIdx: idx,
+            isConj: w === round.conj,
+          }));
+          state.selectedPunct = round.endMark;
+          state.solvedThisRound = true;
+          renderInteractiveState(round);
+          state.solvedThisRound = false;
+          finishRoundReveal(`Here is the complete sentence: "${getExpectedSentence(round)}"`);
+        }
+      } else if (round.kind === 'capfix') {
+        if (!state.selectedPunct) return;
+        const expectedSet = new Set(round.capIndices);
+        const capsMatch =
+          state.toggledCaps.size === expectedSet.size &&
+          [...expectedSet].every((i) => state.toggledCaps.has(i));
+        const punctMatch = state.selectedPunct === round.endMark;
+
+        if (capsMatch && punctMatch) {
+          state.solvedThisRound = true;
+          renderInteractiveState(round);
+          state.solvedThisRound = false;
+          finishRoundWin(els.sentenceStrip, `Polished writing! "${getExpectedSentence(round)}"`);
+          return;
+        }
+
+        state.attempts += 1;
+        shakeEl(els.sentenceStrip);
+
+        if (state.attempts === 1) {
+          state.streak = 0;
+          const endSlot = els.sentenceStrip.querySelector('.sb-end-slot');
+          if (endSlot) endSlot.classList.add(punctMatch ? 'is-correct' : 'is-wrong');
+          playTone('hint', state.muted);
+          setFeedback('hint', `Check your capitals and end mark! ${round.clue}`);
+          updateHud();
+          bridge.feedback({
+            kind: 'hint',
+            streak: 0,
+            round: state.roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: getExpectedSentence(round),
+            hintText: round.clue,
+          });
+        } else {
+          state.toggledCaps = new Set(round.capIndices);
+          state.selectedPunct = round.endMark;
+          state.solvedThisRound = true;
+          renderInteractiveState(round);
+          state.solvedThisRound = false;
+          finishRoundReveal(`Corrected sentence: "${getExpectedSentence(round)}"`);
+        }
+      }
+    }
+
+    function advanceRound() {
+      if (!state.solvedThisRound) return;
+      stopSpeech();
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+        return;
+      }
+      state.roundIdx += 1;
+      renderRound();
+    }
+
+    function showSummary() {
+      els.gameCard.hidden = true;
+      els.summaryCard.hidden = false;
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      els.summaryStars.textContent = '\u2605'.repeat(stars) + '\u2606'.repeat(3 - stars);
+      els.summaryScore.textContent = `${state.score} / ${TOTAL_ROUNDS} Sentences Built`;
+      els.summaryMsg.textContent =
+        stars === 3
+          ? 'Outstanding grammar studio work! Your sentences shine with crisp punctuation!'
+          : stars === 2
+          ? 'Great sentence building! Try another round or step up to the next tier.'
+          : 'Wonderful writing practice! Tap Play Again to build a fresh set of sentences.';
+
+      playTone('complete', state.muted);
+      launchConfetti(60);
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed: state.seed,
+        details: { level: state.level, bestStreak: state.bestStreak },
+      });
+    }
+
+    function startSession(seed = randomSeed(), level = state.level) {
+      stopSpeech();
+      state.level = level;
+      state.seed = seed;
+      state.rng = createRng(seed);
+      state.rounds = buildRounds(level, state.rng);
+      state.roundIdx = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.attempts = 0;
+      state.solvedThisRound = false;
+
+      els.summaryCard.hidden = true;
+      els.gameCard.hidden = false;
+      renderRound();
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: state.seed });
+    }
+
+    createDifficultyBar({
+      container: els.diffBar,
+      current: state.level,
+      onChange: (nextLevel) => {
+        playTone('tap', state.muted);
+        startSession(randomSeed(), nextLevel);
+      },
+    });
+
+    bindReadAloudButton(
+      els.readBtn,
+      () => {
+        const r = getCurrentRound();
+        if (!r) return '';
+        if (r.kind === 'unscramble') {
+          return `Build a sentence with these words: ${r.tiles.map((t) => t.text).join(', ')}.`;
+        }
+        if (r.kind === 'capfix') {
+          return `Fix the capital letters and end mark in this sentence: ${r.words.join(' ')}.`;
+        }
+        if (r.kind === 'punct') {
+          return `Which end mark belongs at the end? ${r.text}.`;
+        }
+        return `Find the ${r.targetPos}, a ${r.posExplain}, in this sentence: ${r.words.join(' ')}`;
+      },
+      () => state.muted,
+      { rate: 0.9 }
+    );
+
+    els.muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      els.muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      els.muteBtn.textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      if (state.muted) stopSpeech();
+      else playTone('tap', false);
+    });
+
+    els.clearBtn.addEventListener('click', () => {
+      if (state.solvedThisRound) return;
+      const r = getCurrentRound();
+      state.placedTiles = [];
+      state.selectedPunct = null;
+      state.toggledCaps = new Set();
+      playTone('pop', state.muted);
+      renderInteractiveState(r);
+    });
+
+    els.checkBtn.addEventListener('click', handleCheckSentence);
+    els.nextBtn.addEventListener('click', advanceRound);
+    els.playAgainBtn.addEventListener('click', () => {
+      playTone('tap', state.muted);
+      startSession(randomSeed(), state.level);
+    });
+
+    bridge.ready();
+    startSession(state.seed, state.level);
+  </script>
+</body>
+</html>

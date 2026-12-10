@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Number Line Addition &amp; Subtraction Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .ws-section {
+      margin-bottom: 13px;
+    }
+    .ws-directions {
+      margin: 0 0 8px;
+    }
+
+    /* Section 1: Open 0-20 Number Lines */
+    .nl-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nl-card {
+      padding: 8px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nl-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nl-eq-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .nl-eq-wrap .ws-blank {
+      min-width: 44px;
+      height: 24px;
+      font-size: 18px;
+    }
+    .nl-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ws-muted);
+      background: var(--ws-soft);
+      border: 1px solid var(--ws-border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+    .nl-svg {
+      width: 100%;
+      height: 62px;
+      display: block;
+    }
+
+    /* Section 2: Quick Fluency Facts within 20 */
+    .fluency-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .fluency-card {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .fluency-eq {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .fluency-card .ws-blank {
+      min-width: 42px;
+      height: 24px;
+      font-size: 18px;
+    }
+
+    /* Section 3: Missing-Addend Challenge */
+    .challenge-card {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .challenge-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .challenge-eq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 21px;
+      font-weight: 800;
+      padding: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .missing-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 34px;
+      border: 2px dashed #111827;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .challenge-tip {
+      font-size: 11px;
+      color: var(--ws-muted);
+      text-align: center;
+      margin: 0;
+    }
+
+    @media (max-width: 680px) {
+      .fluency-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nl-hint {
+        display: none;
+      }
+    }
+    @media print {
+      .fluency-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .nl-hint {
+        display: inline-block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #4102</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Number Line Addition &amp; Subtraction Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Number Lines &amp; Fact Fluency Within 20 (K&ndash;2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/number-line-hopper-worksheet</span>
+        <span id="ws-footer-seed">Sheet #4102</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    function buildNumberLineSvg(start, op, hop, answer) {
+      const W = 680;
+      const H = 64;
+      const padL = 22;
+      const padR = 22;
+      const axisY = 42;
+      const span = W - padL - padR;
+      const xOf = (n) => padL + (n / 20) * span;
+
+      let ticks = '';
+      for (let n = 0; n <= 20; n++) {
+        const x = xOf(n);
+        const major = n % 5 === 0;
+        const top = major ? axisY - 8 : axisY - 5;
+        const bot = major ? axisY + 6 : axisY + 4;
+        const sw = major ? 2 : 1.3;
+        ticks += `<line x1="${x.toFixed(1)}" y1="${top}" x2="${x.toFixed(1)}" y2="${bot}" stroke="#111827" stroke-width="${sw}"/>`;
+        ticks += `<text x="${x.toFixed(1)}" y="${axisY + 18}" text-anchor="middle" font-size="${major ? 12 : 10.5}" font-weight="${major ? 800 : 600}" fill="#111827">${n}</text>`;
+      }
+
+      // Starting dot on the number line so students know where to begin hopping
+      const startX = xOf(start);
+      const startMarker = `
+        <circle cx="${startX.toFixed(1)}" cy="${axisY}" r="4.8" fill="#111827"/>
+      `;
+
+      // Answer key hop arcs (revealed only when .sheet.show-answers is active)
+      const dir = op === '+' ? 1 : -1;
+      let arcs = '';
+      for (let step = 0; step < hop; step++) {
+        const from = start + step * dir;
+        const to = from + dir;
+        const x1 = xOf(from);
+        const x2 = xOf(to);
+        const mx = (x1 + x2) / 2;
+        const peakY = 10;
+        arcs += `<path d="M ${x1.toFixed(1)} ${axisY - 5} Q ${mx.toFixed(1)} ${peakY} ${x2.toFixed(1)} ${axisY - 6}" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round"/>`;
+      }
+
+      // Small arrowhead at the landing spot
+      const landX = xOf(answer);
+      const arrowWingX = dir === 1 ? landX - 5 : landX + 5;
+      arcs += `
+        <path d="M ${arrowWingX.toFixed(1)} ${axisY - 13} L ${landX.toFixed(1)} ${axisY - 6} L ${(landX - dir * 1).toFixed(1)} ${axisY - 14}" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${landX.toFixed(1)}" cy="${axisY}" r="6.5" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.4"/>
+        <circle cx="${landX.toFixed(1)}" cy="${axisY}" r="2.8" fill="#0d9488"/>
+      `;
+
+      return `
+        <svg class="nl-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Number line from 0 to 20 starting at ${start}">
+          <line x1="${padL - 8}" y1="${axisY}" x2="${W - padR + 8}" y2="${axisY}" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+          <polyline points="${padL - 3},${axisY - 4} ${padL - 9},${axisY} ${padL - 3},${axisY + 4}" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="${W - padR + 3},${axisY - 4} ${W - padR + 9},${axisY} ${W - padR + 3},${axisY + 4}" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          ${ticks}
+          ${startMarker}
+          <g class="ws-answer">${arcs}</g>
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'math/number-line-hopper-worksheet',
+      defaultSeed: '4102',
+      render({ container, randInt, shuffle }) {
+        const usedKeys = new Set();
+
+        function makeAdd(minA, maxA, minB, maxB, minSum, maxSum, forbiddenA = null) {
+          for (let tries = 0; tries < 200; tries++) {
+            const a = randInt(minA, maxA);
+            const b = randInt(minB, maxB);
+            const ans = a + b;
+            const key = `${a}+${b}`;
+            if (a !== forbiddenA && ans >= minSum && ans <= maxSum && !usedKeys.has(key)) {
+              usedKeys.add(key);
+              return { a, op: '+', b, ans };
+            }
+          }
+          const a = forbiddenA === 6 ? 7 : 6, b = 5;
+          return { a, op: '+', b, ans: a + b };
+        }
+
+        function makeSub(minA, maxA, minB, maxB, minAns) {
+          for (let tries = 0; tries < 200; tries++) {
+            const a = randInt(minA, maxA);
+            const b = randInt(minB, maxB);
+            const ans = a - b;
+            const key = `${a}-${b}`;
+            if (ans >= minAns && ans <= 18 && !usedKeys.has(key)) {
+              usedKeys.add(key);
+              return { a, op: '-', b, ans };
+            }
+          }
+          const a = 14, b = 5;
+          return { a, op: '-', b, ans: a - b };
+        }
+
+        // Section 1: 4 Number Line Problems (2 addition, 2 subtraction)
+        const nlProblems = [
+          makeAdd(3, 11, 3, 7, 8, 18),
+          makeSub(10, 18, 3, 8, 2),
+          makeAdd(5, 12, 4, 8, 11, 20),
+          makeSub(12, 20, 4, 9, 3),
+        ];
+
+        // Section 2: 6 Quick Fluency Facts within 20 (3 addition, 3 subtraction, shuffled)
+        const fluencyProblems = shuffle([
+          makeAdd(2, 11, 2, 9, 6, 20),
+          makeAdd(4, 12, 3, 8, 9, 20),
+          makeAdd(5, 13, 2, 7, 10, 20),
+          makeSub(9, 17, 2, 8, 2),
+          makeSub(11, 20, 3, 9, 2),
+          makeSub(10, 19, 4, 9, 1),
+        ]);
+
+        // Section 3: 2 Missing-Addend Challenges (a + __ = c) with distinct starting addends
+        const c1 = makeAdd(4, 11, 3, 9, 10, 20);
+        const c2 = makeAdd(4, 11, 3, 9, 10, 20, c1.a);
+        const challengeProblems = [
+          { start: c1.a, missing: c1.b, total: c1.ans },
+          { start: c2.a, missing: c2.b, total: c2.ans },
+        ];
+
+        const nlHtml = nlProblems
+          .map((p, idx) => {
+            const opSymbol = p.op === '+' ? '+' : '&minus;';
+            const hint = p.op === '+' ? `Start at ${p.a}, hop forward ${p.b}` : `Start at ${p.a}, hop back ${p.b}`;
+            return `
+              <div class="ws-card nl-card">
+                <div class="nl-card-top">
+                  <div class="nl-eq-wrap">
+                    <span class="q-badge">${idx + 1}</span>
+                    <span>${p.a} ${opSymbol} ${p.b} =</span>
+                    <span class="ws-blank"><span class="ws-answer">${p.ans}</span></span>
+                  </div>
+                  <span class="nl-hint">${hint}</span>
+                </div>
+                ${buildNumberLineSvg(p.a, p.op, p.b, p.ans)}
+              </div>
+            `;
+          })
+          .join('');
+
+        const fluencyHtml = fluencyProblems
+          .map((p, idx) => {
+            const opSymbol = p.op === '+' ? '+' : '&minus;';
+            return `
+              <div class="ws-card fluency-card">
+                <span class="q-badge">${idx + 1}</span>
+                <span class="fluency-eq">
+                  <span>${p.a} ${opSymbol} ${p.b} =</span>
+                  <span class="ws-blank"><span class="ws-answer">${p.ans}</span></span>
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+
+        const challengeHtml = challengeProblems
+          .map((p, idx) => `
+            <div class="ws-card challenge-card">
+              <div class="challenge-top">
+                <span><span class="q-badge">${idx + 1}</span> Mystery Hop</span>
+                <span>Count on from ${p.start} to ${p.total}</span>
+              </div>
+              <div class="challenge-eq">
+                <span>${p.start}</span>
+                <span>+</span>
+                <span class="missing-box"><span class="ws-answer">${p.missing}</span></span>
+                <span>=</span>
+                <span>${p.total}</span>
+              </div>
+              <p class="challenge-tip">How many hops does it take to land on ${p.total}?</p>
+            </div>
+          `)
+          .join('');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">1</span>
+              Hop Along the Number Line
+            </h2>
+            <p class="ws-directions">Begin at the black dot. Draw hops forward (+) or backward (&minus;) to find each answer.</p>
+            <div class="nl-stack">${nlHtml}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">2</span>
+              Quick Fluency Facts Within 20
+            </h2>
+            <p class="ws-directions">Solve each addition or subtraction fact. Check the sign (+ or &minus;) carefully!</p>
+            <div class="fluency-grid">${fluencyHtml}</div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">3</span>
+              Missing-Addend Challenge
+            </h2>
+            <p class="ws-directions">Find the missing number that makes each equation true.</p>
+            <div class="ws-grid-2">${challengeHtml}</div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

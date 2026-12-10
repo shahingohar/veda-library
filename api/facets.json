@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 39,
+  "totalItems": 49,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 9
+        "count": 13
       },
       {
         "value": "logic",
@@ -13,21 +13,21 @@
       },
       {
         "value": "math",
-        "count": 20
+        "count": 24
       },
       {
         "value": "science",
-        "count": 6
+        "count": 7
       },
       {
         "value": "social-studies",
-        "count": 1
+        "count": 2
       }
     ],
     "topics": [
       {
         "value": "addition",
-        "count": 3
+        "count": 5
       },
       {
         "value": "algebraic-thinking",
@@ -66,12 +66,16 @@
         "count": 1
       },
       {
+        "value": "bar-graphs",
+        "count": 2
+      },
+      {
         "value": "base-ten",
         "count": 1
       },
       {
         "value": "biology",
-        "count": 3
+        "count": 4
       },
       {
         "value": "blends",
@@ -79,6 +83,10 @@
       },
       {
         "value": "circuits",
+        "count": 1
+      },
+      {
+        "value": "civics",
         "count": 1
       },
       {
@@ -95,6 +103,10 @@
       },
       {
         "value": "coins",
+        "count": 1
+      },
+      {
+        "value": "community-helpers",
         "count": 1
       },
       {
@@ -122,6 +134,10 @@
         "count": 2
       },
       {
+        "value": "data",
+        "count": 2
+      },
+      {
         "value": "digraphs",
         "count": 1
       },
@@ -142,8 +158,12 @@
         "count": 1
       },
       {
+        "value": "economics",
+        "count": 1
+      },
+      {
         "value": "ecosystems",
-        "count": 2
+        "count": 3
       },
       {
         "value": "electricity",
@@ -167,11 +187,15 @@
       },
       {
         "value": "fact-fluency",
-        "count": 1
+        "count": 3
       },
       {
         "value": "five-senses",
         "count": 1
+      },
+      {
+        "value": "fluency",
+        "count": 2
       },
       {
         "value": "food-chains",
@@ -194,8 +218,20 @@
         "count": 4
       },
       {
+        "value": "grammar",
+        "count": 2
+      },
+      {
+        "value": "graphs",
+        "count": 2
+      },
+      {
         "value": "habitats",
         "count": 1
+      },
+      {
+        "value": "high-frequency-words",
+        "count": 2
       },
       {
         "value": "length",
@@ -207,7 +243,7 @@
       },
       {
         "value": "life-cycles",
-        "count": 1
+        "count": 2
       },
       {
         "value": "living-things",
@@ -243,7 +279,7 @@
       },
       {
         "value": "measurement",
-        "count": 5
+        "count": 7
       },
       {
         "value": "money",
@@ -258,12 +294,16 @@
         "count": 4
       },
       {
+        "value": "needs-and-wants",
+        "count": 1
+      },
+      {
         "value": "number-bonds",
         "count": 2
       },
       {
         "value": "number-lines",
-        "count": 2
+        "count": 4
       },
       {
         "value": "number-sense",
@@ -276,6 +316,10 @@
       {
         "value": "particles",
         "count": 1
+      },
+      {
+        "value": "parts-of-speech",
+        "count": 2
       },
       {
         "value": "patterns",
@@ -302,12 +346,16 @@
         "count": 1
       },
       {
+        "value": "picture-graphs",
+        "count": 2
+      },
+      {
         "value": "place-value",
         "count": 1
       },
       {
         "value": "plants",
-        "count": 1
+        "count": 2
       },
       {
         "value": "prefixes",
@@ -318,8 +366,12 @@
         "count": 1
       },
       {
+        "value": "punctuation",
+        "count": 2
+      },
+      {
         "value": "reading",
-        "count": 5
+        "count": 7
       },
       {
         "value": "regrouping",
@@ -342,11 +394,19 @@
         "count": 1
       },
       {
+        "value": "sentences",
+        "count": 2
+      },
+      {
         "value": "sequencing",
         "count": 2
       },
       {
         "value": "shapes",
+        "count": 2
+      },
+      {
+        "value": "sight-words",
         "count": 2
       },
       {
@@ -375,6 +435,10 @@
       },
       {
         "value": "subitizing",
+        "count": 2
+      },
+      {
+        "value": "subtraction",
         "count": 2
       },
       {
@@ -408,28 +472,32 @@
       {
         "value": "word-families",
         "count": 2
+      },
+      {
+        "value": "writing",
+        "count": 2
       }
     ],
     "grades": [
       {
         "value": "pre-k",
-        "count": 12
+        "count": 13
       },
       {
         "value": "kindergarten",
-        "count": 20
+        "count": 26
       },
       {
         "value": "grade-1",
-        "count": 23
+        "count": 33
       },
       {
         "value": "grade-2",
-        "count": 16
+        "count": 26
       },
       {
         "value": "grade-3",
-        "count": 14
+        "count": 18
       },
       {
         "value": "grade-4",
@@ -443,17 +511,17 @@
     "types": [
       {
         "value": "game",
-        "count": 29
+        "count": 35
       },
       {
         "value": "worksheet",
-        "count": 10
+        "count": 14
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 26
+        "count": 36
       },
       {
         "value": "intermediate",

@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sight Word Firefly Catch — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .ff-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ff-meadow {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 2px solid #312e81;
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 48%, #1e3a5f 78%, #14532d 78%, #166534 100%);
+      padding: 14px 12px 14px;
+      margin-bottom: 14px;
+      color: #f8fafc;
+    }
+
+    .ff-sky-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .ff-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(254, 243, 199, 0.16);
+      border: 1.5px solid rgba(253, 224, 71, 0.55);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .ff-jar-hud {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      color: #fef9c3;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .ff-jar-svg {
+      width: 34px;
+      height: 38px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .ff-sentence-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(199, 210, 254, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .ff-sentence-text {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #ffffff;
+    }
+
+    .ff-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      padding: 1px 10px;
+      margin: 0 3px;
+      border-radius: 10px;
+      border: 2px dashed #fde047;
+      background: rgba(250, 204, 21, 0.16);
+      color: #fef08a;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      vertical-align: baseline;
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .ff-blank.is-solved {
+      border-style: solid;
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.25);
+      color: #bbf7d0;
+    }
+
+    .ff-clue-bar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.22);
+      border: 1.5px solid #fbbf24;
+      color: #fef3c7;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .ff-audio-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ff-audio-row .g-read-btn {
+      background: #fef08a;
+      border-color: #facc15;
+      color: #422006;
+      min-height: 48px;
+      padding: 8px 18px;
+      font-size: 15px;
+      box-shadow: 0 3px 0 rgba(202, 138, 4, 0.45);
+    }
+
+    .ff-audio-row .g-read-btn.is-speaking {
+      background: #f59e0b;
+      border-color: #fde047;
+      color: #ffffff;
+    }
+
+    /* Catch mode: 4 glowing firefly buttons */
+    .ff-firefly-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .ff-firefly-btn {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 86px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      border: 2px solid rgba(253, 224, 71, 0.55);
+      background: radial-gradient(circle at 50% 35%, rgba(254, 240, 138, 0.28) 0%, rgba(30, 27, 75, 0.84) 72%);
+      color: #ffffff;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 110ms ease, border-color 140ms ease, box-shadow 140ms ease, opacity 160ms ease;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.16);
+    }
+
+    .ff-firefly-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #fde047;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.34);
+    }
+
+    .ff-firefly-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .ff-firefly-btn:focus-visible {
+      outline: 3px solid #fde047;
+      outline-offset: 2px;
+    }
+
+    .ff-firefly-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .ff-firefly-btn.is-correct {
+      opacity: 1;
+      filter: none;
+      border-color: #4ade80;
+      background: radial-gradient(circle at 50% 35%, rgba(74, 222, 128, 0.42) 0%, rgba(20, 83, 45, 0.9) 75%);
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.35), 0 6px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .ff-firefly-btn.is-wrong {
+      border-color: #f87171;
+      background: rgba(127, 29, 29, 0.55);
+    }
+
+    .ff-bug-svg {
+      width: 54px;
+      height: 32px;
+      display: block;
+    }
+
+    .ff-word-label {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #fef9c3;
+      text-shadow: 0 1px 4px rgba(15, 23, 42, 0.9);
+      line-height: 1.1;
+    }
+
+    /* Challenge Spell mode: glowing letter orb slots & tray */
+    .ff-spell-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ff-spell-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1.5px solid rgba(253, 224, 71, 0.35);
+      width: 100%;
+    }
+
+    .ff-letter-slot {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 50px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      border: 2px dashed rgba(253, 224, 71, 0.7);
+      background: rgba(30, 41, 59, 0.75);
+      color: #fef08a;
+      font: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .ff-letter-slot.is-filled {
+      border-style: solid;
+      border-color: #fde047;
+      background: radial-gradient(circle at 50% 35%, #fef08a 0%, #eab308 100%);
+      color: #422006;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.45);
+    }
+
+    .ff-letter-slot.is-correct {
+      border-style: solid;
+      border-color: #4ade80;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .ff-letter-slot.is-wrong {
+      border-style: solid;
+      border-color: #f87171;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .ff-orb-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1.5px dashed rgba(148, 163, 184, 0.45);
+      width: 100%;
+    }
+
+    .ff-letter-orb {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 6px;
+      border-radius: 999px;
+      border: 2px solid #fde047;
+      background: radial-gradient(circle at 35% 30%, #fef9c3 0%, #facc15 58%, #ca8a04 100%);
+      color: #422006;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+      transition: transform 90ms ease, opacity 140ms ease;
+    }
+
+    .ff-letter-orb:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .ff-letter-orb:disabled,
+    .ff-letter-orb.is-used {
+      opacity: 0.28;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .ff-spell-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .ff-spell-controls .g-btn {
+      min-height: 48px;
+    }
+
+    .ff-btn-dark {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(226, 232, 240, 0.45);
+      color: #ffffff;
+    }
+
+    .ff-btn-dark:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: #ffffff;
+    }
+
+    .ff-stars-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ff-meadow-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 420px) {
+      .ff-sentence-text {
+        font-size: 16.5px;
+      }
+      .ff-word-label {
+        font-size: 19px;
+      }
+      .ff-firefly-btn {
+        min-height: 78px;
+      }
+      .ff-letter-slot,
+      .ff-letter-orb {
+        min-width: 48px;
+        min-height: 48px;
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Sight Word Firefly Catch</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill g-pill-primary" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill" id="score-pill">Caught: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          Sound: On
+        </button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section class="g-card" id="game-card">
+      <div class="ff-toolbar">
+        <div id="diff-bar"></div>
+        <span class="g-pill" id="tier-pill">K Sight Words</span>
+      </div>
+
+      <h2 class="g-prompt" id="prompt-heading">Catch the firefly that completes the sentence!</h2>
+      <p class="g-subprompt" id="subprompt-text">Tap Hear Word &amp; Sentence anytime, then tap the glowing firefly.</p>
+
+      <div class="ff-meadow" id="meadow-stage">
+        <svg class="ff-stars-bg" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
+          <circle cx="42" cy="30" r="2" fill="#fef08a" opacity="0.8"/>
+          <circle cx="118" cy="52" r="1.5" fill="#e0e7ff" opacity="0.7"/>
+          <circle cx="215" cy="24" r="2.2" fill="#fef08a" opacity="0.85"/>
+          <circle cx="330" cy="40" r="1.6" fill="#e0e7ff" opacity="0.65"/>
+          <circle cx="445" cy="22" r="2" fill="#fef08a" opacity="0.75"/>
+          <circle cx="525" cy="48" r="1.8" fill="#e0e7ff" opacity="0.7"/>
+          <path d="M 554 20 A 16 16 0 1 0 572 38 A 12 12 0 1 1 554 20 Z" fill="#fef08a" opacity="0.75"/>
+          <ellipse cx="90" cy="262" rx="130" ry="30" fill="#15803d" opacity="0.55"/>
+          <ellipse cx="320" cy="272" rx="180" ry="34" fill="#166534" opacity="0.6"/>
+          <ellipse cx="520" cy="264" rx="135" ry="30" fill="#15803d" opacity="0.55"/>
+        </svg>
+
+        <div class="ff-meadow-inner">
+          <div class="ff-sky-row">
+            <span class="ff-mode-badge" id="mode-badge">Meadow Catch</span>
+            <div class="ff-jar-hud" id="jar-hud" aria-label="Firefly jar count">
+              <svg class="ff-jar-svg" viewBox="0 0 44 48" aria-hidden="true" id="jar-svg">
+                <rect x="13" y="4" width="18" height="6" rx="2.5" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+                <path d="M 11 11 L 33 11 Q 38 14 38 21 L 38 38 Q 38 44 31 44 L 13 44 Q 6 44 6 38 L 6 21 Q 6 14 11 11 Z" fill="rgba(254, 249, 195, 0.16)" stroke="#cbd5e1" stroke-width="2"/>
+                <g id="jar-dots"></g>
+              </svg>
+              <span id="jar-count">0 / 8 in jar</span>
+            </div>
+          </div>
+
+          <div class="ff-sentence-card" id="sentence-card">
+            <p class="ff-sentence-text" id="sentence-text"></p>
+            <div class="ff-clue-bar" id="clue-bar" hidden></div>
+          </div>
+
+          <div class="ff-audio-row">
+            <button type="button" class="g-read-btn" id="read-btn">
+              &#128266; Hear Word &amp; Sentence
+            </button>
+          </div>
+
+          <div id="catch-zone" class="ff-firefly-grid" role="group" aria-label="Sight word fireflies"></div>
+
+          <div id="spell-zone" class="ff-spell-wrap" hidden>
+            <div class="ff-spell-slots" id="spell-slots" aria-label="Letter slots"></div>
+            <div class="ff-orb-tray" id="orb-tray" aria-label="Glowing letter orbs"></div>
+            <div class="ff-spell-controls">
+              <button type="button" class="g-btn ff-btn-dark" id="clear-spell-btn">Clear Letters</button>
+              <button type="button" class="g-btn g-btn-accent" id="check-spell-btn">Catch Word</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Listen or read the sentence, then catch the matching firefly!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="next-btn" hidden>Next Firefly &#8594;</button>
+      </div>
+    </section>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 class="g-title" style="font-size: 22px;">Glowing Jar Complete!</h2>
+      <div class="g-summary-score" id="summary-score"></div>
+      <p class="g-subprompt" id="summary-msg" style="margin-top: 2px;"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Sight Words</span>
+        <span class="g-skill-chip">High-Frequency Reading</span>
+        <span class="g-skill-chip">Sentence Context</span>
+        <span class="g-skill-chip">Word Spelling</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, speakText, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/sight-word-firefly-game';
+    const SKILLS = [
+      'Recognizing Pre-Primer and Kindergarten high-frequency sight words',
+      'Reading Grade 1 sight words accurately in sentence context',
+      'Spelling and applying Grade 2 sight words for fluent reading',
+      'Connecting spoken sight words to their written letter patterns',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const WORD_BANKS = {
+      warmup: {
+        label: 'K Sight Words',
+        items: [
+          { word: 'the', before: 'I put my hat on ', after: ' bed.', distractors: ['and', 'you', 'see'] },
+          { word: 'and', before: 'We have cats ', after: ' dogs at home.', distractors: ['the', 'here', 'look'] },
+          { word: 'said', before: 'Mom ', after: ' it is time to read.', distractors: ['play', 'come', 'like'] },
+          { word: 'you', before: 'Can ', after: ' jump over this log?', distractors: ['and', 'the', 'here'] },
+          { word: 'come', before: 'Please ', after: ' sit by my desk.', distractors: ['said', 'look', 'you'] },
+          { word: 'here', before: 'Put your red cup right ', after: '.', distractors: ['play', 'like', 'come'] },
+          { word: 'look', before: 'Stop and ', after: ' at that big green frog!', distractors: ['said', 'here', 'you'] },
+          { word: 'play', before: 'Let us go outside to ', after: ' tag.', distractors: ['see', 'the', 'come'] },
+          { word: 'see', before: 'I can ', after: ' a bright star up high.', distractors: ['and', 'play', 'here'] },
+          { word: 'like', before: 'I ', after: ' sweet red apples.', distractors: ['look', 'said', 'the'] },
+        ],
+      },
+      practice: {
+        label: 'Grade 1 Sight Words',
+        items: [
+          { word: 'they', before: 'I think ', after: ' built a tall snow fort.', distractors: ['from', 'some', 'give'] },
+          { word: 'where', before: 'Do you know ', after: ' my boots are?', distractors: ['were', 'could', 'again'] },
+          { word: 'from', before: 'This card is ', after: ' my grandma.', distractors: ['have', 'every', 'they'] },
+          { word: 'were', before: 'The two puppies ', after: ' very sleepy.', distractors: ['where', 'give', 'some'] },
+          { word: 'have', before: 'We ', after: ' three green frogs in our pond.', distractors: ['from', 'again', 'could'] },
+          { word: 'could', before: 'She ', after: ' jump right over the puddle.', distractors: ['every', 'where', 'have'] },
+          { word: 'some', before: 'May I eat ', after: ' warm soup?', distractors: ['were', 'they', 'again'] },
+          { word: 'give', before: 'Please ', after: ' this shiny note to Sam.', distractors: ['from', 'every', 'could'] },
+          { word: 'every', before: 'We read a bedtime story ', after: ' night.', distractors: ['again', 'where', 'they'] },
+          { word: 'again', before: 'Let us sing that fun song ', after: '!', distractors: ['some', 'have', 'give'] },
+        ],
+      },
+      challenge: {
+        label: 'Grade 2 Sight Words',
+        items: [
+          { word: 'because', before: 'We stayed inside ', after: ' it was raining.', distractors: ['would', 'around', 'always'], extraLetters: ['s', 'o'] },
+          { word: 'friend', before: 'Maya is my best ', after: ' at school.', distractors: ['found', 'right', 'their'], extraLetters: ['a', 't'] },
+          { word: 'would', before: 'I ', after: ' love a warm mug of cocoa.', distractors: ['which', 'found', 'around'], extraLetters: ['t', 'e'] },
+          { word: 'always', before: 'My puppy ', after: ' wags his tail for me.', distractors: ['around', 'before', 'because'], extraLetters: ['e', 'i'] },
+          { word: 'around', before: 'We walked ', after: ' the sunny duck pond.', distractors: ['always', 'before', 'would'], extraLetters: ['e', 's'] },
+          { word: 'before', before: 'Wash your hands ', after: ' eating lunch.', distractors: ['because', 'around', 'which'], extraLetters: ['a', 'd'] },
+          { word: 'which', before: 'Tell me ', after: ' blue coat is yours.', distractors: ['would', 'their', 'right'], extraLetters: ['t', 'e'] },
+          { word: 'their', before: 'The birds built ', after: ' cozy nest up high.', distractors: ['which', 'friend', 'found'], extraLetters: ['a', 's'] },
+          { word: 'found', before: 'Leo ', after: ' a shiny shell on the sand.', distractors: ['friend', 'would', 'right'], extraLetters: ['r', 'e'] },
+          { word: 'right', before: 'Turn ', after: ' at the big oak tree.', distractors: ['which', 'found', 'their'], extraLetters: ['e', 'd'] },
+        ],
+      },
+    };
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && /^\d+$/.test(s)) return Number(s);
+      } catch {
+        // Sandboxed fallback.
+      }
+      return randomSeed();
+    }
+
+    const els = {
+      diffBar: document.getElementById('diff-bar'),
+      tierPill: document.getElementById('tier-pill'),
+      streakPill: document.getElementById('streak-pill'),
+      roundPill: document.getElementById('round-pill'),
+      scorePill: document.getElementById('score-pill'),
+      progressFill: document.getElementById('progress-fill'),
+      muteBtn: document.getElementById('mute-btn'),
+      promptHeading: document.getElementById('prompt-heading'),
+      subpromptText: document.getElementById('subprompt-text'),
+      modeBadge: document.getElementById('mode-badge'),
+      jarHud: document.getElementById('jar-hud'),
+      jarDots: document.getElementById('jar-dots'),
+      jarCount: document.getElementById('jar-count'),
+      sentenceCard: document.getElementById('sentence-card'),
+      sentenceText: document.getElementById('sentence-text'),
+      clueBar: document.getElementById('clue-bar'),
+      readBtn: document.getElementById('read-btn'),
+      catchZone: document.getElementById('catch-zone'),
+      spellZone: document.getElementById('spell-zone'),
+      spellSlots: document.getElementById('spell-slots'),
+      orbTray: document.getElementById('orb-tray'),
+      clearSpellBtn: document.getElementById('clear-spell-btn'),
+      checkSpellBtn: document.getElementById('check-spell-btn'),
+      feedbackBox: document.getElementById('feedback-box'),
+      nextBtn: document.getElementById('next-btn'),
+      gameCard: document.getElementById('game-card'),
+      summaryCard: document.getElementById('summary-card'),
+      summaryStars: document.getElementById('summary-stars'),
+      summaryScore: document.getElementById('summary-score'),
+      summaryMsg: document.getElementById('summary-msg'),
+      playAgainBtn: document.getElementById('play-again-btn'),
+    };
+
+    const JAR_DOT_POS = [
+      [14, 36], [22, 38], [30, 35], [18, 29],
+      [27, 27], [13, 22], [23, 20], [31, 21],
+    ];
+
+    let state = {
+      level: 'warmup',
+      seed: getInitialSeed(),
+      rng: null,
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      attempts: 0,
+      solvedThisRound: false,
+      muted: false,
+      spellFilled: [],
+    };
+
+    function fireflySVG(glowColor = '#fde047') {
+      return `<svg class="ff-bug-svg" viewBox="0 0 64 38" aria-hidden="true">
+        <ellipse cx="22" cy="13" rx="11" ry="6" transform="rotate(-20 22 13)" fill="rgba(224,231,255,0.75)" stroke="#c7d2fe" stroke-width="1.2"/>
+        <ellipse cx="42" cy="13" rx="11" ry="6" transform="rotate(20 42 13)" fill="rgba(224,231,255,0.75)" stroke="#c7d2fe" stroke-width="1.2"/>
+        <circle cx="32" cy="25" r="10" fill="${glowColor}" opacity="0.35"/>
+        <ellipse cx="32" cy="24" rx="7" ry="9" fill="${glowColor}" stroke="#a16207" stroke-width="1.5"/>
+        <circle cx="32" cy="14" r="5" fill="#1e293b"/>
+        <circle cx="30" cy="13" r="1.1" fill="#ffffff"/>
+        <circle cx="34" cy="13" r="1.1" fill="#ffffff"/>
+        <path d="M 29 10 Q 26 4 23 5" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 35 10 Q 38 4 41 5" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildRounds(level, rng) {
+      const bank = WORD_BANKS[level] || WORD_BANKS.warmup;
+      const picked = shuffle(rng, bank.items).slice(0, TOTAL_ROUNDS);
+      return picked.map((entry, idx) => {
+        const mode = level === 'challenge' && idx % 2 === 1 ? 'spell' : 'catch';
+        const choices = shuffle(rng, [entry.word, ...entry.distractors]);
+        const letters = entry.word.split('');
+        const extras = (entry.extraLetters || ['e', 's']).slice(0, 2);
+        const orbPool = shuffle(
+          rng,
+          [...letters, ...extras].map((ch, i) => ({ id: `orb-${idx}-${i}`, ch }))
+        );
+        return {
+          ...entry,
+          mode,
+          choices,
+          orbPool,
+          fullSentence: `${entry.before}${entry.word}${entry.after}`,
+        };
+      });
+    }
+
+    function getCurrentRound() {
+      return state.rounds[state.roundIdx];
+    }
+
+    function updateJarVisual() {
+      const dots = [];
+      for (let i = 0; i < Math.min(state.score, JAR_DOT_POS.length); i++) {
+        const [x, y] = JAR_DOT_POS[i];
+        dots.push(`<circle cx="${x}" cy="${y}" r="3.4" fill="#fde047" opacity="0.92"/>`);
+        dots.push(`<circle cx="${x}" cy="${y}" r="5.5" fill="#fef08a" opacity="0.28"/>`);
+      }
+      els.jarDots.innerHTML = dots.join('');
+      els.jarCount.textContent = `${state.score} / ${TOTAL_ROUNDS} in jar`;
+    }
+
+    function updateHud() {
+      els.roundPill.textContent = `Round ${Math.min(state.roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      els.scorePill.textContent = `Caught: ${state.score}`;
+      els.tierPill.textContent = (WORD_BANKS[state.level] || WORD_BANKS.warmup).label;
+      const pct = Math.round(((state.roundIdx + (state.solvedThisRound ? 1 : 0)) / TOTAL_ROUNDS) * 100);
+      els.progressFill.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        els.streakPill.textContent = `${state.streak}x Streak`;
+        els.streakPill.classList.remove('is-empty');
+        els.streakPill.hidden = false;
+      } else {
+        els.streakPill.classList.add('is-empty');
+        els.streakPill.hidden = true;
+      }
+      updateJarVisual();
+    }
+
+    function setFeedback(kind, text) {
+      els.feedbackBox.className = `g-feedback is-${kind}`;
+      els.feedbackBox.textContent = text;
+    }
+
+    function renderSentence(round, blankDisplay = '_____', solved = false) {
+      const cls = solved ? 'ff-blank is-solved' : 'ff-blank';
+      els.sentenceText.innerHTML = `${escapeHtml(round.before)}<span class="${cls}" id="sentence-blank">${escapeHtml(blankDisplay)}</span>${escapeHtml(round.after)}`;
+    }
+
+    function renderSpellArea(round) {
+      els.spellSlots.innerHTML = '';
+      const wordLen = round.word.length;
+      for (let i = 0; i < wordLen; i++) {
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.className = 'ff-letter-slot';
+        slot.dataset.slotIndex = String(i);
+        const placed = state.spellFilled[i];
+        if (placed) {
+          slot.textContent = placed.ch;
+          slot.classList.add('is-filled');
+          slot.setAttribute('aria-label', `Slot ${i + 1}: letter ${placed.ch}. Tap to remove.`);
+        } else {
+          slot.textContent = '_';
+          slot.setAttribute('aria-label', `Empty letter slot ${i + 1}`);
+        }
+        slot.addEventListener('click', () => {
+          if (state.solvedThisRound) return;
+          if (!state.spellFilled[i]) return;
+          state.spellFilled[i] = null;
+          playTone('pop', state.muted);
+          renderSpellArea(round);
+        });
+        els.spellSlots.appendChild(slot);
+      }
+
+      const usedIds = new Set(state.spellFilled.filter(Boolean).map((p) => p.id));
+      els.orbTray.innerHTML = '';
+      round.orbPool.forEach((orb) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ff-letter-orb';
+        btn.textContent = orb.ch;
+        btn.setAttribute('aria-label', `Letter orb ${orb.ch}`);
+        const used = usedIds.has(orb.id);
+        if (used || state.solvedThisRound) {
+          btn.disabled = true;
+          if (used) btn.classList.add('is-used');
+        }
+        btn.addEventListener('click', () => {
+          if (state.solvedThisRound) return;
+          const nextEmpty = state.spellFilled.findIndex((x) => !x);
+          if (nextEmpty === -1) return;
+          state.spellFilled[nextEmpty] = orb;
+          playTone('pop', state.muted);
+          renderSpellArea(round);
+        });
+        els.orbTray.appendChild(btn);
+      });
+
+      const allFilled = state.spellFilled.every(Boolean);
+      els.checkSpellBtn.disabled = state.solvedThisRound || !allFilled;
+      els.clearSpellBtn.disabled = state.solvedThisRound || state.spellFilled.every((x) => !x);
+    }
+
+    function renderRound() {
+      stopSpeech();
+      const round = getCurrentRound();
+      state.attempts = 0;
+      state.solvedThisRound = false;
+      state.spellFilled = new Array(round.word.length).fill(null);
+
+      els.nextBtn.hidden = true;
+      els.clueBar.hidden = true;
+      els.clueBar.textContent = '';
+
+      renderSentence(round, '_____', false);
+
+      if (round.mode === 'catch') {
+        els.modeBadge.textContent = 'Meadow Catch';
+        els.promptHeading.textContent = 'Catch the firefly that completes the sentence!';
+        els.subpromptText.textContent = 'Tap Hear Word & Sentence, then tap the glowing sight-word firefly.';
+        els.catchZone.hidden = false;
+        els.spellZone.hidden = true;
+        els.catchZone.innerHTML = '';
+
+        round.choices.forEach((choice) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ff-firefly-btn';
+          btn.dataset.word = choice;
+          btn.innerHTML = `${fireflySVG()}<span class="ff-word-label">${escapeHtml(choice)}</span>`;
+          btn.addEventListener('click', () => handleCatchChoice(choice, btn));
+          els.catchZone.appendChild(btn);
+        });
+        setFeedback('empty', 'Read or listen to the sentence, then catch the right firefly!');
+      } else {
+        els.modeBadge.textContent = 'Firefly Spell Jar';
+        els.promptHeading.textContent = 'Spell the missing sight word with letter orbs!';
+        els.subpromptText.textContent = 'Tap Hear Word & Sentence, then tap glowing letter orbs in order.';
+        els.catchZone.hidden = true;
+        els.spellZone.hidden = false;
+        renderSpellArea(round);
+        setFeedback('empty', 'Tap the glowing letter orbs in order to build the missing word.');
+      }
+
+      updateHud();
+      bridge.reportHeight();
+    }
+
+    function finishRoundWin(anchorEl, explanation) {
+      const round = getCurrentRound();
+      state.solvedThisRound = true;
+      state.score += 1;
+      state.streak += 1;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+      renderSentence(round, round.word, true);
+      popEl(els.jarHud);
+      popEl(els.sentenceCard);
+
+      const isHotStreak = state.streak >= 3;
+      playTone(isHotStreak ? 'streak' : 'correct', state.muted);
+      showFloatingBadge(anchorEl || els.jarHud, isHotStreak ? `${state.streak}x Streak!` : '+1 Firefly!');
+      if (isHotStreak) {
+        els.streakPill.classList.add('is-hot');
+        launchConfetti(32);
+      }
+
+      setFeedback('good', explanation);
+      els.nextBtn.textContent = state.roundIdx === TOTAL_ROUNDS - 1 ? 'See My Jar \u2192' : 'Next Firefly \u2192';
+      els.nextBtn.hidden = false;
+
+      updateHud();
+      bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+      bridge.feedback({
+        kind: isHotStreak ? 'streak' : 'correct',
+        streak: state.streak,
+        round: state.roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: round.fullSentence,
+      });
+    }
+
+    function finishRoundReveal(explanation) {
+      const round = getCurrentRound();
+      state.solvedThisRound = true;
+      state.streak = 0;
+
+      renderSentence(round, round.word, true);
+      playTone('wrong', state.muted);
+      setFeedback('bad', explanation);
+      els.nextBtn.textContent = state.roundIdx === TOTAL_ROUNDS - 1 ? 'See My Jar \u2192' : 'Next Firefly \u2192';
+      els.nextBtn.hidden = false;
+
+      updateHud();
+      bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: state.roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: round.fullSentence,
+        hintText: explanation,
+      });
+    }
+
+    function handleCatchChoice(choice, btn) {
+      if (state.solvedThisRound || btn.disabled) return;
+      const round = getCurrentRound();
+
+      if (choice === round.word) {
+        els.catchZone.querySelectorAll('.ff-firefly-btn').forEach((b) => {
+          b.disabled = true;
+        });
+        btn.classList.add('is-correct');
+        finishRoundWin(btn, `Caught "${round.word}"! "${round.fullSentence}"`);
+        return;
+      }
+
+      state.attempts += 1;
+      btn.classList.add('is-wrong');
+      btn.disabled = true;
+      shakeEl(btn);
+
+      if (state.attempts === 1) {
+        state.streak = 0;
+        const first = round.word[0];
+        const masked = `${first}${' _'.repeat(Math.max(1, round.word.length - 1))}`;
+        renderSentence(round, masked, false);
+        const clue = `Clue: Starts with "${first}" and has ${round.word.length} letters! Tap Hear Word & Sentence to listen again.`;
+        els.clueBar.textContent = clue;
+        els.clueBar.hidden = false;
+        playTone('hint', state.muted);
+        setFeedback('hint', `Not "${choice}". ${clue}`);
+        updateHud();
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `${round.before}___${round.after}`,
+          hintText: clue,
+        });
+      } else {
+        els.catchZone.querySelectorAll('.ff-firefly-btn').forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.word === round.word) {
+            b.classList.add('is-correct');
+          }
+        });
+        finishRoundReveal(`The missing sight word is "${round.word}": "${round.fullSentence}"`);
+      }
+    }
+
+    function handleCheckSpell() {
+      if (state.solvedThisRound) return;
+      const round = getCurrentRound();
+      if (state.spellFilled.some((x) => !x)) return;
+
+      const attemptWord = state.spellFilled.map((x) => x.ch).join('');
+      const slotEls = els.spellSlots.querySelectorAll('.ff-letter-slot');
+
+      if (attemptWord === round.word) {
+        slotEls.forEach((s) => s.classList.add('is-correct'));
+        els.orbTray.querySelectorAll('.ff-letter-orb').forEach((o) => { o.disabled = true; });
+        els.checkSpellBtn.disabled = true;
+        els.clearSpellBtn.disabled = true;
+        finishRoundWin(els.spellSlots, `You spelled "${round.word}"! "${round.fullSentence}"`);
+        return;
+      }
+
+      state.attempts += 1;
+      shakeEl(els.spellSlots);
+
+      if (state.attempts === 1) {
+        state.streak = 0;
+        const first = round.word[0];
+        const last = round.word[round.word.length - 1];
+        // Keep correct letters locked visually and clear wrong slots so learner can fix
+        const nextFilled = state.spellFilled.map((item, idx) => (item && item.ch === round.word[idx] ? item : null));
+        state.spellFilled = nextFilled;
+        renderSpellArea(round);
+        els.spellSlots.querySelectorAll('.ff-letter-slot').forEach((s, idx) => {
+          if (state.spellFilled[idx]) s.classList.add('is-correct');
+        });
+        const clue = `Clue: "${first}...${last}" (${round.word.length} letters). Green letters are in the right spot!`;
+        els.clueBar.textContent = clue;
+        els.clueBar.hidden = false;
+        playTone('hint', state.muted);
+        setFeedback('hint', `Almost! ${clue}`);
+        updateHud();
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `${round.before}___${round.after}`,
+          hintText: clue,
+        });
+      } else {
+        // Reveal full spelling in glowing slots
+        state.spellFilled = round.word.split('').map((ch, idx) => ({ id: `reveal-${idx}`, ch }));
+        renderSpellArea(round);
+        els.spellSlots.querySelectorAll('.ff-letter-slot').forEach((s) => {
+          s.classList.add('is-correct');
+          s.disabled = true;
+        });
+        els.orbTray.querySelectorAll('.ff-letter-orb').forEach((o) => { o.disabled = true; });
+        els.checkSpellBtn.disabled = true;
+        els.clearSpellBtn.disabled = true;
+        finishRoundReveal(`The sight word is spelled "${round.word}": "${round.fullSentence}"`);
+      }
+    }
+
+    function advanceRound() {
+      if (!state.solvedThisRound) return;
+      stopSpeech();
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+        return;
+      }
+      state.roundIdx += 1;
+      renderRound();
+    }
+
+    function showSummary() {
+      els.gameCard.hidden = true;
+      els.summaryCard.hidden = false;
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      els.summaryStars.textContent = '\u2605'.repeat(stars) + '\u2606'.repeat(3 - stars);
+      els.summaryScore.textContent = `${state.score} / ${TOTAL_ROUNDS} Fireflies Caught`;
+      els.summaryMsg.textContent =
+        stars === 3
+          ? 'Your firefly jar is shining bright! Amazing sight-word fluency!'
+          : stars === 2
+          ? 'Great reading! Try another twilight meadow round or level up.'
+          : 'Nice work practicing sight words! Tap Play Again to light up even more fireflies.';
+
+      playTone('complete', state.muted);
+      launchConfetti(60);
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed: state.seed,
+        details: { level: state.level, bestStreak: state.bestStreak },
+      });
+    }
+
+    function startSession(seed = randomSeed(), level = state.level) {
+      stopSpeech();
+      state.level = level;
+      state.seed = seed;
+      state.rng = createRng(seed);
+      state.rounds = buildRounds(level, state.rng);
+      state.roundIdx = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.attempts = 0;
+      state.solvedThisRound = false;
+
+      els.summaryCard.hidden = true;
+      els.gameCard.hidden = false;
+      renderRound();
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: state.seed });
+    }
+
+    createDifficultyBar({
+      container: els.diffBar,
+      current: state.level,
+      onChange: (nextLevel) => {
+        playTone('tap', state.muted);
+        startSession(randomSeed(), nextLevel);
+      },
+    });
+
+    bindReadAloudButton(
+      els.readBtn,
+      () => {
+        const r = getCurrentRound();
+        if (!r) return '';
+        if (r.mode === 'spell') {
+          return `Spell the word ${r.word}. ${r.fullSentence}`;
+        }
+        return `Find the word ${r.word}. ${r.fullSentence}`;
+      },
+      () => state.muted,
+      { rate: 0.88 }
+    );
+
+    els.muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      els.muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      els.muteBtn.textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      if (state.muted) stopSpeech();
+      else playTone('tap', false);
+    });
+
+    els.clearSpellBtn.addEventListener('click', () => {
+      if (state.solvedThisRound) return;
+      const r = getCurrentRound();
+      state.spellFilled = new Array(r.word.length).fill(null);
+      playTone('pop', state.muted);
+      renderSpellArea(r);
+    });
+
+    els.checkSpellBtn.addEventListener('click', handleCheckSpell);
+    els.nextBtn.addEventListener('click', advanceRound);
+    els.playAgainBtn.addEventListener('click', () => {
+      playTone('tap', state.muted);
+      startSession(randomSeed(), state.level);
+    });
+
+    bridge.ready();
+    startSession(state.seed, state.level);
+  </script>
+</body>
+</html>

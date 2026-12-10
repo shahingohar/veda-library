@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sight Words Read, Trace &amp; Use Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .ws-section {
+      margin-bottom: 9px;
+    }
+    .ws-directions {
+      margin: 0 0 5px;
+    }
+    .ws-grid-2 {
+      gap: 7px;
+    }
+
+    /* Word Bank Banner */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1.75px solid #111827;
+      border-radius: 9px;
+      padding: 4px 11px;
+      background: #f8fafc;
+      margin-bottom: 6px;
+    }
+    .word-bank-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #111827;
+    }
+    .word-bank-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .word-pill {
+      display: inline-block;
+      padding: 1px 10px;
+      border: 1.5px solid #111827;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    /* Section 1: Trace & Write Cards (2x3) */
+    .trace-card {
+      padding: 4px 9px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .trace-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .trace-word-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #111827;
+    }
+    .read-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ws-muted);
+    }
+    .check-circle {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 1.5px solid #111827;
+    }
+    .trace-svg {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+
+    /* Section 2: Fill-in-the-blank Sentences */
+    .sentence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sentence-row {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 1.4;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .sentence-row .ws-blank {
+      min-width: 74px;
+      height: 20px;
+      font-size: 14.5px;
+      margin: 0 3px;
+    }
+
+    /* Section 3: Sight Word Search */
+    .search-card {
+      padding: 8px 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 178px;
+      gap: 14px;
+      align-items: center;
+    }
+    .search-svg {
+      width: 300px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .search-side {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-left: 1.5px dashed #cbd5e1;
+      padding-left: 14px;
+    }
+    .search-side-title {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .checklist li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .chk-box {
+      width: 14px;
+      height: 14px;
+      border: 1.6px solid #111827;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .search-hint {
+      margin: 2px 0 0;
+      font-size: 10.5px;
+      color: var(--ws-muted);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 680px) {
+      .search-card {
+        grid-template-columns: 1fr;
+      }
+      .search-side {
+        border-left: none;
+        border-top: 1.5px dashed #cbd5e1;
+        padding-left: 0;
+        padding-top: 10px;
+      }
+    }
+    @media print {
+      .search-card {
+        grid-template-columns: minmax(0, 1fr) 178px !important;
+      }
+      .search-side {
+        border-left: 1.5px dashed #cbd5e1 !important;
+        border-top: none !important;
+        padding-left: 14px !important;
+        padding-top: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #6308</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Sight Words Read, Trace &amp; Use Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Literacy &bull; High-Frequency Sight Words, Writing &amp; Context (K&ndash;2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; literacy/sight-word-firefly-worksheet</span>
+        <span id="ws-footer-seed">Sheet #6308</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    // Curated K-2 Dolch/Fry sight-word sets.
+    // Every set has 6 distinct parts of speech / semantic roles so each sentence blank has exactly ONE unambiguous match.
+    const WORD_SETS = [
+      [
+        { word: 'found', before: 'We', after: 'a shiny shell by the pond.' },
+        { word: 'green', before: 'A', after: 'frog hopped onto the lily pad.' },
+        { word: 'where', before: 'Do you know', after: 'my warm red hat is?' },
+        { word: 'every', before: 'Sam reads a story', after: 'night before bed.' },
+        { word: 'their', before: 'The kids clapped', after: 'hands after the puppet show.' },
+        { word: 'could', before: 'I wish I', after: 'fly high like an eagle.' },
+      ],
+      [
+        { word: 'after', before: 'We play tag outside', after: 'we finish our lunch.' },
+        { word: 'brown', before: 'A furry', after: 'bear walked beside the stream.' },
+        { word: 'sleep', before: 'Our sleepy puppy loves to', after: 'on the soft rug.' },
+        { word: 'three', before: 'Mia picked', after: 'sweet apples from the basket.' },
+        { word: 'under', before: 'The tiny mouse hid', after: 'the wooden garden bench.' },
+        { word: 'write', before: 'Please', after: 'your name at the top of the page.' },
+      ],
+      [
+        { word: 'again', before: 'Let us sing that joyful song', after: '!' },
+        { word: 'black', before: 'A', after: 'cat curled up in the sunny window.' },
+        { word: 'drink', before: 'I like to', after: 'cold milk with my oatmeal.' },
+        { word: 'first', before: 'Ben stood', after: 'in line to feed the class fish.' },
+        { word: 'laugh', before: 'That silly riddle made the whole class', after: '.' },
+        { word: 'water', before: 'Please pour some fresh', after: 'for the garden flowers.' },
+      ],
+      [
+        { word: 'always', before: 'We', after: 'wash our hands before dinner.' },
+        { word: 'clean', before: 'Please help me', after: 'up the blocks on the floor.' },
+        { word: 'eight', before: 'A garden spider has', after: 'legs to climb its web.' },
+        { word: 'yellow', before: 'Lemons and ripe bananas are both', after: '.' },
+        { word: 'round', before: 'A dime and a bicycle wheel are both', after: '.' },
+        { word: 'thank', before: 'Be sure to', after: 'Grandma for the birthday book.' },
+      ],
+      [
+        { word: 'bring', before: 'Please', after: 'your umbrella because it might rain.' },
+        { word: 'chair', before: 'Maya pulled a wooden', after: 'up to the art table.' },
+        { word: 'early', before: 'We woke up', after: 'to watch the morning sunrise.' },
+        { word: 'never', before: 'Penguins can swim fast, but they', after: 'fly.' },
+        { word: 'seven', before: 'There are', after: 'days in one full week.' },
+        { word: 'white', before: 'Fluffy', after: 'clouds drifted across the blue sky.' },
+      ],
+    ];
+
+    const FIREFLY_SVG = `
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <ellipse cx="9" cy="9" rx="4.5" ry="2.6" transform="rotate(-25 9 9)" fill="#f8fafc" stroke="#111827" stroke-width="1.5"/>
+        <ellipse cx="15" cy="9" rx="4.5" ry="2.6" transform="rotate(25 15 9)" fill="#f8fafc" stroke="#111827" stroke-width="1.5"/>
+        <ellipse cx="12" cy="14" rx="3.4" ry="5.5" fill="#fef08a" stroke="#111827" stroke-width="1.7"/>
+        <circle cx="12" cy="8.2" r="2.6" fill="#111827"/>
+        <line x1="12" y1="21" x2="12" y2="23" stroke="#111827" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="7.5" y1="19.5" x2="6" y2="21" stroke="#111827" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="16.5" y1="19.5" x2="18" y2="21" stroke="#111827" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    function buildTraceStripSvg(word) {
+      const W = 310;
+      const H = 44;
+      const topY = 8;
+      const midY = 22;
+      const baseY = 36;
+
+      return `
+        <svg class="trace-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trace and write the word ${word}">
+          <line x1="4" y1="${topY}" x2="${W - 4}" y2="${topY}" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="4" y1="${midY}" x2="${W - 4}" y2="${midY}" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4 4"/>
+          <line x1="4" y1="${baseY}" x2="${W - 4}" y2="${baseY}" stroke="#111827" stroke-width="1.5"/>
+          <line x1="154" y1="4" x2="154" y2="${H - 4}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <text x="14" y="${baseY - 1}" font-size="25" font-weight="700" letter-spacing="2" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="2.4 2.2" font-family="Verdana, Arial, sans-serif">${word}</text>
+          <text x="166" y="${topY + 9}" font-size="8.5" font-weight="700" fill="#94a3b8" letter-spacing="0.4">WRITE IT</text>
+        </svg>
+      `;
+    }
+
+    function buildWordSearch(words, rng, shuffle) {
+      const COLS = 10;
+      const ROWS = 7;
+      const FILL_LETTERS = 'abcdeghiklmnoprstuvwy';
+
+      // Attempt seeded placement mixing horizontal (L->R) and vertical (T->B)
+      const longestFirst = [...words].sort((a, b) => b.length - a.length);
+
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(''));
+        const placed = [];
+        let ok = true;
+
+        for (let idx = 0; idx < longestFirst.length; idx++) {
+          const w = longestFirst[idx];
+          // Encourage at least 2 vertical and 3 horizontal words for fun variety
+          const preferredDirs = idx % 3 === 1 ? ['V', 'H'] : ['H', 'V'];
+          const candidates = [];
+
+          for (const dir of preferredDirs) {
+            const maxR = dir === 'H' ? ROWS - 1 : ROWS - w.length;
+            const maxC = dir === 'H' ? COLS - w.length : COLS - 1;
+            for (let r = 0; r <= maxR; r++) {
+              for (let c = 0; c <= maxC; c++) {
+                let fits = true;
+                for (let k = 0; k < w.length; k++) {
+                  const rr = dir === 'H' ? r : r + k;
+                  const cc = dir === 'H' ? c + k : c;
+                  const cell = grid[rr][cc];
+                  if (cell !== '' && cell !== w[k]) {
+                    fits = false;
+                    break;
+                  }
+                }
+                if (fits) candidates.push({ r, c, dir });
+              }
+            }
+          }
+
+          if (candidates.length === 0) {
+            ok = false;
+            break;
+          }
+
+          const chosen = candidates[Math.floor(rng() * candidates.length)];
+          for (let k = 0; k < w.length; k++) {
+            const rr = chosen.dir === 'H' ? chosen.r : chosen.r + k;
+            const cc = chosen.dir === 'H' ? chosen.c + k : chosen.c;
+            grid[rr][cc] = w[k];
+          }
+          placed.push({ word: w, ...chosen });
+        }
+
+        if (ok) {
+          // Fill remaining empty cells deterministically
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if (grid[r][c] === '') {
+                grid[r][c] = FILL_LETTERS[Math.floor(rng() * FILL_LETTERS.length)];
+              }
+            }
+          }
+          return { cols: COLS, rows: ROWS, grid, placed };
+        }
+      }
+
+      // Guaranteed clean fallback: one word per row horizontally
+      const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(''));
+      const rowOrder = shuffle([0, 1, 2, 3, 4, 5, 6]);
+      const placed = [];
+      words.forEach((w, idx) => {
+        const r = rowOrder[idx];
+        const c = Math.floor(rng() * (COLS - w.length + 1));
+        for (let k = 0; k < w.length; k++) grid[r][c + k] = w[k];
+        placed.push({ word: w, r, c, dir: 'H' });
+      });
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] === '') {
+            grid[r][c] = FILL_LETTERS[Math.floor(rng() * FILL_LETTERS.length)];
+          }
+        }
+      }
+      return { cols: COLS, rows: ROWS, grid, placed };
+    }
+
+    function renderWordSearchSvg(ws) {
+      const cell = 30;
+      const pad = 6;
+      const W = ws.cols * cell + pad * 2;
+      const H = ws.rows * cell + pad * 2;
+
+      let gridLines = '';
+      for (let r = 0; r <= ws.rows; r++) {
+        const y = pad + r * cell;
+        gridLines += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
+      }
+      for (let c = 0; c <= ws.cols; c++) {
+        const x = pad + c * cell;
+        gridLines += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${H - pad}" stroke="#cbd5e1" stroke-width="1"/>`;
+      }
+
+      // Answer key rounded pills wrapping each placed word cleanly
+      let pills = '';
+      ws.placed.forEach((p) => {
+        const x = pad + p.c * cell + 3;
+        const y = pad + p.r * cell + 3;
+        const rw = p.dir === 'H' ? p.word.length * cell - 6 : cell - 6;
+        const rh = p.dir === 'H' ? cell - 6 : p.word.length * cell - 6;
+        pills += `<rect x="${x}" y="${y}" width="${rw}" height="${rh}" rx="11" fill="#ccfbf1" fill-opacity="0.72" stroke="#0d9488" stroke-width="2"/>`;
+      });
+
+      let letters = '';
+      for (let r = 0; r < ws.rows; r++) {
+        for (let c = 0; c < ws.cols; c++) {
+          const cx = pad + c * cell + cell / 2;
+          const cy = pad + r * cell + cell / 2 + 5.5;
+          letters += `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="16" font-weight="700" fill="#111827" font-family="Verdana, Arial, sans-serif">${ws.grid[r][c]}</text>`;
+        }
+      }
+
+      return `
+        <svg class="search-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="10 by 7 sight word search grid">
+          <rect x="${pad}" y="${pad}" width="${ws.cols * cell}" height="${ws.rows * cell}" rx="6" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+          ${gridLines}
+          <g class="ws-answer">${pills}</g>
+          ${letters}
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'literacy/sight-word-firefly-worksheet',
+      defaultSeed: '6308',
+      render({ container, rng, pick, shuffle }) {
+        const chosenSet = shuffle(pick(WORD_SETS));
+        const words = chosenSet.map((entry) => entry.word);
+        const sentences = shuffle(chosenSet).slice(0, 4);
+        const wordSearch = buildWordSearch(words, rng, shuffle);
+
+        const bankPillsHtml = words.map((w) => `<span class="word-pill">${w}</span>`).join('');
+
+        const traceCardsHtml = words
+          .map(
+            (w) => `
+            <div class="ws-card trace-card">
+              <div class="trace-card-head">
+                <span class="trace-word-title">${w}</span>
+                <span class="read-check"><span class="check-circle"></span> Read it!</span>
+              </div>
+              ${buildTraceStripSvg(w)}
+            </div>
+          `
+          )
+          .join('');
+
+        const sentencesHtml = sentences
+          .map((s, idx) => {
+            const afterText = /^[.!?]/.test(s.after) ? s.after : ` ${s.after}`;
+            return `
+              <div class="sentence-row">
+                <span class="q-badge">${idx + 1}</span>
+                <span>${s.before} <span class="ws-blank"><span class="ws-answer">${s.word}</span></span>${afterText}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+        const checklistHtml = words
+          .map((w) => `<li><span class="chk-box"></span><span>${w}</span></li>`)
+          .join('');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">1</span>
+              Read, Trace &amp; Write the Sight Words
+            </h2>
+            <p class="ws-directions">Read each word aloud, trace the dotted letters, then write the word neatly on the line.</p>
+            <div class="word-bank">
+              <span class="word-bank-label">${FIREFLY_SVG} Word Bank</span>
+              <div class="word-bank-pills">${bankPillsHtml}</div>
+            </div>
+            <div class="ws-grid-2">${traceCardsHtml}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">2</span>
+              Complete the Sentences
+            </h2>
+            <p class="ws-directions">Choose the best word from the Word Bank above to finish each sentence.</p>
+            <div class="sentence-list">${sentencesHtml}</div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">3</span>
+              Firefly Sight Word Search
+            </h2>
+            <p class="ws-directions">Find and circle all 6 Word Bank words hidden across (&rarr;) or down (&darr;).</p>
+            <div class="ws-card search-card">
+              ${renderWordSearchSvg(wordSearch)}
+              <div class="search-side">
+                <p class="search-side-title">${FIREFLY_SVG} Find &amp; Check</p>
+                <ul class="checklist">${checklistHtml}</ul>
+                <p class="search-hint">Tip: Words read left to right or top to bottom.</p>
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 39,
+  "totalItems": 49,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 9
+        "count": 13
       },
       {
         "value": "logic",
@@ -14,21 +14,21 @@
       },
       {
         "value": "math",
-        "count": 20
+        "count": 24
       },
       {
         "value": "science",
-        "count": 6
+        "count": 7
       },
       {
         "value": "social-studies",
-        "count": 1
+        "count": 2
       }
     ],
     "topics": [
       {
         "value": "addition",
-        "count": 3
+        "count": 5
       },
       {
         "value": "algebraic-thinking",
@@ -67,12 +67,16 @@
         "count": 1
       },
       {
+        "value": "bar-graphs",
+        "count": 2
+      },
+      {
         "value": "base-ten",
         "count": 1
       },
       {
         "value": "biology",
-        "count": 3
+        "count": 4
       },
       {
         "value": "blends",
@@ -80,6 +84,10 @@
       },
       {
         "value": "circuits",
+        "count": 1
+      },
+      {
+        "value": "civics",
         "count": 1
       },
       {
@@ -96,6 +104,10 @@
       },
       {
         "value": "coins",
+        "count": 1
+      },
+      {
+        "value": "community-helpers",
         "count": 1
       },
       {
@@ -123,6 +135,10 @@
         "count": 2
       },
       {
+        "value": "data",
+        "count": 2
+      },
+      {
         "value": "digraphs",
         "count": 1
       },
@@ -143,8 +159,12 @@
         "count": 1
       },
       {
+        "value": "economics",
+        "count": 1
+      },
+      {
         "value": "ecosystems",
-        "count": 2
+        "count": 3
       },
       {
         "value": "electricity",
@@ -168,11 +188,15 @@
       },
       {
         "value": "fact-fluency",
-        "count": 1
+        "count": 3
       },
       {
         "value": "five-senses",
         "count": 1
+      },
+      {
+        "value": "fluency",
+        "count": 2
       },
       {
         "value": "food-chains",
@@ -195,8 +219,20 @@
         "count": 4
       },
       {
+        "value": "grammar",
+        "count": 2
+      },
+      {
+        "value": "graphs",
+        "count": 2
+      },
+      {
         "value": "habitats",
         "count": 1
+      },
+      {
+        "value": "high-frequency-words",
+        "count": 2
       },
       {
         "value": "length",
@@ -208,7 +244,7 @@
       },
       {
         "value": "life-cycles",
-        "count": 1
+        "count": 2
       },
       {
         "value": "living-things",
@@ -244,7 +280,7 @@
       },
       {
         "value": "measurement",
-        "count": 5
+        "count": 7
       },
       {
         "value": "money",
@@ -259,12 +295,16 @@
         "count": 4
       },
       {
+        "value": "needs-and-wants",
+        "count": 1
+      },
+      {
         "value": "number-bonds",
         "count": 2
       },
       {
         "value": "number-lines",
-        "count": 2
+        "count": 4
       },
       {
         "value": "number-sense",
@@ -277,6 +317,10 @@
       {
         "value": "particles",
         "count": 1
+      },
+      {
+        "value": "parts-of-speech",
+        "count": 2
       },
       {
         "value": "patterns",
@@ -303,12 +347,16 @@
         "count": 1
       },
       {
+        "value": "picture-graphs",
+        "count": 2
+      },
+      {
         "value": "place-value",
         "count": 1
       },
       {
         "value": "plants",
-        "count": 1
+        "count": 2
       },
       {
         "value": "prefixes",
@@ -319,8 +367,12 @@
         "count": 1
       },
       {
+        "value": "punctuation",
+        "count": 2
+      },
+      {
         "value": "reading",
-        "count": 5
+        "count": 7
       },
       {
         "value": "regrouping",
@@ -343,11 +395,19 @@
         "count": 1
       },
       {
+        "value": "sentences",
+        "count": 2
+      },
+      {
         "value": "sequencing",
         "count": 2
       },
       {
         "value": "shapes",
+        "count": 2
+      },
+      {
+        "value": "sight-words",
         "count": 2
       },
       {
@@ -376,6 +436,10 @@
       },
       {
         "value": "subitizing",
+        "count": 2
+      },
+      {
+        "value": "subtraction",
         "count": 2
       },
       {
@@ -409,28 +473,32 @@
       {
         "value": "word-families",
         "count": 2
+      },
+      {
+        "value": "writing",
+        "count": 2
       }
     ],
     "grades": [
       {
         "value": "pre-k",
-        "count": 12
+        "count": 13
       },
       {
         "value": "kindergarten",
-        "count": 20
+        "count": 26
       },
       {
         "value": "grade-1",
-        "count": 23
+        "count": 33
       },
       {
         "value": "grade-2",
-        "count": 16
+        "count": 26
       },
       {
         "value": "grade-3",
-        "count": 14
+        "count": 18
       },
       {
         "value": "grade-4",
@@ -444,17 +512,17 @@
     "types": [
       {
         "value": "game",
-        "count": 29
+        "count": 35
       },
       {
         "value": "worksheet",
-        "count": 10
+        "count": 14
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 26
+        "count": 36
       },
       {
         "value": "intermediate",
@@ -839,6 +907,178 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/literacy/rhyming-bubble-pop-worksheet/index.html"
+    },
+    {
+      "id": "literacy/sentence-builder-studio-game",
+      "slug": "sentence-builder-studio-game",
+      "subject": "literacy",
+      "title": "Sentence Builder Studio",
+      "description": "Snap magnetic word tiles onto the sentence strip, choose period, question mark, or exclamation point endings, fix capitalization, and spotlight nouns, verbs, and adjectives.",
+      "type": "game",
+      "topics": [
+        "sentences",
+        "grammar",
+        "punctuation",
+        "parts-of-speech",
+        "writing"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Arranging words in order to build complete sentences",
+        "Selecting correct end punctuation (period, question mark, exclamation point)",
+        "Applying sentence-start capitalization and compound conjunctions",
+        "Identifying nouns, verbs, and adjectives in context"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.1.1.J",
+        "CCSS.ELA-LITERACY.L.2.1.F",
+        "CCSS.ELA-LITERACY.L.3.1.A"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/sentence-builder-studio-game/index.html"
+    },
+    {
+      "id": "literacy/sentence-builder-studio-worksheet",
+      "slug": "sentence-builder-studio-worksheet",
+      "subject": "literacy",
+      "title": "Sentence Building & Punctuation Sheet",
+      "description": "Unscramble word banks to write complete capitalized and punctuated sentences, choose the right end punctuation mark (period, question mark, or exclamation point), and fix sentences in an editing box. Seeded printable 1–3 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "sentences",
+        "grammar",
+        "punctuation",
+        "parts-of-speech",
+        "writing"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Unscrambling words into complete, grammatically sound sentences",
+        "Capitalizing sentence beginnings, proper nouns, and the pronoun I",
+        "Selecting appropriate end punctuation marks (., ?, !)",
+        "Editing sentences for capitalization and punctuation conventions"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.1.1.J",
+        "CCSS.ELA-LITERACY.L.2.1.F"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/sentence-builder-studio-worksheet/index.html"
+    },
+    {
+      "id": "literacy/sight-word-firefly-game",
+      "slug": "sight-word-firefly-game",
+      "subject": "literacy",
+      "title": "Sight Word Firefly Catch",
+      "description": "Catch glowing sight-word fireflies in a cozy twilight meadow! Listen to each sentence read aloud, choose the missing high-frequency word for your jar, or spell Grade 2 sight words with glowing letter orbs.",
+      "type": "game",
+      "topics": [
+        "sight-words",
+        "high-frequency-words",
+        "reading",
+        "fluency"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Recognizing Pre-Primer and Kindergarten high-frequency sight words",
+        "Reading Grade 1 sight words accurately in sentence context",
+        "Spelling and applying Grade 2 sight words for fluent reading",
+        "Connecting spoken sight words to their written letter patterns"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.3.C",
+        "CCSS.ELA-LITERACY.RF.1.3.G",
+        "CCSS.ELA-LITERACY.RF.2.3.F"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/sight-word-firefly-game/index.html"
+    },
+    {
+      "id": "literacy/sight-word-firefly-worksheet",
+      "slug": "sight-word-firefly-worksheet",
+      "subject": "literacy",
+      "title": "Sight Words Read, Trace & Use Sheet",
+      "description": "Read, trace, and write six high-frequency K–2 sight words on primary-ruled lines, complete fill-in-the-blank sentences from the word bank, and find each word in a kid-friendly sight word search. Seeded printable sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "sight-words",
+        "high-frequency-words",
+        "reading",
+        "fluency"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Recognizing and reading K–2 high-frequency sight words",
+        "Tracing and writing sight words on primary-ruled handwriting lines",
+        "Using sight words accurately in sentence context",
+        "Scanning and identifying target sight words in a letter grid"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.3.C",
+        "CCSS.ELA-LITERACY.RF.1.3.G"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/sight-word-firefly-worksheet/index.html"
     },
     {
       "id": "logic/attribute-sorting-lab-game",
@@ -1579,6 +1819,180 @@
       "url": "items/math/number-bonds-to-10-worksheet/index.html"
     },
     {
+      "id": "math/number-line-hopper-game",
+      "slug": "number-line-hopper-game",
+      "subject": "math",
+      "title": "Number Line Hopper: Add & Subtract",
+      "description": "Hop a friendly frog along an interactive 0 to 20 number line with visual jump arcs to practice addition, subtraction, bridging ten, and missing addends.",
+      "type": "game",
+      "topics": [
+        "addition",
+        "subtraction",
+        "number-lines",
+        "fact-fluency"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Representing addition and subtraction as forward and backward jumps on a number line",
+        "Adding and subtracting fluently within 10 and within 20",
+        "Using make-a-ten jump strategies when crossing 10",
+        "Solving missing-addend and two-step hop equations within 20"
+      ],
+      "standards": [
+        "CCSS.MATH.K.OA.A.1",
+        "CCSS.MATH.1.OA.C.6",
+        "CCSS.MATH.2.OA.B.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/number-line-hopper-game/index.html"
+    },
+    {
+      "id": "math/number-line-hopper-worksheet",
+      "slug": "number-line-hopper-worksheet",
+      "subject": "math",
+      "title": "Number Line Addition & Subtraction Sheet",
+      "description": "Draw forward and backward hops on 0–20 number lines to solve addition and subtraction equations, practice quick facts within 20, and tackle missing-addend challenges. Seeded printable K–2 worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "addition",
+        "subtraction",
+        "number-lines",
+        "fact-fluency"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Modeling addition by hopping forward on a 0–20 number line",
+        "Modeling subtraction by hopping backward on a 0–20 number line",
+        "Building addition and subtraction fact fluency within 20",
+        "Solving missing-addend equations within 20"
+      ],
+      "standards": [
+        "CCSS.MATH.K.OA.A.1",
+        "CCSS.MATH.1.OA.C.6",
+        "CCSS.MATH.2.OA.B.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/number-line-hopper-worksheet/index.html"
+    },
+    {
+      "id": "math/picture-bar-graph-lab-game",
+      "slug": "picture-bar-graph-lab-game",
+      "subject": "math",
+      "title": "Picture & Bar Graph Lab",
+      "description": "Build colorful picture graphs and bar graphs from class survey tallies, then read and compare data to answer how many more and total questions—including scaled graphs!",
+      "type": "game",
+      "topics": [
+        "graphs",
+        "data",
+        "bar-graphs",
+        "picture-graphs",
+        "measurement"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Organizing and representing categorical data in picture graphs and bar graphs",
+        "Reading scaled picture and bar graphs where each icon or step equals 2",
+        "Solving how-many-more, how-many-fewer, and total comparison questions from graphs",
+        "Matching tally marks and data tables to visual chart heights"
+      ],
+      "standards": [
+        "CCSS.MATH.1.MD.C.4",
+        "CCSS.MATH.2.MD.D.10",
+        "CCSS.MATH.3.MD.B.3"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/picture-bar-graph-lab-game/index.html"
+    },
+    {
+      "id": "math/picture-bar-graph-lab-worksheet",
+      "slug": "picture-bar-graph-lab-worksheet",
+      "subject": "math",
+      "title": "Picture & Bar Graph Practice Sheet",
+      "description": "Count tally marks from a classroom survey, shade bars on a blank bar graph grid to match the data, and answer comparison questions about most, fewest, differences, and totals. Seeded printable 1–3 math worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "graphs",
+        "data",
+        "bar-graphs",
+        "picture-graphs",
+        "measurement"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Reading and counting tally marks in groups of five",
+        "Constructing a bar graph to represent categorical survey data",
+        "Comparing data categories using most, fewest, and how many more",
+        "Finding the total number of responses in a data set"
+      ],
+      "standards": [
+        "CCSS.MATH.1.MD.C.4",
+        "CCSS.MATH.2.MD.D.10",
+        "CCSS.MATH.3.MD.B.3"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/picture-bar-graph-lab-worksheet/index.html"
+    },
+    {
       "id": "math/place-value-blocks-game",
       "slug": "place-value-blocks-game",
       "subject": "math",
@@ -1874,6 +2288,48 @@
       "url": "items/science/food-chain-habitat-game/index.html"
     },
     {
+      "id": "science/plant-grower-lab-game",
+      "slug": "plant-grower-lab-game",
+      "subject": "science",
+      "title": "Plant Grower & Life Cycle Lab",
+      "description": "Nurture a living SVG plant with sunlight, water, air, and soil, sequence the 4-stage plant life cycle, inspect roots, stem, leaves, and flowers, and diagnose plant health clues!",
+      "type": "game",
+      "topics": [
+        "plants",
+        "life-cycles",
+        "biology",
+        "ecosystems"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Identifying what plants need to survive and grow (sunlight, water, air, and soil nutrients)",
+        "Sequencing the four stages of a flowering plant life cycle from seed to flower",
+        "Matching plant structures (roots, stem, leaves, flower) to their biological jobs",
+        "Diagnosing missing plant needs and explaining pollination and seed dispersal"
+      ],
+      "standards": [
+        "NGSS.K-LS1-1",
+        "NGSS.2-LS2-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/plant-grower-lab-game/index.html"
+    },
+    {
       "id": "science/plant-life-cycle-worksheet",
       "slug": "plant-life-cycle-worksheet",
       "subject": "science",
@@ -2042,6 +2498,49 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/science/states-of-matter-lab-game/index.html"
+    },
+    {
+      "id": "social-studies/community-helpers-town-game",
+      "slug": "community-helpers-town-game",
+      "subject": "social-studies",
+      "title": "Community Helpers & Needs vs. Wants",
+      "description": "Explore a bustling neighborhood street! Dispatch the right community helper to solve local scenarios, sort everyday items into Needs and Wants baskets, and practice good citizenship.",
+      "type": "game",
+      "topics": [
+        "community-helpers",
+        "civics",
+        "needs-and-wants",
+        "economics"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        4,
+        8
+      ],
+      "skills": [
+        "Identifying community helpers, their tools, and how they serve neighbors",
+        "Distinguishing basic human needs from personal wants",
+        "Applying community rules and good citizenship in everyday situations",
+        "Making thoughtful civic and economic choices for a neighborhood"
+      ],
+      "standards": [
+        "C3.D2.Civ.2.K-2",
+        "C3.D2.Eco.2.K-2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/social-studies/community-helpers-town-game/index.html"
     },
     {
       "id": "social-studies/compass-map-explorer-game",

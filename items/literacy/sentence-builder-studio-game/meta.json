@@ -1,0 +1,43 @@
+{
+  "id": "literacy/sentence-builder-studio-game",
+  "slug": "sentence-builder-studio-game",
+  "subject": "literacy",
+  "title": "Sentence Builder Studio",
+  "description": "Snap magnetic word tiles onto the sentence strip, choose period, question mark, or exclamation point endings, fix capitalization, and spotlight nouns, verbs, and adjectives.",
+  "type": "game",
+  "topics": [
+    "sentences",
+    "grammar",
+    "punctuation",
+    "parts-of-speech",
+    "writing"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [
+    6,
+    9
+  ],
+  "skills": [
+    "Arranging words in order to build complete sentences",
+    "Selecting correct end punctuation (period, question mark, exclamation point)",
+    "Applying sentence-start capitalization and compound conjunctions",
+    "Identifying nouns, verbs, and adjectives in context"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.L.1.1.J",
+    "CCSS.ELA-LITERACY.L.2.1.F",
+    "CCSS.ELA-LITERACY.L.3.1.A"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

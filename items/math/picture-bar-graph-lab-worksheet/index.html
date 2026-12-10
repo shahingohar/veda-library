@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Picture &amp; Bar Graph Practice Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .ws-section {
+      margin-bottom: 13px;
+    }
+    .ws-directions {
+      margin: 0 0 8px;
+    }
+
+    /* Section 1: Survey Tally Table */
+    .tally-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1.5px solid #111827;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .tally-table th {
+      background: #f8fafc;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 7px 12px;
+      text-align: left;
+      border-bottom: 1.5px solid #111827;
+    }
+    .tally-table td {
+      padding: 6px 12px;
+      border-bottom: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+    .tally-table tr:last-child td {
+      border-bottom: none;
+    }
+    .cat-cell {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .cat-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .tally-svg {
+      height: 24px;
+      width: 165px;
+      display: block;
+    }
+    .total-cell {
+      width: 110px;
+      text-align: center;
+    }
+    .total-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 26px;
+      border: 1.75px solid #111827;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
+    /* Section 2: Blank Bar Graph Grid */
+    .graph-card {
+      padding: 10px 14px 8px;
+    }
+    .graph-title {
+      margin: 0 0 4px;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .bar-graph-svg {
+      width: 100%;
+      height: 244px;
+      display: block;
+    }
+
+    /* Section 3: Data Analysis Questions */
+    .analysis-card {
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .analysis-q {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .analysis-ans-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 26px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ws-muted);
+    }
+    .analysis-ans-row .ws-blank {
+      flex: 1;
+      min-width: 110px;
+      height: 22px;
+      font-size: 14.5px;
+      justify-content: flex-start;
+      padding-left: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #5204</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Picture &amp; Bar Graph Practice Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Tally Charts, Bar Graphs &amp; Data Analysis (Grades 1&ndash;3)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/picture-bar-graph-lab-worksheet</span>
+        <span id="ws-footer-seed">Sheet #5204</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    // B&W-friendly crisp inline SVG icons (24x24 viewBox)
+    const THEMES = [
+      {
+        title: 'Favorite Class Fruits',
+        noun: 'fruit',
+        categories: [
+          {
+            name: 'Apples',
+            icon: `<path d="M12 7 C8 5 4 8 4 13 C4 18 8 21 12 20 C16 21 20 18 20 13 C20 8 16 5 12 7 Z" fill="#fee2e2" stroke="${INK}" stroke-width="1.8"/><path d="M12 7 C12 4 14 2.5 16 2.5" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="14.5" cy="5.5" rx="2.6" ry="1.3" transform="rotate(-25 14.5 5.5)" fill="#dcfce7" stroke="${INK}" stroke-width="1.3"/>`,
+          },
+          {
+            name: 'Bananas',
+            icon: `<path d="M5 17 C10 19 18 15 19 6 C17 11 12 14 5 14 Z" fill="#fef9c3" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 6 L20.5 4.5" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+          },
+          {
+            name: 'Berries',
+            icon: `<path d="M12 20 C7 18 5 13 6 9 C8 7 16 7 18 9 C19 13 17 18 12 20 Z" fill="#fce7f3" stroke="${INK}" stroke-width="1.8"/><path d="M8 8 L10 5 L12 7.5 L14 5 L16 8" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9.5" cy="12" r="1" fill="${INK}"/><circle cx="14.5" cy="12" r="1" fill="${INK}"/><circle cx="12" cy="15.5" r="1" fill="${INK}"/>`,
+          },
+          {
+            name: 'Grapes',
+            icon: `<circle cx="9" cy="10" r="3" fill="#ede9fe" stroke="${INK}" stroke-width="1.6"/><circle cx="15" cy="10" r="3" fill="#ede9fe" stroke="${INK}" stroke-width="1.6"/><circle cx="12" cy="14" r="3" fill="#ede9fe" stroke="${INK}" stroke-width="1.6"/><circle cx="12" cy="18.5" r="2.7" fill="#ede9fe" stroke="${INK}" stroke-width="1.6"/><path d="M12 7 L12 3.5 M12 4.5 L15 3" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`,
+          },
+        ],
+      },
+      {
+        title: 'Favorite Classroom Pets',
+        noun: 'pet',
+        categories: [
+          {
+            name: 'Dogs',
+            icon: `<circle cx="12" cy="13" r="6.5" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/><ellipse cx="5.5" cy="11" rx="2.5" ry="4.5" fill="#fde68a" stroke="${INK}" stroke-width="1.6"/><ellipse cx="18.5" cy="11" rx="2.5" ry="4.5" fill="#fde68a" stroke="${INK}" stroke-width="1.6"/><circle cx="9.8" cy="12" r="1.1" fill="${INK}"/><circle cx="14.2" cy="12" r="1.1" fill="${INK}"/><ellipse cx="12" cy="14.5" rx="1.6" ry="1.1" fill="${INK}"/>`,
+          },
+          {
+            name: 'Cats',
+            icon: `<polygon points="6,10 5,4 10,7.5" fill="#f1f5f9" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><polygon points="18,10 19,4 14,7.5" fill="#f1f5f9" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="6.2" fill="#f1f5f9" stroke="${INK}" stroke-width="1.8"/><circle cx="9.8" cy="12.5" r="1" fill="${INK}"/><circle cx="14.2" cy="12.5" r="1" fill="${INK}"/><polygon points="11,14.5 13,14.5 12,15.8" fill="${INK}"/>`,
+          },
+          {
+            name: 'Fish',
+            icon: `<ellipse cx="11" cy="12" rx="6.5" ry="4.5" fill="#e0f2fe" stroke="${INK}" stroke-width="1.8"/><polygon points="17,12 22,8 22,16" fill="#bae6fd" stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.2" fill="${INK}"/>`,
+          },
+          {
+            name: 'Turtles',
+            icon: `<path d="M5 15 C5 9 17 9 17 15 Z" fill="#dcfce7" stroke="${INK}" stroke-width="1.8"/><circle cx="19.5" cy="13" r="2.5" fill="#dcfce7" stroke="${INK}" stroke-width="1.6"/><line x1="7.5" y1="15" x2="7" y2="18.5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><line x1="14.5" y1="15" x2="15" y2="18.5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
+          },
+        ],
+      },
+      {
+        title: 'Favorite Recess Sports',
+        noun: 'sport',
+        categories: [
+          {
+            name: 'Soccer',
+            icon: `<circle cx="12" cy="12" r="8" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/><polygon points="12,8.5 15,10.7 13.8,14.2 10.2,14.2 9,10.7" fill="${INK}"/><line x1="12" y1="8.5" x2="12" y2="4" stroke="${INK}" stroke-width="1.3"/><line x1="15" y1="10.7" x2="19.5" y2="9.5" stroke="${INK}" stroke-width="1.3"/><line x1="9" y1="10.7" x2="4.5" y2="9.5" stroke="${INK}" stroke-width="1.3"/>`,
+          },
+          {
+            name: 'Jump Rope',
+            icon: `<path d="M6 17 C6 6 18 6 18 17" fill="none" stroke="${INK}" stroke-width="1.9" stroke-linecap="round"/><rect x="4" y="16" width="4" height="5" rx="1.2" fill="#e0e7ff" stroke="${INK}" stroke-width="1.5"/><rect x="16" y="16" width="4" height="5" rx="1.2" fill="#e0e7ff" stroke="${INK}" stroke-width="1.5"/>`,
+          },
+          {
+            name: 'Tag',
+            icon: `<circle cx="12" cy="6" r="2.6" fill="#fef3c7" stroke="${INK}" stroke-width="1.6"/><path d="M12 9 L11 14 L7.5 19 M11 14 L15.5 18.5 M8 11 L15.5 10.5" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+          },
+          {
+            name: 'Kickball',
+            icon: `<circle cx="12" cy="12" r="8" fill="#fee2e2" stroke="${INK}" stroke-width="1.8"/><path d="M5.5 9.5 Q12 13 18.5 9.5" fill="none" stroke="${INK}" stroke-width="1.4"/><path d="M5.5 14.5 Q12 11 18.5 14.5" fill="none" stroke="${INK}" stroke-width="1.4"/>`,
+          },
+        ],
+      },
+      {
+        title: 'Favorite Nature Animals',
+        noun: 'animal',
+        categories: [
+          {
+            name: 'Birds',
+            icon: `<ellipse cx="11" cy="13" rx="6" ry="4.5" fill="#e0f2fe" stroke="${INK}" stroke-width="1.8"/><circle cx="16" cy="9" r="3.2" fill="#e0f2fe" stroke="${INK}" stroke-width="1.8"/><polygon points="19,8.5 22.5,9.8 19,11" fill="#fde68a" stroke="${INK}" stroke-width="1.4"/><circle cx="16.5" cy="8.5" r="0.9" fill="${INK}"/>`,
+          },
+          {
+            name: 'Butterflies',
+            icon: `<ellipse cx="8" cy="10" rx="4" ry="3.2" fill="#fce7f3" stroke="${INK}" stroke-width="1.6"/><ellipse cx="16" cy="10" rx="4" ry="3.2" fill="#fce7f3" stroke="${INK}" stroke-width="1.6"/><ellipse cx="8.8" cy="15.5" rx="3" ry="2.5" fill="#fce7f3" stroke="${INK}" stroke-width="1.6"/><ellipse cx="15.2" cy="15.5" rx="3" ry="2.5" fill="#fce7f3" stroke="${INK}" stroke-width="1.6"/><line x1="12" y1="6.5" x2="12" y2="18.5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
+          },
+          {
+            name: 'Ladybugs',
+            icon: `<circle cx="12" cy="13" r="6.5" fill="#fee2e2" stroke="${INK}" stroke-width="1.8"/><path d="M8.5 7.5 C9.5 4.8 14.5 4.8 15.5 7.5 Z" fill="${INK}"/><line x1="12" y1="7" x2="12" y2="19.5" stroke="${INK}" stroke-width="1.6"/><circle cx="9.2" cy="11.8" r="1.2" fill="${INK}"/><circle cx="14.8" cy="11.8" r="1.2" fill="${INK}"/><circle cx="9.5" cy="15.5" r="1.1" fill="${INK}"/><circle cx="14.5" cy="15.5" r="1.1" fill="${INK}"/>`,
+          },
+          {
+            name: 'Squirrels',
+            icon: `<path d="M5 17 C2.5 13 3.5 7 8 7 C10 7 10 11 8 13" fill="#fef3c7" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="13" cy="14.5" rx="4.5" ry="4" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/><circle cx="16" cy="9.5" r="3" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/><circle cx="17" cy="9" r="0.9" fill="${INK}"/>`,
+          },
+        ],
+      },
+    ];
+
+    function buildTallySvg(count) {
+      const fullGroups = Math.floor(count / 5);
+      const rem = count % 5;
+      let strokes = '';
+      let x = 8;
+
+      for (let g = 0; g < fullGroups; g++) {
+        const startX = x;
+        for (let i = 0; i < 4; i++) {
+          strokes += `<line x1="${x}" y1="4" x2="${x}" y2="21" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
+          x += 7;
+        }
+        const endX = x - 7;
+        strokes += `<line x1="${startX - 4}" y1="19" x2="${endX + 4}" y2="6" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
+        x += 13;
+      }
+
+      for (let i = 0; i < rem; i++) {
+        strokes += `<line x1="${x}" y1="4" x2="${x}" y2="21" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
+        x += 7;
+      }
+
+      return `<svg class="tally-svg" viewBox="0 0 165 25" role="img" aria-label="${count} tally marks">${strokes}</svg>`;
+    }
+
+    function buildBarGraphSvg(rows, maxVal = 10) {
+      const W = 660;
+      const H = 244;
+      const plotL = 74;
+      const plotR = 638;
+      const plotT = 16;
+      const plotB = 204;
+      const plotW = plotR - plotL;
+      const plotH = plotB - plotT;
+      const stepY = plotH / maxVal;
+
+      let grid = '';
+      for (let v = 0; v <= maxVal; v++) {
+        const y = plotB - v * stepY;
+        const bold = v === 0 || v === 5 || v === maxVal;
+        grid += `<line x1="${plotL}" y1="${y.toFixed(1)}" x2="${plotR}" y2="${y.toFixed(1)}" stroke="${bold ? '#64748b' : '#cbd5e1'}" stroke-width="${bold ? 1.5 : 1}" ${v > 0 && !bold ? 'stroke-dasharray="4 3"' : ''}/>`;
+        grid += `<text x="${plotL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="${bold ? 800 : 600}" fill="${INK}">${v}</text>`;
+      }
+
+      const colW = plotW / rows.length;
+      const barW = Math.min(78, colW * 0.56);
+      let tracks = '';
+      let answerBars = '';
+      let labels = '';
+
+      rows.forEach((row, i) => {
+        const cx = plotL + colW * (i + 0.5);
+        const bx = cx - barW / 2;
+
+        // Crisp light guide track so students can shade straight up each column
+        tracks += `<rect x="${bx.toFixed(1)}" y="${plotT}" width="${barW.toFixed(1)}" height="${plotH}" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+
+        // Individual unit cells inside each column track for easy 1-by-1 shading
+        for (let u = 1; u < maxVal; u++) {
+          const uy = plotB - u * stepY;
+          tracks += `<line x1="${bx.toFixed(1)}" y1="${uy.toFixed(1)}" x2="${(bx + barW).toFixed(1)}" y2="${uy.toFixed(1)}" stroke="#cbd5e1" stroke-width="0.9"/>`;
+        }
+
+        // Answer key shaded bar (diagonal hatch + teal fill for print-friendly clarity)
+        const bh = row.count * stepY;
+        const by = plotB - bh;
+        answerBars += `
+          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="url(#ws-bar-hatch)" stroke="#0d9488" stroke-width="2.2"/>
+          <text x="${cx.toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">${row.count}</text>
+        `;
+
+        // X-axis label
+        labels += `<text x="${cx.toFixed(1)}" y="${plotB + 22}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${INK}">${row.name}</text>`;
+      });
+
+      return `
+        <svg class="bar-graph-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar graph grid from 0 to 10 for ${rows.map((r) => r.name).join(', ')}">
+          <defs>
+            <pattern id="ws-bar-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="#ccfbf1"/>
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#0d9488" stroke-width="2.4" opacity="0.55"/>
+            </pattern>
+          </defs>
+          ${grid}
+          ${tracks}
+          <g class="ws-answer">${answerBars}</g>
+          <line x1="${plotL}" y1="${plotT}" x2="${plotL}" y2="${plotB}" stroke="${INK}" stroke-width="2.2"/>
+          <line x1="${plotL}" y1="${plotB}" x2="${plotR}" y2="${plotB}" stroke="${INK}" stroke-width="2.2"/>
+          <text x="20" y="${((plotT + plotB) / 2).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}" transform="rotate(-90 20 ${((plotT + plotB) / 2).toFixed(1)})">Number of Votes</text>
+          ${labels}
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'math/picture-bar-graph-lab-worksheet',
+      defaultSeed: '5204',
+      render({ container, pick, shuffle }) {
+        const theme = pick(THEMES);
+
+        // Pick 4 strictly distinct counts from 2..10, ensuring >=2 are >=5 (for 5-tally bundles)
+        const lowPool = shuffle([2, 3, 4]);
+        const highPool = shuffle([5, 6, 7, 8, 9, 10]);
+        const selectedCounts = shuffle([lowPool[0], highPool[0], highPool[1], highPool[2]]);
+
+        const categories = shuffle(theme.categories);
+        const rows = categories.map((cat, idx) => ({
+          ...cat,
+          count: selectedCounts[idx],
+        }));
+
+        // Compute all answers directly from generated data
+        const sortedDesc = [...rows].sort((a, b) => b.count - a.count);
+        const mostRow = sortedDesc[0];
+        const fewestRow = sortedDesc[sortedDesc.length - 1];
+        const totalVotes = rows.reduce((sum, r) => sum + r.count, 0);
+
+        // Pick a comparison pair (not always max vs min so kids read the graph carefully)
+        const compPairs = [
+          [sortedDesc[0], sortedDesc[2]],
+          [sortedDesc[1], sortedDesc[3]],
+          [sortedDesc[0], sortedDesc[1]],
+          [sortedDesc[1], sortedDesc[2]],
+        ];
+        const [higherRow, lowerRow] = pick(compPairs);
+        const diff = higherRow.count - lowerRow.count;
+
+        const tallyRowsHtml = rows
+          .map(
+            (r) => `
+            <tr>
+              <td>
+                <div class="cat-cell">
+                  <svg class="cat-icon" viewBox="0 0 24 24" aria-hidden="true">${r.icon}</svg>
+                  <span>${r.name}</span>
+                </div>
+              </td>
+              <td>${buildTallySvg(r.count)}</td>
+              <td class="total-cell">
+                <span class="total-box"><span class="ws-answer">${r.count}</span></span>
+              </td>
+            </tr>
+          `
+          )
+          .join('');
+
+        const questions = [
+          {
+            prompt: `Which ${theme.noun} received the <strong>most</strong> votes?`,
+            answer: `${mostRow.name} (${mostRow.count})`,
+          },
+          {
+            prompt: `Which ${theme.noun} received the <strong>fewest</strong> votes?`,
+            answer: `${fewestRow.name} (${fewestRow.count})`,
+          },
+          {
+            prompt: `How many <strong>more</strong> votes did <strong>${higherRow.name}</strong> get than <strong>${lowerRow.name}</strong>?`,
+            answer: `${diff} (${higherRow.count} &minus; ${lowerRow.count})`,
+          },
+          {
+            prompt: `How many votes were counted <strong>in all</strong>?`,
+            answer: `${totalVotes} votes`,
+          },
+        ];
+
+        const questionsHtml = questions
+          .map(
+            (q, idx) => `
+            <div class="ws-card analysis-card">
+              <p class="analysis-q"><span class="q-badge">${idx + 1}</span><span>${q.prompt}</span></p>
+              <div class="analysis-ans-row">
+                <span>Answer:</span>
+                <span class="ws-blank"><span class="ws-answer">${q.answer}</span></span>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">1</span>
+              Count the Survey Tally Chart
+            </h2>
+            <p class="ws-directions">Count each group of tally marks for <strong>${theme.title}</strong> and write the total in the box.</p>
+            <table class="tally-table">
+              <thead>
+                <tr>
+                  <th style="width: 34%;">Category</th>
+                  <th>Tally Marks</th>
+                  <th style="width: 110px; text-align: center;">Total</th>
+                </tr>
+              </thead>
+              <tbody>${tallyRowsHtml}</tbody>
+            </table>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">2</span>
+              Shade the Bar Graph
+            </h2>
+            <p class="ws-directions">Use your totals from Section 1. Shade one bar for each category up to its matching number.</p>
+            <div class="ws-card graph-card">
+              <p class="graph-title">${theme.title}</p>
+              ${buildBarGraphSvg(rows, 10)}
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">3</span>
+              Analyze the Data
+            </h2>
+            <p class="ws-directions">Use the tally chart and bar graph to answer each question.</p>
+            <div class="ws-grid-2">${questionsHtml}</div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

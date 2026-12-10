@@ -1,0 +1,41 @@
+{
+  "id": "science/plant-grower-lab-game",
+  "slug": "plant-grower-lab-game",
+  "subject": "science",
+  "title": "Plant Grower & Life Cycle Lab",
+  "description": "Nurture a living SVG plant with sunlight, water, air, and soil, sequence the 4-stage plant life cycle, inspect roots, stem, leaves, and flowers, and diagnose plant health clues!",
+  "type": "game",
+  "topics": [
+    "plants",
+    "life-cycles",
+    "biology",
+    "ecosystems"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    5,
+    8
+  ],
+  "skills": [
+    "Identifying what plants need to survive and grow (sunlight, water, air, and soil nutrients)",
+    "Sequencing the four stages of a flowering plant life cycle from seed to flower",
+    "Matching plant structures (roots, stem, leaves, flower) to their biological jobs",
+    "Diagnosing missing plant needs and explaining pollination and seed dispersal"
+  ],
+  "standards": [
+    "NGSS.K-LS1-1",
+    "NGSS.2-LS2-1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

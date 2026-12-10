@@ -14,7 +14,7 @@
         "math/counting-subitizing-pond-game",
         "math/counting-subitizing-pond-worksheet"
       ],
-      "plannedWave": "wave-3"
+      "plannedWave": "done"
     },
     {
       "id": "math-shapes-spatial",
@@ -27,7 +27,7 @@
         "math/shape-explorer-builder-game",
         "math/shape-explorer-builder-worksheet"
       ],
-      "plannedWave": "wave-3"
+      "plannedWave": "done"
     },
     {
       "id": "math-number-bonds",
@@ -49,8 +49,11 @@
       "grades": ["kindergarten", "grade-1", "grade-2"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-4"
+      "matchItemIds": [
+        "math/number-line-hopper-game",
+        "math/number-line-hopper-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "math-place-value",
@@ -120,8 +123,11 @@
       "grades": ["grade-1", "grade-2", "grade-3"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-4"
+      "matchItemIds": [
+        "math/picture-bar-graph-lab-game",
+        "math/picture-bar-graph-lab-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "math-multiplication-arrays",
@@ -206,7 +212,7 @@
         "literacy/letter-sound-safari-game",
         "literacy/letter-sound-safari-worksheet"
       ],
-      "plannedWave": "wave-3"
+      "plannedWave": "done"
     },
     {
       "id": "lit-rhyming-syllables",
@@ -219,7 +225,7 @@
         "literacy/rhyming-bubble-pop-game",
         "literacy/rhyming-bubble-pop-worksheet"
       ],
-      "plannedWave": "wave-3"
+      "plannedWave": "done"
     },
     {
       "id": "lit-cvc-phonics",
@@ -241,8 +247,11 @@
       "grades": ["kindergarten", "grade-1", "grade-2"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-4"
+      "matchItemIds": [
+        "literacy/sight-word-firefly-game",
+        "literacy/sight-word-firefly-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "lit-digraphs-blends",
@@ -275,8 +284,11 @@
       "grades": ["grade-1", "grade-2", "grade-3"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-4"
+      "matchItemIds": [
+        "literacy/sentence-builder-studio-game",
+        "literacy/sentence-builder-studio-worksheet"
+      ],
+      "plannedWave": "done"
     },
     {
       "id": "lit-reading-comprehension",
@@ -320,9 +332,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "science/plant-life-cycle-worksheet"
+        "science/plant-life-cycle-worksheet",
+        "science/plant-grower-lab-game"
       ],
-      "plannedWave": "wave-7"
+      "plannedWave": "done"
     },
     {
       "id": "sci-habitats-food-chains",
@@ -424,8 +437,10 @@
       "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "matchItemIds": [],
-      "plannedWave": "wave-4"
+      "matchItemIds": [
+        "social-studies/community-helpers-town-game"
+      ],
+      "plannedWave": "wave-8"
     },
     {
       "id": "ss-maps-compass-landforms",
@@ -894,9 +909,21 @@
       ]
     },
     "wave-4": {
-      "status": "planned",
+      "status": "shipped",
+      "count": 10,
       "focus": "K-2 Core Operations, Graphs, Sight Words, Sentences & Community",
-      "items": []
+      "items": [
+        "math/number-line-hopper-game",
+        "math/number-line-hopper-worksheet",
+        "math/picture-bar-graph-lab-game",
+        "math/picture-bar-graph-lab-worksheet",
+        "science/plant-grower-lab-game",
+        "literacy/sight-word-firefly-game",
+        "literacy/sight-word-firefly-worksheet",
+        "literacy/sentence-builder-studio-game",
+        "literacy/sentence-builder-studio-worksheet",
+        "social-studies/community-helpers-town-game"
+      ]
     },
     "wave-5": {
       "status": "planned",

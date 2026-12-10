@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Picture &amp; Bar Graph Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pg-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pg-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0e7ff;
+      border: 1.5px solid #a5b4fc;
+      color: #3730a3;
+    }
+
+    .pg-scale-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .pg-data-table {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+    }
+
+    .pg-data-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .pg-data-cell.is-mismatch {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .pg-data-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pg-data-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .pg-data-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pg-data-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pg-tally-svg {
+      height: 20px;
+      width: auto;
+      display: block;
+    }
+
+    .pg-data-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .pg-studio {
+      border-radius: 18px;
+      border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .pg-chart-title {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+      color: #1e293b;
+    }
+
+    .pg-svg-wrap {
+      width: 100%;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .pg-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .pg-col-hit {
+      cursor: pointer;
+    }
+
+    .pg-steppers {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      padding-left: 28px;
+    }
+
+    .pg-steppers.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pg-steppers.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pg-stepper-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .pg-stepper-col.is-correct {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .pg-stepper-col.is-hint {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .pg-stepper-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e293b;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .pg-stepper-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: #4f46e5;
+    }
+
+    .pg-step-btn {
+      appearance: none;
+      width: 100%;
+      max-width: 68px;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 90ms ease, filter 120ms ease;
+    }
+
+    .pg-step-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .pg-step-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .pg-step-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .pg-step-btn.is-add {
+      background: #0d9488;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    .pg-step-btn.is-sub {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+
+    .pg-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0 4px;
+    }
+
+    .pg-choice-btn {
+      appearance: none;
+      min-height: 56px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .pg-choice-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .pg-choice-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .pg-choice-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pg-choice-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .pg-choice-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      opacity: 1;
+    }
+
+    .pg-choice-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .pg-choice-btn svg {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 440px) {
+      .pg-data-table {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 8px;
+        gap: 6px;
+      }
+      .pg-data-cell {
+        padding: 6px 7px;
+      }
+      .pg-steppers {
+        padding-left: 0;
+        gap: 5px;
+      }
+      .pg-stepper-col {
+        padding: 5px 3px;
+      }
+      .pg-stepper-label {
+        font-size: 11px;
+      }
+      .pg-step-btn {
+        min-width: 48px;
+        min-height: 48px;
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Picture &amp; Bar Graph Lab</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">&#128266; Sound</button>
+      </div>
+    </header>
+
+    <div class="pg-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">&#128264; Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <main class="g-card" id="game-card">
+      <div class="pg-badges">
+        <span class="pg-mode-badge" id="mode-badge">Build the Graph</span>
+        <span class="pg-scale-badge" id="scale-badge">Key: 1 icon = 1 vote</span>
+      </div>
+      <p class="g-prompt" id="prompt-text">Build the graph to match the class survey!</p>
+      <p class="g-subprompt" id="subprompt-text">Tap + and − under each column (or tap right on a column) to set its height.</p>
+
+      <div class="pg-data-table" id="data-table" hidden></div>
+
+      <div class="pg-studio" id="studio-box">
+        <h2 class="pg-chart-title" id="chart-title">Class Survey</h2>
+        <div class="pg-svg-wrap" id="graph-svg-wrap"></div>
+        <div class="pg-steppers" id="steppers-box" hidden></div>
+      </div>
+
+      <div class="pg-choices" id="choices-box" hidden></div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Use + and − to match each column to the survey table!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Graph</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Round &#8594;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 style="margin:0 0 4px;font-size:22px;font-weight:900;" id="summary-heading">Graph Studio Pro!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p style="margin:0;color:var(--g-muted);font-size:14.5px;" id="summary-sub"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Picture Graphs</span>
+        <span class="g-skill-chip">Bar Graphs</span>
+        <span class="g-skill-chip">Compare Data</span>
+        <span class="g-skill-chip">Scaled Graphs (×2)</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/picture-bar-graph-lab-game';
+    const SKILLS = [
+      'Organizing and representing categorical data in picture graphs and bar graphs',
+      'Reading scaled picture and bar graphs where each icon or step equals 2',
+      'Solving how-many-more, how-many-fewer, and total comparison questions from graphs',
+      'Matching tally marks and data tables to visual chart heights',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Inline SVG category icons (rendered inside 0..32 viewBox or nested <g>)
+    function iconInner(id) {
+      switch (id) {
+        case 'apple':
+          return `<circle cx="16" cy="18" r="10" fill="#ef4444"/><path d="M16 9 Q16 4 20 3" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="21" cy="8" rx="4.2" ry="2.4" transform="rotate(-25 21 8)" fill="#22c55e"/><circle cx="12.5" cy="15" r="2.2" fill="#fca5a5" opacity="0.7"/>`;
+        case 'banana':
+          return `<path d="M7 23 Q18 26 25 10 Q27 7 24 6 Q19 18 7 20 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.6" stroke-linejoin="round"/><circle cx="25" cy="6.5" r="1.5" fill="#78350f"/>`;
+        case 'grapes':
+          return `<circle cx="16" cy="24" r="3.6" fill="#7c3aed"/><circle cx="12.5" cy="19" r="3.6" fill="#8b5cf6"/><circle cx="19.5" cy="19" r="3.6" fill="#7c3aed"/><circle cx="10.5" cy="13.5" r="3.6" fill="#a78bfa"/><circle cx="16" cy="13.5" r="3.6" fill="#8b5cf6"/><circle cx="21.5" cy="13.5" r="3.6" fill="#7c3aed"/><path d="M16 10 L16 5" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="19.5" cy="7" rx="3.5" ry="2" fill="#22c55e"/>`;
+        case 'berry':
+          return `<path d="M16 28 Q7 22 8 13 Q16 8 24 13 Q25 22 16 28 Z" fill="#ec4899"/><path d="M10 11 L16 8 L22 11 L16 13 Z" fill="#16a34a"/><circle cx="13" cy="17" r="1.1" fill="#fef08a"/><circle cx="19" cy="17" r="1.1" fill="#fef08a"/><circle cx="16" cy="22" r="1.1" fill="#fef08a"/>`;
+        case 'dog':
+          return `<ellipse cx="8" cy="15" rx="4" ry="7" fill="#92400e"/><ellipse cx="24" cy="15" rx="4" ry="7" fill="#92400e"/><circle cx="16" cy="16" r="9.5" fill="#d97706"/><circle cx="13" cy="14" r="1.6" fill="#0f172a"/><circle cx="19" cy="14" r="1.6" fill="#0f172a"/><ellipse cx="16" cy="19" rx="4" ry="3" fill="#fef3c7"/><circle cx="16" cy="18" r="1.8" fill="#0f172a"/>`;
+        case 'cat':
+          return `<polygon points="8,13 10,5 15,10" fill="#fb923c"/><polygon points="24,13 22,5 17,10" fill="#fb923c"/><circle cx="16" cy="17" r="9" fill="#f97316"/><circle cx="13" cy="15" r="1.6" fill="#0f172a"/><circle cx="19" cy="15" r="1.6" fill="#0f172a"/><polygon points="16,18 14.3,20 17.7,20" fill="#fb7185"/><line x1="6" y1="18" x2="11" y2="19" stroke="#7c2d12" stroke-width="1.2"/><line x1="26" y1="18" x2="21" y2="19" stroke="#7c2d12" stroke-width="1.2"/>`;
+        case 'fish':
+          return `<polygon points="23,16 30,10 30,22" fill="#0284c7"/><ellipse cx="15" cy="16" rx="10" ry="7" fill="#38bdf8"/><circle cx="10.5" cy="14.5" r="1.7" fill="#0f172a"/><path d="M15 11 Q17 16 15 21" fill="none" stroke="#0369a1" stroke-width="1.6"/>`;
+        case 'turtle':
+          return `<ellipse cx="15" cy="18" rx="10" ry="7" fill="#15803d"/><circle cx="25.5" cy="16" r="3.6" fill="#4ade80"/><circle cx="26.5" cy="15.2" r="1" fill="#0f172a"/><rect x="8" y="23" width="3.5" height="4" rx="1.5" fill="#4ade80"/><rect x="18" y="23" width="3.5" height="4" rx="1.5" fill="#4ade80"/><ellipse cx="15" cy="17" rx="5.5" ry="3.5" fill="#22c55e"/>`;
+        case 'sun':
+          return `<circle cx="16" cy="16" r="7.5" fill="#facc15" stroke="#eab308" stroke-width="1.5"/><g stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"><line x1="16" y1="3" x2="16" y2="6"/><line x1="16" y1="26" x2="16" y2="29"/><line x1="3" y1="16" x2="6" y2="16"/><line x1="26" y1="16" x2="29" y2="16"/><line x1="7" y1="7" x2="9" y2="9"/><line x1="23" y1="23" x2="25" y2="25"/><line x1="25" y1="7" x2="23" y2="9"/><line x1="9" y1="23" x2="7" y2="25"/></g>`;
+        case 'rain':
+          return `<path d="M9 19 H23 A4.5 4.5 0 0 0 23 10 A6 6 0 0 0 11 10 A4.5 4.5 0 0 0 9 19 Z" fill="#94a3b8"/><line x1="11" y1="22" x2="9.5" y2="27" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/><line x1="16" y1="22" x2="14.5" y2="27" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/><line x1="21" y1="22" x2="19.5" y2="27" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/>`;
+        case 'cloud':
+          return `<path d="M8 22 H24 A5 5 0 0 0 24 12 A6.5 6.5 0 0 0 11 12 A5 5 0 0 0 8 22 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.6"/>`;
+        case 'snow':
+          return `<g stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"><line x1="16" y1="5" x2="16" y2="27"/><line x1="5" y1="16" x2="27" y2="16"/><line x1="8.5" y1="8.5" x2="23.5" y2="23.5"/><line x1="23.5" y1="8.5" x2="8.5" y2="23.5"/></g><circle cx="16" cy="16" r="3" fill="#bae6fd"/>`;
+        case 'rocket':
+          return `<path d="M16 4 Q22 10 21 21 H11 Q10 10 16 4 Z" fill="#4f46e5"/><circle cx="16" cy="13" r="3" fill="#bae6fd"/><polygon points="11,17 6,23 11,22" fill="#ef4444"/><polygon points="21,17 26,23 21,22" fill="#ef4444"/><polygon points="13,22 16,28 19,22" fill="#f59e0b"/>`;
+        case 'robot':
+          return `<line x1="16" y1="4" x2="16" y2="9" stroke="#64748b" stroke-width="2"/><circle cx="16" cy="4" r="2" fill="#ef4444"/><rect x="7" y="9" width="18" height="16" rx="4" fill="#64748b"/><circle cx="12.5" cy="15" r="2.2" fill="#38bdf8"/><circle cx="19.5" cy="15" r="2.2" fill="#38bdf8"/><rect x="11" y="20" width="10" height="2.4" rx="1" fill="#e2e8f0"/>`;
+        case 'train':
+          return `<rect x="6" y="12" width="20" height="11" rx="2.5" fill="#10b981"/><rect x="18" y="8" width="8" height="7" rx="1.5" fill="#059669"/><rect x="8" y="8" width="4" height="5" fill="#334155"/><circle cx="11" cy="24" r="3.2" fill="#1e293b"/><circle cx="21" cy="24" r="3.2" fill="#1e293b"/>`;
+        case 'ball':
+          return `<circle cx="16" cy="16" r="10.5" fill="#f97316" stroke="#9a3412" stroke-width="1.6"/><path d="M6 16 H26 M16 5.5 V26.5" stroke="#9a3412" stroke-width="1.5"/><path d="M9 9 Q14 16 9 23 M23 9 Q18 16 23 23" fill="none" stroke="#9a3412" stroke-width="1.3"/>`;
+        case 'ladybug':
+          return `<circle cx="16" cy="18" r="9" fill="#ef4444"/><circle cx="16" cy="9" r="4.5" fill="#0f172a"/><line x1="16" y1="10" x2="16" y2="27" stroke="#0f172a" stroke-width="1.8"/><circle cx="12" cy="16" r="1.8" fill="#0f172a"/><circle cx="20" cy="16" r="1.8" fill="#0f172a"/><circle cx="12.5" cy="22" r="1.6" fill="#0f172a"/><circle cx="19.5" cy="22" r="1.6" fill="#0f172a"/>`;
+        case 'bee':
+          return `<ellipse cx="13" cy="11" rx="4.5" ry="3.2" fill="#e0f2fe" stroke="#94a3b8"/><ellipse cx="19" cy="11" rx="4.5" ry="3.2" fill="#e0f2fe" stroke="#94a3b8"/><ellipse cx="16" cy="18" rx="9" ry="6.2" fill="#facc15" stroke="#0f172a" stroke-width="1.4"/><line x1="13" y1="12.2" x2="13" y2="23.8" stroke="#0f172a" stroke-width="2.6"/><line x1="18" y1="12.2" x2="18" y2="23.8" stroke="#0f172a" stroke-width="2.6"/>`;
+        case 'butterfly':
+          return `<ellipse cx="10" cy="13" rx="6" ry="5" fill="#ec4899"/><ellipse cx="22" cy="13" rx="6" ry="5" fill="#ec4899"/><ellipse cx="11" cy="21" rx="4.5" ry="4" fill="#f472b6"/><ellipse cx="21" cy="21" rx="4.5" ry="4" fill="#f472b6"/><rect x="14.6" y="8" width="2.8" height="17" rx="1.4" fill="#334155"/>`;
+        case 'snail':
+          return `<path d="M5 24 H25 Q27 24 27 21 Q25 19 22 20 H7 Q4 20 5 24 Z" fill="#a3e635"/><circle cx="14" cy="16" r="7" fill="#d97706" stroke="#92400e" stroke-width="1.6"/><circle cx="14" cy="16" r="3.5" fill="none" stroke="#fef3c7" stroke-width="1.8"/>`;
+        case 'cookie':
+          return `<circle cx="16" cy="16" r="10.5" fill="#d97706"/><circle cx="12" cy="12" r="1.8" fill="#451a03"/><circle cx="20" cy="13" r="1.6" fill="#451a03"/><circle cx="15" cy="19" r="2" fill="#451a03"/><circle cx="21" cy="20" r="1.5" fill="#451a03"/><circle cx="10" cy="18" r="1.4" fill="#451a03"/>`;
+        case 'cheese':
+          return `<polygon points="5,23 27,23 24,10" fill="#facc15" stroke="#ca8a04" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16" cy="19" r="2" fill="#eab308"/><circle cx="21" cy="17" r="1.5" fill="#eab308"/>`;
+        case 'carrot':
+          return `<polygon points="10,27 24,11 19,6" fill="#f97316"/><path d="M21 8 L26 4 M22 9 L28 9 M20 7 L22 3" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/>`;
+        case 'pretzel':
+          return `<path d="M10 22 C4 16 8 7 16 12 C24 7 28 16 22 22 C18 26 14 20 16 14" fill="none" stroke="#b45309" stroke-width="3.6" stroke-linecap="round"/>`;
+        default:
+          return `<circle cx="16" cy="16" r="10" fill="#4f46e5"/>`;
+      }
+    }
+
+    function iconSvg(id, cls = '') {
+      return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${iconInner(id)}</svg>`;
+    }
+
+    const THEMES = [
+      {
+        title: 'Favorite Fruit Survey',
+        unit: 'vote',
+        plural: 'votes',
+        cats: [
+          { name: 'Apples', icon: 'apple', color: '#ef4444' },
+          { name: 'Bananas', icon: 'banana', color: '#eab308' },
+          { name: 'Grapes', icon: 'grapes', color: '#8b5cf6' },
+          { name: 'Berries', icon: 'berry', color: '#ec4899' },
+        ],
+      },
+      {
+        title: 'Class Pet Votes',
+        unit: 'vote',
+        plural: 'votes',
+        cats: [
+          { name: 'Dogs', icon: 'dog', color: '#d97706' },
+          { name: 'Cats', icon: 'cat', color: '#f97316' },
+          { name: 'Fish', icon: 'fish', color: '#0284c7' },
+          { name: 'Turtles', icon: 'turtle', color: '#16a34a' },
+        ],
+      },
+      {
+        title: 'Weather Watch Days',
+        unit: 'day',
+        plural: 'days',
+        cats: [
+          { name: 'Sunny', icon: 'sun', color: '#f59e0b' },
+          { name: 'Rainy', icon: 'rain', color: '#0284c7' },
+          { name: 'Cloudy', icon: 'cloud', color: '#64748b' },
+          { name: 'Snowy', icon: 'snow', color: '#06b6d4' },
+        ],
+      },
+      {
+        title: 'Toy Box Count',
+        unit: 'toy',
+        plural: 'toys',
+        cats: [
+          { name: 'Rockets', icon: 'rocket', color: '#4f46e5' },
+          { name: 'Robots', icon: 'robot', color: '#64748b' },
+          { name: 'Trains', icon: 'train', color: '#10b981' },
+          { name: 'Balls', icon: 'ball', color: '#f97316' },
+        ],
+      },
+      {
+        title: 'Garden Bug Count',
+        unit: 'bug',
+        plural: 'bugs',
+        cats: [
+          { name: 'Ladybugs', icon: 'ladybug', color: '#ef4444' },
+          { name: 'Bees', icon: 'bee', color: '#eab308' },
+          { name: 'Butterflies', icon: 'butterfly', color: '#ec4899' },
+          { name: 'Snails', icon: 'snail', color: '#65a30d' },
+        ],
+      },
+      {
+        title: 'Snack Stand Favorites',
+        unit: 'vote',
+        plural: 'votes',
+        cats: [
+          { name: 'Cookies', icon: 'cookie', color: '#b45309' },
+          { name: 'Cheese', icon: 'cheese', color: '#eab308' },
+          { name: 'Carrots', icon: 'carrot', color: '#f97316' },
+          { name: 'Pretzels', icon: 'pretzel', color: '#92400e' },
+        ],
+      },
+    ];
+
+    // DOM refs
+    const streakPill = document.getElementById('streak-pill');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const modeBadge = document.getElementById('mode-badge');
+    const scaleBadge = document.getElementById('scale-badge');
+    const promptText = document.getElementById('prompt-text');
+    const subpromptText = document.getElementById('subprompt-text');
+    const dataTable = document.getElementById('data-table');
+    const studioBox = document.getElementById('studio-box');
+    const chartTitle = document.getElementById('chart-title');
+    const graphSvgWrap = document.getElementById('graph-svg-wrap');
+    const steppersBox = document.getElementById('steppers-box');
+    const choicesBox = document.getElementById('choices-box');
+    const feedbackBox = document.getElementById('feedback-box');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summarySub = document.getElementById('summary-sub');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // State
+    let difficulty = 'practice';
+    let seed = getInitialSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attempts = 0;
+    let solvedThisRound = false;
+    let userSteps = []; // number of icons/steps per column in Build mode
+    let showHintOverlay = false;
+    let disabledChoices = new Set();
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && s.trim()) return Number(s) || s.trim();
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function tallySvg(count) {
+      const groups = Math.floor(count / 5);
+      const rem = count % 5;
+      const parts = [];
+      let x = 4;
+      for (let g = 0; g < groups; g++) {
+        for (let i = 0; i < 4; i++) {
+          parts.push(`<line x1="${x + i * 5}" y1="3" x2="${x + i * 5}" y2="17" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`);
+        }
+        parts.push(`<line x1="${x - 2}" y1="15" x2="${x + 17}" y2="5" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>`);
+        x += 24;
+      }
+      for (let i = 0; i < rem; i++) {
+        parts.push(`<line x1="${x + i * 5}" y1="3" x2="${x + i * 5}" y2="17" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`);
+      }
+      const w = Math.max(20, x + rem * 5 + 3);
+      return `<svg class="pg-tally-svg" viewBox="0 0 ${w} 20" width="${w}" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+    }
+
+    function buildNumericChoices(rng, correct, step = 1, minVal = 1) {
+      const set = new Set([correct]);
+      const offsets = shuffle(rng, [-3, -2, -1, 1, 2, 3, 4]).map((k) => k * step);
+      for (const off of offsets) {
+        if (set.size >= 4) break;
+        const cand = correct + off;
+        if (cand >= minVal) set.add(cand);
+      }
+      let extra = correct + step;
+      while (set.size < 4) {
+        set.add(extra);
+        extra += step;
+      }
+      return [...set].sort((a, b) => a - b);
+    }
+
+    function makeReadQuestion(rng, cats, values, scale, qType, unitPlural) {
+      // Find unique max / distinct pairs for clean questions
+      const indices = cats.map((_, i) => i);
+      if (qType === 'most') {
+        let bestIdx = 0;
+        for (let i = 1; i < values.length; i++) {
+          if (values[i] > values[bestIdx]) bestIdx = i;
+        }
+        return {
+          qType,
+          answer: cats[bestIdx].name,
+          isCategoryChoice: true,
+          choices: cats.map((c) => ({ label: c.name, value: c.name, icon: c.icon })),
+          highlightCols: [bestIdx],
+          prompt: `Which category had the MOST ${unitPlural}?`,
+          speech: `Look at the graph. Which category had the most ${unitPlural}?`,
+          hint: `Look for the tallest column on the graph!`,
+          explain: `${cats[bestIdx].name} is tallest with ${values[bestIdx]} ${unitPlural}!`,
+        };
+      }
+      if (qType === 'single') {
+        const idx = randInt(rng, 0, cats.length - 1);
+        const val = values[idx];
+        const steps = val / scale;
+        const choiceStep = scale === 2 ? 1 : 1;
+        const rawChoices =
+          scale === 2
+            ? shuffle(
+                rng,
+                [...new Set([val, steps, val + 2, Math.max(2, val - 2), val + 4])].slice(0, 4)
+              ).sort((a, b) => a - b)
+            : buildNumericChoices(rng, val, choiceStep, 1);
+        return {
+          qType,
+          answer: String(val),
+          isCategoryChoice: false,
+          choices: rawChoices.map((n) => ({ label: String(n), value: String(n) })),
+          highlightCols: [idx],
+          prompt: `How many ${unitPlural} did ${cats[idx].name} get?`,
+          speech:
+            scale === 2
+              ? `Remember each picture stands for 2. How many ${unitPlural} did ${cats[idx].name} get?`
+              : `How many ${unitPlural} did ${cats[idx].name} get?`,
+          hint:
+            scale === 2
+              ? `Count by 2s up the ${cats[idx].name} column: ${steps} icons × 2!`
+              : `Follow the top of the ${cats[idx].name} column over to the number line on the left.`,
+          explain:
+            scale === 2
+              ? `${cats[idx].name} has ${steps} icons, and ${steps} × 2 = ${val} ${unitPlural}!`
+              : `${cats[idx].name} reaches ${val} ${unitPlural}!`,
+        };
+      }
+      if (qType === 'more' || qType === 'fewer') {
+        // Pick two columns with distinct values
+        let hi = 0;
+        let lo = 1;
+        const pairs = [];
+        for (let i = 0; i < indices.length; i++) {
+          for (let j = 0; j < indices.length; j++) {
+            if (values[i] > values[j]) pairs.push([i, j]);
+          }
+        }
+        if (pairs.length > 0) {
+          const picked = pairs[randInt(rng, 0, pairs.length - 1)];
+          hi = picked[0];
+          lo = picked[1];
+        }
+        const diff = values[hi] - values[lo];
+        const rawChoices = buildNumericChoices(rng, diff, scale === 2 ? 2 : 1, 1);
+        if (scale === 2 && !rawChoices.includes(diff / 2) && diff / 2 >= 1) {
+          // Include common unscaled mistake as a smart distractor so kids check the key!
+          const replaceIdx = rawChoices.findIndex((x) => x !== diff);
+          if (replaceIdx >= 0) {
+            rawChoices[replaceIdx] = diff / 2;
+            rawChoices.sort((a, b) => a - b);
+          }
+        }
+        const isMore = qType === 'more';
+        return {
+          qType,
+          answer: String(diff),
+          isCategoryChoice: false,
+          choices: [...new Set(rawChoices)].slice(0, 4).map((n) => ({ label: String(n), value: String(n) })),
+          highlightCols: [hi, lo],
+          compareLevel: values[lo],
+          prompt: isMore
+            ? `How many MORE ${unitPlural} did ${cats[hi].name} get than ${cats[lo].name}?`
+            : `How many FEWER ${unitPlural} did ${cats[lo].name} get than ${cats[hi].name}?`,
+          speech: isMore
+            ? `How many more ${unitPlural} did ${cats[hi].name} get than ${cats[lo].name}?`
+            : `How many fewer ${unitPlural} did ${cats[lo].name} get than ${cats[hi].name}?`,
+          hint: `Compare the highlighted columns: ${cats[hi].name} has ${values[hi]} and ${cats[lo].name} has ${values[lo]}. Subtract ${values[hi]} − ${values[lo]}!`,
+          explain: `${cats[hi].name} (${values[hi]}) − ${cats[lo].name} (${values[lo]}) = ${diff}!`,
+        };
+      }
+      if (qType === 'pair-sum') {
+        const picked = shuffle(rng, indices).slice(0, 2);
+        const a = picked[0];
+        const b = picked[1];
+        const total = values[a] + values[b];
+        const rawChoices = buildNumericChoices(rng, total, scale, 2);
+        return {
+          qType,
+          answer: String(total),
+          isCategoryChoice: false,
+          choices: rawChoices.map((n) => ({ label: String(n), value: String(n) })),
+          highlightCols: [a, b],
+          prompt: `How many ${unitPlural} did ${cats[a].name} and ${cats[b].name} get altogether?`,
+          speech: `Add ${cats[a].name} and ${cats[b].name} together. How many ${unitPlural} in all?`,
+          hint: `${cats[a].name} has ${values[a]} and ${cats[b].name} has ${values[b]}. Add ${values[a]} + ${values[b]}!`,
+          explain: `${values[a]} + ${values[b]} = ${total} ${unitPlural} altogether!`,
+        };
+      }
+      // total of all categories
+      const sum = values.reduce((acc, v) => acc + v, 0);
+      const rawChoices = buildNumericChoices(rng, sum, scale, 4);
+      return {
+        qType: 'total',
+        answer: String(sum),
+        isCategoryChoice: false,
+        choices: rawChoices.map((n) => ({ label: String(n), value: String(n) })),
+        highlightCols: indices,
+        prompt: `How many ${unitPlural} are shown on the whole graph in total?`,
+        speech: `Count all the columns together. How many ${unitPlural} are there in total?`,
+        hint: `Add each column: ${values.join(' + ')}!`,
+        explain: `${values.join(' + ')} = ${sum} ${unitPlural} in total!`,
+      };
+    }
+
+    function generateRounds() {
+      const rng = createRng(`${seed}:${difficulty}`);
+      const themeOrder = shuffle(rng, [...THEMES]).concat(shuffle(rng, [...THEMES]).slice(0, 2));
+      const list = [];
+
+      const scale = difficulty === 'challenge' ? 2 : 1;
+      const catCount = difficulty === 'warmup' ? 3 : 4;
+      const maxSteps = difficulty === 'warmup' ? 6 : 6; // up to 6 icons (6 votes for scale 1, 12 votes for scale 2)
+
+      // 8 rounds alternating Build and Read, alternating Picture and Bar graph!
+      const plan =
+        difficulty === 'warmup'
+          ? [
+              { mode: 'build', style: 'picture' },
+              { mode: 'read', style: 'picture', qType: 'single' },
+              { mode: 'build', style: 'bar' },
+              { mode: 'read', style: 'bar', qType: 'most' },
+              { mode: 'build', style: 'picture' },
+              { mode: 'read', style: 'picture', qType: 'total' },
+              { mode: 'build', style: 'bar' },
+              { mode: 'read', style: 'bar', qType: 'single' },
+            ]
+          : difficulty === 'practice'
+          ? [
+              { mode: 'build', style: 'picture' },
+              { mode: 'read', style: 'picture', qType: 'more' },
+              { mode: 'build', style: 'bar' },
+              { mode: 'read', style: 'bar', qType: 'pair-sum' },
+              { mode: 'build', style: 'picture' },
+              { mode: 'read', style: 'bar', qType: 'fewer' },
+              { mode: 'build', style: 'bar' },
+              { mode: 'read', style: 'picture', qType: 'total' },
+            ]
+          : [
+              { mode: 'build', style: 'picture' },
+              { mode: 'read', style: 'picture', qType: 'single' },
+              { mode: 'build', style: 'bar' },
+              { mode: 'read', style: 'bar', qType: 'more' },
+              { mode: 'build', style: 'picture' },
+              { mode: 'read', style: 'picture', qType: 'pair-sum' },
+              { mode: 'build', style: 'bar' },
+              { mode: 'read', style: 'bar', qType: 'total' },
+            ];
+
+      for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        const spec = plan[i];
+        const theme = themeOrder[i % themeOrder.length];
+        const cats = theme.cats.slice(0, catCount);
+
+        // Generate distinct-enough step counts (1..maxSteps) so 'most' is always unique
+        const stepsPool = shuffle(rng, [1, 2, 3, 4, 5, 6]).slice(0, catCount);
+        // Ensure a single clear max
+        const maxS = Math.max(...stepsPool);
+        if (stepsPool.filter((s) => s === maxS).length > 1) {
+          stepsPool[0] = Math.min(maxSteps, maxS + 1);
+        }
+        const targetSteps = stepsPool;
+        const targetValues = targetSteps.map((s) => s * scale);
+
+        if (spec.mode === 'build') {
+          const graphLabel = spec.style === 'picture' ? 'Picture Graph' : 'Bar Graph';
+          list.push({
+            mode: 'build',
+            style: spec.style,
+            scale,
+            maxSteps,
+            theme,
+            cats,
+            targetSteps,
+            targetValues,
+            badge: `Build the ${graphLabel}`,
+            prompt:
+              scale === 2
+                ? `Build the scaled ${graphLabel.toLowerCase()}! Each ${
+                    spec.style === 'picture' ? 'icon' : 'step'
+                  } = 2 ${theme.plural}.`
+                : `Build the ${graphLabel.toLowerCase()} to match the survey table!`,
+            speech:
+              scale === 2
+                ? `Build the scaled ${graphLabel.toLowerCase()} for ${theme.title}. Remember each step stands for 2 ${theme.plural}.`
+                : `Build the ${graphLabel.toLowerCase()} for ${theme.title} so every column matches the survey table.`,
+          });
+        } else {
+          const q = makeReadQuestion(rng, cats, targetValues, scale, spec.qType, theme.plural);
+          const graphLabel = spec.style === 'picture' ? 'Picture Graph' : 'Bar Graph';
+          list.push({
+            mode: 'read',
+            style: spec.style,
+            scale,
+            maxSteps,
+            theme,
+            cats,
+            targetSteps,
+            targetValues,
+            question: q,
+            badge: `Read the ${graphLabel}`,
+            prompt: q.prompt,
+            speech: q.speech,
+          });
+        }
+      }
+      return list;
+    }
+
+    function renderDataTable(r) {
+      if (r.mode !== 'build') {
+        dataTable.hidden = true;
+        return;
+      }
+      dataTable.hidden = false;
+      dataTable.innerHTML = '';
+      r.cats.forEach((cat, idx) => {
+        const val = r.targetValues[idx];
+        const cell = document.createElement('div');
+        cell.className = 'pg-data-cell';
+        if (showHintOverlay && userSteps[idx] !== r.targetSteps[idx]) {
+          cell.classList.add('is-mismatch');
+        }
+        const showTally = r.scale === 1 && val <= 6;
+        cell.innerHTML = `
+          <div class="pg-data-left">
+            ${iconSvg(cat.icon, 'pg-data-icon')}
+            <span class="pg-data-name">${cat.name}</span>
+          </div>
+          <div class="pg-data-right">
+            ${showTally ? tallySvg(val) : ''}
+            <span class="pg-data-num">${val}</span>
+          </div>`;
+        dataTable.appendChild(cell);
+      });
+    }
+
+    function renderGraphSVG() {
+      const r = rounds[roundIdx];
+      const stepsToDraw = r.mode === 'build' ? userSteps : r.targetSteps;
+      const nCols = r.cats.length;
+      const width = 560;
+      const height = 286;
+      const padLeft = 52;
+      const padRight = 18;
+      const padTop = 22;
+      const padBottom = 50;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const stepH = plotH / r.maxSteps;
+      const colW = plotW / nCols;
+
+      const gridLines = [];
+      for (let s = 0; s <= r.maxSteps; s++) {
+        const y = padTop + plotH - s * stepH;
+        const axisVal = s * r.scale;
+        gridLines.push(
+          `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(
+            1
+          )}" stroke="${s === 0 ? '#334155' : '#e2e8f0'}" stroke-width="${s === 0 ? '2.5' : '1.4'}"/>`
+        );
+        gridLines.push(
+          `<text x="${padLeft - 10}" y="${(y + 4.5).toFixed(
+            1
+          )}" text-anchor="end" font-size="13" font-weight="800" fill="#475569" font-family="system-ui, sans-serif">${axisVal}</text>`
+        );
+      }
+
+      const colElements = [];
+      const overlays = [];
+
+      r.cats.forEach((cat, idx) => {
+        const cx = padLeft + colW * idx + colW / 2;
+        const curSteps = stepsToDraw[idx] || 0;
+        const curVal = curSteps * r.scale;
+        const isHighlightedRead =
+          r.mode === 'read' && showHintOverlay && r.question.highlightCols.includes(idx);
+
+        // Optional read-mode hint highlight background
+        if (isHighlightedRead) {
+          colElements.push(
+            `<rect x="${(padLeft + colW * idx + 6).toFixed(1)}" y="${padTop - 4}" width="${(
+              colW - 12
+            ).toFixed(1)}" height="${plotH + 4}" rx="10" fill="rgba(250, 204, 21, 0.16)" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5 4"/>`
+          );
+        }
+
+        if (r.style === 'bar') {
+          if (curSteps > 0) {
+            const barW = Math.min(72, colW * 0.56);
+            const barH = curSteps * stepH;
+            const barX = cx - barW / 2;
+            const barY = padTop + plotH - barH;
+            colElements.push(
+              `<rect x="${barX.toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(
+                1
+              )}" height="${barH.toFixed(1)}" rx="8" fill="${cat.color}" opacity="0.92"/>`
+            );
+            // Subtle gloss strip
+            colElements.push(
+              `<rect x="${(barX + 5).toFixed(1)}" y="${(barY + 5).toFixed(1)}" width="7" height="${Math.max(
+                4,
+                barH - 10
+              ).toFixed(1)}" rx="3.5" fill="rgba(255,255,255,0.28)"/>`
+            );
+            // Show value cap on solved or read-hint or build mode
+            if (r.mode === 'build' || solvedThisRound || isHighlightedRead) {
+              colElements.push(
+                `<text x="${cx.toFixed(1)}" y="${(barY - 5).toFixed(
+                  1
+                )}" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a" font-family="system-ui, sans-serif">${curVal}</text>`
+              );
+            }
+          }
+        } else {
+          // Picture graph: stack crisp icons
+          const iconSize = Math.min(30, stepH - 4);
+          for (let k = 0; k < curSteps; k++) {
+            const iy = padTop + plotH - (k + 1) * stepH + (stepH - iconSize) / 2;
+            const ix = cx - iconSize / 2;
+            colElements.push(
+              `<g transform="translate(${ix.toFixed(1)}, ${iy.toFixed(1)}) scale(${(
+                iconSize / 32
+              ).toFixed(3)})">${iconInner(cat.icon)}</g>`
+            );
+            // Skip-count bubble on Challenge hint!
+            if (isHighlightedRead && r.scale === 2) {
+              const bx = cx + iconSize / 2 + 12;
+              const by = iy + iconSize / 2 + 4;
+              overlays.push(
+                `<circle cx="${bx.toFixed(1)}" cy="${(by - 4).toFixed(1)}" r="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>` +
+                  `<text x="${bx.toFixed(1)}" y="${by.toFixed(
+                    1
+                  )}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e" font-family="system-ui, sans-serif">${
+                    (k + 1) * 2
+                  }</text>`
+              );
+            }
+          }
+        }
+
+        // Build-mode hint target dashed line when mismatched
+        if (r.mode === 'build' && showHintOverlay && !solvedThisRound && curSteps !== r.targetSteps[idx]) {
+          const targetY = padTop + plotH - r.targetSteps[idx] * stepH;
+          overlays.push(
+            `<line x1="${(padLeft + colW * idx + 12).toFixed(1)}" y1="${targetY.toFixed(
+              1
+            )}" x2="${(padLeft + colW * (idx + 1) - 12).toFixed(1)}" y2="${targetY.toFixed(
+              1
+            )}" stroke="#d97706" stroke-width="3" stroke-dasharray="6 4"/>` +
+              `<rect x="${(cx - 28).toFixed(1)}" y="${(targetY - 19).toFixed(
+                1
+              )}" width="56" height="16" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>` +
+              `<text x="${cx.toFixed(1)}" y="${(targetY - 7).toFixed(
+                1
+              )}" text-anchor="middle" font-size="10" font-weight="900" fill="#92400e" font-family="system-ui, sans-serif">Goal: ${
+                r.targetValues[idx]
+              }</text>`
+          );
+        }
+
+        // Interactive click zones for direct-tap column building
+        if (r.mode === 'build' && !solvedThisRound) {
+          for (let s = 1; s <= r.maxSteps; s++) {
+            const cellY = padTop + plotH - s * stepH;
+            colElements.push(
+              `<rect class="pg-col-hit" data-col="${idx}" data-step="${s}" x="${(
+                padLeft +
+                colW * idx +
+                4
+              ).toFixed(1)}" y="${cellY.toFixed(1)}" width="${(colW - 8).toFixed(
+                1
+              )}" height="${stepH.toFixed(1)}" fill="transparent"><title>Set ${cat.name} to ${
+                s * r.scale
+              }</title></rect>`
+            );
+          }
+        }
+
+        // X-axis category label + mini icon
+        colElements.push(
+          `<text x="${cx.toFixed(1)}" y="${(padTop + plotH + 22).toFixed(
+            1
+          )}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a" font-family="system-ui, sans-serif">${
+            cat.name
+          }</text>`
+        );
+      });
+
+      // Read-mode comparison dashed line for "how many more / fewer"
+      if (
+        r.mode === 'read' &&
+        showHintOverlay &&
+        r.question.compareLevel !== undefined
+      ) {
+        const compY = padTop + plotH - (r.question.compareLevel / r.scale) * stepH;
+        overlays.push(
+          `<line x1="${padLeft}" y1="${compY.toFixed(1)}" x2="${width - padRight}" y2="${compY.toFixed(
+            1
+          )}" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6 4"/>`
+        );
+      }
+
+      // Legend / Key footer inside SVG
+      const keyLabel =
+        r.style === 'picture'
+          ? `Key: Each icon = ${r.scale} ${r.scale === 1 ? r.theme.unit : r.theme.plural}`
+          : `Scale: Each grid step = ${r.scale} ${r.scale === 1 ? r.theme.unit : r.theme.plural}`;
+
+      graphSvgWrap.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${
+        r.theme.title
+      } ${r.style} graph. ${keyLabel}" xmlns="http://www.w3.org/2000/svg">
+        <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#334155" stroke-width="2.5"/>
+        ${gridLines.join('')}
+        ${colElements.join('')}
+        ${overlays.join('')}
+        <text x="${(width / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="12" font-weight="800" fill="#475569" font-family="system-ui, sans-serif">${keyLabel}</text>
+      </svg>`;
+
+      if (r.mode === 'build' && !solvedThisRound) {
+        graphSvgWrap.querySelectorAll('.pg-col-hit').forEach((rect) => {
+          rect.addEventListener('click', () => {
+            if (solvedThisRound) return;
+            const col = Number(rect.getAttribute('data-col'));
+            const st = Number(rect.getAttribute('data-step'));
+            userSteps[col] = userSteps[col] === st ? st - 1 : st;
+            playTone('pop', muted);
+            renderBuildUI();
+          });
+        });
+      }
+    }
+
+    function renderSteppers(r) {
+      if (r.mode !== 'build') {
+        steppersBox.hidden = true;
+        return;
+      }
+      steppersBox.hidden = false;
+      steppersBox.className = `pg-steppers cols-${r.cats.length}`;
+      steppersBox.innerHTML = '';
+
+      r.cats.forEach((cat, idx) => {
+        const curSteps = userSteps[idx];
+        const curVal = curSteps * r.scale;
+        const colDiv = document.createElement('div');
+        colDiv.className = 'pg-stepper-col';
+        if (solvedThisRound) {
+          colDiv.classList.add('is-correct');
+        } else if (showHintOverlay && curSteps !== r.targetSteps[idx]) {
+          colDiv.classList.add('is-hint');
+        }
+
+        const labelEl = document.createElement('div');
+        labelEl.className = 'pg-stepper-label';
+        labelEl.textContent = cat.name;
+
+        const valEl = document.createElement('div');
+        valEl.className = 'pg-stepper-val';
+        valEl.textContent = `${curVal}`;
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'pg-step-btn is-add';
+        addBtn.textContent = '+';
+        addBtn.setAttribute('aria-label', `Add to ${cat.name}`);
+        addBtn.disabled = solvedThisRound || curSteps >= r.maxSteps;
+        addBtn.addEventListener('click', () => {
+          if (solvedThisRound || userSteps[idx] >= r.maxSteps) return;
+          userSteps[idx] += 1;
+          playTone('pop', muted);
+          renderBuildUI();
+        });
+
+        const subBtn = document.createElement('button');
+        subBtn.type = 'button';
+        subBtn.className = 'pg-step-btn is-sub';
+        subBtn.textContent = '−';
+        subBtn.setAttribute('aria-label', `Subtract from ${cat.name}`);
+        subBtn.disabled = solvedThisRound || curSteps <= 0;
+        subBtn.addEventListener('click', () => {
+          if (solvedThisRound || userSteps[idx] <= 0) return;
+          userSteps[idx] -= 1;
+          playTone('pop', muted);
+          renderBuildUI();
+        });
+
+        colDiv.append(labelEl, valEl, addBtn, subBtn);
+        steppersBox.appendChild(colDiv);
+      });
+    }
+
+    function renderBuildUI() {
+      const r = rounds[roundIdx];
+      renderDataTable(r);
+      renderGraphSVG();
+      renderSteppers(r);
+    }
+
+    function renderChoices(r) {
+      if (r.mode !== 'read') {
+        choicesBox.hidden = true;
+        return;
+      }
+      choicesBox.hidden = false;
+      choicesBox.innerHTML = '';
+
+      r.question.choices.forEach((ch) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pg-choice-btn';
+        btn.dataset.value = ch.value;
+        btn.innerHTML = `${ch.icon ? iconSvg(ch.icon) : ''}<span>${ch.label}</span>`;
+
+        if (disabledChoices.has(ch.value)) {
+          btn.disabled = true;
+          btn.classList.add('is-wrong');
+        }
+        if (solvedThisRound) {
+          btn.disabled = true;
+          if (ch.value === r.question.answer) {
+            btn.classList.add('is-correct');
+          }
+        }
+
+        btn.addEventListener('click', () => handleReadChoice(ch.value, btn));
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    function setFeedback(cls, text) {
+      feedbackBox.className = `g-feedback ${cls}`;
+      feedbackBox.textContent = text;
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        streakPill.textContent = `🔥 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+        streakPill.classList.add('is-hot');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+        streakPill.classList.remove('is-hot');
+      }
+    }
+
+    function winRound(anchorEl, explain) {
+      const r = rounds[roundIdx];
+      solvedThisRound = true;
+      showHintOverlay = false;
+      score += 1;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+
+      if (r.mode === 'build') {
+        renderBuildUI();
+      } else {
+        renderGraphSVG();
+        renderChoices(r);
+      }
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+      setFeedback('is-good', `Awesome! ${explain}`);
+
+      if (streak >= 3) {
+        playTone('streak', muted);
+        showFloatingBadge(anchorEl || studioBox, `${streak}x Streak!`);
+        launchConfetti(36);
+      } else {
+        playTone('correct', muted);
+        showFloatingBadge(anchorEl || studioBox, '+1 ★');
+      }
+      popEl(studioBox);
+      updateHud();
+
+      bridge.feedback({
+        kind: streak >= 3 ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.prompt,
+      });
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+    }
+
+    function handleCheckBuild() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      const mismatches = [];
+      r.cats.forEach((cat, idx) => {
+        if (userSteps[idx] !== r.targetSteps[idx]) {
+          mismatches.push({
+            name: cat.name,
+            gotVal: userSteps[idx] * r.scale,
+            needVal: r.targetValues[idx],
+            needSteps: r.targetSteps[idx],
+          });
+        }
+      });
+
+      if (mismatches.length === 0) {
+        const summary = r.cats.map((c, i) => `${c.name}: ${r.targetValues[i]}`).join(', ');
+        winRound(checkBtn, `Your graph matches perfectly (${summary})!`);
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      updateHud();
+
+      if (attempts === 1) {
+        showHintOverlay = true;
+        const first = mismatches[0];
+        const hintText =
+          r.scale === 2
+            ? `Hint: Check ${first.name}! The table shows ${first.needVal}, and since 1 step = 2, you need ${first.needSteps} steps (${first.needSteps} × 2 = ${first.needVal}).`
+            : `Hint: Check ${first.name}! The survey table shows ${first.needVal}, and your column has ${first.gotVal}.`;
+        renderBuildUI();
+        setFeedback('is-hint', hintText);
+        playTone('hint', muted);
+        shakeEl(studioBox);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        solvedThisRound = true;
+        showHintOverlay = false;
+        userSteps = [...r.targetSteps];
+        renderBuildUI();
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+        const explain = `Here is the matching graph: ${r.cats
+          .map((c, i) => `${c.name} = ${r.targetValues[i]}`)
+          .join(', ')}.`;
+        setFeedback('is-bad', explain);
+        playTone('wrong', muted);
+        shakeEl(studioBox);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: explain,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function handleReadChoice(val, btnEl) {
+      if (solvedThisRound || disabledChoices.has(val)) return;
+      const r = rounds[roundIdx];
+      if (val === r.question.answer) {
+        winRound(btnEl, r.question.explain);
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      disabledChoices.add(val);
+      updateHud();
+
+      if (attempts === 1) {
+        showHintOverlay = true;
+        renderGraphSVG();
+        renderChoices(r);
+        setFeedback('is-hint', `Hint: ${r.question.hint}`);
+        playTone('hint', muted);
+        shakeEl(btnEl);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.question.hint,
+        });
+      } else {
+        solvedThisRound = true;
+        showHintOverlay = true;
+        renderGraphSVG();
+        renderChoices(r);
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Round →';
+        const explain = `Let's read it together: ${r.question.explain}`;
+        setFeedback('is-bad', explain);
+        playTone('wrong', muted);
+        shakeEl(studioBox);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: explain,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function loadRound() {
+      stopSpeech();
+      const r = rounds[roundIdx];
+      attempts = 0;
+      solvedThisRound = false;
+      showHintOverlay = false;
+      disabledChoices = new Set();
+      userSteps = r.cats.map(() => 0);
+
+      modeBadge.textContent = r.badge;
+      scaleBadge.textContent =
+        r.style === 'picture'
+          ? `Key: 1 icon = ${r.scale} ${r.scale === 1 ? r.theme.unit : r.theme.plural}`
+          : `Scale: 1 step = ${r.scale} ${r.scale === 1 ? r.theme.unit : r.theme.plural}`;
+      promptText.textContent = r.prompt;
+      subpromptText.textContent =
+        r.mode === 'build'
+          ? 'Tap + and − beneath each column (or tap right on the chart) to build every column!'
+          : 'Study the graph and key carefully, then tap the matching answer below.';
+      chartTitle.textContent = r.theme.title;
+
+      nextBtn.hidden = true;
+      checkBtn.hidden = r.mode !== 'build';
+
+      if (r.mode === 'build') {
+        choicesBox.hidden = true;
+        renderBuildUI();
+        setFeedback('is-empty', 'Tap + or − to match each column to the survey table!');
+      } else {
+        dataTable.hidden = true;
+        steppersBox.hidden = true;
+        renderGraphSVG();
+        renderChoices(r);
+        setFeedback('is-empty', 'Tap an answer choice below!');
+      }
+
+      updateHud();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeading.textContent =
+        stars === 3 ? 'Data Scientist Star!' : stars === 2 ? 'Great Graphing Work!' : 'Nice Graph Practice!';
+      summarySub.textContent = `Best streak: ${bestStreak} in a row on ${
+        difficulty === 'warmup' ? 'Warm-up' : difficulty === 'challenge' ? 'Challenge (×2 Scale)' : 'Practice'
+      } mode.`;
+
+      playTone('complete', muted);
+      launchConfetti(64);
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx += 1;
+        loadRound();
+      }
+    }
+
+    function startSession(newSeed = seed) {
+      stopSpeech();
+      seed = newSeed;
+      rounds = generateRounds();
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    // Wire controls
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLvl) => {
+        difficulty = nextLvl;
+        playTone('tap', muted);
+        startSession(randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[roundIdx];
+        return r ? r.speech : promptText.textContent;
+      },
+      () => muted
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    });
+
+    checkBtn.addEventListener('click', handleCheckBuild);
+    nextBtn.addEventListener('click', advanceRound);
+    playAgainBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(randomSeed());
+    });
+
+    // Boot
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

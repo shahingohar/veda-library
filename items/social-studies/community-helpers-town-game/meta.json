@@ -1,0 +1,42 @@
+{
+  "id": "social-studies/community-helpers-town-game",
+  "slug": "community-helpers-town-game",
+  "subject": "social-studies",
+  "title": "Community Helpers & Needs vs. Wants",
+  "description": "Explore a bustling neighborhood street! Dispatch the right community helper to solve local scenarios, sort everyday items into Needs and Wants baskets, and practice good citizenship.",
+  "type": "game",
+  "topics": [
+    "community-helpers",
+    "civics",
+    "needs-and-wants",
+    "economics"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    4,
+    8
+  ],
+  "skills": [
+    "Identifying community helpers, their tools, and how they serve neighbors",
+    "Distinguishing basic human needs from personal wants",
+    "Applying community rules and good citizenship in everyday situations",
+    "Making thoughtful civic and economic choices for a neighborhood"
+  ],
+  "standards": [
+    "C3.D2.Civ.2.K-2",
+    "C3.D2.Eco.2.K-2"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}
