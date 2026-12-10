@@ -1,0 +1,39 @@
+{
+  "id": "logic/pattern-sequence-detective-worksheet",
+  "slug": "pattern-sequence-detective-worksheet",
+  "subject": "logic",
+  "title": "Patterns & Sequences Practice Sheet",
+  "description": "Circle and draw what comes next in AB, AAB, ABC, and AABB repeating shape patterns, fill in missing numbers in growing +2, +5, and +10 number sequences, and create your own AAB pattern strip. Seeded printable Pre-K–2 logic worksheet.",
+  "type": "worksheet",
+  "topics": [
+    "patterns",
+    "logic",
+    "sequencing",
+    "algebraic-thinking"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [4, 8],
+  "skills": [
+    "Identifying and extending AB, AAB, ABC, and AABB repeating shape patterns",
+    "Finding missing numbers inside and at the end of +2, +5, and +10 growing sequences",
+    "Stating the counting rule for a skip-counting number sequence",
+    "Designing an original repeating shape pattern following an AAB rule"
+  ],
+  "standards": [
+    "CCSS.MATH.K.G.A.2",
+    "CSTA.1A-AP-08"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

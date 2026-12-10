@@ -1,38 +1,38 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 49,
+  "totalItems": 59,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 13
+        "count": 15
       },
       {
         "value": "logic",
-        "count": 3
+        "count": 5
       },
       {
         "value": "math",
-        "count": 24
+        "count": 28
       },
       {
         "value": "science",
-        "count": 7
+        "count": 8
       },
       {
         "value": "social-studies",
-        "count": 2
+        "count": 3
       }
     ],
     "topics": [
       {
         "value": "addition",
-        "count": 5
+        "count": 6
       },
       {
         "value": "algebraic-thinking",
-        "count": 1
+        "count": 2
       },
       {
         "value": "algorithms",
@@ -48,7 +48,7 @@
       },
       {
         "value": "animals",
-        "count": 1
+        "count": 2
       },
       {
         "value": "area",
@@ -64,7 +64,7 @@
       },
       {
         "value": "attributes",
-        "count": 1
+        "count": 2
       },
       {
         "value": "bar-graphs",
@@ -72,15 +72,15 @@
       },
       {
         "value": "base-ten",
-        "count": 1
+        "count": 2
       },
       {
         "value": "biology",
-        "count": 4
+        "count": 5
       },
       {
         "value": "blends",
-        "count": 1
+        "count": 2
       },
       {
         "value": "circuits",
@@ -92,11 +92,11 @@
       },
       {
         "value": "classification",
-        "count": 1
+        "count": 2
       },
       {
         "value": "clocks",
-        "count": 1
+        "count": 2
       },
       {
         "value": "coding",
@@ -104,7 +104,7 @@
       },
       {
         "value": "coins",
-        "count": 1
+        "count": 2
       },
       {
         "value": "community-helpers",
@@ -116,7 +116,7 @@
       },
       {
         "value": "compass",
-        "count": 1
+        "count": 2
       },
       {
         "value": "conductors",
@@ -140,11 +140,11 @@
       },
       {
         "value": "digraphs",
-        "count": 1
+        "count": 2
       },
       {
         "value": "directions",
-        "count": 1
+        "count": 2
       },
       {
         "value": "distributive-property",
@@ -164,7 +164,7 @@
       },
       {
         "value": "ecosystems",
-        "count": 3
+        "count": 4
       },
       {
         "value": "electricity",
@@ -200,7 +200,7 @@
       },
       {
         "value": "food-chains",
-        "count": 1
+        "count": 2
       },
       {
         "value": "forces",
@@ -208,11 +208,11 @@
       },
       {
         "value": "fractions",
-        "count": 4
+        "count": 5
       },
       {
         "value": "geography",
-        "count": 1
+        "count": 2
       },
       {
         "value": "geometry",
@@ -228,7 +228,7 @@
       },
       {
         "value": "habitats",
-        "count": 1
+        "count": 2
       },
       {
         "value": "high-frequency-words",
@@ -236,7 +236,7 @@
       },
       {
         "value": "length",
-        "count": 1
+        "count": 2
       },
       {
         "value": "letter-sounds",
@@ -252,15 +252,15 @@
       },
       {
         "value": "logic",
-        "count": 3
+        "count": 5
       },
       {
         "value": "long-vowels",
-        "count": 1
+        "count": 2
       },
       {
         "value": "magic-e",
-        "count": 1
+        "count": 2
       },
       {
         "value": "making-ten",
@@ -268,11 +268,11 @@
       },
       {
         "value": "map-skills",
-        "count": 1
+        "count": 2
       },
       {
         "value": "maps",
-        "count": 1
+        "count": 2
       },
       {
         "value": "mass",
@@ -280,11 +280,11 @@
       },
       {
         "value": "measurement",
-        "count": 7
+        "count": 9
       },
       {
         "value": "money",
-        "count": 1
+        "count": 2
       },
       {
         "value": "morphology",
@@ -308,7 +308,7 @@
       },
       {
         "value": "number-sense",
-        "count": 3
+        "count": 4
       },
       {
         "value": "parentheses",
@@ -324,7 +324,7 @@
       },
       {
         "value": "patterns",
-        "count": 1
+        "count": 2
       },
       {
         "value": "perimeter",
@@ -336,7 +336,7 @@
       },
       {
         "value": "phonics",
-        "count": 8
+        "count": 10
       },
       {
         "value": "physical-science",
@@ -352,7 +352,7 @@
       },
       {
         "value": "place-value",
-        "count": 1
+        "count": 2
       },
       {
         "value": "plants",
@@ -372,11 +372,11 @@
       },
       {
         "value": "reading",
-        "count": 7
+        "count": 9
       },
       {
         "value": "regrouping",
-        "count": 1
+        "count": 2
       },
       {
         "value": "remainders",
@@ -388,7 +388,7 @@
       },
       {
         "value": "rulers",
-        "count": 1
+        "count": 2
       },
       {
         "value": "seasons",
@@ -400,7 +400,7 @@
       },
       {
         "value": "sequencing",
-        "count": 2
+        "count": 3
       },
       {
         "value": "shapes",
@@ -416,11 +416,11 @@
       },
       {
         "value": "skip-counting",
-        "count": 2
+        "count": 4
       },
       {
         "value": "sorting",
-        "count": 3
+        "count": 4
       },
       {
         "value": "spatial-reasoning",
@@ -428,7 +428,7 @@
       },
       {
         "value": "spelling",
-        "count": 2
+        "count": 4
       },
       {
         "value": "states-of-matter",
@@ -452,7 +452,7 @@
       },
       {
         "value": "telling-time",
-        "count": 1
+        "count": 2
       },
       {
         "value": "temperature",
@@ -482,23 +482,23 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 13
+        "count": 15
       },
       {
         "value": "kindergarten",
-        "count": 26
+        "count": 30
       },
       {
         "value": "grade-1",
-        "count": 33
+        "count": 43
       },
       {
         "value": "grade-2",
-        "count": 26
+        "count": 36
       },
       {
         "value": "grade-3",
-        "count": 18
+        "count": 21
       },
       {
         "value": "grade-4",
@@ -516,13 +516,13 @@
       },
       {
         "value": "worksheet",
-        "count": 14
+        "count": 24
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 36
+        "count": 46
       },
       {
         "value": "intermediate",
@@ -660,6 +660,48 @@
       "url": "items/literacy/digraph-blend-train-game/index.html"
     },
     {
+      "id": "literacy/digraph-blend-train-worksheet",
+      "slug": "digraph-blend-train-worksheet",
+      "subject": "literacy",
+      "title": "Digraphs & Blends Word Train Sheet",
+      "description": "Print-ready phonics worksheet for filling in missing beginning digraphs and consonant blends, sorting words into Digraph and Blend train cars, and circling ending digraphs.",
+      "type": "worksheet",
+      "topics": [
+        "phonics",
+        "digraphs",
+        "blends",
+        "reading",
+        "spelling"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Identifying and writing beginning consonant digraphs (sh, ch, th, wh)",
+        "Identifying and writing initial consonant blends (bl, cr, fr, st, tr)",
+        "Sorting words into consonant digraphs versus consonant blends",
+        "Recognizing ending consonant digraphs (sh, ck, ng, th)"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.1.3.A",
+        "CCSS.ELA-LITERACY.RF.2.3.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/digraph-blend-train-worksheet/index.html"
+    },
+    {
       "id": "literacy/letter-sound-safari-game",
       "slug": "letter-sound-safari-game",
       "subject": "literacy",
@@ -781,6 +823,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/literacy/magic-e-word-transformer-game/index.html"
+    },
+    {
+      "id": "literacy/magic-e-word-transformer-worksheet",
+      "slug": "magic-e-word-transformer-worksheet",
+      "subject": "literacy",
+      "title": "Magic-E Long Vowels Practice Sheet",
+      "description": "Print-ready phonics worksheet for transforming CVC words into long-vowel CVCe words with Magic-E, circling words that match pictures, and completing Magic-E sentences.",
+      "type": "worksheet",
+      "topics": [
+        "phonics",
+        "magic-e",
+        "long-vowels",
+        "reading",
+        "spelling"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Applying the silent Magic-E rule to turn short vowels into long vowels",
+        "Reading and spelling CVC versus CVCe word pairs (cap/cape, kit/kite, hop/hope)",
+        "Matching short-vowel and long-vowel words to illustrations",
+        "Using Magic-E long-vowel words in short decodable sentences"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.1.3.C"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/magic-e-word-transformer-worksheet/index.html"
     },
     {
       "id": "literacy/prefix-suffix-factory-game",
@@ -1123,6 +1207,49 @@
       "url": "items/logic/attribute-sorting-lab-game/index.html"
     },
     {
+      "id": "logic/attribute-sorting-lab-worksheet",
+      "slug": "attribute-sorting-lab-worksheet",
+      "subject": "logic",
+      "title": "Attribute Sorting & Classification Sheet",
+      "description": "Circle which picture does not belong and explain why across 4 illustrated rows, sort 6 pictured items into 2 labeled category boxes, and classify 4 labeled shapes into a 2-circle Venn diagram. Seeded printable Pre-K–2 logic worksheet.",
+      "type": "worksheet",
+      "topics": [
+        "sorting",
+        "attributes",
+        "classification",
+        "logic"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        4,
+        8
+      ],
+      "skills": [
+        "Identifying the item that does not belong based on shared attributes and explaining why",
+        "Sorting illustrated everyday objects into two mutually exclusive categories",
+        "Classifying geometric shapes by two visual attributes using a 2-circle Venn diagram",
+        "Comparing objects by category, function, shape, and surface pattern"
+      ],
+      "standards": [
+        "CCSS.MATH.K.MD.B.3",
+        "CSTA.1A-DA-06"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/logic/attribute-sorting-lab-worksheet/index.html"
+    },
+    {
       "id": "logic/block-coding-maze-game",
       "slug": "block-coding-maze-game",
       "subject": "logic",
@@ -1207,6 +1334,49 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/logic/pattern-sequence-detective-game/index.html"
+    },
+    {
+      "id": "logic/pattern-sequence-detective-worksheet",
+      "slug": "pattern-sequence-detective-worksheet",
+      "subject": "logic",
+      "title": "Patterns & Sequences Practice Sheet",
+      "description": "Circle and draw what comes next in AB, AAB, ABC, and AABB repeating shape patterns, fill in missing numbers in growing +2, +5, and +10 number sequences, and create your own AAB pattern strip. Seeded printable Pre-K–2 logic worksheet.",
+      "type": "worksheet",
+      "topics": [
+        "patterns",
+        "logic",
+        "sequencing",
+        "algebraic-thinking"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        4,
+        8
+      ],
+      "skills": [
+        "Identifying and extending AB, AAB, ABC, and AABB repeating shape patterns",
+        "Finding missing numbers inside and at the end of +2, +5, and +10 growing sequences",
+        "Stating the counting rule for a skip-counting number sequence",
+        "Designing an original repeating shape pattern following an AAB rule"
+      ],
+      "standards": [
+        "CCSS.MATH.K.G.A.2",
+        "CSTA.1A-AP-08"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/logic/pattern-sequence-detective-worksheet/index.html"
     },
     {
       "id": "math/area-perimeter-architect-game",
@@ -1370,6 +1540,47 @@
       "url": "items/math/clock-lab-time-game/index.html"
     },
     {
+      "id": "math/clock-lab-time-worksheet",
+      "slug": "clock-lab-time-worksheet",
+      "subject": "math",
+      "title": "Telling Time & Analog Clocks Practice Sheet",
+      "description": "Read analog clocks with proportional hour hands to write digital times, draw hands for quarter-past and half-past times, and solve an elapsed-time word problem. Seeded printable Grade 1–2 worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "telling-time",
+        "clocks",
+        "measurement",
+        "skip-counting"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Reading analog clocks to the hour, half-hour, quarter-hour, and 5-minute intervals",
+        "Interpreting proportional hour-hand movement between clock numerals",
+        "Drawing hour and minute hands to match digital and spoken times",
+        "Solving 30-minute elapsed-time word problems"
+      ],
+      "standards": [
+        "CCSS.MATH.1.MD.B.3",
+        "CCSS.MATH.2.MD.C.7"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/clock-lab-time-worksheet/index.html"
+    },
+    {
       "id": "math/coin-shop-change-game",
       "slug": "coin-shop-change-game",
       "subject": "math",
@@ -1408,6 +1619,46 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/coin-shop-change-game/index.html"
+    },
+    {
+      "id": "math/coin-shop-change-worksheet",
+      "slug": "coin-shop-change-worksheet",
+      "subject": "math",
+      "title": "Counting Coins & Toy Shop Practice Sheet",
+      "description": "Count mixed groups of illustrated quarters, dimes, nickels, and pennies, circle exact coins to buy toy shop items, and solve fewest-coins challenges. Seeded printable Grade 1–2 worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "money",
+        "coins",
+        "addition",
+        "skip-counting"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Identifying US quarters, dimes, nickels, and pennies by size and value",
+        "Skip-counting groups of mixed coins to find totals in cents",
+        "Selecting exact coin combinations to pay toy shop prices",
+        "Using the fewest coins possible to build a target cent amount"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.C.8"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/coin-shop-change-worksheet/index.html"
     },
     {
       "id": "math/counting-subitizing-pond-game",
@@ -2034,6 +2285,47 @@
       "url": "items/math/place-value-blocks-game/index.html"
     },
     {
+      "id": "math/place-value-blocks-worksheet",
+      "slug": "place-value-blocks-worksheet",
+      "subject": "math",
+      "title": "Place Value & Base-Ten Blocks Practice Sheet",
+      "description": "Count illustrated Base-10 flats, rods, and unit cubes to write standard and expanded forms, regroup tens and ones, and shade blocks to model target numbers. Seeded printable Grade 1–2 worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "place-value",
+        "base-ten",
+        "regrouping",
+        "number-sense"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Counting Base-10 hundreds flats, tens rods, and ones cubes",
+        "Writing 2-digit and 3-digit numbers in standard and expanded form",
+        "Regrouping 10 ones into 1 ten and 10 tens into 1 hundred",
+        "Shading Base-10 rods and unit cubes to represent target numbers"
+      ],
+      "standards": [
+        "CCSS.MATH.1.NBT.B.2",
+        "CCSS.MATH.2.NBT.A.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/place-value-blocks-worksheet/index.html"
+    },
+    {
       "id": "math/protractor-angle-lab-game",
       "slug": "protractor-angle-lab-game",
       "subject": "math",
@@ -2115,6 +2407,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/ruler-measurement-lab-game/index.html"
+    },
+    {
+      "id": "math/ruler-measurement-lab-worksheet",
+      "slug": "ruler-measurement-lab-worksheet",
+      "subject": "math",
+      "title": "Ruler Measurement & Broken Ruler Sheet",
+      "description": "Measure illustrated objects aligned at zero on centimeter and inch rulers, solve broken-ruler subtraction challenges, and compare two lengths to find their difference. Seeded printable Grade 1–3 worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "measurement",
+        "length",
+        "rulers",
+        "fractions"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Measuring lengths aligned at zero on centimeter and inch rulers",
+        "Reading whole-unit and half-inch measurements accurately",
+        "Computing object length on a broken ruler by subtracting start from end",
+        "Comparing two measured lengths to find the difference"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.A.1",
+        "CCSS.MATH.3.MD.B.4"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/ruler-measurement-lab-worksheet/index.html"
     },
     {
       "id": "math/shape-explorer-builder-game",
@@ -2286,6 +2620,51 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/science/food-chain-habitat-game/index.html"
+    },
+    {
+      "id": "science/food-chain-habitat-worksheet",
+      "slug": "food-chain-habitat-worksheet",
+      "subject": "science",
+      "title": "Habitats & Food Chains Practice Sheet",
+      "description": "Print-ready life science worksheet for sequencing 4-step food chains from Sun to Predator, matching animals to Woodland, Ocean, Pond, and Savanna habitats, and labeling Producers vs. Consumers.",
+      "type": "worksheet",
+      "topics": [
+        "ecosystems",
+        "food-chains",
+        "habitats",
+        "biology",
+        "animals"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        5,
+        9
+      ],
+      "skills": [
+        "Sequencing energy flow in a 4-step food chain (Sun to Producer to Herbivore to Predator)",
+        "Matching animals to Woodland, Ocean, Pond, and Savanna habitats",
+        "Distinguishing Producers (plants that make food) from Consumers (animals that eat)",
+        "Understanding how living things depend on sunlight and their habitat"
+      ],
+      "standards": [
+        "NGSS.K-LS1-1",
+        "NGSS.2-LS4-1",
+        "NGSS.5-LS2-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/food-chain-habitat-worksheet/index.html"
     },
     {
       "id": "science/plant-grower-lab-game",
@@ -2584,6 +2963,49 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/social-studies/compass-map-explorer-game/index.html"
+    },
+    {
+      "id": "social-studies/compass-map-explorer-worksheet",
+      "slug": "compass-map-explorer-worksheet",
+      "subject": "social-studies",
+      "title": "Compass Rose & Map Skills Practice Sheet",
+      "description": "Label a compass rose with cardinal (N, S, E, W) and bonus intercardinal (NE, NW, SE, SW) directions, read an illustrated 5×5 Harbor Town map with a legend and 1-block-per-mile scale, and solve 4 navigation questions. Seeded printable Grades 1–3 geography worksheet.",
+      "type": "worksheet",
+      "topics": [
+        "maps",
+        "compass",
+        "geography",
+        "directions",
+        "map-skills"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Labeling cardinal (N, S, E, W) and intercardinal (NE, NW, SE, SW) directions on a compass rose",
+        "Reading landmark symbols on an illustrated grid map using a map legend",
+        "Finding cardinal and intercardinal directions between places on a town map",
+        "Following multi-step directional paths and calculating distances using a map scale"
+      ],
+      "standards": [
+        "C3.D2.Geo.1.K-2",
+        "C3.D2.Geo.2.3-5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/social-studies/compass-map-explorer-worksheet/index.html"
     }
   ]
 }

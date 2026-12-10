@@ -1,0 +1,44 @@
+{
+  "id": "science/food-chain-habitat-worksheet",
+  "slug": "food-chain-habitat-worksheet",
+  "subject": "science",
+  "title": "Habitats & Food Chains Practice Sheet",
+  "description": "Print-ready life science worksheet for sequencing 4-step food chains from Sun to Predator, matching animals to Woodland, Ocean, Pond, and Savanna habitats, and labeling Producers vs. Consumers.",
+  "type": "worksheet",
+  "topics": [
+    "ecosystems",
+    "food-chains",
+    "habitats",
+    "biology",
+    "animals"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [
+    5,
+    9
+  ],
+  "skills": [
+    "Sequencing energy flow in a 4-step food chain (Sun to Producer to Herbivore to Predator)",
+    "Matching animals to Woodland, Ocean, Pond, and Savanna habitats",
+    "Distinguishing Producers (plants that make food) from Consumers (animals that eat)",
+    "Understanding how living things depend on sunlight and their habitat"
+  ],
+  "standards": [
+    "NGSS.K-LS1-1",
+    "NGSS.2-LS4-1",
+    "NGSS.5-LS2-1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 10,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

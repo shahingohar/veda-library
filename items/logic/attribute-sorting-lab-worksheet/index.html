@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attribute Sorting &amp; Classification Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 7px;
+    }
+
+    /* Section 1: Which One Doesn't Belong (2x2 grid) */
+    .wodb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .wodb-card {
+      padding: 7px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wodb-items {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .wodb-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 3px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+      text-align: center;
+    }
+    .wodb-tile svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+    .wodb-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ws-ink);
+      line-height: 1.1;
+    }
+    .wodb-reason {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .reason-line {
+      flex: 1 1 auto;
+      border-bottom: 1.5px solid var(--ws-ink);
+      min-height: 17px;
+      padding: 0 4px 1px;
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    /* Section 2: Sort 6 illustrated items into 2 category boxes */
+    .bank-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .bank-item {
+      border: 1.25px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 5px 4px;
+      background: var(--ws-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+    }
+    .bank-item svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+    .bank-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ws-ink);
+      line-height: 1.1;
+    }
+    .sort-boxes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .sort-box {
+      padding: 7px 11px 9px;
+    }
+    .sort-box-title {
+      margin: 0 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--ws-ink);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--ws-ink);
+    }
+    .sort-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sort-line-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .sort-write-line {
+      flex: 1 1 auto;
+      border-bottom: 1.5px solid var(--ws-ink);
+      min-height: 18px;
+      padding: 0 6px 1px;
+      font-size: 13px;
+    }
+
+    /* Section 3: 2-circle Venn sort with 4 labeled shapes */
+    .venn-card {
+      padding: 8px 11px;
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+    .venn-shapes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .venn-shape-tile {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 9px;
+      padding: 5px 4px;
+      background: var(--ws-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+    }
+    .shape-letter {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background: var(--ws-ink);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .venn-shape-tile svg {
+      width: 56px;
+      height: 48px;
+      display: block;
+      margin-top: 6px;
+    }
+    .venn-svg {
+      width: 100%;
+      height: 162px;
+      display: block;
+    }
+
+    @media (max-width: 680px) {
+      .wodb-grid,
+      .sort-boxes,
+      .venn-card {
+        grid-template-columns: 1fr;
+      }
+      .bank-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media print {
+      .wodb-grid,
+      .sort-boxes {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .bank-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+      }
+      .venn-card {
+        grid-template-columns: 205px minmax(0, 1fr) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #5218</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Attribute Sorting &amp; Classification Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Logic &bull; Attributes, Categories &amp; Venn Diagram Sorting (Pre-K&ndash;2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; logic/attribute-sorting-lab-worksheet</span>
+        <span id="ws-footer-seed">Sheet #5218</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    // Crisp B&W-safe inline SVG icon library (viewBox 0 0 44 44).
+    const ICONS = {
+      apple: `<path d="M22,13 C15,11 10,16 10,23 C10,31 15,37 22,36 C29,37 34,31 34,23 C34,16 29,11 22,13 Z" fill="#fee2e2" stroke="${INK}" stroke-width="2.2"/><path d="M22,13 L23,7" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M23,9 C27,6 30,8 28,11 C26,12 24,11 23,9 Z" fill="#dcfce7" stroke="${INK}" stroke-width="1.6"/>`,
+      banana: `<path d="M10,30 C16,35 28,33 34,22 C36,18 35,13 33,10 C32,16 28,23 20,26 C15,28 12,28 10,30 Z" fill="#fef08a" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+      grapes: `<path d="M22,7 L22,12" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="17" r="4.5" fill="#ede9fe" stroke="${INK}" stroke-width="1.9"/><circle cx="27" cy="17" r="4.5" fill="#ede9fe" stroke="${INK}" stroke-width="1.9"/><circle cx="14" cy="24" r="4.5" fill="#ede9fe" stroke="${INK}" stroke-width="1.9"/><circle cx="22" cy="24" r="4.5" fill="#ede9fe" stroke="${INK}" stroke-width="1.9"/><circle cx="30" cy="24" r="4.5" fill="#ede9fe" stroke="${INK}" stroke-width="1.9"/><circle cx="18" cy="31" r="4.5" fill="#ede9fe" stroke="${INK}" stroke-width="1.9"/><circle cx="26" cy="31" r="4.5" fill="#ede9fe" stroke="${INK}" stroke-width="1.9"/>`,
+      car: `<path d="M7,27 L10,18 L16,14 L29,14 L34,18 L37,27 Z" fill="#e0f2fe" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><rect x="14" y="17" width="16" height="6" rx="1.5" fill="#ffffff" stroke="${INK}" stroke-width="1.6"/><circle cx="14" cy="29" r="4.2" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/><circle cx="30" cy="29" r="4.2" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/>`,
+
+      bird: `<ellipse cx="22" cy="24" rx="11" ry="8" fill="#e0f2fe" stroke="${INK}" stroke-width="2.2"/><circle cx="31" cy="17" r="5" fill="#e0f2fe" stroke="${INK}" stroke-width="2.2"/><polygon points="36,16 41,18 36,20" fill="#fde68a" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="32.5" cy="16" r="1.2" fill="${INK}"/><path d="M16,22 C13,14 22,14 24,21" fill="#ffffff" stroke="${INK}" stroke-width="2"/><path d="M11,24 L6,21 L8,27 Z" fill="#e0f2fe" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`,
+      butterfly: `<path d="M22,22 C16,10 6,11 8,20 C9,24 14,24 18,23 C12,26 10,33 16,34 C20,34 21,28 22,25" fill="#fef3c7" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M22,22 C28,10 38,11 36,20 C35,24 30,24 26,23 C32,26 34,33 28,34 C24,34 23,28 22,25" fill="#fef3c7" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><rect x="20.5" y="13" width="3" height="19" rx="1.5" fill="${INK}"/><path d="M21,13 L17,8 M23,13 L27,8" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+      airplane: `<path d="M6,23 L18,20 L25,9 L29,10 L26,20 L35,20 L38,16 L40,17 L38,23 L40,29 L38,30 L35,26 L26,26 L29,36 L25,37 L18,26 L6,23 Z" fill="#f1f5f9" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+      fish: `<path d="M8,22 C13,13 24,13 30,22 C24,31 13,31 8,22 Z" fill="#dbeafe" stroke="${INK}" stroke-width="2.2"/><polygon points="30,22 39,14 39,30" fill="#dbeafe" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="20" r="1.8" fill="${INK}"/><path d="M20,17 C18,20 18,24 20,27" fill="none" stroke="${INK}" stroke-width="1.7"/>`,
+
+      triangle: `<polygon points="22,8 37,35 7,35" fill="#f8fafc" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`,
+      square: `<rect x="9" y="9" width="26" height="26" fill="#f8fafc" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`,
+      hexagon: `<polygon points="14,9 30,9 38,22 30,35 14,35 6,22" fill="#f8fafc" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`,
+      circle: `<circle cx="22" cy="22" r="14" fill="#f8fafc" stroke="${INK}" stroke-width="2.4"/>`,
+
+      sun: `<circle cx="22" cy="22" r="8.5" fill="#fef08a" stroke="${INK}" stroke-width="2.2"/><g stroke="${INK}" stroke-width="2.2" stroke-linecap="round"><line x1="22" y1="6" x2="22" y2="10"/><line x1="22" y1="34" x2="22" y2="38"/><line x1="6" y1="22" x2="10" y2="22"/><line x1="34" y1="22" x2="38" y2="22"/><line x1="11" y1="11" x2="14" y2="14"/><line x1="30" y1="30" x2="33" y2="33"/><line x1="33" y1="11" x2="30" y2="14"/><line x1="14" y1="30" x2="11" y2="33"/></g>`,
+      cloud: `<path d="M13,31 C9,31 7,28 7,25 C7,22 9,19.5 12,19 C13,14 17.5,11 22.5,11 C27.5,11 31.5,14.5 32,19 C35,19.5 37,22 37,25 C37,28.5 34.5,31 31,31 Z" fill="#f1f5f9" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+      star: `<polygon points="22,6 26.5,16.5 38,17.5 29.2,25 31.8,36.5 22,30.5 12.2,36.5 14.8,25 6,17.5 17.5,16.5" fill="#fef08a" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+      shoe: `<path d="M9,14 L18,14 L21,23 L33,24 C36,25 37,28 37,31 L9,31 Z" fill="#f1f5f9" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><line x1="9" y1="27" x2="37" y2="27" stroke="${INK}" stroke-width="1.8"/><line x1="20" y1="20" x2="24" y2="20" stroke="${INK}" stroke-width="1.8"/>`,
+
+      pencil: `<polygon points="9,35 12,25 30,7 37,14 19,32" fill="#fef3c7" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><line x1="27" y1="10" x2="34" y2="17" stroke="${INK}" stroke-width="2"/><polygon points="9,35 14,33 11,30" fill="${INK}"/>`,
+      crayon: `<polygon points="8,36 11,27 29,9 35,15 17,33" fill="#e0f2fe" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><line x1="15" y1="23" x2="21" y2="29" stroke="${INK}" stroke-width="2.2"/><line x1="23" y1="15" x2="29" y2="21" stroke="${INK}" stroke-width="2.2"/>`,
+      paintbrush: `<path d="M18,22 L34,6 L38,10 L22,26 Z" fill="#f1f5f9" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M18,22 C13,24 10,28 9,35 C15,34 20,31 22,26 Z" fill="#cbd5e1" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+      spoon: `<ellipse cx="16" cy="14" rx="6" ry="8" transform="rotate(-40 16 14)" fill="#f8fafc" stroke="${INK}" stroke-width="2.2"/><line x1="20" y1="19" x2="35" y2="35" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`,
+
+      hat: `<path d="M12,27 C12,16 16,12 22,12 C28,12 32,16 32,27 Z" fill="#f1f5f9" stroke="${INK}" stroke-width="2.2"/><ellipse cx="22" cy="27" rx="16" ry="4" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/><line x1="13" y1="22" x2="31" y2="22" stroke="${INK}" stroke-width="2"/>`,
+      shirt: `<path d="M15,10 L29,10 L38,17 L34,23 L30,20 L30,35 L14,35 L14,20 L10,23 L6,17 Z" fill="#e0f2fe" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M18,10 C19,14 25,14 26,10" fill="none" stroke="${INK}" stroke-width="1.8"/>`,
+      sock: `<path d="M17,8 L27,8 L27,25 C27,29 24,35 16,35 C11,35 9,31 11,27 L17,22 Z" fill="#fef3c7" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><line x1="17" y1="13" x2="27" y2="13" stroke="${INK}" stroke-width="2"/>`,
+      book: `<rect x="10" y="9" width="24" height="27" rx="2.5" fill="#f8fafc" stroke="${INK}" stroke-width="2.2"/><line x1="15" y1="9" x2="15" y2="36" stroke="${INK}" stroke-width="2"/><line x1="19" y1="16" x2="30" y2="16" stroke="${INK}" stroke-width="1.8"/><line x1="19" y1="22" x2="30" y2="22" stroke="${INK}" stroke-width="1.8"/>`,
+
+      drum: `<ellipse cx="22" cy="14" rx="13" ry="5" fill="#fef3c7" stroke="${INK}" stroke-width="2.2"/><path d="M9,14 L9,30 C9,33 15,35 22,35 C29,35 35,33 35,30 L35,14" fill="#f8fafc" stroke="${INK}" stroke-width="2.2"/><path d="M12,18 L18,32 L22,19 L26,32 L32,18" fill="none" stroke="${INK}" stroke-width="1.6"/>`,
+      guitar: `<line x1="25" y1="17" x2="36" y2="6" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="27" r="9" fill="#fef3c7" stroke="${INK}" stroke-width="2.2"/><circle cx="23" cy="20" r="6" fill="#fef3c7" stroke="${INK}" stroke-width="2.2"/><circle cx="18" cy="26" r="2.8" fill="${INK}"/>`,
+      bell: `<path d="M22,10 C15,10 12,16 12,24 L9,30 L35,30 L32,24 C32,16 29,10 22,10 Z" fill="#fef08a" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="22" cy="33" r="3" fill="${INK}"/><circle cx="22" cy="8" r="2.2" fill="${INK}"/>`,
+      hammer: `<rect x="19" y="17" width="5" height="20" rx="1.5" fill="#f1f5f9" stroke="${INK}" stroke-width="2.2"/><path d="M10,10 L30,10 L35,14 L30,17 L10,17 Z" fill="#cbd5e1" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+
+      // Section 2 icons (Living/Non-living, Land/Water, Hot/Cold)
+      tree: `<rect x="19" y="25" width="6" height="12" fill="#f1f5f9" stroke="${INK}" stroke-width="2.1"/><circle cx="22" cy="16" r="10" fill="#dcfce7" stroke="${INK}" stroke-width="2.2"/><circle cx="15" cy="21" r="6" fill="#dcfce7" stroke="${INK}" stroke-width="2.1"/><circle cx="29" cy="21" r="6" fill="#dcfce7" stroke="${INK}" stroke-width="2.1"/>`,
+      frog: `<ellipse cx="22" cy="26" rx="12" ry="9" fill="#dcfce7" stroke="${INK}" stroke-width="2.2"/><circle cx="15" cy="16" r="4" fill="#dcfce7" stroke="${INK}" stroke-width="2"/><circle cx="29" cy="16" r="4" fill="#dcfce7" stroke="${INK}" stroke-width="2"/><circle cx="15" cy="16" r="1.5" fill="${INK}"/><circle cx="29" cy="16" r="1.5" fill="${INK}"/><path d="M16,27 Q22,31 28,27" fill="none" stroke="${INK}" stroke-width="1.9" stroke-linecap="round"/>`,
+      flower: `<line x1="22" y1="24" x2="22" y2="38" stroke="${INK}" stroke-width="2.2"/><circle cx="22" cy="11" r="4.5" fill="#ffe4e6" stroke="${INK}" stroke-width="1.8"/><circle cx="29" cy="17" r="4.5" fill="#ffe4e6" stroke="${INK}" stroke-width="1.8"/><circle cx="22" cy="23" r="4.5" fill="#ffe4e6" stroke="${INK}" stroke-width="1.8"/><circle cx="15" cy="17" r="4.5" fill="#ffe4e6" stroke="${INK}" stroke-width="1.8"/><circle cx="22" cy="17" r="4" fill="#fef08a" stroke="${INK}" stroke-width="1.8"/>`,
+      rock: `<polygon points="8,32 11,19 20,13 31,16 37,26 34,33 13,34" fill="#e2e8f0" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><line x1="16" y1="23" x2="25" y2="21" stroke="${INK}" stroke-width="1.6"/>`,
+      chair: `<line x1="13" y1="9" x2="13" y2="36" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><line x1="31" y1="22" x2="31" y2="36" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><rect x="13" y="21" width="19" height="4" fill="#f1f5f9" stroke="${INK}" stroke-width="2"/><rect x="13" y="10" width="14" height="5" fill="#f1f5f9" stroke="${INK}" stroke-width="2"/>`,
+      clock: `<circle cx="22" cy="22" r="14" fill="#f8fafc" stroke="${INK}" stroke-width="2.2"/><line x1="22" y1="22" x2="22" y2="14" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><line x1="22" y1="22" x2="29" y2="24" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="22" r="1.8" fill="${INK}"/>`,
+
+      tent: `<polygon points="22,9 38,34 6,34" fill="#fef3c7" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><polygon points="22,20 28,34 16,34" fill="#ffffff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+      bicycle: `<circle cx="13" cy="29" r="7" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/><circle cx="32" cy="29" r="7" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/><polyline points="13,29 20,18 30,18 32,29" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><line x1="20" y1="18" x2="23" y2="29" stroke="${INK}" stroke-width="2"/><line x1="17" y1="15" x2="23" y2="15" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`,
+      cactus: `<rect x="18" y="11" width="8" height="25" rx="4" fill="#dcfce7" stroke="${INK}" stroke-width="2.2"/><path d="M18,24 L12,24 L12,17" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26,21 L32,21 L32,15" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+      sailboat: `<polygon points="22,8 22,26 10,26" fill="#f8fafc" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><polygon points="24,12 34,26 24,26" fill="#e0f2fe" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M7,29 L37,29 L33,35 L11,35 Z" fill="#fef3c7" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+      whale: `<path d="M8,26 C8,16 17,13 26,16 C31,18 32,24 34,25 L38,19 L39,28 L33,29 C30,33 12,34 8,26 Z" fill="#dbeafe" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="15" cy="23" r="1.7" fill="${INK}"/><path d="M18,14 L18,9 M18,10 Q15,7 13,9 M18,10 Q21,7 23,9" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`,
+      submarine: `<rect x="9" y="19" width="26" height="13" rx="6.5" fill="#fef08a" stroke="${INK}" stroke-width="2.2"/><path d="M19,19 L19,12 L25,12" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="25.5" r="2.6" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/><circle cx="26" cy="25.5" r="2.6" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>`,
+
+      campfire: `<path d="M22,8 C27,15 30,20 28,27 C26,31 18,31 16,27 C14,20 17,15 22,8 Z" fill="#fed7aa" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><line x1="10" y1="35" x2="34" y2="29" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/><line x1="10" y1="29" x2="34" y2="35" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`,
+      soup: `<path d="M9,21 L35,21 C35,30 30,35 22,35 C14,35 9,30 9,21 Z" fill="#f8fafc" stroke="${INK}" stroke-width="2.2"/><path d="M15,16 Q17,12 15,9 M22,16 Q24,12 22,9 M29,16 Q31,12 29,9" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+      snowman: `<circle cx="22" cy="29" r="8" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/><circle cx="22" cy="17" r="6" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/><rect x="16" y="7" width="12" height="5" fill="${INK}"/><line x1="13" y1="12" x2="31" y2="12" stroke="${INK}" stroke-width="2.2"/><circle cx="20" cy="16" r="1.2" fill="${INK}"/><circle cx="24" cy="16" r="1.2" fill="${INK}"/>`,
+      icecube: `<rect x="10" y="12" width="22" height="22" rx="4" fill="#e0f2fe" stroke="${INK}" stroke-width="2.2"/><line x1="15" y1="18" x2="21" y2="18" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><line x1="15" y1="23" x2="18" y2="23" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+      popsicle: `<rect x="15" y="7" width="14" height="21" rx="7" fill="#ffe4e6" stroke="${INK}" stroke-width="2.2"/><rect x="20" y="28" width="4" height="9" rx="1.5" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/><line x1="19" y1="12" x2="19" y2="23" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`,
+    };
+
+    function iconSvg(key, label) {
+      return `<svg viewBox="0 0 44 44" role="img" aria-label="${label}">${ICONS[key]}</svg>`;
+    }
+
+    // Section 1 pool: 7 unambiguous "Which One Doesn't Belong?" groups (pick 4 per seed).
+    const WODB_POOL = [
+      {
+        id: 'fruits-car',
+        items: [
+          { key: 'apple', label: 'Apple', odd: false },
+          { key: 'banana', label: 'Banana', odd: false },
+          { key: 'grapes', label: 'Grapes', odd: false },
+          { key: 'car', label: 'Car', odd: true },
+        ],
+        reason: 'Car is a vehicle; the others are fruits.',
+      },
+      {
+        id: 'fly-fish',
+        items: [
+          { key: 'bird', label: 'Bird', odd: false },
+          { key: 'butterfly', label: 'Butterfly', odd: false },
+          { key: 'airplane', label: 'Airplane', odd: false },
+          { key: 'fish', label: 'Fish', odd: true },
+        ],
+        reason: 'Fish swims; the others can fly.',
+      },
+      {
+        id: 'straight-circle',
+        items: [
+          { key: 'triangle', label: 'Triangle', odd: false },
+          { key: 'square', label: 'Square', odd: false },
+          { key: 'hexagon', label: 'Hexagon', odd: false },
+          { key: 'circle', label: 'Circle', odd: true },
+        ],
+        reason: 'Circle is curved; the others have straight sides.',
+      },
+      {
+        id: 'sky-shoe',
+        items: [
+          { key: 'sun', label: 'Sun', odd: false },
+          { key: 'cloud', label: 'Cloud', odd: false },
+          { key: 'star', label: 'Star', odd: false },
+          { key: 'shoe', label: 'Shoe', odd: true },
+        ],
+        reason: 'Shoe is clothing; the others are in the sky.',
+      },
+      {
+        id: 'art-spoon',
+        items: [
+          { key: 'pencil', label: 'Pencil', odd: false },
+          { key: 'crayon', label: 'Crayon', odd: false },
+          { key: 'paintbrush', label: 'Brush', odd: false },
+          { key: 'spoon', label: 'Spoon', odd: true },
+        ],
+        reason: 'Spoon is for eating; the others are for drawing.',
+      },
+      {
+        id: 'clothes-book',
+        items: [
+          { key: 'hat', label: 'Hat', odd: false },
+          { key: 'shirt', label: 'Shirt', odd: false },
+          { key: 'sock', label: 'Sock', odd: false },
+          { key: 'book', label: 'Book', odd: true },
+        ],
+        reason: 'Book is for reading; the others are worn.',
+      },
+      {
+        id: 'music-hammer',
+        items: [
+          { key: 'drum', label: 'Drum', odd: false },
+          { key: 'guitar', label: 'Guitar', odd: false },
+          { key: 'bell', label: 'Bell', odd: false },
+          { key: 'hammer', label: 'Hammer', odd: true },
+        ],
+        reason: 'Hammer is a tool; the others make music.',
+      },
+    ];
+
+    // Section 2 pool: 3 mutually exclusive 2-category sorting sets (6 items each, 3 per box).
+    const SORT_SCENARIOS = [
+      {
+        id: 'living-nonliving',
+        boxA: 'Living Things',
+        boxB: 'Non-Living Things',
+        items: [
+          { key: 'tree', label: 'Tree', group: 'A' },
+          { key: 'frog', label: 'Frog', group: 'A' },
+          { key: 'flower', label: 'Flower', group: 'A' },
+          { key: 'rock', label: 'Rock', group: 'B' },
+          { key: 'chair', label: 'Chair', group: 'B' },
+          { key: 'clock', label: 'Clock', group: 'B' },
+        ],
+      },
+      {
+        id: 'land-water',
+        boxA: 'On Land',
+        boxB: 'In Water',
+        items: [
+          { key: 'tent', label: 'Tent', group: 'A' },
+          { key: 'bicycle', label: 'Bicycle', group: 'A' },
+          { key: 'cactus', label: 'Cactus', group: 'A' },
+          { key: 'sailboat', label: 'Sailboat', group: 'B' },
+          { key: 'whale', label: 'Whale', group: 'B' },
+          { key: 'submarine', label: 'Submarine', group: 'B' },
+        ],
+      },
+      {
+        id: 'hot-cold',
+        boxA: 'Hot Things',
+        boxB: 'Cold Things',
+        items: [
+          { key: 'sun', label: 'Sun', group: 'A' },
+          { key: 'campfire', label: 'Campfire', group: 'A' },
+          { key: 'soup', label: 'Hot Soup', group: 'A' },
+          { key: 'snowman', label: 'Snowman', group: 'B' },
+          { key: 'icecube', label: 'Ice Cube', group: 'B' },
+          { key: 'popsicle', label: 'Popsicle', group: 'B' },
+        ],
+      },
+    ];
+
+    // Section 3 pool: 3 B&W-safe 2-circle Venn shape scenarios (4 shapes covering all 4 regions).
+    const VENN_SCENARIOS = [
+      {
+        id: 'four-sides-striped',
+        leftRule: '4 Sides',
+        rightRule: 'Striped',
+        shapes: [
+          { kind: 'rectangle', fill: 'plain', leftAttr: true, rightAttr: false, desc: 'Plain Rectangle' },
+          { kind: 'square', fill: 'striped', leftAttr: true, rightAttr: true, desc: 'Striped Square' },
+          { kind: 'triangle', fill: 'striped', leftAttr: false, rightAttr: true, desc: 'Striped Triangle' },
+          { kind: 'circle', fill: 'plain', leftAttr: false, rightAttr: false, desc: 'Plain Circle' },
+        ],
+      },
+      {
+        id: 'three-sides-dotted',
+        leftRule: '3 Sides',
+        rightRule: 'Dotted',
+        shapes: [
+          { kind: 'triangle', fill: 'plain', leftAttr: true, rightAttr: false, desc: 'Plain Triangle' },
+          { kind: 'triangle', fill: 'dotted', leftAttr: true, rightAttr: true, desc: 'Dotted Triangle' },
+          { kind: 'circle', fill: 'dotted', leftAttr: false, rightAttr: true, desc: 'Dotted Circle' },
+          { kind: 'square', fill: 'plain', leftAttr: false, rightAttr: false, desc: 'Plain Square' },
+        ],
+      },
+      {
+        id: 'straight-striped',
+        leftRule: 'Straight Sides',
+        rightRule: 'Striped',
+        shapes: [
+          { kind: 'hexagon', fill: 'plain', leftAttr: true, rightAttr: false, desc: 'Plain Hexagon' },
+          { kind: 'square', fill: 'striped', leftAttr: true, rightAttr: true, desc: 'Striped Square' },
+          { kind: 'circle', fill: 'striped', leftAttr: false, rightAttr: true, desc: 'Striped Circle' },
+          { kind: 'oval', fill: 'plain', leftAttr: false, rightAttr: false, desc: 'Plain Oval' },
+        ],
+      },
+    ];
+
+    function renderVennShapeSvg(shape, uid) {
+      const fillAttr =
+        shape.fill === 'striped'
+          ? `url(#stripe-${uid})`
+          : shape.fill === 'dotted'
+            ? `url(#dots-${uid})`
+            : '#ffffff';
+      let geom = '';
+      switch (shape.kind) {
+        case 'rectangle':
+          geom = `<rect x="6" y="12" width="48" height="26" fill="${fillAttr}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+          break;
+        case 'square':
+          geom = `<rect x="13" y="8" width="34" height="34" fill="${fillAttr}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+          break;
+        case 'triangle':
+          geom = `<polygon points="30,6 52,42 8,42" fill="${fillAttr}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+          break;
+        case 'hexagon':
+          geom = `<polygon points="19,7 41,7 52,25 41,43 19,43 8,25" fill="${fillAttr}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+          break;
+        case 'oval':
+          geom = `<ellipse cx="30" cy="25" rx="23" ry="14" fill="${fillAttr}" stroke="${INK}" stroke-width="2.4"/>`;
+          break;
+        default:
+          geom = `<circle cx="30" cy="25" r="18" fill="${fillAttr}" stroke="${INK}" stroke-width="2.4"/>`;
+      }
+      return `
+        <svg viewBox="0 0 60 50" role="img" aria-label="${shape.desc}">
+          <defs>
+            <pattern id="stripe-${uid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="#ffffff"/>
+              <line x1="0" y1="0" x2="0" y2="7" stroke="${INK}" stroke-width="2.4"/>
+            </pattern>
+            <pattern id="dots-${uid}" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#ffffff"/>
+              <circle cx="4" cy="4" r="1.8" fill="${INK}"/>
+            </pattern>
+          </defs>
+          ${geom}
+        </svg>`;
+    }
+
+    initWorksheet({
+      itemId: 'logic/attribute-sorting-lab-worksheet',
+      defaultSeed: '5218',
+      render({ container, shuffle, pick }) {
+        // Section 1: Pick 4 distinct WODB rows and shuffle item order inside each row
+        const wodbRows = shuffle(WODB_POOL)
+          .slice(0, 4)
+          .map((row, idx) => ({
+            num: idx + 1,
+            items: shuffle(row.items),
+            reason: row.reason,
+          }));
+
+        // Section 2: Pick 1 classification scenario and shuffle the 6 items in the bank
+        const scenario = pick(SORT_SCENARIOS);
+        const bankItems = shuffle(scenario.items);
+        // Compute answers directly from bankItems order for deterministic matching
+        const groupAAnswers = bankItems.filter((it) => it.group === 'A').map((it) => it.label);
+        const groupBAnswers = bankItems.filter((it) => it.group === 'B').map((it) => it.label);
+
+        // Section 3: Pick 1 Venn scenario, shuffle shapes to assign letters A, B, C, D, and compute regions
+        const vennScenario = pick(VENN_SCENARIOS);
+        const letters = ['A', 'B', 'C', 'D'];
+        const labeledShapes = shuffle(vennScenario.shapes).map((s, idx) => ({
+          ...s,
+          letter: letters[idx],
+        }));
+
+        const leftOnly = labeledShapes.filter((s) => s.leftAttr && !s.rightAttr).map((s) => s.letter).join(', ');
+        const bothZone = labeledShapes.filter((s) => s.leftAttr && s.rightAttr).map((s) => s.letter).join(', ');
+        const rightOnly = labeledShapes.filter((s) => !s.leftAttr && s.rightAttr).map((s) => s.letter).join(', ');
+        const neitherZone = labeledShapes.filter((s) => !s.leftAttr && !s.rightAttr).map((s) => s.letter).join(', ');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Which One Doesn&rsquo;t Belong?</h2>
+            <p class="ws-directions">Look at each set of 4 pictures. Circle the ONE picture that does not belong, then write a short reason why.</p>
+            <div class="wodb-grid">
+              ${wodbRows
+                .map(
+                  (row) => `
+                <article class="ws-card wodb-card">
+                  <div class="wodb-items">
+                    ${row.items
+                      .map(
+                        (it) => `
+                      <div class="wodb-tile" ${it.odd ? 'data-correct="true"' : ''}>
+                        ${iconSvg(it.key, it.label)}
+                        <span class="wodb-label">${it.label}</span>
+                      </div>`
+                      )
+                      .join('')}
+                  </div>
+                  <div class="wodb-reason">
+                    <span>${row.num}. Why?</span>
+                    <span class="reason-line"><span class="ws-answer">${row.reason}</span></span>
+                  </div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Sort Into Two Category Boxes</h2>
+            <p class="ws-directions">Look at the 6 pictured items below. Write each item&rsquo;s name into the category box where it belongs.</p>
+            <div class="bank-strip">
+              ${bankItems
+                .map(
+                  (it) => `
+                <div class="bank-item">
+                  ${iconSvg(it.key, it.label)}
+                  <span class="bank-name">${it.label}</span>
+                </div>`
+                )
+                .join('')}
+            </div>
+            <div class="sort-boxes">
+              <article class="ws-card sort-box">
+                <h3 class="sort-box-title">${scenario.boxA}</h3>
+                <div class="sort-lines">
+                  ${groupAAnswers
+                    .map(
+                      (ans, i) => `
+                    <div class="sort-line-row">
+                      <span>${i + 1}.</span>
+                      <span class="sort-write-line"><span class="ws-answer">${ans}</span></span>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </article>
+              <article class="ws-card sort-box">
+                <h3 class="sort-box-title">${scenario.boxB}</h3>
+                <div class="sort-lines">
+                  ${groupBAnswers
+                    .map(
+                      (ans, i) => `
+                    <div class="sort-line-row">
+                      <span>${i + 1}.</span>
+                      <span class="sort-write-line"><span class="ws-answer">${ans}</span></span>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Venn Diagram Shape Sort</h2>
+            <p class="ws-directions">Write each shape&rsquo;s letter (<strong>A</strong>, <strong>B</strong>, <strong>C</strong>, or <strong>D</strong>) in the matching part of the Venn diagram. Put a shape in <strong>Both</strong> if it fits both rules, or in <strong>Neither</strong> if it fits neither.</p>
+            <article class="ws-card venn-card">
+              <div class="venn-shapes-grid">
+                ${labeledShapes
+                  .map(
+                    (s, idx) => `
+                  <div class="venn-shape-tile">
+                    <span class="shape-letter">${s.letter}</span>
+                    ${renderVennShapeSvg(s, `v${idx}`)}
+                  </div>`
+                  )
+                  .join('')}
+              </div>
+              <svg class="venn-svg" viewBox="0 0 460 165" role="img" aria-label="2-circle Venn diagram comparing ${vennScenario.leftRule} and ${vennScenario.rightRule}">
+                <rect x="4" y="4" width="452" height="157" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                <!-- Left Circle -->
+                <circle cx="132" cy="92" r="62" fill="#ffffff" fill-opacity="0.72" stroke="${INK}" stroke-width="2.2"/>
+                <!-- Right Circle -->
+                <circle cx="212" cy="92" r="62" fill="#ffffff" fill-opacity="0.72" stroke="${INK}" stroke-width="2.2"/>
+                <!-- Re-stroke overlap edges sharply -->
+                <circle cx="132" cy="92" r="62" fill="none" stroke="${INK}" stroke-width="2.2"/>
+
+                <!-- Titles -->
+                <text x="108" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="${INK}">${vennScenario.leftRule}</text>
+                <text x="236" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="${INK}">${vennScenario.rightRule}</text>
+                <text x="172" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4b5563">Both</text>
+
+                <!-- Left-only writing blank -->
+                <line x1="88" y1="106" x2="128" y2="106" stroke="${INK}" stroke-width="1.8"/>
+                <text class="ws-answer" x="108" y="100" text-anchor="middle" font-size="22" font-weight="800" fill="#0d9488">${leftOnly}</text>
+
+                <!-- Overlap (Both) writing blank -->
+                <line x1="154" y1="106" x2="190" y2="106" stroke="${INK}" stroke-width="1.8"/>
+                <text class="ws-answer" x="172" y="100" text-anchor="middle" font-size="22" font-weight="800" fill="#0d9488">${bothZone}</text>
+
+                <!-- Right-only writing blank -->
+                <line x1="216" y1="106" x2="256" y2="106" stroke="${INK}" stroke-width="1.8"/>
+                <text class="ws-answer" x="236" y="100" text-anchor="middle" font-size="22" font-weight="800" fill="#0d9488">${rightOnly}</text>
+
+                <!-- Neither (Outside) box -->
+                <rect x="334" y="84" width="106" height="66" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <text x="387" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#4b5563">Neither</text>
+                <line x1="364" y1="136" x2="410" y2="136" stroke="${INK}" stroke-width="1.8"/>
+                <text class="ws-answer" x="387" y="130" text-anchor="middle" font-size="22" font-weight="800" fill="#0d9488">${neitherZone}</text>
+              </svg>
+            </article>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruler Measurement &amp; Broken Ruler Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 7px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .rm-card {
+      padding: 8px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .rm-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rm-obj-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .rm-unit-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+      background: var(--ws-soft);
+      border: 1px solid var(--ws-border);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+    .rm-svg {
+      width: 100%;
+      height: 78px;
+      display: block;
+    }
+    .rm-ans-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .rm-ans-row .ws-blank {
+      min-width: 44px;
+      height: 22px;
+      font-size: 14.5px;
+    }
+
+    /* Broken Ruler Section */
+    .broken-svg {
+      width: 100%;
+      height: 82px;
+      display: block;
+    }
+    .broken-eq {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      padding-top: 2px;
+    }
+    .broken-eq .ws-blank {
+      min-width: 34px;
+      height: 22px;
+      font-size: 14.5px;
+    }
+
+    /* Compare Section */
+    .compare-card {
+      padding: 9px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .compare-svg {
+      width: 100%;
+      height: 112px;
+      display: block;
+    }
+    .compare-rows {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 3px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .compare-rows .ws-blank {
+      min-width: 34px;
+      height: 22px;
+      font-size: 14.5px;
+    }
+
+    /* Answer key SVG overlays */
+    .rm-ans-guide {
+      visibility: hidden;
+    }
+    .sheet.show-answers .rm-ans-guide {
+      visibility: visible;
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #5208</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Ruler Measurement &amp; Broken Ruler Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Centimeters, Inches, Half-Inches &amp; Broken Rulers (Grades 1&ndash;3)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/ruler-measurement-lab-worksheet</span>
+        <span id="ws-footer-seed">Sheet #5208</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    function formatLen(val) {
+      if (Number.isInteger(val)) return String(val);
+      const whole = Math.floor(val);
+      return whole > 0 ? `${whole} ½` : '½';
+    }
+
+    function drawObjectSvg(kind, x1, x2, yTop) {
+      const w = x2 - x1;
+      const h = 22;
+      const midY = yTop + h / 2;
+
+      if (kind === 'crayon') {
+        const tipW = Math.min(18, w * 0.22);
+        const bodyW = w - tipW;
+        return `
+          <g>
+            <rect x="${x1}" y="${yTop + 2}" width="${bodyW}" height="${h - 4}" rx="2" fill="#e2e8f0" stroke="#111827" stroke-width="1.4"/>
+            <polygon points="${x1 + bodyW},${yTop + 2} ${x2},${midY} ${x1 + bodyW},${yTop + h - 2}" fill="#cbd5e1" stroke="#111827" stroke-width="1.4" stroke-linejoin="round"/>
+            <line x1="${x1 + bodyW * 0.22}" y1="${yTop + 2}" x2="${x1 + bodyW * 0.22}" y2="${yTop + h - 2}" stroke="#111827" stroke-width="1.4"/>
+            <line x1="${x1 + bodyW * 0.78}" y1="${yTop + 2}" x2="${x1 + bodyW * 0.78}" y2="${yTop + h - 2}" stroke="#111827" stroke-width="1.4"/>
+            <ellipse cx="${x1 + bodyW * 0.5}" cy="${midY}" rx="${Math.max(6, bodyW * 0.14)}" ry="4.2" fill="#ffffff" stroke="#111827" stroke-width="1.1"/>
+          </g>
+        `;
+      }
+      if (kind === 'ribbon') {
+        return `
+          <g>
+            <polygon points="${x1},${yTop + 3} ${x2},${yTop + 3} ${x2 - 8},${midY} ${x2},${yTop + h - 3} ${x1},${yTop + h - 3} ${x1 + 8},${midY}" fill="#f1f5f9" stroke="#111827" stroke-width="1.4" stroke-linejoin="round"/>
+            <line x1="${x1 + 10}" y1="${midY}" x2="${x2 - 10}" y2="${midY}" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 3"/>
+          </g>
+        `;
+      }
+      if (kind === 'key') {
+        const bowR = 9;
+        const bowCx = x1 + bowR;
+        return `
+          <g>
+            <rect x="${bowCx + 5}" y="${midY - 3.2}" width="${x2 - (bowCx + 5)}" height="6.4" rx="1.5" fill="#e2e8f0" stroke="#111827" stroke-width="1.4"/>
+            <rect x="${x2 - 14}" y="${midY + 3}" width="4" height="5.5" fill="#e2e8f0" stroke="#111827" stroke-width="1.2"/>
+            <rect x="${x2 - 7}" y="${midY + 3}" width="4" height="7" fill="#e2e8f0" stroke="#111827" stroke-width="1.2"/>
+            <circle cx="${bowCx}" cy="${midY}" r="${bowR}" fill="#f1f5f9" stroke="#111827" stroke-width="1.5"/>
+            <circle cx="${bowCx}" cy="${midY}" r="3.5" fill="#ffffff" stroke="#111827" stroke-width="1.2"/>
+          </g>
+        `;
+      }
+      if (kind === 'marker') {
+        const capW = Math.min(28, w * 0.26);
+        const bodyW = w - capW - 7;
+        return `
+          <g>
+            <rect x="${x1}" y="${yTop + 2}" width="${bodyW}" height="${h - 4}" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.4"/>
+            <rect x="${x1 + bodyW}" y="${yTop + 3.5}" width="${capW}" height="${h - 7}" rx="1.5" fill="#cbd5e1" stroke="#111827" stroke-width="1.4"/>
+            <polygon points="${x1 + bodyW + capW},${yTop + 6} ${x2},${midY} ${x1 + bodyW + capW},${yTop + h - 6}" fill="#334155" stroke="#111827" stroke-width="1.2"/>
+            <line x1="${x1 + 10}" y1="${midY}" x2="${x1 + bodyW - 10}" y2="${midY}" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+      if (kind === 'pencil') {
+        const eraserW = 14;
+        const tipW = 20;
+        const bodyW = Math.max(20, w - eraserW - tipW);
+        return `
+          <g>
+            <rect x="${x1}" y="${yTop + 3}" width="${eraserW}" height="${h - 6}" rx="3" fill="#cbd5e1" stroke="#111827" stroke-width="1.4"/>
+            <rect x="${x1 + eraserW - 2}" y="${yTop + 3}" width="6" height="${h - 6}" fill="#94a3b8" stroke="#111827" stroke-width="1.2"/>
+            <rect x="${x1 + eraserW + 4}" y="${yTop + 3}" width="${bodyW - 4}" height="${h - 6}" fill="#f8fafc" stroke="#111827" stroke-width="1.4"/>
+            <line x1="${x1 + eraserW + 4}" y1="${yTop + 8}" x2="${x1 + eraserW + bodyW}" y2="${yTop + 8}" stroke="#94a3b8" stroke-width="0.9"/>
+            <line x1="${x1 + eraserW + 4}" y1="${yTop + 14}" x2="${x1 + eraserW + bodyW}" y2="${yTop + 14}" stroke="#94a3b8" stroke-width="0.9"/>
+            <polygon points="${x1 + eraserW + bodyW},${yTop + 3} ${x2},${midY} ${x1 + eraserW + bodyW},${yTop + h - 3}" fill="#e2e8f0" stroke="#111827" stroke-width="1.4" stroke-linejoin="round"/>
+            <polygon points="${x2 - 7},${midY - 2.6} ${x2},${midY} ${x2 - 7},${midY + 2.6}" fill="#111827"/>
+          </g>
+        `;
+      }
+      if (kind === 'paperclip') {
+        const rOuter = 7.5;
+        return `
+          <g>
+            <rect x="${x1 + 0.7}" y="${yTop + 3.5}" width="${w - 1.4}" height="${h - 7}" rx="${rOuter}" fill="none" stroke="#111827" stroke-width="2.1"/>
+            <rect x="${x1 + 9}" y="${yTop + 7}" width="${Math.max(12, w - 19)}" height="${h - 14}" rx="4" fill="none" stroke="#475569" stroke-width="1.6"/>
+          </g>
+        `;
+      }
+      if (kind === 'bandage') {
+        return `
+          <g>
+            <rect x="${x1}" y="${yTop + 2.5}" width="${w}" height="${h - 5}" rx="8.5" fill="#f1f5f9" stroke="#111827" stroke-width="1.4"/>
+            <rect x="${x1 + w * 0.34}" y="${yTop + 4.5}" width="${w * 0.32}" height="${h - 9}" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+            <circle cx="${x1 + w * 0.16}" cy="${yTop + 8.5}" r="1.2" fill="#475569"/>
+            <circle cx="${x1 + w * 0.16}" cy="${yTop + 13.5}" r="1.2" fill="#475569"/>
+            <circle cx="${x1 + w * 0.84}" cy="${yTop + 8.5}" r="1.2" fill="#475569"/>
+            <circle cx="${x1 + w * 0.84}" cy="${yTop + 13.5}" r="1.2" fill="#475569"/>
+          </g>
+        `;
+      }
+      // brush
+      const bristleW = Math.min(24, w * 0.25);
+      const ferruleW = 10;
+      const handleW = Math.max(20, w - bristleW - ferruleW);
+      return `
+        <g>
+          <rect x="${x1}" y="${yTop + 6}" width="${handleW}" height="${h - 12}" rx="4" fill="#f1f5f9" stroke="#111827" stroke-width="1.4"/>
+          <rect x="${x1 + handleW}" y="${yTop + 4.5}" width="${ferruleW}" height="${h - 9}" fill="#cbd5e1" stroke="#111827" stroke-width="1.3"/>
+          <path d="M${x1 + handleW + ferruleW},${yTop + 4.5} Q${x2 - 4},${yTop + 2} ${x2},${midY} Q${x2 - 4},${yTop + h - 2} ${x1 + handleW + ferruleW},${yTop + h - 4.5} Z" fill="#e2e8f0" stroke="#111827" stroke-width="1.4"/>
+        </g>
+      `;
+    }
+
+    function renderRulerSvg({ unit, minTick, maxTick, startVal, endVal, kind, broken = false }) {
+      const vbW = 324;
+      const vbH = broken ? 86 : 78;
+      const leftPad = broken ? 22 : 16;
+      const rightPad = 30;
+      const span = maxTick - minTick;
+      const pxPerUnit = (vbW - leftPad - rightPad) / span;
+      const xOf = (val) => leftPad + (val - minTick) * pxPerUnit;
+
+      const rulerY = broken ? 47 : 39;
+      const rulerH = 31;
+      const objY = rulerY - 26;
+
+      const x1 = xOf(startVal);
+      const x2 = xOf(endVal);
+
+      // Ruler body (jagged left edge if broken)
+      const rulerLeft = leftPad - (broken ? 12 : 8);
+      const rulerRight = vbW - 6;
+      let rulerShape = '';
+      if (broken) {
+        const jx = rulerLeft;
+        rulerShape = `<path d="M${jx},${rulerY} L${rulerRight},${rulerY} L${rulerRight},${rulerY + rulerH} L${jx},${rulerY + rulerH} L${jx + 5},${rulerY + 23} L${jx - 2},${rulerY + 15} L${jx + 5},${rulerY + 7} Z" fill="#f8fafc" stroke="#111827" stroke-width="1.4" stroke-linejoin="round"/>`;
+      } else {
+        rulerShape = `<rect x="${rulerLeft}" y="${rulerY}" width="${rulerRight - rulerLeft}" height="${rulerH}" rx="2.5" fill="#f8fafc" stroke="#111827" stroke-width="1.4"/>`;
+      }
+
+      // Ticks
+      let ticks = '';
+      const subSteps = unit === 'in' ? 4 : 2;
+      for (let t = minTick; t <= maxTick; t++) {
+        const tx = xOf(t);
+        ticks += `<line x1="${tx.toFixed(1)}" y1="${rulerY}" x2="${tx.toFixed(1)}" y2="${rulerY + 12}" stroke="#111827" stroke-width="1.35"/>`;
+        ticks += `<text x="${tx.toFixed(1)}" y="${rulerY + 24.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111827">${t}</text>`;
+
+        if (t < maxTick) {
+          for (let s = 1; s < subSteps; s++) {
+            const sx = xOf(t + s / subSteps);
+            const isHalf = s * 2 === subSteps;
+            const len = isHalf ? 8.5 : 5;
+            ticks += `<line x1="${sx.toFixed(1)}" y1="${rulerY}" x2="${sx.toFixed(1)}" y2="${rulerY + len}" stroke="#475569" stroke-width="${isHalf ? 1.05 : 0.8}"/>`;
+          }
+        }
+      }
+
+      // Dashed alignment drop lines from object ends to ruler top
+      const guides = `
+        <line x1="${x1.toFixed(1)}" y1="${objY + 20}" x2="${x1.toFixed(1)}" y2="${rulerY}" stroke="#64748b" stroke-width="1" stroke-dasharray="2.5 2"/>
+        <line x1="${x2.toFixed(1)}" y1="${objY + 20}" x2="${x2.toFixed(1)}" y2="${rulerY}" stroke="#64748b" stroke-width="1" stroke-dasharray="2.5 2"/>
+      `;
+
+      // Answer key hop arcs / measurement bar
+      let ansOverlay = '';
+      if (broken) {
+        let hops = '';
+        for (let cur = startVal; cur < endVal; cur += 1) {
+          const hx1 = xOf(cur);
+          const hx2 = xOf(cur + 1);
+          const hMid = (hx1 + hx2) / 2;
+          hops += `<path d="M${hx1.toFixed(1)},${objY + 1} Q${hMid.toFixed(1)},${objY - 8.5} ${hx2.toFixed(1)},${objY + 1}" fill="none" stroke="#0d9488" stroke-width="1.4"/>`;
+        }
+        ansOverlay = `<g class="rm-ans-guide">${hops}<text x="${((x1 + x2) / 2).toFixed(1)}" y="10.5" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">+${formatLen(endVal - startVal)} ${unit}</text></g>`;
+      } else {
+        ansOverlay = `
+          <g class="rm-ans-guide">
+            <line x1="${x1.toFixed(1)}" y1="6" x2="${x2.toFixed(1)}" y2="6" stroke="#0d9488" stroke-width="1.8"/>
+            <circle cx="${x2.toFixed(1)}" cy="${rulerY}" r="3.2" fill="#0d9488"/>
+          </g>
+        `;
+      }
+
+      return `
+        <svg class="${broken ? 'broken-svg' : 'rm-svg'}" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="${kind} aligned from ${startVal} to ${endVal} ${unit}">
+          ${ansOverlay}
+          ${drawObjectSvg(kind, x1, x2, objY)}
+          ${guides}
+          ${rulerShape}
+          ${ticks}
+          <text x="${rulerRight - 4}" y="${rulerY + 24.5}" text-anchor="end" font-size="9.5" font-weight="800" fill="#475569">${unit}</text>
+        </svg>
+      `;
+    }
+
+    function renderCompareSvg(longItem, shortItem) {
+      const vbW = 660;
+      const vbH = 112;
+      const leftPad = 92;
+      const rightPad = 36;
+      const maxTick = 12;
+      const pxPerCm = (vbW - leftPad - rightPad) / maxTick;
+      const xOf = (cm) => leftPad + cm * pxPerCm;
+
+      const rulerY = 74;
+      const rulerH = 32;
+
+      let ticks = '';
+      for (let t = 0; t <= maxTick; t++) {
+        const tx = xOf(t);
+        ticks += `<line x1="${tx.toFixed(1)}" y1="${rulerY}" x2="${tx.toFixed(1)}" y2="${rulerY + 12}" stroke="#111827" stroke-width="1.4"/>`;
+        ticks += `<text x="${tx.toFixed(1)}" y="${rulerY + 25}" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">${t}</text>`;
+        if (t < maxTick) {
+          const hx = xOf(t + 0.5);
+          ticks += `<line x1="${hx.toFixed(1)}" y1="${rulerY}" x2="${hx.toFixed(1)}" y2="${rulerY + 7}" stroke="#64748b" stroke-width="0.9"/>`;
+        }
+      }
+
+      const x0 = xOf(0);
+      const xLong = xOf(longItem.len);
+      const xShort = xOf(shortItem.len);
+      const rulerRight = vbW - 6;
+
+      return `
+        <svg class="compare-svg" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Comparing ${longItem.label} and ${shortItem.label} on a centimeter ruler">
+          <text x="${leftPad - 12}" y="25" text-anchor="end" font-size="12" font-weight="700" fill="#111827">${longItem.label}</text>
+          ${drawObjectSvg(longItem.kind, x0, xLong, 9)}
+
+          <text x="${leftPad - 12}" y="55" text-anchor="end" font-size="12" font-weight="700" fill="#111827">${shortItem.label}</text>
+          ${drawObjectSvg(shortItem.kind, x0, xShort, 39)}
+
+          <line x1="${x0.toFixed(1)}" y1="8" x2="${x0.toFixed(1)}" y2="${rulerY}" stroke="#111827" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="${xLong.toFixed(1)}" y1="28" x2="${xLong.toFixed(1)}" y2="${rulerY}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="${xShort.toFixed(1)}" y1="58" x2="${xShort.toFixed(1)}" y2="${rulerY}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 2"/>
+
+          <g class="rm-ans-guide">
+            <line x1="${xShort.toFixed(1)}" y1="50" x2="${xLong.toFixed(1)}" y2="50" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 2"/>
+            <text x="${((xShort + xLong) / 2).toFixed(1)}" y="45" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">+${longItem.len - shortItem.len} cm</text>
+          </g>
+
+          <rect x="${leftPad - 10}" y="${rulerY}" width="${rulerRight - (leftPad - 10)}" height="${rulerH}" rx="3" fill="#f8fafc" stroke="#111827" stroke-width="1.45"/>
+          ${ticks}
+          <text x="${rulerRight - 6}" y="${rulerY + 25}" text-anchor="end" font-size="10" font-weight="800" fill="#475569">cm</text>
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'math/ruler-measurement-lab-worksheet',
+      defaultSeed: '5208',
+      render({ container, randInt, pick, shuffle }) {
+        // Section 1: 4 items aligned at 0 (2 cm, 1 whole in, 1 half in)
+        const sec1Kinds = shuffle([
+          { kind: 'crayon', label: 'Crayon' },
+          { kind: 'marker', label: 'Marker' },
+          { kind: 'key', label: 'Key' },
+          { kind: 'brush', label: 'Paintbrush' },
+        ]);
+        const cmLens = shuffle([4, 5, 6, 7, 8, 9]).slice(0, 2);
+        const wholeInLen = pick([2, 3, 4]);
+        const halfInLen = pick([1.5, 2.5, 3.5, 4.5]);
+
+        const sec1Items = [
+          { ...sec1Kinds[0], unit: 'cm', minTick: 0, maxTick: 10, startVal: 0, endVal: cmLens[0] },
+          { ...sec1Kinds[1], unit: 'cm', minTick: 0, maxTick: 10, startVal: 0, endVal: cmLens[1] },
+          { ...sec1Kinds[2], unit: 'in', minTick: 0, maxTick: 5, startVal: 0, endVal: wholeInLen },
+          { ...sec1Kinds[3], unit: 'in', minTick: 0, maxTick: 5, startVal: 0, endVal: halfInLen },
+        ];
+
+        // Section 2: 2 Broken-Ruler challenges (starting at 2 or 3)
+        const b1Start = pick([2, 3]);
+        const b1Len = randInt(4, 6);
+        const b1End = b1Start + b1Len;
+
+        const b2Start = b1Start === 2 ? 3 : 2;
+        const b2Len = pick([3, 4, 5].filter((v) => v !== b1Len));
+        const b2End = b2Start + b2Len;
+
+        const brokenItems = [
+          { kind: 'ribbon', label: 'Ribbon', unit: 'cm', minTick: 1, maxTick: 10, startVal: b1Start, endVal: b1End, len: b1Len },
+          { kind: 'bandage', label: 'Bandage', unit: 'cm', minTick: 1, maxTick: 10, startVal: b2Start, endVal: b2End, len: b2Len },
+        ];
+
+        // Section 3: Compare two objects (Pencil & Paperclip, or Crayon & Paperclip)
+        const longLen = randInt(8, 11);
+        const shortLen = randInt(3, 5);
+        const diff = longLen - shortLen;
+        const longObj = { kind: 'pencil', label: 'Pencil', len: longLen };
+        const shortObj = { kind: 'paperclip', label: 'Paperclip', len: shortLen };
+
+        const sec1Html = sec1Items
+          .map(
+            (item, idx) => `
+              <div class="ws-card rm-card">
+                <div class="rm-card-top">
+                  <span class="rm-obj-name"><span class="q-badge">${idx + 1}</span> ${item.label}</span>
+                  <span class="rm-unit-tag">${item.unit === 'cm' ? 'Centimeters (cm)' : 'Inches (in)'}</span>
+                </div>
+                ${renderRulerSvg(item)}
+                <div class="rm-ans-row">
+                  <span>Length =</span>
+                  <span class="ws-blank"><span class="ws-answer">${formatLen(item.endVal)}</span></span>
+                  <span>${item.unit}</span>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+
+        const sec2Html = brokenItems
+          .map(
+            (item, idx) => `
+              <div class="ws-card rm-card">
+                <div class="rm-card-top">
+                  <span class="rm-obj-name"><span class="q-badge">${idx + 5}</span> ${item.label}</span>
+                  <span class="rm-unit-tag">Broken Ruler (${item.unit})</span>
+                </div>
+                ${renderRulerSvg({ ...item, broken: true })}
+                <div class="broken-eq">
+                  <span class="ws-blank"><span class="ws-answer">${item.endVal}</span></span>
+                  <span>&minus;</span>
+                  <span class="ws-blank"><span class="ws-answer">${item.startVal}</span></span>
+                  <span>=</span>
+                  <span class="ws-blank"><span class="ws-answer">${item.len}</span></span>
+                  <span>${item.unit}</span>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Measure from Zero</h2>
+            <p class="ws-directions">Each object starts at <strong>0</strong>. Read the ruler mark at the right end and write the length (watch for <strong>&frac12; inch</strong> marks!).</p>
+            <div class="ws-grid-2">${sec1Html}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Broken Ruler Challenge</h2>
+            <p class="ws-directions">The 0 mark broke off! Subtract the <strong>start mark</strong> from the <strong>end mark</strong> (<em>end &minus; start = length</em>).</p>
+            <div class="ws-grid-2">${sec2Html}</div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom:4px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Compare &amp; Find the Difference</h2>
+            <p class="ws-directions">Measure the pencil and paperclip on the centimeter ruler, then subtract to find how much longer the pencil is.</p>
+            <div class="ws-card compare-card">
+              ${renderCompareSvg(longObj, shortObj)}
+              <div class="compare-rows">
+                <span><span class="q-badge" style="margin-right:4px;">7</span> Pencil: <span class="ws-blank"><span class="ws-answer">${longObj.len}</span></span> cm</span>
+                <span>Paperclip: <span class="ws-blank"><span class="ws-answer">${shortObj.len}</span></span> cm</span>
+                <span>Pencil &minus; Paperclip: <span class="ws-blank"><span class="ws-answer">${longObj.len}</span></span> &minus; <span class="ws-blank"><span class="ws-answer">${shortObj.len}</span></span> = <span class="ws-blank"><span class="ws-answer">${diff}</span></span> cm longer</span>
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

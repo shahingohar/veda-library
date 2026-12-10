@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magic-E Long Vowels Practice Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+    }
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 6px;
+      font-size: 12px;
+    }
+
+    /* Section 1: 6 CVC -> CVCe transformation pairs (2x3) */
+    .transform-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 10px;
+    }
+    .transform-card {
+      padding: 6px 9px;
+      display: grid;
+      grid-template-columns: 1fr auto 1.15fr;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+    .q-num {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid #111827;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .pair-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .pair-svg {
+      width: 56px;
+      height: 46px;
+      display: block;
+    }
+    .cvc-word {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+    .magic-bridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 0 2px;
+    }
+    .magic-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border: 1.75px solid #111827;
+      border-radius: 999px;
+      background: #fef9c3;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .magic-arrow {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+      color: #111827;
+    }
+    .cvce-blank {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 78px;
+      height: 24px;
+      border-bottom: 2px solid #111827;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    /* Section 2: Circle the matching word (4x1) */
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .match-card {
+      padding: 6px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+    .match-svg {
+      width: 68px;
+      height: 54px;
+      display: block;
+    }
+    .word-choices {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .word-pill {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 6px;
+      border: 1.75px solid #111827;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
+    /* Section 3: Sentence fill-in-the-blank */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1.75px dashed #94a3b8;
+      border-radius: 9px;
+      background: #f8fafc;
+      padding: 5px 10px;
+      margin-bottom: 8px;
+    }
+    .bank-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4b5563;
+      margin-right: 4px;
+    }
+    .bank-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 12px;
+      border: 1.5px solid #111827;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .sentence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sentence-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      background: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      break-inside: avoid;
+    }
+    .sent-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .sent-blank {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 72px;
+      height: 22px;
+      border-bottom: 2px solid #111827;
+      margin: 0 3px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 680px) {
+      .transform-grid {
+        grid-template-columns: 1fr;
+      }
+      .match-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media print {
+      .ws-section {
+        margin-bottom: 9px;
+      }
+      .transform-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .match-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #2048</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Magic-E Long Vowels Practice Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Literacy &bull; CVC to CVCe Silent-E Phonics (Grades K&ndash;2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; literacy/magic-e-word-transformer-worksheet</span>
+        <span id="ws-footer-seed">Sheet #2048</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+    const svgWrap = (vb, cls, inner, label) =>
+      `<svg class="${cls}" viewBox="${vb}" role="img" aria-label="${label}"><g stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
+    const eye = (x, y, r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/>`;
+
+    // 8 crisp illustrated CVC -> CVCe word pairs.
+    const PAIRS = [
+      {
+        cvc: 'cap',
+        cvce: 'cape',
+        concrete: true,
+        drawCvc: () => `
+          <path d="M18,54 C18,26 40,18 56,22 C70,26 76,38 76,54 Z" fill="#bfdbfe"/>
+          <circle cx="48" cy="18" r="4" fill="#fef08a"/>
+          <path d="M16,54 L88,54 C90,62 76,66 54,62 L16,58 Z" fill="#93c5fd"/>
+          <path d="M48,22 Q44,38 42,54" fill="none" stroke-width="2"/>`,
+        drawCvce: () => `
+          <path d="M36,22 C44,28 56,28 64,22 L84,70 Q50,60 16,70 Z" fill="#fecaca"/>
+          <path d="M32,16 Q50,28 68,16 Q58,28 50,28 Q42,28 32,16 Z" fill="#fde047"/>
+          <polygon points="50,35 53,43 62,43 55,48 58,56 50,51 42,56 45,48 38,43 47,43" fill="#fef08a" stroke-width="2"/>`,
+      },
+      {
+        cvc: 'kit',
+        cvce: 'kite',
+        concrete: true,
+        drawCvc: () => `
+          <path d="M38,26 L38,16 Q38,12 44,12 L56,12 Q62,12 62,16 L62,26" fill="none" stroke-width="3.2"/>
+          <rect x="18" y="26" width="64" height="44" rx="7" fill="#ffffff"/>
+          <rect x="45" y="36" width="10" height="24" rx="2" fill="#fca5a5"/>
+          <rect x="38" y="43" width="24" height="10" rx="2" fill="#fca5a5"/>`,
+        drawCvce: () => `
+          <path d="M50,56 Q62,64 56,74 Q50,78 66,76" fill="none" stroke-width="2.2"/>
+          <polygon points="50,8 78,32 50,58 22,32" fill="#fef08a"/>
+          <polygon points="50,8 78,32 50,32" fill="#bae6fd"/>
+          <polygon points="22,32 50,32 50,58" fill="#fbcfe8"/>
+          <line x1="50" y1="8" x2="50" y2="58" stroke-width="2.2"/>
+          <line x1="22" y1="32" x2="78" y2="32" stroke-width="2.2"/>
+          <polygon points="56,64 64,61 64,69" fill="#bbf7d0" stroke-width="1.8"/>`,
+      },
+      {
+        cvc: 'cub',
+        cvce: 'cube',
+        concrete: true,
+        drawCvc: () => `
+          <circle cx="28" cy="24" r="11" fill="#d6b48a"/>
+          <circle cx="28" cy="24" r="5" fill="#fef3c7" stroke-width="1.8"/>
+          <circle cx="72" cy="24" r="11" fill="#d6b48a"/>
+          <circle cx="72" cy="24" r="5" fill="#fef3c7" stroke-width="1.8"/>
+          <circle cx="50" cy="46" r="26" fill="#e5c8a2"/>
+          <ellipse cx="50" cy="54" rx="12" ry="9" fill="#fef3c7" stroke-width="2"/>
+          ${eye(40, 40, 2.8)}${eye(60, 40, 2.8)}
+          <ellipse cx="50" cy="50" rx="4.5" ry="3.2" fill="${INK}" stroke="none"/>
+          <path d="M44,58 Q50,62 56,58" fill="none" stroke-width="2"/>`,
+        drawCvce: () => `
+          <polygon points="50,12 82,28 50,44 18,28" fill="#e0f2fe"/>
+          <polygon points="18,28 50,44 50,72 18,56" fill="#bae6fd"/>
+          <polygon points="82,28 50,44 50,72 82,56" fill="#dbeafe"/>`,
+      },
+      {
+        cvc: 'tap',
+        cvce: 'tape',
+        concrete: true,
+        drawCvc: () => `
+          <line x1="36" y1="16" x2="60" y2="16" stroke-width="3.5"/>
+          <line x1="48" y1="16" x2="48" y2="28" stroke-width="3.5"/>
+          <path d="M16,28 L66,28 Q78,28 78,40 L78,46 L66,46 L66,40 L16,40 Z" fill="#e2e8f0"/>
+          <path d="M72,52 C72,52 64,63 64,68 A8,8 0 0 0 80,68 C80,63 72,52 72,52 Z" fill="#7dd3fc"/>`,
+        drawCvce: () => `
+          <circle cx="42" cy="44" r="24" fill="#fef08a"/>
+          <circle cx="42" cy="44" r="10" fill="#ffffff"/>
+          <path d="M42,68 L84,68 L80,58 L86,52 L54,52" fill="#fef9c3"/>
+          <line x1="66" y1="52" x2="66" y2="68" stroke-width="1.8" stroke-dasharray="3 3"/>`,
+      },
+      {
+        cvc: 'tub',
+        cvce: 'tube',
+        concrete: true,
+        drawCvc: () => `
+          <path d="M76,34 L76,20 Q76,14 68,14 L64,14" fill="none" stroke-width="3"/>
+          <path d="M16,34 L84,34 L80,58 C78,64 72,66 64,66 L36,66 C28,66 22,64 20,58 Z" fill="#e0f2fe"/>
+          <line x1="28" y1="66" x2="24" y2="74" stroke-width="3.2"/>
+          <line x1="72" y1="66" x2="76" y2="74" stroke-width="3.2"/>`,
+        drawCvce: () => `
+          <polygon points="16,42 70,22 76,38 22,58" fill="#bbf7d0"/>
+          <polygon points="16,42 22,58 12,56" fill="#86efac"/>
+          <rect x="72" y="23" width="12" height="14" rx="2" transform="rotate(-20 78 30)" fill="#e2e8f0"/>
+          <line x1="36" y1="35" x2="42" y2="51" stroke-width="2"/>
+          <line x1="52" y1="29" x2="58" y2="45" stroke-width="2"/>`,
+      },
+      {
+        cvc: 'pin',
+        cvce: 'pine',
+        concrete: true,
+        drawCvc: () => `
+          <line x1="50" y1="48" x2="50" y2="74" stroke-width="3"/>
+          <rect x="34" y="38" width="32" height="10" rx="4" fill="#fca5a5"/>
+          <rect x="41" y="22" width="18" height="16" fill="#fecaca"/>
+          <rect x="34" y="14" width="32" height="9" rx="4" fill="#fca5a5"/>`,
+        drawCvce: () => `
+          <rect x="44" y="60" width="12" height="14" fill="#d6b48a"/>
+          <polygon points="50,8 28,32 72,32" fill="#86efac"/>
+          <polygon points="50,22 22,48 78,48" fill="#86efac"/>
+          <polygon points="50,36 16,62 84,62" fill="#bbf7d0"/>`,
+      },
+      {
+        cvc: 'can',
+        cvce: 'cane',
+        concrete: true,
+        drawCvc: () => `
+          <rect x="28" y="20" width="44" height="50" rx="4" fill="#e2e8f0"/>
+          <ellipse cx="50" cy="20" rx="22" ry="6" fill="#f8fafc"/>
+          <ellipse cx="50" cy="70" rx="22" ry="6" fill="#cbd5e1"/>
+          <rect x="28" y="32" width="44" height="24" fill="#fde68a"/>
+          <line x1="36" y1="44" x2="64" y2="44" stroke-width="2.2"/>`,
+        drawCvce: () => `
+          <path d="M58,72 L58,30 A14,14 0 0 0 30,30 L30,36" fill="none" stroke="${INK}" stroke-width="13"/>
+          <path d="M58,72 L58,30 A14,14 0 0 0 30,30 L30,36" fill="none" stroke="#ffffff" stroke-width="8"/>
+          <path d="M58,72 L58,30 A14,14 0 0 0 30,30 L30,36" fill="none" stroke="#fca5a5" stroke-width="8" stroke-dasharray="6 8"/>`,
+      },
+      {
+        cvc: 'hop',
+        cvce: 'hope',
+        concrete: false,
+        drawCvc: () => `
+          <path d="M16,66 Q44,24 72,56" fill="none" stroke-width="2.2" stroke-dasharray="4 4"/>
+          <polyline points="64,56 73,57 72,48" fill="none" stroke-width="2.4"/>
+          <ellipse cx="38" cy="40" rx="12" ry="9" fill="#f1f5f9"/>
+          <ellipse cx="48" cy="31" rx="8" ry="7" fill="#f1f5f9"/>
+          <ellipse cx="44" cy="18" rx="3" ry="8" transform="rotate(-14 44 18)" fill="#fbcfe8"/>
+          <ellipse cx="51" cy="18" rx="3" ry="8" transform="rotate(10 51 18)" fill="#fbcfe8"/>
+          <circle cx="24" cy="40" r="4" fill="#ffffff"/>
+          ${eye(51, 30, 2)}`,
+        drawCvce: () => `
+          <polygon points="50,10 58,28 78,30 62,42 67,62 50,51 33,62 38,42 22,30 42,28" fill="#fef08a"/>
+          <path d="M50,45 C42,39 39,33 44,30 C47,28 50,31 50,33 C50,31 53,28 56,30 C61,33 58,39 50,45 Z" fill="#fca5a5" stroke-width="2"/>
+          <line x1="16" y1="16" x2="22" y2="20" stroke-width="2"/>
+          <line x1="84" y1="16" x2="78" y2="20" stroke-width="2"/>
+          <line x1="50" y1="68" x2="50" y2="74" stroke-width="2"/>`,
+      },
+    ];
+
+    // Section C pool: 8 unambiguous decodable Magic-E sentences.
+    const SENTENCES = [
+      { word: 'cake', before: 'We will bake a big', after: 'for the party.' },
+      { word: 'bike', before: 'Sam can ride his red', after: 'to the park.' },
+      { word: 'bone', before: 'The happy pup dug up a', after: 'in the yard.' },
+      { word: 'lake', before: 'Let us swim and splash in the cool', after: '.' },
+      { word: 'rose', before: 'Mom picked a pretty pink', after: 'from the garden.' },
+      { word: 'kite', before: 'The wind blew the bright', after: 'high in the sky.' },
+      { word: 'cone', before: 'Mia ate cold ice cream in a', after: '.' },
+      { word: 'hive', before: 'The busy bees buzz around their yellow', after: '.' },
+    ];
+
+    initWorksheet({
+      itemId: 'literacy/magic-e-word-transformer-worksheet',
+      defaultSeed: '2048',
+      render({ container, shuffle }) {
+        // Section A: 6 illustrated CVC -> CVCe pairs.
+        const shuffledPairs = shuffle(PAIRS);
+        const sectionAPairs = shuffledPairs.slice(0, 6);
+
+        // Section B: 4 concrete picture-match items (2 short-vowel targets, 2 Magic-E targets).
+        // Prefer unused concrete pairs first so learners see maximum word variety.
+        const unusedConcrete = shuffledPairs.slice(6).filter((p) => p.concrete);
+        const usedConcrete = shuffle(sectionAPairs.filter((p) => p.concrete));
+        const matchPool = [...unusedConcrete, ...usedConcrete].slice(0, 4);
+        const targetModes = shuffle(['cvc', 'cvc', 'cvce', 'cvce']);
+        const matchItems = shuffle(
+          matchPool.map((pair, idx) => {
+            const mode = targetModes[idx];
+            const correctWord = mode === 'cvc' ? pair.cvc : pair.cvce;
+            const draw = mode === 'cvc' ? pair.drawCvc : pair.drawCvce;
+            const choices = shuffle([pair.cvc, pair.cvce]);
+            return { correctWord, draw, choices };
+          })
+        );
+
+        // Section C: 4 Magic-E fill-in-the-blank sentences + matching shuffled Word Bank.
+        const selectedSentences = shuffle(SENTENCES).slice(0, 4);
+        const sentenceBank = shuffle(selectedSentences.map((s) => s.word));
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Add Magic-E to Transform Each Word</h2>
+            <p class="ws-directions">Add a silent <strong>e</strong> to the end of each short-vowel word. Write the new long-vowel Magic-E word on the line.</p>
+            <div class="transform-grid">
+              ${sectionAPairs
+                .map(
+                  (p, idx) => `
+                <div class="ws-card transform-card">
+                  <span class="q-num">${idx + 1}</span>
+                  <div class="pair-side">
+                    ${svgWrap('0 0 100 80', 'pair-svg', p.drawCvc(), `Picture of ${p.cvc}`)}
+                    <span class="cvc-word">${p.cvc}</span>
+                  </div>
+                  <div class="magic-bridge">
+                    <span class="magic-pill">+ e</span>
+                    <span class="magic-arrow" aria-hidden="true">&rarr;</span>
+                  </div>
+                  <div class="pair-side">
+                    ${svgWrap('0 0 100 80', 'pair-svg', p.drawCvce(), `Picture of ${p.cvce}`)}
+                    <span class="cvce-blank"><span class="ws-answer">${p.cvce}</span></span>
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Circle the Word That Matches the Picture</h2>
+            <p class="ws-directions">Look at each picture carefully. Circle the word that names it (short vowel or Magic-E long vowel).</p>
+            <div class="match-grid">
+              ${matchItems
+                .map(
+                  (item, idx) => `
+                <div class="ws-card match-card">
+                  <span class="q-num">${idx + 1}</span>
+                  ${svgWrap('0 0 100 80', 'match-svg', item.draw(), `Picture of ${item.correctWord}`)}
+                  <div class="word-choices">
+                    ${item.choices
+                      .map(
+                        (w) =>
+                          `<span class="word-pill"${w === item.correctWord ? ' data-correct="true"' : ''}>${w}</span>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Complete Each Magic-E Sentence</h2>
+            <p class="ws-directions">Read each sentence and write the best Magic-E word from the Word Bank on the line.</p>
+            <div class="word-bank">
+              <span class="bank-label">Word Bank:</span>
+              ${sentenceBank.map((w) => `<span class="bank-chip">${w}</span>`).join('')}
+            </div>
+            <div class="sentence-list">
+              ${selectedSentences
+                .map((s, idx) => {
+                  const punct = s.after === '.' ? '.' : ` ${s.after}`;
+                  return `
+                  <div class="sentence-row">
+                    <span class="sent-num">${idx + 1}</span>
+                    <span>${s.before} <span class="sent-blank"><span class="ws-answer">${s.word}</span></span>${punct}</span>
+                  </div>`;
+                })
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

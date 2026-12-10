@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patterns &amp; Sequences Practice Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-section {
+      margin-bottom: 13px;
+    }
+    .ws-directions {
+      margin: 0 0 8px;
+    }
+
+    /* Section 1: Repeating shape pattern rows */
+    .pattern-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .pattern-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+    }
+    .pattern-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .row-tag {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .row-num {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ws-ink);
+      line-height: 1.1;
+    }
+    .rule-pill {
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--ws-answer-bg);
+      border: 1px solid var(--ws-accent);
+      color: #0f766e;
+    }
+    .seq-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+    .shape-cell {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .shape-cell svg,
+    .choice-cell svg,
+    .next-box svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+    .seq-arrow {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ws-muted);
+      margin: 0 1px;
+      flex-shrink: 0;
+    }
+    .next-box {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border: 2px dashed var(--ws-ink);
+      border-radius: 8px;
+      background: var(--ws-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .next-q {
+      font-size: 17px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+    .sheet.show-answers .next-q {
+      display: none;
+    }
+    .next-box .ws-answer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pattern-divider {
+      width: 1px;
+      align-self: stretch;
+      background: var(--ws-border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .pattern-choices {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .choices-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ws-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .choice-cell {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 999px;
+      background: #ffffff;
+    }
+
+    /* Section 2: Growing number sequences (+2, +5, +10) */
+    .num-seq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .num-seq-card {
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .num-seq-track {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1 1 auto;
+    }
+    .num-car {
+      width: 54px;
+      height: 38px;
+      border: 1.75px solid var(--ws-ink);
+      border-radius: 9px;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ws-ink);
+      flex-shrink: 0;
+    }
+    .num-car.is-blank {
+      border-style: dashed;
+      background: var(--ws-soft);
+    }
+    .num-car .ws-answer {
+      font-size: 18px;
+    }
+    .num-hop {
+      font-size: 13px;
+      font-weight: 800;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+    .rule-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 8px;
+      background: var(--ws-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rule-box .ws-blank {
+      min-width: 30px;
+      height: 22px;
+      font-size: 15px;
+      margin: 0;
+    }
+
+    /* Section 3: Create your own AAB pattern strip */
+    .create-card {
+      padding: 9px 12px 10px;
+    }
+    .create-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .legend-pair {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .legend-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-draw-box {
+      width: 34px;
+      height: 34px;
+      border: 1.75px dashed var(--ws-ink);
+      border-radius: 7px;
+      background: var(--ws-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-draw-box svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+    .sample-note {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ws-answer-bg);
+      border: 1px solid var(--ws-accent);
+      color: #0f766e;
+    }
+    .aab-strip {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .aab-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+    .aab-slot.cycle-end::after {
+      content: '';
+      position: absolute;
+      right: -3.5px;
+      top: 4px;
+      bottom: 20px;
+      width: 1.5px;
+      background: #94a3b8;
+    }
+    .aab-draw-box {
+      width: 100%;
+      height: 52px;
+      border: 1.75px solid var(--ws-ink);
+      border-radius: 9px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .aab-draw-box svg {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+    .aab-letter {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ws-ink);
+      background: var(--ws-soft);
+      border: 1px solid var(--ws-border);
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 680px) {
+      .pattern-row,
+      .num-seq-card {
+        flex-wrap: wrap;
+      }
+      .pattern-divider {
+        display: none;
+      }
+      .seq-strip,
+      .num-seq-track {
+        flex-wrap: wrap;
+      }
+    }
+    @media print {
+      .pattern-row,
+      .num-seq-card {
+        flex-wrap: nowrap !important;
+      }
+      .pattern-divider {
+        display: block !important;
+      }
+      .aab-strip {
+        grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #5104</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Patterns &amp; Sequences Practice Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Logic &bull; Repeating Shape Patterns &amp; Growing Number Sequences (Pre-K&ndash;2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; logic/pattern-sequence-detective-worksheet</span>
+        <span id="ws-footer-seed">Sheet #5104</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    // 8 distinct silhouettes that remain 100% distinguishable in black-and-white print.
+    const SHAPES = [
+      {
+        id: 'circle',
+        name: 'Circle',
+        svg: () => `
+          <svg viewBox="0 0 40 40" role="img" aria-label="Circle">
+            <circle cx="20" cy="20" r="14" fill="#e0f2fe" stroke="${INK}" stroke-width="2.6"/>
+            <circle cx="20" cy="20" r="5" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>
+          </svg>`,
+      },
+      {
+        id: 'triangle',
+        name: 'Triangle',
+        svg: () => `
+          <svg viewBox="0 0 40 40" role="img" aria-label="Triangle">
+            <polygon points="20,5 35,33 5,33" fill="#fef3c7" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+          </svg>`,
+      },
+      {
+        id: 'square',
+        name: 'Square',
+        svg: () => `
+          <svg viewBox="0 0 40 40" role="img" aria-label="Square">
+            <rect x="7" y="7" width="26" height="26" fill="#f1f5f9" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+            <line x1="7" y1="20" x2="33" y2="20" stroke="${INK}" stroke-width="1.6"/>
+            <line x1="20" y1="7" x2="20" y2="33" stroke="${INK}" stroke-width="1.6"/>
+          </svg>`,
+      },
+      {
+        id: 'star',
+        name: 'Star',
+        svg: () => `
+          <svg viewBox="0 0 40 40" role="img" aria-label="Star">
+            <polygon points="20,4 24.5,14.5 36,15.5 27.2,23 29.8,34.5 20,28.5 10.2,34.5 12.8,23 4,15.5 15.5,14.5" fill="#fde68a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>`,
+      },
+      {
+        id: 'diamond',
+        name: 'Diamond',
+        svg: () => `
+          <svg viewBox="0 0 40 40" role="img" aria-label="Diamond">
+            <polygon points="20,4 35,20 20,36 5,20" fill="#ede9fe" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="20" cy="20" r="3.5" fill="${INK}"/>
+          </svg>`,
+      },
+      {
+        id: 'hexagon',
+        name: 'Hexagon',
+        svg: () => `
+          <svg viewBox="0 0 40 40" role="img" aria-label="Hexagon">
+            <polygon points="12,6 28,6 36,20 28,34 12,34 4,20" fill="#dcfce7" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+          </svg>`,
+      },
+      {
+        id: 'heart',
+        name: 'Heart',
+        svg: () => `
+          <svg viewBox="0 0 40 40" role="img" aria-label="Heart">
+            <path d="M20,34 C11,27 5,21 5,14 C5,9 9,6 13.5,6 C16.5,6 18.8,7.6 20,10 C21.2,7.6 23.5,6 26.5,6 C31,6 35,9 35,14 C35,21 29,27 20,34 Z" fill="#ffe4e6" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>`,
+      },
+      {
+        id: 'moon',
+        name: 'Crescent Moon',
+        svg: () => `
+          <svg viewBox="0 0 40 40" role="img" aria-label="Crescent Moon">
+            <path d="M26,7 C16,7 9,13 9,20 C9,27 16,33 26,33 C20,30 18,25 18,20 C18,15 20,10 26,7 Z" fill="#f8fafc" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>`,
+      },
+    ];
+
+    const PATTERN_SPECS = [
+      { rule: 'AB', core: [0, 1], shownOptions: [5, 6] },
+      { rule: 'AAB', core: [0, 0, 1], shownOptions: [6, 7, 8] },
+      { rule: 'ABC', core: [0, 1, 2], shownOptions: [6, 7, 8] },
+      { rule: 'AABB', core: [0, 0, 1, 1], shownOptions: [7, 8] },
+    ];
+
+    const NUMBER_RULE_SPECS = [
+      { step: 2, starts: [2, 4, 6, 8, 10, 12, 14] },
+      { step: 5, starts: [5, 10, 15, 20, 25, 30] },
+      { step: 10, starts: [10, 20, 30, 40] },
+    ];
+
+    initWorksheet({
+      itemId: 'logic/pattern-sequence-detective-worksheet',
+      defaultSeed: '5104',
+      render({ container, shuffle, pick }) {
+        // Section 1: 4 crisp SVG repeating shape patterns (AB, AAB, ABC, AABB)
+        const usedPatternKeys = new Set();
+        const patternRows = PATTERN_SPECS.map((spec, idx) => {
+          let selected;
+          let key;
+          for (let tries = 0; tries < 20; tries++) {
+            selected = shuffle(SHAPES).slice(0, 3);
+            key = `${spec.rule}:${selected.map((s) => s.id).join('-')}`;
+            if (!usedPatternKeys.has(key)) break;
+          }
+          usedPatternKeys.add(key);
+
+          const shownCount = pick(spec.shownOptions);
+          const sequence = [];
+          for (let i = 0; i < shownCount; i++) {
+            sequence.push(selected[spec.core[i % spec.core.length]]);
+          }
+          const nextShape = selected[spec.core[shownCount % spec.core.length]];
+          const choices = shuffle([selected[0], selected[1], selected[2]]);
+
+          return {
+            num: idx + 1,
+            rule: spec.rule,
+            sequence,
+            nextShape,
+            choices,
+          };
+        });
+
+        // Section 2: 3 growing number sequences (+2, +5, +10), 7 terms each with 2 missing blanks
+        const blankSlotPairs = [
+          [3, 5],
+          [3, 6],
+          [4, 6],
+        ];
+        const numberRows = NUMBER_RULE_SPECS.map((spec, idx) => {
+          const start = pick(spec.starts);
+          const blanks = new Set(pick(blankSlotPairs));
+          const terms = [];
+          for (let i = 0; i < 7; i++) {
+            terms.push({
+              value: start + i * spec.step,
+              isBlank: blanks.has(i),
+            });
+          }
+          return {
+            num: idx + 1,
+            step: spec.step,
+            terms,
+          };
+        });
+
+        // Section 3: Sample AAB shapes for Answer Key
+        const samplePair = shuffle(SHAPES).slice(0, 2);
+        const sampleA = samplePair[0];
+        const sampleB = samplePair[1];
+        const aabTemplate = ['A', 'A', 'B', 'A', 'A', 'B', 'A', 'A', 'B'];
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> What Comes Next? (Shape Patterns)</h2>
+            <p class="ws-directions">Study each repeating shape pattern. Circle the shape on the right that comes next, then draw it in the dashed box.</p>
+            <div class="pattern-list">
+              ${patternRows
+                .map(
+                  (row) => `
+                <article class="ws-card pattern-row">
+                  <div class="pattern-left">
+                    <div class="row-tag">
+                      <span class="row-num">${row.num}.</span>
+                      <span class="ws-answer rule-pill">${row.rule}</span>
+                    </div>
+                    <div class="seq-strip">
+                      ${row.sequence.map((shape) => `<span class="shape-cell">${shape.svg()}</span>`).join('')}
+                      <span class="seq-arrow" aria-hidden="true">&rarr;</span>
+                      <span class="next-box" aria-label="Blank box for next shape">
+                        <span class="next-q">?</span>
+                        <span class="ws-answer">${row.nextShape.svg()}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <span class="pattern-divider" aria-hidden="true"></span>
+                  <div class="pattern-choices">
+                    <span class="choices-label">Circle:</span>
+                    ${row.choices
+                      .map(
+                        (ch) => `
+                      <span class="choice-cell" ${ch.id === row.nextShape.id ? 'data-correct="true"' : ''}>
+                        ${ch.svg()}
+                      </span>`
+                      )
+                      .join('')}
+                  </div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Growing Number Sequences</h2>
+            <p class="ws-directions">Look at how the numbers grow in each row. Write the missing numbers in the dashed boxes and complete the rule.</p>
+            <div class="num-seq-list">
+              ${numberRows
+                .map(
+                  (row) => `
+                <article class="ws-card num-seq-card">
+                  <div class="num-seq-track">
+                    <span class="row-num" style="margin-right: 4px;">${row.num}.</span>
+                    ${row.terms
+                      .map(
+                        (term, i) => `
+                      <span class="num-car ${term.isBlank ? 'is-blank' : ''}">
+                        ${term.isBlank ? `<span class="ws-answer">${term.value}</span>` : term.value}
+                      </span>${i < row.terms.length - 1 ? '<span class="num-hop" aria-hidden="true">&rarr;</span>' : ''}`
+                      )
+                      .join('')}
+                  </div>
+                  <div class="rule-box">
+                    Rule: <span>+</span><span class="ws-blank"><span class="ws-answer">${row.step}</span></span>
+                  </div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Pattern Designer: Create Your Own AAB Strip!</h2>
+            <p class="ws-directions">Pick 2 different shapes (one for <strong>A</strong> and one for <strong>B</strong>). Draw your shapes in the 9 boxes to build a repeating <strong>AAB</strong> pattern.</p>
+            <article class="ws-card create-card">
+              <div class="create-legend">
+                <div class="legend-pair">
+                  <span class="legend-slot">My <strong>A</strong> shape: <span class="mini-draw-box"><span class="ws-answer">${sampleA.svg()}</span></span></span>
+                  <span class="legend-slot">My <strong>B</strong> shape: <span class="mini-draw-box"><span class="ws-answer">${sampleB.svg()}</span></span></span>
+                </div>
+                <span class="ws-answer sample-note">Sample AAB Key (${sampleA.name}, ${sampleA.name}, ${sampleB.name})</span>
+              </div>
+              <div class="aab-strip">
+                ${aabTemplate
+                  .map((letter, idx) => {
+                    const sampleShape = letter === 'A' ? sampleA : sampleB;
+                    const isCycleEnd = idx === 2 || idx === 5;
+                    return `
+                      <div class="aab-slot ${isCycleEnd ? 'cycle-end' : ''}">
+                        <div class="aab-draw-box">
+                          <span class="ws-answer">${sampleShape.svg()}</span>
+                        </div>
+                        <span class="aab-letter">${letter}</span>
+                      </div>`;
+                  })
+                  .join('')}
+              </div>
+            </article>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

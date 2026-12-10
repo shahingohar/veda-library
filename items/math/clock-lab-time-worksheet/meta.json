@@ -1,0 +1,37 @@
+{
+  "id": "math/clock-lab-time-worksheet",
+  "slug": "clock-lab-time-worksheet",
+  "subject": "math",
+  "title": "Telling Time & Analog Clocks Practice Sheet",
+  "description": "Read analog clocks with proportional hour hands to write digital times, draw hands for quarter-past and half-past times, and solve an elapsed-time word problem. Seeded printable Grade 1–2 worksheet with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "telling-time",
+    "clocks",
+    "measurement",
+    "skip-counting"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [6, 8],
+  "skills": [
+    "Reading analog clocks to the hour, half-hour, quarter-hour, and 5-minute intervals",
+    "Interpreting proportional hour-hand movement between clock numerals",
+    "Drawing hour and minute hands to match digital and spoken times",
+    "Solving 30-minute elapsed-time word problems"
+  ],
+  "standards": [
+    "CCSS.MATH.1.MD.B.3",
+    "CCSS.MATH.2.MD.C.7"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

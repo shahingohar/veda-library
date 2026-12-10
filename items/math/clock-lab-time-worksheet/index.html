@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telling Time &amp; Analog Clocks Practice Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 7px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .clock-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .clock-card {
+      padding: 7px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+    }
+    .clock-card .q-badge {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+    }
+    .clock-svg {
+      width: 118px;
+      height: 118px;
+      display: block;
+    }
+    .draw-clock-svg {
+      width: 120px;
+      height: 120px;
+      display: block;
+    }
+
+    .digital-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 1.75px solid #111827;
+      border-radius: 8px;
+      padding: 2px 10px;
+      background: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-width: 96px;
+      height: 30px;
+    }
+    .digital-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      border-bottom: 1.5px solid #64748b;
+      height: 20px;
+      line-height: 1;
+    }
+
+    .spoken-prompt {
+      text-align: center;
+      line-height: 1.25;
+    }
+    .spoken-main {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .spoken-digital {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+      background: var(--ws-soft);
+      border: 1px solid var(--ws-border);
+      border-radius: 6px;
+      padding: 1px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Elapsed time section */
+    .story-card {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .story-clock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .story-clock-svg {
+      width: 100px;
+      height: 100px;
+      display: block;
+    }
+    .story-clock-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .story-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .story-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--ws-ink);
+    }
+    .story-answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .story-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--ws-soft);
+      border: 1px solid var(--ws-border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+
+    /* Answer key SVG hands for blank clocks */
+    .ws-clock-ans {
+      visibility: hidden;
+    }
+    .sheet.show-answers .ws-clock-ans {
+      visibility: visible;
+    }
+
+    @media (max-width: 680px) {
+      .clock-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .story-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+    @media print {
+      .clock-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .story-card {
+        flex-direction: row !important;
+        align-items: center !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #5312</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Telling Time &amp; Analog Clocks Practice Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Reading Clocks, Drawing Hands &amp; Elapsed Time (Grades 1&ndash;2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/clock-lab-time-worksheet</span>
+        <span id="ws-footer-seed">Sheet #5312</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function formatTime(h, m) {
+      return `${h}:${pad2(m)}`;
+    }
+
+    function nextHour(h) {
+      return h === 12 ? 1 : h + 1;
+    }
+
+    function addMinutes12(h, m, delta) {
+      const total = ((h % 12) * 60 + m + delta) % 720;
+      const outH = Math.floor(total / 60) || 12;
+      const outM = total % 60;
+      return { h: outH, m: outM };
+    }
+
+    function renderClockHands(h, m, { color = '#111827', cls = '' } = {}) {
+      const cx = 64;
+      const cy = 64;
+      // Proportional hour hand advances smoothly with minutes
+      const hourDeg = ((h % 12) + m / 60) * 30 - 90;
+      const minDeg = m * 6 - 90;
+      const hourRad = (hourDeg * Math.PI) / 180;
+      const minRad = (minDeg * Math.PI) / 180;
+
+      const hourLen = 26.5;
+      const minLen = 40;
+      const hx = cx + hourLen * Math.cos(hourRad);
+      const hy = cy + hourLen * Math.sin(hourRad);
+      const mx = cx + minLen * Math.cos(minRad);
+      const my = cy + minLen * Math.sin(minRad);
+
+      // Small arrow tip for minute hand to clearly distinguish long vs short
+      const tipBack = 6.5;
+      const tipSpread = 0.42;
+      const mTip1x = mx - tipBack * Math.cos(minRad - tipSpread);
+      const mTip1y = my - tipBack * Math.sin(minRad - tipSpread);
+      const mTip2x = mx - tipBack * Math.cos(minRad + tipSpread);
+      const mTip2y = my - tipBack * Math.sin(minRad + tipSpread);
+
+      const hTipBack = 5.5;
+      const hTip1x = hx - hTipBack * Math.cos(hourRad - 0.5);
+      const hTip1y = hy - hTipBack * Math.sin(hourRad - 0.5);
+      const hTip2x = hx - hTipBack * Math.cos(hourRad + 0.5);
+      const hTip2y = hy - hTipBack * Math.sin(hourRad + 0.5);
+
+      const gAttr = cls ? ` class="${cls}"` : '';
+      return `
+        <g${gAttr}>
+          <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(2)}" y2="${my.toFixed(2)}" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>
+          <polyline points="${mTip1x.toFixed(1)},${mTip1y.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} ${mTip2x.toFixed(1)},${mTip2y.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="${cx}" y1="${cy}" x2="${hx.toFixed(2)}" y2="${hy.toFixed(2)}" stroke="${color}" stroke-width="3.9" stroke-linecap="round"/>
+          <polygon points="${hx.toFixed(1)},${hy.toFixed(1)} ${hTip1x.toFixed(1)},${hTip1y.toFixed(1)} ${hTip2x.toFixed(1)},${hTip2y.toFixed(1)}" fill="${color}"/>
+          <circle cx="${cx}" cy="${cy}" r="3.6" fill="${color}"/>
+        </g>
+      `;
+    }
+
+    function renderClockSvg({ h, m, blank = false, svgClass = 'clock-svg', ariaLabel = '' }) {
+      const cx = 64;
+      const cy = 64;
+      const r = 56;
+      let ticks = '';
+      for (let i = 0; i < 60; i++) {
+        const ang = ((i * 6 - 90) * Math.PI) / 180;
+        const isHour = i % 5 === 0;
+        const rOuter = r - 2;
+        const rInner = isHour ? r - 8.5 : r - 5;
+        const x1 = cx + rInner * Math.cos(ang);
+        const y1 = cy + rInner * Math.sin(ang);
+        const x2 = cx + rOuter * Math.cos(ang);
+        const y2 = cy + rOuter * Math.sin(ang);
+        ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHour ? '#111827' : '#94a3b8'}" stroke-width="${isHour ? 1.8 : 0.9}"/>`;
+      }
+
+      let nums = '';
+      for (let n = 1; n <= 12; n++) {
+        const ang = ((n * 30 - 90) * Math.PI) / 180;
+        const nr = r - 16.5;
+        const nx = cx + nr * Math.cos(ang);
+        const ny = cy + nr * Math.sin(ang) + 4;
+        nums += `<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#111827">${n}</text>`;
+      }
+
+      const hands = blank
+        ? `${renderClockHands(h, m, { color: '#0d9488', cls: 'ws-clock-ans' })}<circle cx="${cx}" cy="${cy}" r="3" fill="#111827"/>`
+        : renderClockHands(h, m, { color: '#111827' });
+
+      return `
+        <svg class="${svgClass}" viewBox="0 0 128 128" role="img" aria-label="${ariaLabel}">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#111827" stroke-width="2.4"/>
+          <circle cx="${cx}" cy="${cy}" r="${r - 2}" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+          ${ticks}
+          ${nums}
+          ${hands}
+        </svg>
+      `;
+    }
+
+    const STORIES = [
+      { title: 'Baking Muffins', actor: 'Maya', verb: 'puts blueberry muffins in the oven at', endVerb: 'do the muffins come out' },
+      { title: 'Soccer Practice', actor: 'Leo', verb: 'starts soccer practice at', endVerb: 'does practice end' },
+      { title: 'Library Reading', actor: 'Nora', verb: 'begins silent reading at', endVerb: 'does reading time finish' },
+      { title: 'Art Studio', actor: 'Sam', verb: 'starts painting a mural at', endVerb: 'is clean-up time' },
+      { title: 'Piano Lesson', actor: 'Zoe', verb: 'begins her piano lesson at', endVerb: 'does the lesson end' },
+      { title: 'Science Lab', actor: 'Eli', verb: 'starts a volcano experiment at', endVerb: 'does the lab finish' },
+    ];
+
+    initWorksheet({
+      itemId: 'math/clock-lab-time-worksheet',
+      defaultSeed: '5312',
+      render({ container, pick, shuffle }) {
+        // Section 1: 6 clocks covering :00, :30, :15, :45, and two 5-minute intervals
+        const hoursPool = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+        const fiveMinPool = shuffle([5, 10, 20, 25, 35, 40, 50, 55]);
+        const sec1Raw = [
+          { h: hoursPool[0], m: 0 },
+          { h: hoursPool[1], m: 30 },
+          { h: hoursPool[2], m: 15 },
+          { h: hoursPool[3], m: 45 },
+          { h: hoursPool[4], m: fiveMinPool[0] },
+          { h: hoursPool[5], m: fiveMinPool[1] },
+        ];
+        const sec1Items = shuffle(sec1Raw);
+
+        // Section 2: 3 blank clocks explicitly featuring quarter past, half past, and quarter to
+        const drawHours = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, 3);
+        const drawSpecs = [
+          { h: drawHours[0], m: 15, spoken: `Quarter past ${drawHours[0]}` },
+          { h: drawHours[1], m: 30, spoken: `Half past ${drawHours[1]}` },
+          { h: drawHours[2], m: 45, spoken: `Quarter to ${nextHour(drawHours[2])}` },
+        ];
+
+        // Section 3: Elapsed time (+30 minutes)
+        const story = pick(STORIES);
+        const startH = pick([1, 2, 3, 4, 5, 8, 9, 10, 11]);
+        const startM = pick([0, 15, 30, 45]);
+        const end = addMinutes12(startH, startM, 30);
+
+        const sec1Html = sec1Items
+          .map(
+            (item, idx) => `
+              <div class="ws-card clock-card">
+                <span class="q-badge">${idx + 1}</span>
+                ${renderClockSvg({ h: item.h, m: item.m, ariaLabel: `Analog clock showing ${formatTime(item.h, item.m)}` })}
+                <div class="digital-box" aria-label="Write digital time">
+                  <span class="digital-slot"><span class="ws-answer">${item.h}</span></span>
+                  <span>:</span>
+                  <span class="digital-slot"><span class="ws-answer">${pad2(item.m)}</span></span>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+
+        const sec2Html = drawSpecs
+          .map(
+            (item, idx) => `
+              <div class="ws-card clock-card">
+                <span class="q-badge">${idx + 7}</span>
+                ${renderClockSvg({ h: item.h, m: item.m, blank: true, svgClass: 'draw-clock-svg', ariaLabel: `Blank clock for ${item.spoken}` })}
+                <div class="spoken-prompt">
+                  <div class="spoken-main">${item.spoken}</div>
+                  <div class="spoken-digital">${formatTime(item.h, item.m)}</div>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Read the Analog Clocks</h2>
+            <p class="ws-directions">Look at the <strong>short hour hand</strong> and the <strong>long minute hand</strong> (skip-count by 5s). Write each digital time.</p>
+            <div class="clock-grid-3">${sec1Html}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Draw the Clock Hands</h2>
+            <p class="ws-directions">Draw a <strong>short hour hand</strong> and a <strong>long minute hand</strong> to match each spoken and digital time.</p>
+            <div class="clock-grid-3">${sec2Html}</div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom:4px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Elapsed Time Word Problem</h2>
+            <p class="ws-directions">Check the starting clock, count forward <strong>30 minutes</strong>, and write the ending time.</p>
+            <div class="ws-card story-card">
+              <div class="story-clock-wrap">
+                ${renderClockSvg({ h: startH, m: startM, svgClass: 'story-clock-svg', ariaLabel: `Start clock showing ${formatTime(startH, startM)}` })}
+                <span class="story-clock-label">Start Clock</span>
+              </div>
+              <div class="story-body">
+                <p class="story-text">
+                  <span class="q-badge" style="margin-right:5px;">10</span>
+                  <strong>${story.title}:</strong> ${story.actor} ${story.verb} the time shown on the clock.
+                  It lasts <strong>30 minutes</strong>. What time ${story.endVerb}?
+                </p>
+                <div class="story-answer-row">
+                  <span>Start:
+                    <span class="digital-box" style="min-width:82px;height:27px;font-size:15px;">
+                      <span class="digital-slot"><span class="ws-answer">${startH}</span></span>:<span class="digital-slot"><span class="ws-answer">${pad2(startM)}</span></span>
+                    </span>
+                  </span>
+                  <span class="story-pill">+ 30 minutes &rarr;</span>
+                  <span>End:
+                    <span class="digital-box" style="min-width:82px;height:27px;font-size:15px;">
+                      <span class="digital-slot"><span class="ws-answer">${end.h}</span></span>:<span class="digital-slot"><span class="ws-answer">${pad2(end.m)}</span></span>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

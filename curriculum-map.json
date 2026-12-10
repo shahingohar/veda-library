@@ -63,9 +63,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "math/place-value-blocks-game"
+        "math/place-value-blocks-game",
+        "math/place-value-blocks-worksheet"
       ],
-      "plannedWave": "wave-6"
+      "plannedWave": "done"
     },
     {
       "id": "math-mass-balance",
@@ -88,9 +89,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "math/ruler-measurement-lab-game"
+        "math/ruler-measurement-lab-game",
+        "math/ruler-measurement-lab-worksheet"
       ],
-      "plannedWave": "wave-6"
+      "plannedWave": "done"
     },
     {
       "id": "math-telling-time",
@@ -100,9 +102,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "math/clock-lab-time-game"
+        "math/clock-lab-time-game",
+        "math/clock-lab-time-worksheet"
       ],
-      "plannedWave": "wave-6"
+      "plannedWave": "done"
     },
     {
       "id": "math-money-coins",
@@ -112,9 +115,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "math/coin-shop-change-game"
+        "math/coin-shop-change-game",
+        "math/coin-shop-change-worksheet"
       ],
-      "plannedWave": "wave-6"
+      "plannedWave": "done"
     },
     {
       "id": "math-graphs-data",
@@ -261,9 +265,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "literacy/digraph-blend-train-game"
+        "literacy/digraph-blend-train-game",
+        "literacy/digraph-blend-train-worksheet"
       ],
-      "plannedWave": "wave-7"
+      "plannedWave": "done"
     },
     {
       "id": "lit-magic-e-long-vowels",
@@ -273,9 +278,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "literacy/magic-e-word-transformer-game"
+        "literacy/magic-e-word-transformer-game",
+        "literacy/magic-e-word-transformer-worksheet"
       ],
-      "plannedWave": "wave-7"
+      "plannedWave": "done"
     },
     {
       "id": "lit-sentences-grammar",
@@ -345,9 +351,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "science/food-chain-habitat-game"
+        "science/food-chain-habitat-game",
+        "science/food-chain-habitat-worksheet"
       ],
-      "plannedWave": "wave-7"
+      "plannedWave": "done"
     },
     {
       "id": "sci-weather-water-cycle",
@@ -402,9 +409,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "logic/pattern-sequence-detective-game"
+        "logic/pattern-sequence-detective-game",
+        "logic/pattern-sequence-detective-worksheet"
       ],
-      "plannedWave": "wave-8"
+      "plannedWave": "done"
     },
     {
       "id": "logic-sorting-venn",
@@ -414,9 +422,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "logic/attribute-sorting-lab-game"
+        "logic/attribute-sorting-lab-game",
+        "logic/attribute-sorting-lab-worksheet"
       ],
-      "plannedWave": "wave-3"
+      "plannedWave": "done"
     },
     {
       "id": "logic-coding-algorithms",
@@ -450,9 +459,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "social-studies/compass-map-explorer-game"
+        "social-studies/compass-map-explorer-game",
+        "social-studies/compass-map-explorer-worksheet"
       ],
-      "plannedWave": "wave-8"
+      "plannedWave": "done"
     },
     {
       "id": "ss-timelines-geography",
@@ -926,9 +936,21 @@
       ]
     },
     "wave-5": {
-      "status": "planned",
-      "focus": "Grades 3-5 Decimals, Coordinates, Comprehension, Weather, Space & Timelines",
-      "items": []
+      "status": "shipped",
+      "count": 10,
+      "focus": "K-2 Companion Printable Worksheets Paper Pack (Math, Literacy, Science, Logic & Social Studies)",
+      "items": [
+        "math/place-value-blocks-worksheet",
+        "math/ruler-measurement-lab-worksheet",
+        "math/clock-lab-time-worksheet",
+        "math/coin-shop-change-worksheet",
+        "literacy/digraph-blend-train-worksheet",
+        "literacy/magic-e-word-transformer-worksheet",
+        "science/food-chain-habitat-worksheet",
+        "logic/pattern-sequence-detective-worksheet",
+        "logic/attribute-sorting-lab-worksheet",
+        "social-studies/compass-map-explorer-worksheet"
+      ]
     },
     "wave-6": {
       "status": "planned",

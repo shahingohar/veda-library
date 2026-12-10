@@ -1,0 +1,39 @@
+{
+  "id": "logic/attribute-sorting-lab-worksheet",
+  "slug": "attribute-sorting-lab-worksheet",
+  "subject": "logic",
+  "title": "Attribute Sorting & Classification Sheet",
+  "description": "Circle which picture does not belong and explain why across 4 illustrated rows, sort 6 pictured items into 2 labeled category boxes, and classify 4 labeled shapes into a 2-circle Venn diagram. Seeded printable Pre-K–2 logic worksheet.",
+  "type": "worksheet",
+  "topics": [
+    "sorting",
+    "attributes",
+    "classification",
+    "logic"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [4, 8],
+  "skills": [
+    "Identifying the item that does not belong based on shared attributes and explaining why",
+    "Sorting illustrated everyday objects into two mutually exclusive categories",
+    "Classifying geometric shapes by two visual attributes using a 2-circle Venn diagram",
+    "Comparing objects by category, function, shape, and surface pattern"
+  ],
+  "standards": [
+    "CCSS.MATH.K.MD.B.3",
+    "CSTA.1A-DA-06"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

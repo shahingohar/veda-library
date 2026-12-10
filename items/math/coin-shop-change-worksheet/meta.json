@@ -1,0 +1,36 @@
+{
+  "id": "math/coin-shop-change-worksheet",
+  "slug": "coin-shop-change-worksheet",
+  "subject": "math",
+  "title": "Counting Coins & Toy Shop Practice Sheet",
+  "description": "Count mixed groups of illustrated quarters, dimes, nickels, and pennies, circle exact coins to buy toy shop items, and solve fewest-coins challenges. Seeded printable Grade 1–2 worksheet with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "money",
+    "coins",
+    "addition",
+    "skip-counting"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [6, 8],
+  "skills": [
+    "Identifying US quarters, dimes, nickels, and pennies by size and value",
+    "Skip-counting groups of mixed coins to find totals in cents",
+    "Selecting exact coin combinations to pay toy shop prices",
+    "Using the fewest coins possible to build a target cent amount"
+  ],
+  "standards": [
+    "CCSS.MATH.2.MD.C.8"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "math/place-value-blocks-worksheet",
+  "slug": "place-value-blocks-worksheet",
+  "subject": "math",
+  "title": "Place Value & Base-Ten Blocks Practice Sheet",
+  "description": "Count illustrated Base-10 flats, rods, and unit cubes to write standard and expanded forms, regroup tens and ones, and shade blocks to model target numbers. Seeded printable Grade 1–2 worksheet with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "place-value",
+    "base-ten",
+    "regrouping",
+    "number-sense"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [6, 8],
+  "skills": [
+    "Counting Base-10 hundreds flats, tens rods, and ones cubes",
+    "Writing 2-digit and 3-digit numbers in standard and expanded form",
+    "Regrouping 10 ones into 1 ten and 10 tens into 1 hundred",
+    "Shading Base-10 rods and unit cubes to represent target numbers"
+  ],
+  "standards": [
+    "CCSS.MATH.1.NBT.B.2",
+    "CCSS.MATH.2.NBT.A.1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

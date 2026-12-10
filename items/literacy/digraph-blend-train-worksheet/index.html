@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digraphs &amp; Blends Word Train Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+    }
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 6px;
+      font-size: 12px;
+    }
+
+    /* Word Bank strip */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1.75px dashed #94a3b8;
+      border-radius: 9px;
+      background: #f8fafc;
+      padding: 5px 10px;
+      margin-bottom: 8px;
+    }
+    .bank-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4b5563;
+      margin-right: 4px;
+    }
+    .bank-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 11px;
+      border: 1.5px solid #111827;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    /* Section 1: 6 illustrated beginning digraph/blend cards (3x2) */
+    .onset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .onset-card {
+      padding: 6px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+    .q-num {
+      position: absolute;
+      top: 6px;
+      left: 7px;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #111827;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .card-svg {
+      width: 72px;
+      height: 58px;
+      display: block;
+    }
+    .word-prompt {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+    .onset-blank {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 38px;
+      height: 25px;
+      border-bottom: 2.25px solid #111827;
+      margin-right: 2px;
+      padding: 0 3px;
+    }
+
+    /* Section 2: Digraph vs. Blend Train Cars */
+    .train-track-wrap {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) 18px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0;
+    }
+    .train-engine {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 2px;
+    }
+    .train-engine svg {
+      width: 52px;
+      height: 112px;
+      display: block;
+    }
+    .train-coupler {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 18px;
+    }
+    .train-coupler-bar {
+      width: 100%;
+      height: 6px;
+      background: #111827;
+      border-radius: 3px;
+    }
+    .train-car {
+      display: flex;
+      flex-direction: column;
+      break-inside: avoid;
+    }
+    .car-body {
+      border: 2px solid #111827;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+      flex: 1;
+    }
+    .car-header {
+      background: #f1f5f9;
+      border-bottom: 1.75px solid #111827;
+      padding: 5px 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .car-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .car-hint {
+      font-size: 10.5px;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    .car-lines {
+      padding: 6px 12px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sort-line {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4b5563;
+    }
+    .sort-slot {
+      flex: 1;
+      height: 22px;
+      border-bottom: 1.75px solid #111827;
+      display: flex;
+      align-items: flex-end;
+      padding-left: 8px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .car-wheels {
+      display: flex;
+      justify-content: space-around;
+      padding: 0 28px;
+      margin-top: -1px;
+    }
+    .wheel {
+      width: 22px;
+      height: 15px;
+      border: 2.5px solid #111827;
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      background: #e2e8f0;
+      position: relative;
+    }
+    .wheel::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #111827;
+      left: 50%;
+      top: 3px;
+      transform: translateX(-50%);
+    }
+
+    /* Section 3: Circle the Ending Digraph (4x1) */
+    .ending-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ending-card {
+      padding: 6px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+    }
+    .ending-svg {
+      width: 66px;
+      height: 52px;
+      display: block;
+    }
+    .ending-word {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: baseline;
+    }
+    .ending-blank {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 30px;
+      height: 21px;
+      border-bottom: 2px solid #111827;
+      margin-left: 2px;
+    }
+    .choice-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .choice-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 7px;
+      border: 1.75px solid #111827;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
+    @media (max-width: 680px) {
+      .onset-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .train-track-wrap {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .train-engine, .train-coupler {
+        display: none;
+      }
+      .ending-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media print {
+      .ws-section {
+        margin-bottom: 9px;
+      }
+      .onset-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .train-track-wrap {
+        grid-template-columns: 54px minmax(0, 1fr) 18px minmax(0, 1fr) !important;
+        gap: 0 !important;
+      }
+      .train-engine {
+        display: flex !important;
+      }
+      .train-coupler {
+        display: flex !important;
+      }
+      .ending-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #1042</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Digraphs &amp; Blends Word Train Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Literacy &bull; Consonant Digraphs &amp; Blends (Grades 1&ndash;2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; literacy/digraph-blend-train-worksheet</span>
+        <span id="ws-footer-seed">Sheet #1042</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+    const svgWrap = (vb, cls, inner, label) =>
+      `<svg class="${cls}" viewBox="${vb}" role="img" aria-label="${label}"><g stroke="${INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
+
+    const eye = (x, y, r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/>`;
+
+    // Section A pool: 4 beginning digraphs + 5 beginning blends (all unique onsets).
+    const BEGINNING_DIGRAPHS = [
+      {
+        onset: 'sh',
+        rime: 'ip',
+        word: 'ship',
+        draw: () => `
+          <line x1="48" y1="12" x2="48" y2="48" stroke-width="3"/>
+          <polygon points="48,14 78,42 48,42" fill="#e0f2fe"/>
+          <polygon points="45,18 24,42 45,42" fill="#fef08a"/>
+          <path d="M14,48 L86,48 L76,65 L24,65 Z" fill="#fed7aa"/>
+          <circle cx="38" cy="56" r="3" fill="#ffffff"/>
+          <circle cx="52" cy="56" r="3" fill="#ffffff"/>
+          <circle cx="66" cy="56" r="3" fill="#ffffff"/>
+          <path d="M8,69 Q20,63 32,69 T56,69 T80,69 T94,69" fill="none" stroke-width="2.2"/>`,
+      },
+      {
+        onset: 'ch',
+        rime: 'air',
+        word: 'chair',
+        draw: () => `
+          <rect x="28" y="10" width="44" height="32" rx="4" fill="#fde68a"/>
+          <line x1="40" y1="10" x2="40" y2="42"/>
+          <line x1="60" y1="10" x2="60" y2="42"/>
+          <rect x="24" y="42" width="52" height="9" rx="3" fill="#fed7aa"/>
+          <line x1="30" y1="51" x2="26" y2="74" stroke-width="3.2"/>
+          <line x1="70" y1="51" x2="74" y2="74" stroke-width="3.2"/>
+          <line x1="38" y1="51" x2="36" y2="68" stroke-width="2.6"/>
+          <line x1="62" y1="51" x2="64" y2="68" stroke-width="2.6"/>`,
+      },
+      {
+        onset: 'th',
+        rime: 'umb',
+        word: 'thumb',
+        draw: () => `
+          <path d="M40,40 L40,18 C40,11 52,11 52,18 L52,36 L70,36 C76,36 76,45 70,45 L72,45 C78,45 78,54 72,54 L70,54 C76,54 76,62 69,62 L66,62 C71,62 71,70 64,70 L38,70 C30,70 26,64 26,56 L26,44 C26,40 32,40 40,40 Z" fill="#ffedd5"/>
+          <line x1="56" y1="45" x2="70" y2="45" stroke-width="2"/>
+          <line x1="56" y1="54" x2="70" y2="54" stroke-width="2"/>
+          <line x1="55" y1="62" x2="66" y2="62" stroke-width="2"/>
+          <path d="M44,17 L48,17 L48,24 L44,24 Z" fill="#ffffff" stroke-width="1.6"/>
+          <path d="M26,44 L16,44 L16,68 L26,68 Z" fill="#dbeafe"/>`,
+      },
+      {
+        onset: 'wh',
+        rime: 'ale',
+        word: 'whale',
+        draw: () => `
+          <path d="M44,24 Q44,12 36,10 M44,24 Q44,12 52,10" fill="none" stroke-width="2.2"/>
+          <path d="M16,54 C16,32 34,24 54,26 C68,28 74,40 76,48 C82,42 88,36 92,38 C90,46 86,52 82,54 C88,58 92,62 88,66 C82,66 76,62 72,58 C64,66 26,68 16,54 Z" fill="#bfdbfe"/>
+          <path d="M18,54 Q34,58 46,56" fill="none" stroke-width="2.2"/>
+          ${eye(32, 43, 2.8)}
+          <path d="M8,72 Q22,67 36,72 T64,72 T92,72" fill="none" stroke-width="2"/>`,
+      },
+    ];
+
+    const BEGINNING_BLENDS = [
+      {
+        onset: 'bl',
+        rime: 'ock',
+        word: 'block',
+        draw: () => `
+          <polygon points="50,12 82,26 50,40 18,26" fill="#fef08a"/>
+          <polygon points="18,26 50,40 50,70 18,56" fill="#bfdbfe"/>
+          <polygon points="82,26 50,40 50,70 82,56" fill="#bbf7d0"/>
+          <text x="34" y="55" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}" stroke="none">A</text>
+          <text x="66" y="55" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}" stroke="none">B</text>`,
+      },
+      {
+        onset: 'cr',
+        rime: 'ab',
+        word: 'crab',
+        draw: () => `
+          <path d="M24,46 L14,54 M26,54 L14,64 M30,60 L22,70" fill="none"/>
+          <path d="M76,46 L86,54 M74,54 L86,64 M70,60 L78,70" fill="none"/>
+          <path d="M28,38 C16,32 14,18 24,14 C22,22 28,24 30,18 C34,24 34,32 34,38" fill="#fecaca"/>
+          <path d="M72,38 C84,32 86,18 76,14 C78,22 72,24 70,18 C66,24 66,32 66,38" fill="#fecaca"/>
+          <ellipse cx="50" cy="50" rx="24" ry="16" fill="#fca5a5"/>
+          <line x1="40" y1="36" x2="38" y2="28"/><circle cx="38" cy="26" r="4" fill="#ffffff"/>${eye(38, 26, 2)}
+          <line x1="60" y1="36" x2="62" y2="28"/><circle cx="62" cy="26" r="4" fill="#ffffff"/>${eye(62, 26, 2)}
+          <path d="M42,54 Q50,60 58,54" fill="none" stroke-width="2.2"/>`,
+      },
+      {
+        onset: 'fr',
+        rime: 'og',
+        word: 'frog',
+        draw: () => `
+          <ellipse cx="30" cy="62" rx="13" ry="8" fill="#bbf7d0"/>
+          <ellipse cx="70" cy="62" rx="13" ry="8" fill="#bbf7d0"/>
+          <ellipse cx="50" cy="54" rx="22" ry="17" fill="#86efac"/>
+          <ellipse cx="50" cy="58" rx="13" ry="10" fill="#dcfce7" stroke="none"/>
+          <circle cx="37" cy="30" r="9" fill="#86efac"/>
+          <circle cx="63" cy="30" r="9" fill="#86efac"/>
+          <circle cx="37" cy="29" r="5" fill="#ffffff"/>${eye(37, 29, 2.5)}
+          <circle cx="63" cy="29" r="5" fill="#ffffff"/>${eye(63, 29, 2.5)}
+          <path d="M38,44 Q50,51 62,44" fill="none" stroke-width="2.4"/>`,
+      },
+      {
+        onset: 'st',
+        rime: 'ar',
+        word: 'star',
+        draw: () => `
+          <polygon points="50,10 60,32 84,34 65,49 71,72 50,59 29,72 35,49 16,34 40,32" fill="#fef08a"/>
+          ${eye(43, 41, 2.3)}${eye(57, 41, 2.3)}
+          <path d="M44,49 Q50,54 56,49" fill="none" stroke-width="2.2"/>`,
+      },
+      {
+        onset: 'tr',
+        rime: 'ee',
+        word: 'tree',
+        draw: () => `
+          <rect x="43" y="48" width="14" height="26" rx="2" fill="#d6b48a"/>
+          <path d="M30,74 L70,74" stroke-width="2.4"/>
+          <circle cx="34" cy="40" r="14" fill="#bbf7d0"/>
+          <circle cx="66" cy="40" r="14" fill="#bbf7d0"/>
+          <circle cx="50" cy="24" r="16" fill="#86efac"/>
+          <circle cx="50" cy="40" r="15" fill="#86efac" stroke="none"/>`,
+      },
+    ];
+
+    // Section B pools (all distinct from Section A & Section C words).
+    const SORT_DIGRAPHS = ['shoe', 'chin', 'thin', 'wheel', 'shark', 'chick', 'shirt', 'whisk'];
+    const SORT_BLENDS = ['blue', 'crown', 'flag', 'stem', 'train', 'drum', 'sled', 'crib'];
+
+    // Section C pool: 4 ending-digraph families (sh, ck, ng, th) with curated unambiguous distractors.
+    const ENDING_GROUPS = [
+      [
+        {
+          stem: 'fi',
+          ending: 'sh',
+          word: 'fish',
+          distractors: ['ck', 'ng'],
+          draw: () => `
+            <polygon points="18,40 8,24 8,56" fill="#bae6fd"/>
+            <ellipse cx="52" cy="40" rx="30" ry="18" fill="#7dd3fc"/>
+            <path d="M46,23 Q54,12 62,24" fill="#bae6fd"/>
+            <path d="M38,30 Q44,40 38,50 M50,28 Q56,40 50,52" fill="none" stroke-width="2"/>
+            ${eye(68, 36, 2.8)}
+            <path d="M74,45 Q79,43 82,40" fill="none" stroke-width="2"/>`,
+        },
+        {
+          stem: 'bru',
+          ending: 'sh',
+          word: 'brush',
+          distractors: ['ck', 'th'],
+          draw: () => `
+            <rect x="14" y="34" width="44" height="12" rx="5" fill="#fde68a"/>
+            <rect x="56" y="28" width="10" height="24" rx="2" fill="#e2e8f0"/>
+            <path d="M66,28 L88,24 L88,56 L66,52 Z" fill="#fed7aa"/>
+            <line x1="72" y1="34" x2="88" y2="34" stroke-width="1.8"/>
+            <line x1="72" y1="40" x2="88" y2="40" stroke-width="1.8"/>
+            <line x1="72" y1="46" x2="88" y2="46" stroke-width="1.8"/>`,
+        },
+      ],
+      [
+        {
+          stem: 'du',
+          ending: 'ck',
+          word: 'duck',
+          distractors: ['sh', 'th'],
+          draw: () => `
+            <path d="M20,48 C20,34 36,34 46,38 L52,32 C50,20 68,16 74,26 C76,30 74,36 70,38 C70,54 58,64 38,64 C24,64 16,56 20,48 Z" fill="#fef08a"/>
+            <polygon points="73,26 88,30 73,34" fill="#fdba74"/>
+            <path d="M32,46 Q44,42 54,48 Q44,56 32,52 Z" fill="#fde047"/>
+            ${eye(64, 26, 2.5)}`,
+        },
+        {
+          stem: 'so',
+          ending: 'ck',
+          word: 'sock',
+          distractors: ['sh', 'th'],
+          draw: () => `
+            <path d="M38,14 L60,14 L60,44 C60,54 76,50 80,58 C84,66 72,72 56,70 L36,64 C30,62 32,52 38,44 Z" fill="#dbeafe"/>
+            <line x1="38" y1="22" x2="60" y2="22" stroke-width="2.4"/>
+            <line x1="38" y1="28" x2="60" y2="28" stroke-width="2.4"/>
+            <path d="M68,54 Q72,62 66,69" fill="none" stroke-width="2"/>`,
+        },
+      ],
+      [
+        {
+          stem: 'ri',
+          ending: 'ng',
+          word: 'ring',
+          distractors: ['sh', 'th'],
+          draw: () => `
+            <circle cx="50" cy="48" r="22" fill="none" stroke="#fde047" stroke-width="7"/>
+            <circle cx="50" cy="48" r="25" fill="none" stroke-width="2.2"/>
+            <circle cx="50" cy="48" r="18" fill="none" stroke-width="2.2"/>
+            <polygon points="50,8 62,19 50,28 38,19" fill="#bae6fd"/>
+            <line x1="38" y1="19" x2="62" y2="19" stroke-width="1.8"/>`,
+        },
+        {
+          stem: 'ki',
+          ending: 'ng',
+          word: 'king',
+          distractors: ['sh', 'th'],
+          draw: () => `
+            <polygon points="24,42 20,16 38,28 50,12 62,28 80,16 76,42" fill="#fef08a"/>
+            <circle cx="50" cy="54" r="18" fill="#ffedd5"/>
+            ${eye(43, 51, 2.3)}${eye(57, 51, 2.3)}
+            <path d="M43,60 Q50,65 57,60" fill="none" stroke-width="2.2"/>`,
+        },
+      ],
+      [
+        {
+          stem: 'ba',
+          ending: 'th',
+          word: 'bath',
+          distractors: ['ch', 'ck'],
+          draw: () => `
+            <circle cx="34" cy="26" r="6" fill="#e0f2fe"/>
+            <circle cx="48" cy="20" r="7" fill="#e0f2fe"/>
+            <circle cx="62" cy="26" r="5" fill="#e0f2fe"/>
+            <path d="M78,38 L78,24 Q78,18 70,18 L66,18" fill="none" stroke-width="2.8"/>
+            <path d="M16,38 L84,38 L80,58 C78,64 72,66 64,66 L36,66 C28,66 22,64 20,58 Z" fill="#ffffff"/>
+            <line x1="28" y1="66" x2="24" y2="74" stroke-width="3"/>
+            <line x1="72" y1="66" x2="76" y2="74" stroke-width="3"/>`,
+        },
+        {
+          stem: 'too',
+          ending: 'th',
+          word: 'tooth',
+          distractors: ['sh', 'ck'],
+          draw: () => `
+            <path d="M30,20 C22,20 20,34 24,46 L30,68 C32,74 40,74 42,64 L46,52 C48,48 52,48 54,52 L58,64 C60,74 68,74 70,68 L76,46 C80,34 78,20 70,20 C62,20 56,24 50,24 C44,24 38,20 30,20 Z" fill="#ffffff"/>
+            ${eye(42, 36, 2.3)}${eye(58, 36, 2.3)}
+            <path d="M44,44 Q50,48 56,44" fill="none" stroke-width="2"/>`,
+        },
+      ],
+    ];
+
+    function drawMiniEngine() {
+      return `
+        <svg viewBox="0 0 58 118" role="img" aria-label="Steam train engine">
+          <g stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="24" cy="18" r="7" fill="#f1f5f9"/>
+            <circle cx="34" cy="11" r="5" fill="#f1f5f9"/>
+            <rect x="16" y="28" width="14" height="22" rx="2" fill="#cbd5e1"/>
+            <rect x="12" y="24" width="22" height="6" rx="2" fill="#94a3b8"/>
+            <rect x="8" y="50" width="44" height="44" rx="6" fill="#fecaca"/>
+            <rect x="30" y="34" width="22" height="20" rx="3" fill="#fef08a"/>
+            <rect x="35" y="39" width="12" height="10" rx="2" fill="#e0f2fe"/>
+            <polygon points="8,78 2,94 12,94" fill="#cbd5e1"/>
+            <circle cx="20" cy="100" r="10" fill="#e2e8f0"/>
+            <circle cx="20" cy="100" r="3" fill="${INK}" stroke="none"/>
+            <circle cx="42" cy="100" r="10" fill="#e2e8f0"/>
+            <circle cx="42" cy="100" r="3" fill="${INK}" stroke="none"/>
+          </g>
+        </svg>`;
+    }
+
+    initWorksheet({
+      itemId: 'literacy/digraph-blend-train-worksheet',
+      defaultSeed: '1042',
+      render({ container, shuffle, pick }) {
+        // Section A: 3 unique digraphs + 3 unique blends = 6 illustrated word cards.
+        const pickedDigraphs = shuffle(BEGINNING_DIGRAPHS).slice(0, 3);
+        const pickedBlends = shuffle(BEGINNING_BLENDS).slice(0, 3);
+        const sectionAItems = shuffle([...pickedDigraphs, ...pickedBlends]);
+        const bankOnsets = shuffle(sectionAItems.map((it) => it.onset));
+
+        // Section B: 3 digraph words + 3 blend words, shuffled into Word Box.
+        const sortDigraphs = shuffle(SORT_DIGRAPHS).slice(0, 3);
+        const sortBlends = shuffle(SORT_BLENDS).slice(0, 3);
+        const sortBoxWords = shuffle([
+          ...sortDigraphs.map((w) => ({ word: w, group: 'digraph' })),
+          ...sortBlends.map((w) => ({ word: w, group: 'blend' })),
+        ]);
+        // Answers computed directly from sortBoxWords so they stay in sync.
+        const digraphAnswers = sortBoxWords.filter((x) => x.group === 'digraph').map((x) => x.word);
+        const blendAnswers = sortBoxWords.filter((x) => x.group === 'blend').map((x) => x.word);
+
+        // Section C: 1 item from each ending-digraph family (sh, ck, ng, th).
+        const endingItems = shuffle(
+          ENDING_GROUPS.map((group) => {
+            const chosen = pick(group);
+            const choices = shuffle([chosen.ending, ...chosen.distractors]);
+            return { ...chosen, choices };
+          })
+        );
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Fill in the Missing Beginning Digraph or Blend</h2>
+            <p class="ws-directions">Look at each picture. Write the missing beginning letters from the Word Bank to finish the word.</p>
+            <div class="word-bank">
+              <span class="bank-label">Word Bank:</span>
+              ${bankOnsets.map((o) => `<span class="bank-chip">${o}</span>`).join('')}
+            </div>
+            <div class="onset-grid">
+              ${sectionAItems
+                .map(
+                  (item, idx) => `
+                <div class="ws-card onset-card">
+                  <span class="q-num">${idx + 1}</span>
+                  ${svgWrap('0 0 100 80', 'card-svg', item.draw(), `Illustration for ${item.word}`)}
+                  <div class="word-prompt">
+                    <span class="onset-blank"><span class="ws-answer">${item.onset}</span></span><span>${item.rime}</span>
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Sort the Word Train Cars</h2>
+            <p class="ws-directions">Sort the 6 words into the matching train car. <strong>Digraphs</strong> make 1 new sound (sh, ch, th, wh). <strong>Blends</strong> keep both letter sounds (bl, cr, dr, fl, sl, st, tr).</p>
+            <div class="word-bank">
+              <span class="bank-label">Word Box:</span>
+              ${sortBoxWords.map((w) => `<span class="bank-chip">${w.word}</span>`).join('')}
+            </div>
+            <div class="train-track-wrap">
+              <div class="train-engine">${drawMiniEngine()}</div>
+              <div class="train-car">
+                <div class="car-body">
+                  <div class="car-header">
+                    <span class="car-title">DIGRAPH CAR</span>
+                    <span class="car-hint">1 new sound</span>
+                  </div>
+                  <div class="car-lines">
+                    ${digraphAnswers
+                      .map(
+                        (w, i) => `
+                      <div class="sort-line">
+                        <span>${i + 1}.</span>
+                        <span class="sort-slot"><span class="ws-answer">${w}</span></span>
+                      </div>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+                <div class="car-wheels"><span class="wheel"></span><span class="wheel"></span></div>
+              </div>
+              <div class="train-coupler"><div class="train-coupler-bar"></div></div>
+              <div class="train-car">
+                <div class="car-body">
+                  <div class="car-header">
+                    <span class="car-title">BLEND CAR</span>
+                    <span class="car-hint">2 blended sounds</span>
+                  </div>
+                  <div class="car-lines">
+                    ${blendAnswers
+                      .map(
+                        (w, i) => `
+                      <div class="sort-line">
+                        <span>${i + 1}.</span>
+                        <span class="sort-slot"><span class="ws-answer">${w}</span></span>
+                      </div>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+                <div class="car-wheels"><span class="wheel"></span><span class="wheel"></span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Circle the Ending Digraph</h2>
+            <p class="ws-directions">Say each word aloud. Circle the ending digraph that finishes the word.</p>
+            <div class="ending-grid">
+              ${endingItems
+                .map(
+                  (item, idx) => `
+                <div class="ws-card ending-card">
+                  <span class="q-num">${idx + 1}</span>
+                  ${svgWrap('0 0 100 80', 'ending-svg', item.draw(), `Illustration for ${item.word}`)}
+                  <div class="ending-word">
+                    <span>${item.stem}</span><span class="ending-blank"><span class="ws-answer">${item.ending}</span></span>
+                  </div>
+                  <div class="choice-row">
+                    ${item.choices
+                      .map(
+                        (ch) =>
+                          `<span class="choice-pill"${ch === item.ending ? ' data-correct="true"' : ''}>${ch}</span>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>
