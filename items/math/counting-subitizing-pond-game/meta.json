@@ -1,0 +1,40 @@
+{
+  "id": "math/counting-subitizing-pond-game",
+  "slug": "counting-subitizing-pond-game",
+  "subject": "math",
+  "title": "Counting & Subitizing Pond",
+  "description": "Hop smiling frogs onto a lily-pad ten-frame with Read Aloud counting, and subitize tidy clusters of pond ducks and stars from 1 to 20.",
+  "type": "game",
+  "topics": [
+    "counting",
+    "subitizing",
+    "ten-frames",
+    "number-sense"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten"
+  ],
+  "ageRange": [
+    4,
+    6
+  ],
+  "skills": [
+    "Counting objects with one-to-one correspondence up to 20",
+    "Subitizing quantities using 5-frames, ten-frames, and dice dot patterns",
+    "Building teen numbers (11 to 20) as one full ten-frame plus extra ones",
+    "Matching spoken number words and numerals to visual quantities"
+  ],
+  "standards": [
+    "CCSS.MATH.K.CC.B.4",
+    "CCSS.MATH.K.CC.B.5"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

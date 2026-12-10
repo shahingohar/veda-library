@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Letter Sound Safari — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .sf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sf-savanna {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 2px solid #fcd34d;
+      background: linear-gradient(180deg, #bae6fd 0%, #fef3c7 58%, #bef264 58%, #86efac 100%);
+      padding: 14px 12px 12px;
+      margin-bottom: 12px;
+    }
+
+    .sf-bino-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sf-bino-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      position: relative;
+    }
+
+    .sf-bino-lens {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f8fafc 74%, #e2e8f0 100%);
+      border: 8px solid #334155;
+      box-shadow: 0 5px 0 #1e293b, inset 0 3px 10px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .sf-bino-bridge {
+      width: 24px;
+      height: 18px;
+      background: #1e293b;
+      border-top: 3px solid #64748b;
+      border-bottom: 3px solid #0f172a;
+      margin: 0 -6px;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .sf-bino-pic {
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sf-bino-pic svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sf-bino-letter {
+      font-size: 46px;
+      font-weight: 900;
+      color: #4f46e5;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .sf-bino-sub {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    .sf-bino-caption {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .sf-sound-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* Jeep cargo stage */
+    .sf-jeep-track {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      padding: 4px 0 8px;
+    }
+
+    .sf-jeep-rig {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 650ms cubic-bezier(0.22, 0.9, 0.32, 1);
+    }
+
+    .sf-jeep-rig.is-driving {
+      transform: translateX(18px);
+    }
+
+    .sf-jeep-cargo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border: 3px solid #92400e;
+      border-radius: 16px 18px 10px 10px;
+      padding: 10px 12px;
+      box-shadow: 0 5px 0 #78350f;
+      position: relative;
+    }
+
+    .sf-jeep-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: #fef3c7;
+      border: 2px solid #b45309;
+      color: #78350f;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .sf-jeep-badge-big {
+      font-size: 26px;
+    }
+
+    .sf-jeep-badge-sub {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sf-jeep-slot {
+      min-width: 74px;
+      min-height: 74px;
+      padding: 6px;
+      border-radius: 14px;
+      border: 3px dashed #fef3c7;
+      background: rgba(255, 255, 255, 0.9);
+      color: #92400e;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 28px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sf-jeep-slot.is-pic-slot {
+      min-width: 84px;
+      min-height: 84px;
+      font-size: 13px;
+    }
+
+    .sf-jeep-slot.is-armed,
+    .sf-jeep-slot.is-over {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.25);
+    }
+
+    .sf-jeep-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+    }
+
+    .sf-jeep-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .sf-jeep-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sf-jeep-cab {
+      width: 64px;
+      height: 62px;
+      flex-shrink: 0;
+    }
+
+    .sf-jeep-cab svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sf-road {
+      height: 8px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(90deg, #b45309 0 18px, #d97706 18px 30px);
+      margin-top: -2px;
+      opacity: 0.7;
+    }
+
+    .sf-hint-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .sf-tray-label {
+      margin: 4px 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--g-muted);
+      text-align: center;
+    }
+
+    .sf-crate {
+      min-width: 72px;
+      min-height: 68px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 2.5px solid #b45309;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      color: #451a03;
+      box-shadow: 0 3px 0 #b45309;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .sf-crate-letter {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .sf-crate-pair {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .sf-crate-pic {
+      min-width: 96px;
+      min-height: 92px;
+      padding: 6px 8px;
+      background: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.28);
+    }
+
+    .sf-crate-pic svg {
+      width: 52px;
+      height: 52px;
+      display: block;
+    }
+
+    .sf-crate-word {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.1;
+    }
+
+    .sf-crate.is-suggest {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), 0 3px 0 #d97706;
+    }
+
+    .sf-slot-mini-svg {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
+
+    .sf-slot-placeholder {
+      font-size: 12px;
+      font-weight: 800;
+      color: #92400e;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 420px) {
+      .sf-bino-lens {
+        width: 102px;
+        height: 102px;
+        border-width: 6px;
+      }
+      .sf-bino-pic {
+        width: 66px;
+        height: 66px;
+      }
+      .sf-bino-letter {
+        font-size: 38px;
+      }
+      .sf-jeep-cab {
+        width: 52px;
+        height: 52px;
+      }
+      .sf-jeep-slot {
+        min-width: 64px;
+        min-height: 64px;
+        font-size: 24px;
+      }
+      .sf-jeep-slot.is-pic-slot {
+        min-width: 74px;
+        min-height: 74px;
+      }
+      .sf-crate-pic {
+        min-width: 84px;
+        min-height: 84px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <div class="g-topbar">
+      <h1 class="g-title">Letter Sound Safari</h1>
+      <div class="g-hud">
+        <span class="g-pill" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">&#128266;</button>
+      </div>
+    </div>
+
+    <div class="sf-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-aloud-btn" aria-label="Hear sound and directions">&#128266; Hear Sound</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%;"></div>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { speakText, stopSpeech, bindReadAloudButton } from '../../../shared/components/speech.js';
+    import { createTapSlotController, createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/letter-sound-safari-game';
+    const SKILLS = [
+      'Recognizing and matching uppercase and lowercase alphabet letters',
+      'Identifying beginning letter sounds from A to Z',
+      'Connecting spoken initial phonemes to written letter symbols',
+      'Sorting illustrated pictures that share the same beginning sound',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Crisp custom inline SVGs (100x100 viewBox) for A-Z safari items + Challenge partner pictures
+    const SVG_ART = {
+      apple: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 26 C35 18 18 32 22 56 C25 76 38 86 50 82 C62 86 75 76 78 56 C82 32 65 18 50 26 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><path d="M50 26 Q52 12 60 10" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><path d="M54 18 Q70 10 72 22 Q60 28 54 18 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/><ellipse cx="36" cy="44" rx="5" ry="10" fill="#fca5a5" opacity="0.65"/></svg>`,
+      ant: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="30" cy="54" r="12" fill="#b91c1c"/><circle cx="50" cy="54" r="10" fill="#dc2626"/><circle cx="72" cy="54" r="14" fill="#991b1b"/><circle cx="26" cy="50" r="2.5" fill="#fff"/><path d="M22 44 Q14 32 10 34 M28 43 Q24 30 20 28" stroke="#7f1d1d" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M44 62 L38 78 M52 63 L52 80 M62 63 L72 78 M46 46 L40 34 M56 46 L64 34" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/></svg>`,
+      bear: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="28" cy="28" r="13" fill="#92400e"/><circle cx="72" cy="28" r="13" fill="#92400e"/><circle cx="28" cy="28" r="7" fill="#fde68a"/><circle cx="72" cy="28" r="7" fill="#fde68a"/><circle cx="50" cy="54" r="32" fill="#b45309" stroke="#78350f" stroke-width="2.5"/><ellipse cx="50" cy="63" rx="16" ry="13" fill="#fde68a"/><circle cx="38" cy="48" r="4" fill="#0f172a"/><circle cx="62" cy="48" r="4" fill="#0f172a"/><ellipse cx="50" cy="58" rx="6" ry="4.5" fill="#1e293b"/><path d="M44 66 Q50 72 56 66" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      bee: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="42" cy="30" rx="14" ry="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/><ellipse cx="58" cy="30" rx="14" ry="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/><ellipse cx="52" cy="56" rx="28" ry="20" fill="#facc15" stroke="#854d0e" stroke-width="3"/><path d="M44 37 V75 M58 37 V75" stroke="#1e293b" stroke-width="6"/><circle cx="32" cy="52" r="3.2" fill="#0f172a"/><path d="M26 42 Q20 30 16 32" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/><polygon points="80,56 90,52 80,62" fill="#1e293b"/></svg>`,
+      cat: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="22,42 26,16 44,32" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/><polygon points="78,42 74,16 56,32" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/><circle cx="50" cy="56" r="29" fill="#fdba74" stroke="#c2410c" stroke-width="2.5"/><circle cx="39" cy="52" r="4" fill="#0f172a"/><circle cx="61" cy="52" r="4" fill="#0f172a"/><polygon points="46,60 54,60 50,65" fill="#ec4899"/><path d="M43 68 Q50 74 57 68" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/><path d="M16 56 H32 M16 64 H32 M68 56 H84 M68 64 H84" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      cup: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M72 42 C88 42 88 66 72 66" fill="none" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/><path d="M24 32 H74 L68 78 C67 84 62 86 50 86 C38 86 33 84 32 78 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/><ellipse cx="49" cy="32" rx="25" ry="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.5"/><path d="M36 52 H62" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/></svg>`,
+      dog: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="22" cy="52" rx="11" ry="22" fill="#92400e"/><ellipse cx="78" cy="52" rx="11" ry="22" fill="#92400e"/><circle cx="50" cy="54" r="28" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><ellipse cx="50" cy="64" rx="14" ry="11" fill="#fef3c7"/><circle cx="39" cy="48" r="4" fill="#0f172a"/><circle cx="61" cy="48" r="4" fill="#0f172a"/><ellipse cx="50" cy="59" rx="6" ry="4.5" fill="#0f172a"/><path d="M46 68 Q50 76 54 68" fill="#fb7185" stroke="#be123c" stroke-width="2"/></svg>`,
+      duck: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="54" cy="66" rx="26" ry="18" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><circle cx="38" cy="40" r="16" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/><polygon points="24,40 10,44 24,49" fill="#f97316" stroke="#c2410c" stroke-width="2"/><circle cx="34" cy="36" r="3.2" fill="#0f172a"/><path d="M48 64 Q62 58 70 68 Q58 74 48 64 Z" fill="#eab308"/></svg>`,
+      elephant: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="24" cy="50" rx="16" ry="22" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/><ellipse cx="76" cy="50" rx="16" ry="22" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/><circle cx="50" cy="48" r="24" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/><path d="M46 54 Q46 82 62 82 Q68 82 66 74" fill="none" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/><circle cx="40" cy="44" r="3.5" fill="#0f172a"/><circle cx="60" cy="44" r="3.5" fill="#0f172a"/></svg>`,
+      fish: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="68,50 90,30 90,70" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/><ellipse cx="46" cy="50" rx="30" ry="20" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/><path d="M46 30 Q54 16 62 32" fill="#0284c7"/><circle cx="30" cy="46" r="4" fill="#fff"/><circle cx="29" cy="46" r="2" fill="#0f172a"/><path d="M44 36 Q52 50 44 64 M56 38 Q64 50 56 62" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/></svg>`,
+      frog: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="30" r="11" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/><circle cx="66" cy="30" r="11" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/><circle cx="34" cy="29" r="5" fill="#fff"/><circle cx="66" cy="29" r="5" fill="#fff"/><circle cx="34" cy="29" r="2.6" fill="#0f172a"/><circle cx="66" cy="29" r="2.6" fill="#0f172a"/><ellipse cx="50" cy="58" rx="32" ry="22" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/><path d="M32 60 Q50 74 68 60" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round"/></svg>`,
+      goat: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 28 Q30 14 22 18 M64 28 Q70 14 78 18" fill="none" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><ellipse cx="22" cy="44" rx="10" ry="6" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><ellipse cx="78" cy="44" rx="10" ry="6" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><ellipse cx="50" cy="52" rx="22" ry="26" fill="#f8fafc" stroke="#64748b" stroke-width="2.5"/><polygon points="44,76 56,76 50,90" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><circle cx="40" cy="46" r="3.5" fill="#0f172a"/><circle cx="60" cy="46" r="3.5" fill="#0f172a"/><ellipse cx="50" cy="64" rx="7" ry="4" fill="#fca5a5"/></svg>`,
+      hat: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="70" rx="40" ry="12" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/><path d="M26 68 C26 32 34 24 50 24 C66 24 74 32 74 68 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/><rect x="26" y="54" width="48" height="10" rx="3" fill="#ef4444"/></svg>`,
+      heart: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 84 C20 64 14 44 18 32 C22 18 38 16 50 30 C62 16 78 18 82 32 C86 44 80 64 50 84 Z" fill="#f43f5e" stroke="#be123c" stroke-width="3"/><ellipse cx="34" cy="34" rx="5" ry="9" transform="rotate(-25 34 34)" fill="#fda4af" opacity="0.7"/></svg>`,
+      igloo: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 76 C14 34 32 22 50 22 C68 22 86 34 86 76 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><path d="M20 56 H80 M28 38 H72 M50 22 V56 M34 56 V76 M66 56 V76" stroke="#7dd3fc" stroke-width="2.2"/><path d="M38 76 V54 C38 46 62 46 62 54 V76 Z" fill="#0369a1"/><rect x="10" y="74" width="80" height="8" rx="4" fill="#bae6fd"/></svg>`,
+      jam: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="28" y="34" width="44" height="50" rx="10" fill="#a855f7" stroke="#6b21a8" stroke-width="3"/><rect x="24" y="20" width="52" height="14" rx="5" fill="#f43f5e" stroke="#be123c" stroke-width="2.5"/><rect x="34" y="48" width="32" height="22" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><circle cx="50" cy="59" r="5" fill="#9333ea"/></svg>`,
+      kite: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,12 78,44 50,72 22,44" fill="#ec4899" stroke="#9d174d" stroke-width="3"/><polygon points="50,12 78,44 50,44" fill="#facc15"/><polygon points="50,72 22,44 50,44" fill="#38bdf8"/><path d="M50 12 V72 M22 44 H78" stroke="#9d174d" stroke-width="2"/><path d="M50 72 Q60 82 48 92" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      lion: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="36" fill="#d97706" stroke="#92400e" stroke-width="3" stroke-dasharray="10 4"/><circle cx="50" cy="52" r="24" fill="#fde047" stroke="#b45309" stroke-width="2.5"/><circle cx="41" cy="48" r="3.5" fill="#0f172a"/><circle cx="59" cy="48" r="3.5" fill="#0f172a"/><polygon points="45,56 55,56 50,62" fill="#92400e"/><path d="M43 65 Q50 70 57 65" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      leaf: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 76 C22 36 46 18 82 18 C82 54 64 78 22 76 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/><path d="M16 84 L74 26 M40 60 L38 42 M54 46 L70 48" stroke="#15803d" stroke-width="3" stroke-linecap="round"/></svg>`,
+      moon: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M64 16 C40 16 24 34 24 54 C24 76 42 88 64 84 C48 76 44 58 48 40 C51 28 57 20 64 16 Z" fill="#fde047" stroke="#ca8a04" stroke-width="3"/><circle cx="72" cy="30" r="4" fill="#fef08a"/><circle cx="78" cy="52" r="3" fill="#fef08a"/></svg>`,
+      mug: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M70 40 C86 40 86 68 70 68" fill="none" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/><rect x="24" y="30" width="48" height="52" rx="10" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><path d="M38 20 Q42 12 38 8 M54 20 Q58 12 54 8" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="56" r="9" fill="#fef3c7"/></svg>`,
+      nest: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="38" cy="48" rx="10" ry="13" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><ellipse cx="52" cy="44" rx="10" ry="13" fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/><ellipse cx="64" cy="49" rx="10" ry="13" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><path d="M16 54 C18 78 34 86 50 86 C66 86 82 78 84 54 Z" fill="#a16207" stroke="#713f12" stroke-width="3"/><path d="M22 64 Q50 74 78 64 M26 74 Q50 82 74 74" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      octopus: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="24" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/><path d="M28 58 Q18 74 26 84 M40 64 Q36 80 42 88 M60 64 Q64 80 58 88 M72 58 Q82 74 74 84" fill="none" stroke="#a855f7" stroke-width="8" stroke-linecap="round"/><circle cx="41" cy="42" r="4.5" fill="#fff"/><circle cx="59" cy="42" r="4.5" fill="#fff"/><circle cx="41" cy="42" r="2.2" fill="#0f172a"/><circle cx="59" cy="42" r="2.2" fill="#0f172a"/><path d="M44 52 Q50 57 56 52" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      pig: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="24,36 28,16 44,28" fill="#f9a8d4" stroke="#be185d" stroke-width="2.5"/><polygon points="76,36 72,16 56,28" fill="#f9a8d4" stroke="#be185d" stroke-width="2.5"/><circle cx="50" cy="54" r="30" fill="#fbcfe8" stroke="#be185d" stroke-width="2.5"/><circle cx="38" cy="46" r="3.8" fill="#0f172a"/><circle cx="62" cy="46" r="3.8" fill="#0f172a"/><ellipse cx="50" cy="60" rx="13" ry="9" fill="#f472b6" stroke="#be185d" stroke-width="2"/><circle cx="45" cy="60" r="2.5" fill="#831843"/><circle cx="55" cy="60" r="2.5" fill="#831843"/></svg>`,
+      pear: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 22 C40 22 36 38 30 52 C24 68 34 86 50 86 C66 86 76 68 70 52 C64 38 60 22 50 22 Z" fill="#a3e635" stroke="#4d7c0f" stroke-width="3"/><path d="M50 22 Q52 12 58 10" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><path d="M54 16 Q68 12 68 22 Q58 26 54 16 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/></svg>`,
+      queen: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="22,40 30,18 42,32 50,14 58,32 70,18 78,40" fill="#facc15" stroke="#b45309" stroke-width="2.5"/><circle cx="50" cy="60" r="24" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/><circle cx="42" cy="56" r="3.2" fill="#0f172a"/><circle cx="58" cy="56" r="3.2" fill="#0f172a"/><path d="M43 68 Q50 74 57 68" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="28" r="3.5" fill="#ec4899"/></svg>`,
+      robot: `<svg viewBox="0 0 100 100" aria-hidden="true"><line x1="50" y1="12" x2="50" y2="28" stroke="#475569" stroke-width="4"/><circle cx="50" cy="12" r="5" fill="#ef4444"/><rect x="24" y="28" width="52" height="44" rx="10" fill="#94a3b8" stroke="#334155" stroke-width="3"/><circle cx="40" cy="46" r="6" fill="#38bdf8"/><circle cx="60" cy="46" r="6" fill="#38bdf8"/><rect x="36" y="58" width="28" height="7" rx="3" fill="#e2e8f0"/><rect x="34" y="72" width="32" height="14" rx="4" fill="#64748b"/></svg>`,
+      sun: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="20"/><line x1="50" y1="80" x2="50" y2="92"/><line x1="8" y1="50" x2="20" y2="50"/><line x1="80" y1="50" x2="92" y2="50"/><line x1="20" y1="20" x2="29" y2="29"/><line x1="71" y1="71" x2="80" y2="80"/><line x1="80" y1="20" x2="71" y2="29"/><line x1="29" y1="71" x2="20" y2="80"/></g><circle cx="50" cy="50" r="24" fill="#fde047" stroke="#d97706" stroke-width="3"/><circle cx="42" cy="46" r="3" fill="#78350f"/><circle cx="58" cy="46" r="3" fill="#78350f"/><path d="M43 56 Q50 62 57 56" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      star: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,12 61,37 88,40 68,58 73,85 50,72 27,85 32,58 12,40 39,37" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/><circle cx="43" cy="50" r="3" fill="#78350f"/><circle cx="57" cy="50" r="3" fill="#78350f"/><path d="M45 58 Q50 63 55 58" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      turtle: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="80" cy="54" r="11" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/><circle cx="83" cy="51" r="2.5" fill="#0f172a"/><rect x="26" y="66" width="12" height="14" rx="5" fill="#4ade80" stroke="#15803d" stroke-width="2"/><rect x="54" y="66" width="12" height="14" rx="5" fill="#4ade80" stroke="#15803d" stroke-width="2"/><path d="M18 66 C18 34 34 28 46 28 C58 28 72 34 72 66 Z" fill="#16a34a" stroke="#14532d" stroke-width="3"/><path d="M30 48 H60 M45 28 V66" stroke="#86efac" stroke-width="2.5"/></svg>`,
+      tree: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="42" y="58" width="16" height="30" rx="3" fill="#92400e" stroke="#78350f" stroke-width="2.5"/><circle cx="50" cy="36" r="22" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/><circle cx="34" cy="48" r="16" fill="#16a34a" stroke="#15803d" stroke-width="2.5"/><circle cx="66" cy="48" r="16" fill="#16a34a" stroke="#15803d" stroke-width="2.5"/></svg>`,
+      umbrella: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 52 C18 24 34 16 50 16 C66 16 82 24 84 52 Q72 44 62 52 Q50 44 38 52 Q28 44 16 52 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/><path d="M50 16 V76 C50 86 64 86 64 76" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/></svg>`,
+      van: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 68 V42 C14 34 20 30 28 30 H64 L82 46 H86 V68 Z" fill="#10b981" stroke="#047857" stroke-width="3"/><rect x="22" y="38" width="18" height="14" rx="3" fill="#e0f2fe"/><rect x="46" y="38" width="18" height="14" rx="3" fill="#e0f2fe"/><circle cx="30" cy="72" r="10" fill="#1e293b"/><circle cx="30" cy="72" r="4" fill="#cbd5e1"/><circle cx="72" cy="72" r="10" fill="#1e293b"/><circle cx="72" cy="72" r="4" fill="#cbd5e1"/></svg>`,
+      whale: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 58 C18 36 38 30 58 34 C72 37 78 48 80 56 L92 44 L88 64 C76 74 44 76 26 70 C20 68 18 64 18 58 Z" fill="#0284c7" stroke="#0369a1" stroke-width="3"/><path d="M22 64 Q44 70 64 62" fill="none" stroke="#bae6fd" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="50" r="3.5" fill="#fff"/><circle cx="34" cy="50" r="1.8" fill="#0f172a"/><path d="M48 30 Q44 16 36 18 M48 30 Q54 16 62 18" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`,
+      web: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#64748b" stroke-width="2.2" fill="none"><line x1="50" y1="12" x2="50" y2="88"/><line x1="12" y1="50" x2="88" y2="50"/><line x1="22" y1="22" x2="78" y2="78"/><line x1="78" y1="22" x2="22" y2="78"/><circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="36"/></g><circle cx="50" cy="50" r="5" fill="#1e293b"/></svg>`,
+      fox: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="20,44 26,14 44,32" fill="#ea580c" stroke="#9a3412" stroke-width="2.5"/><polygon points="80,44 74,14 56,32" fill="#ea580c" stroke="#9a3412" stroke-width="2.5"/><polygon points="20,44 80,44 50,82" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/><polygon points="32,58 68,58 50,82" fill="#fff7ed"/><circle cx="39" cy="48" r="3.5" fill="#0f172a"/><circle cx="61" cy="48" r="3.5" fill="#0f172a"/><circle cx="50" cy="76" r="5" fill="#0f172a"/></svg>`,
+      yarn: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="48" cy="52" r="30" fill="#ec4899" stroke="#9d174d" stroke-width="3"/><path d="M24 44 Q48 28 72 44 M22 58 Q48 42 74 58 M32 76 Q52 56 68 30 M76 62 Q90 66 86 82" fill="none" stroke="#fbcfe8" stroke-width="3" stroke-linecap="round"/></svg>`,
+      zebra: `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="28,34 30,16 42,26" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><polygon points="72,34 70,16 58,26" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><ellipse cx="50" cy="54" rx="24" ry="28" fill="#ffffff" stroke="#1e293b" stroke-width="3"/><path d="M30 42 L42 46 M70 42 L58 46 M28 56 L40 58 M72 56 L60 58 M48 26 V38" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="48" r="3.5" fill="#0f172a"/><circle cx="60" cy="48" r="3.5" fill="#0f172a"/><ellipse cx="50" cy="70" rx="13" ry="9" fill="#334155"/><circle cx="45" cy="70" r="2" fill="#f8fafc"/><circle cx="55" cy="70" r="2" fill="#f8fafc"/></svg>`,
+    };
+
+    const JEEP_CAB_SVG = `<svg viewBox="0 0 72 68" aria-hidden="true">
+      <path d="M4 54 V24 H34 L54 36 H66 V54 Z" fill="#16a34a" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="10,28 32,28 46,38 10,38" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+      <circle cx="62" cy="44" r="4" fill="#fef08a"/>
+      <circle cx="22" cy="56" r="10" fill="#1e293b"/><circle cx="22" cy="56" r="4.5" fill="#cbd5e1"/>
+      <circle cx="54" cy="56" r="10" fill="#1e293b"/><circle cx="54" cy="56" r="4.5" fill="#cbd5e1"/>
+    </svg>`;
+
+    const ALPHABET = [
+      { letter: 'A', word: 'Apple', art: 'apple', sound: '/a/', speechSound: 'a, a, apple' },
+      { letter: 'B', word: 'Bear', art: 'bear', sound: '/b/', speechSound: 'buh, buh, bear' },
+      { letter: 'C', word: 'Cat', art: 'cat', sound: '/k/', speechSound: 'kuh, kuh, cat' },
+      { letter: 'D', word: 'Dog', art: 'dog', sound: '/d/', speechSound: 'duh, duh, dog' },
+      { letter: 'E', word: 'Elephant', art: 'elephant', sound: '/e/', speechSound: 'eh, eh, elephant' },
+      { letter: 'F', word: 'Fish', art: 'fish', sound: '/f/', speechSound: 'fff, fish' },
+      { letter: 'G', word: 'Goat', art: 'goat', sound: '/g/', speechSound: 'guh, guh, goat' },
+      { letter: 'H', word: 'Hat', art: 'hat', sound: '/h/', speechSound: 'huh, huh, hat' },
+      { letter: 'I', word: 'Igloo', art: 'igloo', sound: '/i/', speechSound: 'ih, ih, igloo' },
+      { letter: 'J', word: 'Jam', art: 'jam', sound: '/j/', speechSound: 'juh, juh, jam' },
+      { letter: 'K', word: 'Kite', art: 'kite', sound: '/k/', speechSound: 'kuh, kuh, kite' },
+      { letter: 'L', word: 'Lion', art: 'lion', sound: '/l/', speechSound: 'lll, lion' },
+      { letter: 'M', word: 'Moon', art: 'moon', sound: '/m/', speechSound: 'mmm, moon' },
+      { letter: 'N', word: 'Nest', art: 'nest', sound: '/n/', speechSound: 'nnn, nest' },
+      { letter: 'O', word: 'Octopus', art: 'octopus', sound: '/o/', speechSound: 'ah, ah, octopus' },
+      { letter: 'P', word: 'Pig', art: 'pig', sound: '/p/', speechSound: 'puh, puh, pig' },
+      { letter: 'Q', word: 'Queen', art: 'queen', sound: '/kw/', speechSound: 'kwuh, queen' },
+      { letter: 'R', word: 'Robot', art: 'robot', sound: '/r/', speechSound: 'rrr, robot' },
+      { letter: 'S', word: 'Sun', art: 'sun', sound: '/s/', speechSound: 'sss, sun' },
+      { letter: 'T', word: 'Turtle', art: 'turtle', sound: '/t/', speechSound: 'tuh, tuh, turtle' },
+      { letter: 'U', word: 'Umbrella', art: 'umbrella', sound: '/u/', speechSound: 'uh, uh, umbrella' },
+      { letter: 'V', word: 'Van', art: 'van', sound: '/v/', speechSound: 'vvv, van' },
+      { letter: 'W', word: 'Whale', art: 'whale', sound: '/w/', speechSound: 'wuh, whale' },
+      { letter: 'X', word: 'Fox', art: 'fox', sound: '/ks/', speechSound: 'fox ends with ks, letter X', position: 'end' },
+      { letter: 'Y', word: 'Yarn', art: 'yarn', sound: '/y/', speechSound: 'yuh, yarn' },
+      { letter: 'Z', word: 'Zebra', art: 'zebra', sound: '/z/', speechSound: 'zzz, zebra' },
+    ];
+
+    const CHALLENGE_PAIRS = [
+      { letter: 'A', sound: '/a/', speechSound: 'a, a', items: [{ word: 'Apple', art: 'apple' }, { word: 'Ant', art: 'ant' }] },
+      { letter: 'B', sound: '/b/', speechSound: 'buh, buh', items: [{ word: 'Bear', art: 'bear' }, { word: 'Bee', art: 'bee' }] },
+      { letter: 'C', sound: '/k/', speechSound: 'kuh, kuh', items: [{ word: 'Cat', art: 'cat' }, { word: 'Cup', art: 'cup' }] },
+      { letter: 'D', sound: '/d/', speechSound: 'duh, duh', items: [{ word: 'Dog', art: 'dog' }, { word: 'Duck', art: 'duck' }] },
+      { letter: 'F', sound: '/f/', speechSound: 'fff', items: [{ word: 'Fish', art: 'fish' }, { word: 'Frog', art: 'frog' }] },
+      { letter: 'H', sound: '/h/', speechSound: 'huh, huh', items: [{ word: 'Hat', art: 'hat' }, { word: 'Heart', art: 'heart' }] },
+      { letter: 'L', sound: '/l/', speechSound: 'lll', items: [{ word: 'Lion', art: 'lion' }, { word: 'Leaf', art: 'leaf' }] },
+      { letter: 'M', sound: '/m/', speechSound: 'mmm', items: [{ word: 'Moon', art: 'moon' }, { word: 'Mug', art: 'mug' }] },
+      { letter: 'P', sound: '/p/', speechSound: 'puh, puh', items: [{ word: 'Pig', art: 'pig' }, { word: 'Pear', art: 'pear' }] },
+      { letter: 'S', sound: '/s/', speechSound: 'sss', items: [{ word: 'Sun', art: 'sun' }, { word: 'Star', art: 'star' }] },
+      { letter: 'T', sound: '/t/', speechSound: 'tuh, tuh', items: [{ word: 'Turtle', art: 'turtle' }, { word: 'Tree', art: 'tree' }] },
+      { letter: 'W', sound: '/w/', speechSound: 'wuh, wuh', items: [{ word: 'Whale', art: 'whale' }, { word: 'Web', art: 'web' }] },
+    ];
+
+    const urlSeed = new URLSearchParams(window.location.search).get('seed');
+    let seed = urlSeed && urlSeed.trim() ? urlSeed.trim() : randomSeed();
+    let difficulty = 'warmup';
+    let muted = false;
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let slotValues = [];
+    let tapController = null;
+
+    const gameCard = document.getElementById('game-card');
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readAloudBtn = document.getElementById('read-aloud-btn');
+
+    function destroyTapController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function buildRounds(rng, level) {
+      if (level === 'warmup') {
+        const chosen = shuffle(rng, ALPHABET).slice(0, TOTAL_ROUNDS);
+        return chosen.map((item, idx) => {
+          const askLower = idx % 2 === 0;
+          const distractors = shuffle(
+            rng,
+            ALPHABET.filter((a) => a.letter !== item.letter)
+          ).slice(0, 3);
+          const choices = shuffle(rng, [item.letter, ...distractors.map((d) => d.letter)]);
+          return {
+            mode: 'case-match',
+            item,
+            askLower,
+            promptLetter: askLower ? item.letter : item.letter.toLowerCase(),
+            answer: askLower ? item.letter.toLowerCase() : item.letter,
+            choices: choices.map((ch) => (askLower ? ch.toLowerCase() : ch)),
+            speech: `${item.word}! Find the matching ${askLower ? 'lowercase' : 'uppercase'} letter for ${item.letter}.`,
+            hint: `Look closely at ${item.letter} for ${item.word} — its partner is "${askLower ? item.letter.toLowerCase() : item.letter}"!`,
+          };
+        });
+      }
+
+      if (level === 'practice') {
+        const chosen = shuffle(rng, ALPHABET).slice(0, TOTAL_ROUNDS);
+        return chosen.map((item) => {
+          const distractors = shuffle(
+            rng,
+            ALPHABET.filter((a) => {
+              if (a.letter === item.letter) return false;
+              // Avoid ambiguous /k/ sound overlap between C and K
+              if ((item.letter === 'C' && a.letter === 'K') || (item.letter === 'K' && a.letter === 'C')) {
+                return false;
+              }
+              return true;
+            })
+          ).slice(0, 3);
+          const choices = shuffle(rng, [item.letter, ...distractors.map((d) => d.letter)]);
+          const isEnd = item.position === 'end';
+          return {
+            mode: 'beginning-sound',
+            item,
+            isEnd,
+            answer: item.letter,
+            choices,
+            speech: isEnd
+              ? `Fox! ${item.speechSound}. Which letter makes the ending sound in Fox?`
+              : `${item.word}! ${item.speechSound}. Which letter starts the word ${item.word}?`,
+            hint: isEnd
+              ? `Say "${item.word}" slowly — you hear ${item.sound} at the end! That's the letter ${item.letter}.`
+              : `Say "${item.word}" slowly — it starts with ${item.sound} (${item.letter} ${item.letter.toLowerCase()})!`,
+          };
+        });
+      }
+
+      // Challenge: Sort 2 pictures that start with the same letter onto the safari jeep!
+      const chosenPairs = shuffle(rng, CHALLENGE_PAIRS).slice(0, TOTAL_ROUNDS);
+      return chosenPairs.map((pair) => {
+        const otherItems = CHALLENGE_PAIRS
+          .filter((p) => p.letter !== pair.letter)
+          .flatMap((p) => p.items.map((it) => ({ ...it, letter: p.letter })));
+        const distractors = shuffle(rng, otherItems).slice(0, 2);
+        const targets = pair.items.map((it) => ({ ...it, letter: pair.letter }));
+        const choices = shuffle(rng, [...targets, ...distractors]);
+        return {
+          mode: 'picture-sort',
+          pair,
+          answerWords: targets.map((t) => t.word),
+          choices,
+          speech: `Letter ${pair.letter}! ${pair.speechSound}. Load BOTH pictures that start with ${pair.letter} onto the safari jeep!`,
+          hint: `Say each picture's name out loud. Two of them start with ${pair.sound} like ${pair.items[0].word}!`,
+        };
+      });
+    }
+
+    function getReadAloudText() {
+      const r = rounds[roundIdx];
+      return r ? r.speech : 'Letter Sound Safari! Match letters and sounds.';
+    }
+
+    bindReadAloudButton(readAloudBtn, getReadAloudText, () => muted, { rate: 0.9 });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: difficulty,
+      onChange(next) {
+        difficulty = next;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      destroyTapController();
+      seed = newSeed;
+      const rng = createRng(seed);
+      rounds = buildRounds(rng, difficulty);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      destroyTapController();
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      const r = rounds[roundIdx];
+      slotValues = r.mode === 'picture-sort' ? [null, null] : [null];
+      updateHud();
+
+      if (r.mode === 'case-match') {
+        renderCaseOrSoundRound(r);
+      } else if (r.mode === 'beginning-sound') {
+        renderCaseOrSoundRound(r);
+      } else {
+        renderPictureSortRound(r);
+      }
+      bridge.reportHeight();
+    }
+
+    function maskTargetWord(word, isEnd) {
+      return isEnd ? `${word.slice(0, -1)}_` : `_${word.slice(1)}`;
+    }
+
+    function renderCaseOrSoundRound(r) {
+      const isCase = r.mode === 'case-match';
+      const displayWord = isCase ? r.item.word : maskTargetWord(r.item.word, r.isEnd);
+      const promptHtml = isCase
+        ? `Match the <strong>${r.askLower ? 'lowercase' : 'UPPERCASE'}</strong> partner for <strong>${r.promptLetter}</strong>!`
+        : r.isEnd
+          ? `Which letter makes the <strong>ending ${r.item.sound}</strong> sound in <strong id="prompt-word-label">${displayWord}</strong>?`
+          : `Which letter starts <strong id="prompt-word-label">${displayWord}</strong>?`;
+
+      const rightLensHtml = isCase
+        ? `<div class="sf-bino-letter">${r.promptLetter}</div><div class="sf-bino-sub">${r.askLower ? 'Uppercase' : 'Lowercase'}</div>`
+        : `<div class="sf-bino-letter" id="sound-lens-val">?</div><div class="sf-bino-sub">${r.item.sound} sound</div>`;
+
+      gameCard.innerHTML = `
+        <p class="g-prompt">${promptHtml}</p>
+        <p class="g-subprompt">Tap a crate (or drag it) into the safari jeep, then tap <strong>Drive Jeep!</strong></p>
+
+        <div class="sf-savanna" id="sf-stage">
+          <div class="sf-bino-wrap">
+            <div class="sf-bino-frame" aria-label="Safari binoculars showing mystery picture">
+              <div class="sf-bino-lens">
+                <div class="sf-bino-pic">${SVG_ART[r.item.art]}</div>
+              </div>
+              <div class="sf-bino-bridge" aria-hidden="true"></div>
+              <div class="sf-bino-lens">${rightLensHtml}</div>
+            </div>
+            <div class="sf-bino-caption">
+              <span id="bino-word-label">${displayWord}</span>
+              <span class="sf-sound-pill">${r.item.sound}</span>
+            </div>
+          </div>
+
+          <div class="sf-jeep-track">
+            <div class="sf-jeep-rig" id="jeep-rig">
+              <div class="sf-jeep-cargo">
+                <div class="sf-jeep-badge" aria-hidden="true">
+                  <span class="sf-jeep-badge-big">${isCase ? r.promptLetter : '&#128269;'}</span>
+                  <span class="sf-jeep-badge-sub">${isCase ? 'Match' : 'Sound'}</span>
+                </div>
+                <button type="button" class="g-slot sf-jeep-slot" data-slot-idx="0" aria-label="Jeep cargo slot">
+                  <span class="sf-slot-placeholder">Drop<br>Letter</span>
+                </button>
+              </div>
+              <div class="sf-jeep-cab">${JEEP_CAB_SVG}</div>
+            </div>
+          </div>
+          <div class="sf-road" aria-hidden="true"></div>
+        </div>
+
+        <p class="sf-tray-label">Safari Letter Crates</p>
+        <div class="g-manip-tray" id="crate-tray">
+          ${r.choices
+            .map((ch) => {
+              const display = isCase
+                ? `<span class="sf-crate-letter">${ch}</span>`
+                : `<span class="sf-crate-pair">${ch} ${ch.toLowerCase()}</span>`;
+              return `<button type="button" class="g-token sf-crate" data-value="${ch}" aria-label="Letter ${ch}">${display}</button>`;
+            })
+            .join('')}
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Tap a letter crate and load it onto the safari jeep!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn" disabled>🚙 Drive Jeep!</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Stop &#8594;</button>
+        </div>
+      `;
+
+      wireRoundInteractions(r);
+    }
+
+    function renderPictureSortRound(r) {
+      gameCard.innerHTML = `
+        <p class="g-prompt">Load <strong>2 pictures</strong> that start with <strong>${r.pair.letter} ${r.pair.letter.toLowerCase()}</strong> (${r.pair.sound})!</p>
+        <p class="g-subprompt">Tap (or drag) both matching picture crates onto the safari jeep trailer.</p>
+
+        <div class="sf-savanna" id="sf-stage">
+          <div class="sf-bino-wrap">
+            <div class="sf-bino-frame" aria-label="Target letter ${r.pair.letter}">
+              <div class="sf-bino-lens">
+                <div class="sf-bino-letter">${r.pair.letter}</div>
+                <div class="sf-bino-sub">Uppercase</div>
+              </div>
+              <div class="sf-bino-bridge" aria-hidden="true"></div>
+              <div class="sf-bino-lens">
+                <div class="sf-bino-letter" style="color:#0d9488;">${r.pair.letter.toLowerCase()}</div>
+                <div class="sf-bino-sub">${r.pair.sound} sound</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sf-jeep-track">
+            <div class="sf-jeep-rig" id="jeep-rig">
+              <div class="sf-jeep-cargo">
+                <button type="button" class="g-slot sf-jeep-slot is-pic-slot" data-slot-idx="0" aria-label="Cargo slot 1">
+                  <span class="sf-slot-placeholder">Picture<br>1</span>
+                </button>
+                <button type="button" class="g-slot sf-jeep-slot is-pic-slot" data-slot-idx="1" aria-label="Cargo slot 2">
+                  <span class="sf-slot-placeholder">Picture<br>2</span>
+                </button>
+              </div>
+              <div class="sf-jeep-cab">${JEEP_CAB_SVG}</div>
+            </div>
+          </div>
+          <div class="sf-road" aria-hidden="true"></div>
+        </div>
+
+        <p class="sf-tray-label">Safari Picture Crates (Pick 2)</p>
+        <div class="g-manip-tray" id="crate-tray">
+          ${r.choices
+            .map(
+              (c) => `
+              <button type="button" class="g-token sf-crate sf-crate-pic" data-value="${c.word}" data-art="${c.art}" aria-label="${c.word}">
+                ${SVG_ART[c.art]}
+                <span class="sf-crate-word">${c.word}</span>
+              </button>`
+            )
+            .join('')}
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Tap a picture crate, then tap an empty jeep slot!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn" disabled>🚙 Drive Jeep!</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Stop &#8594;</button>
+        </div>
+      `;
+
+      wireRoundInteractions(r);
+    }
+
+    function wireRoundInteractions(r) {
+      const checkBtn = document.getElementById('check-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const feedbackEl = document.getElementById('feedback');
+      const jeepRig = document.getElementById('jeep-rig');
+      const stageEl = document.getElementById('sf-stage');
+
+      const revealWordLabels = () => {
+        if (r.mode === 'beginning-sound') {
+          const binoLabel = document.getElementById('bino-word-label');
+          if (binoLabel) binoLabel.textContent = r.item.word;
+          const promptLabel = document.getElementById('prompt-word-label');
+          if (promptLabel) promptLabel.textContent = r.item.word;
+        }
+      };
+
+      const lockRoundControls = () => {
+        tapController?.clearSelection();
+        gameCard.querySelectorAll('.sf-crate, .sf-jeep-slot').forEach((el) => {
+          el.disabled = true;
+        });
+      };
+
+      const syncSlotsUI = () => {
+        const slots = gameCard.querySelectorAll('.sf-jeep-slot');
+        const usedVals = new Set(slotValues.filter(Boolean));
+
+        slots.forEach((slotEl) => {
+          const idx = Number(slotEl.dataset.slotIdx);
+          const val = slotValues[idx];
+          slotEl.classList.remove('is-wrong', 'is-correct');
+
+          if (val) {
+            slotEl.classList.add('is-filled');
+            slotEl.dataset.filled = 'true';
+            if (r.mode === 'picture-sort') {
+              const choice = r.choices.find((c) => c.word === val);
+              slotEl.innerHTML = `<span class="sf-slot-mini-svg">${SVG_ART[choice.art]}</span><span class="sf-crate-word">${val}</span>`;
+            } else if (r.mode === 'beginning-sound') {
+              slotEl.textContent = `${val} ${val.toLowerCase()}`;
+            } else {
+              slotEl.textContent = val;
+            }
+          } else {
+            slotEl.classList.remove('is-filled');
+            slotEl.dataset.filled = 'false';
+            slotEl.innerHTML =
+              r.mode === 'picture-sort'
+                ? `<span class="sf-slot-placeholder">Picture<br>${idx + 1}</span>`
+                : `<span class="sf-slot-placeholder">Drop<br>Letter</span>`;
+          }
+          if (solvedThisRound) slotEl.disabled = true;
+        });
+
+        gameCard.querySelectorAll('.sf-crate').forEach((btn) => {
+          btn.classList.toggle('is-used', usedVals.has(btn.dataset.value));
+          if (solvedThisRound) btn.disabled = true;
+        });
+
+        checkBtn.disabled = solvedThisRound || slotValues.some((v) => !v);
+      };
+
+      tapController = createTapSlotController({
+        sourceSelector: '.sf-crate',
+        slotSelector: '.sf-jeep-slot',
+        container: gameCard,
+        onPlace(sourceEl, slotEl) {
+          if (solvedThisRound) return;
+          const idx = Number(slotEl.dataset.slotIdx);
+          const val = sourceEl.dataset.value;
+          slotValues[idx] = val;
+          playTone('pop', muted);
+          popEl(slotEl);
+          syncSlotsUI();
+          if (r.mode === 'picture-sort') {
+            speakText(val, { muted, rate: 0.95 });
+          }
+        },
+        onClear(slotEl) {
+          if (solvedThisRound) return;
+          const idx = Number(slotEl.dataset.slotIdx);
+          slotValues[idx] = null;
+          playTone('tap', muted);
+          syncSlotsUI();
+        },
+      });
+
+      checkBtn.addEventListener('click', () => {
+        if (solvedThisRound || slotValues.some((v) => !v)) return;
+
+        let isCorrect = false;
+        if (r.mode === 'picture-sort') {
+          const pickedSet = new Set(slotValues);
+          isCorrect = r.answerWords.every((w) => pickedSet.has(w));
+        } else {
+          isCorrect = slotValues[0] === r.answer;
+        }
+
+        if (isCorrect) {
+          solvedThisRound = true;
+          score += 1;
+          streak = attemptsThisRound === 0 ? streak + 1 : 1;
+          if (streak > bestStreak) bestStreak = streak;
+
+          revealWordLabels();
+          lockRoundControls();
+          gameCard.querySelectorAll('.sf-jeep-slot').forEach((s) => {
+            s.classList.add('is-correct');
+            popEl(s);
+          });
+          const soundLens = document.getElementById('sound-lens-val');
+          if (soundLens) soundLens.textContent = r.answer;
+          jeepRig.classList.add('is-driving');
+
+          checkBtn.hidden = true;
+          nextBtn.hidden = false;
+          nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Stop →';
+
+          feedbackEl.className = 'g-feedback is-good';
+          if (r.mode === 'case-match') {
+            feedbackEl.textContent = `Spot on! ${r.item.letter} and ${r.item.letter.toLowerCase()} are letter partners for ${r.item.word}!`;
+          } else if (r.mode === 'beginning-sound') {
+            feedbackEl.textContent = r.isEnd
+              ? `Awesome! ${r.item.word} ends with the ${r.item.sound} sound — letter ${r.answer}!`
+              : `Roar-some! ${r.item.word} starts with ${r.item.sound} — letter ${r.answer} ${r.answer.toLowerCase()}!`;
+          } else {
+            feedbackEl.textContent = `Safari star! ${r.answerWords[0]} and ${r.answerWords[1]} both start with ${r.pair.letter} (${r.pair.sound})!`;
+          }
+
+          const promptLabel = r.mode === 'picture-sort' ? r.pair.letter : r.item.word;
+          if (streak >= 3) {
+            playTone('streak', muted);
+            hudStreak.classList.add('is-hot');
+            showFloatingBadge(jeepRig, `🦒 ${streak}x Streak!`);
+            launchConfetti(32);
+            bridge.feedback({ kind: 'streak', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: promptLabel });
+          } else {
+            playTone('correct', muted);
+            showFloatingBadge(jeepRig, '✓ Great Job!');
+            bridge.feedback({ kind: 'correct', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: promptLabel });
+          }
+
+          speakText(
+            r.mode === 'picture-sort'
+              ? `${r.answerWords[0]} and ${r.answerWords[1]}!`
+              : `${r.item.letter}! ${r.item.word}!`,
+            { muted, rate: 0.92 }
+          );
+          updateHud();
+          bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+          return;
+        }
+
+        // Wrong attempt: 2-step visual scaffold
+        attemptsThisRound += 1;
+        streak = 0;
+        updateHud();
+
+        const promptLabel = r.mode === 'picture-sort' ? r.pair.letter : r.item.word;
+
+        if (attemptsThisRound === 1) {
+          playTone('hint', muted);
+          shakeEl(jeepRig);
+          gameCard.querySelectorAll('.sf-jeep-slot').forEach((slotEl) => {
+            const idx = Number(slotEl.dataset.slotIdx);
+            const val = slotValues[idx];
+            const ok = r.mode === 'picture-sort' ? r.answerWords.includes(val) : val === r.answer;
+            if (!ok) slotEl.classList.add('is-wrong');
+          });
+
+          if (!stageEl.querySelector('.sf-hint-banner')) {
+            const banner = document.createElement('div');
+            banner.className = 'sf-hint-banner';
+            banner.setAttribute('role', 'note');
+            banner.textContent = `🧭 Safari Clue: ${r.hint}`;
+            stageEl.appendChild(banner);
+          }
+
+          // Highlight correct crate(s) gently
+          gameCard.querySelectorAll('.sf-crate').forEach((btn) => {
+            const val = btn.dataset.value;
+            const isTarget = r.mode === 'picture-sort' ? r.answerWords.includes(val) : val === r.answer;
+            if (isTarget) btn.classList.add('is-suggest');
+          });
+
+          feedbackEl.className = 'g-feedback is-hint';
+          feedbackEl.textContent = 'Almost! Tap the slot to swap your crate, check the golden Safari Clue, and try again!';
+          bridge.feedback({ kind: 'hint', streak: 0, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: promptLabel, hintText: r.hint });
+          bridge.reportHeight();
+        } else {
+          // 2nd wrong attempt: reveal correct model warmly
+          solvedThisRound = true;
+          if (r.mode === 'picture-sort') {
+            slotValues = [r.answerWords[0], r.answerWords[1]];
+          } else {
+            slotValues = [r.answer];
+          }
+          revealWordLabels();
+          syncSlotsUI();
+          lockRoundControls();
+          gameCard.querySelectorAll('.sf-jeep-slot').forEach((s) => s.classList.add('is-correct'));
+          const soundLens = document.getElementById('sound-lens-val');
+          if (soundLens) soundLens.textContent = r.answer;
+          jeepRig.classList.add('is-driving');
+          playTone('wrong', muted);
+
+          feedbackEl.className = 'g-feedback is-bad';
+          feedbackEl.textContent =
+            r.mode === 'picture-sort'
+              ? `Nice try! ${r.answerWords[0]} and ${r.answerWords[1]} both start with ${r.pair.letter} (${r.pair.sound}).`
+              : `Nice try! ${r.hint}`;
+
+          checkBtn.hidden = true;
+          nextBtn.hidden = false;
+          nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Stop →';
+
+          bridge.feedback({ kind: 'wrong', streak: 0, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: promptLabel, hintText: r.hint });
+          bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        }
+      });
+
+      nextBtn.addEventListener('click', advanceRound);
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) {
+        renderSummary();
+      } else {
+        loadRound();
+      }
+    }
+
+    function renderSummary() {
+      destroyTapController();
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Safari Complete!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">🚙 Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

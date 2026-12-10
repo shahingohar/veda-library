@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 16,
+  "totalItems": 20,
   "items": [
     {
       "id": "math/area-perimeter-architect-game",
@@ -203,6 +203,88 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/coin-shop-change-game/index.html"
+    },
+    {
+      "id": "math/counting-subitizing-pond-game",
+      "slug": "counting-subitizing-pond-game",
+      "subject": "math",
+      "title": "Counting & Subitizing Pond",
+      "description": "Hop smiling frogs onto a lily-pad ten-frame with Read Aloud counting, and subitize tidy clusters of pond ducks and stars from 1 to 20.",
+      "type": "game",
+      "topics": [
+        "counting",
+        "subitizing",
+        "ten-frames",
+        "number-sense"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Counting objects with one-to-one correspondence up to 20",
+        "Subitizing quantities using 5-frames, ten-frames, and dice dot patterns",
+        "Building teen numbers (11 to 20) as one full ten-frame plus extra ones",
+        "Matching spoken number words and numerals to visual quantities"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.B.4",
+        "CCSS.MATH.K.CC.B.5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/counting-subitizing-pond-game/index.html"
+    },
+    {
+      "id": "math/counting-subitizing-pond-worksheet",
+      "slug": "counting-subitizing-pond-worksheet",
+      "subject": "math",
+      "title": "Counting & Ten-Frame Practice Sheet",
+      "description": "Count illustrated pond creatures with one-to-one correspondence, color dots in ten-frames to match target numbers, and trace numbers 1 through 10. Seeded printable TK-K math worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "counting",
+        "subitizing",
+        "ten-frames",
+        "number-sense"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Counting objects up to 10 with one-to-one correspondence",
+        "Subitizing small sets of objects in structured arrangements",
+        "Representing quantities 1 to 10 on a ten-frame",
+        "Tracing and writing numerals 1 through 10"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.B.4",
+        "CCSS.MATH.K.CC.B.5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/counting-subitizing-pond-worksheet/index.html"
     },
     {
       "id": "math/division-fair-share-game",
@@ -654,6 +736,90 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/ruler-measurement-lab-game/index.html"
+    },
+    {
+      "id": "math/shape-explorer-builder-game",
+      "slug": "shape-explorer-builder-game",
+      "subject": "math",
+      "title": "Shape Explorer & Builder",
+      "description": "Spot rotated and scaled 2D and 3D shapes as a Shape Detective, then snap colorful geometric tiles onto blueprints to build rockets, houses, boats, and robots.",
+      "type": "game",
+      "topics": [
+        "shapes",
+        "geometry",
+        "sorting",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Recognizing 2D shapes regardless of orientation, size, or color",
+        "Identifying defining attributes of shapes including sides and corners",
+        "Composing pictures from geometric shape tiles on visual blueprints",
+        "Identifying everyday 3D solid shapes (cube, sphere, cylinder, cone)"
+      ],
+      "standards": [
+        "CCSS.MATH.K.G.A.2",
+        "CCSS.MATH.1.G.A.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/shape-explorer-builder-game/index.html"
+    },
+    {
+      "id": "math/shape-explorer-builder-worksheet",
+      "slug": "shape-explorer-builder-worksheet",
+      "subject": "math",
+      "title": "2D Shapes & Sorting Practice Sheet",
+      "description": "Trace dashed 2D shapes and count their sides and corners, find hidden rotated triangles or rectangles in a shape hunt, and match everyday objects to their 2D shapes. Seeded printable TK-1 geometry worksheet.",
+      "type": "worksheet",
+      "topics": [
+        "shapes",
+        "geometry",
+        "sorting",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Tracing and naming 2D shapes including circles, triangles, squares, rectangles, and hexagons",
+        "Counting sides and corners of flat geometric shapes",
+        "Identifying shapes across different sizes and rotations",
+        "Matching real-world everyday objects to 2D geometric shapes"
+      ],
+      "standards": [
+        "CCSS.MATH.K.G.A.2",
+        "CCSS.MATH.1.G.A.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/shape-explorer-builder-worksheet/index.html"
     }
   ]
 }

@@ -1,24 +1,24 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 29,
+  "totalItems": 39,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 5
+        "count": 9
       },
       {
         "value": "logic",
-        "count": 2
+        "count": 3
       },
       {
         "value": "math",
-        "count": 16
+        "count": 20
       },
       {
         "value": "science",
-        "count": 5
+        "count": 6
       },
       {
         "value": "social-studies",
@@ -37,6 +37,10 @@
       {
         "value": "algorithms",
         "count": 1
+      },
+      {
+        "value": "alphabet",
+        "count": 2
       },
       {
         "value": "angles",
@@ -59,12 +63,16 @@
         "count": 2
       },
       {
+        "value": "attributes",
+        "count": 1
+      },
+      {
         "value": "base-ten",
         "count": 1
       },
       {
         "value": "biology",
-        "count": 2
+        "count": 3
       },
       {
         "value": "blends",
@@ -72,6 +80,10 @@
       },
       {
         "value": "circuits",
+        "count": 1
+      },
+      {
+        "value": "classification",
         "count": 1
       },
       {
@@ -99,6 +111,10 @@
         "count": 1
       },
       {
+        "value": "counting",
+        "count": 2
+      },
+      {
         "value": "counting-by-tens",
         "count": 2
       },
@@ -120,6 +136,10 @@
       },
       {
         "value": "division",
+        "count": 1
+      },
+      {
+        "value": "earth-science",
         "count": 1
       },
       {
@@ -151,6 +171,10 @@
         "count": 1
       },
       {
+        "value": "five-senses",
+        "count": 1
+      },
+      {
         "value": "food-chains",
         "count": 1
       },
@@ -168,7 +192,7 @@
       },
       {
         "value": "geometry",
-        "count": 2
+        "count": 4
       },
       {
         "value": "habitats",
@@ -179,12 +203,20 @@
         "count": 1
       },
       {
+        "value": "letter-sounds",
+        "count": 2
+      },
+      {
         "value": "life-cycles",
         "count": 1
       },
       {
+        "value": "living-things",
+        "count": 1
+      },
+      {
         "value": "logic",
-        "count": 2
+        "count": 3
       },
       {
         "value": "long-vowels",
@@ -236,7 +268,7 @@
       },
       {
         "value": "number-sense",
-        "count": 1
+        "count": 3
       },
       {
         "value": "parentheses",
@@ -255,8 +287,12 @@
         "count": 1
       },
       {
+        "value": "phonemic-awareness",
+        "count": 2
+      },
+      {
         "value": "phonics",
-        "count": 4
+        "count": 8
       },
       {
         "value": "physical-science",
@@ -295,11 +331,23 @@
         "count": 1
       },
       {
+        "value": "rhyming",
+        "count": 2
+      },
+      {
         "value": "rulers",
         "count": 1
       },
       {
+        "value": "seasons",
+        "count": 1
+      },
+      {
         "value": "sequencing",
+        "count": 2
+      },
+      {
+        "value": "shapes",
         "count": 2
       },
       {
@@ -311,8 +359,12 @@
         "count": 2
       },
       {
+        "value": "sorting",
+        "count": 3
+      },
+      {
         "value": "spatial-reasoning",
-        "count": 1
+        "count": 3
       },
       {
         "value": "spelling",
@@ -323,8 +375,16 @@
         "count": 1
       },
       {
+        "value": "subitizing",
+        "count": 2
+      },
+      {
         "value": "suffixes",
         "count": 1
+      },
+      {
+        "value": "syllables",
+        "count": 2
       },
       {
         "value": "telling-time",
@@ -336,6 +396,10 @@
       },
       {
         "value": "ten-frames",
+        "count": 4
+      },
+      {
+        "value": "uppercase-lowercase",
         "count": 2
       },
       {
@@ -350,15 +414,15 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 2
+        "count": 12
       },
       {
         "value": "kindergarten",
-        "count": 10
+        "count": 20
       },
       {
         "value": "grade-1",
-        "count": 17
+        "count": 23
       },
       {
         "value": "grade-2",
@@ -380,17 +444,17 @@
     "types": [
       {
         "value": "game",
-        "count": 23
+        "count": 29
       },
       {
         "value": "worksheet",
-        "count": 6
+        "count": 10
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 16
+        "count": 26
       },
       {
         "value": "intermediate",
@@ -528,6 +592,87 @@
       "url": "items/literacy/digraph-blend-train-game/index.html"
     },
     {
+      "id": "literacy/letter-sound-safari-game",
+      "slug": "letter-sound-safari-game",
+      "subject": "literacy",
+      "title": "Letter Sound Safari",
+      "description": "Peer through safari binoculars to spot animals and objects, hear letter sounds read aloud, match uppercase and lowercase badges, and load beginning-letter crates onto the safari jeep.",
+      "type": "game",
+      "topics": [
+        "alphabet",
+        "letter-sounds",
+        "phonics",
+        "uppercase-lowercase"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Recognizing and matching uppercase and lowercase alphabet letters",
+        "Identifying beginning letter sounds from A to Z",
+        "Connecting spoken initial phonemes to written letter symbols",
+        "Sorting illustrated pictures that share the same beginning sound"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.1.D",
+        "CCSS.ELA-LITERACY.RF.K.3.A"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/letter-sound-safari-game/index.html"
+    },
+    {
+      "id": "literacy/letter-sound-safari-worksheet",
+      "slug": "letter-sound-safari-worksheet",
+      "subject": "literacy",
+      "title": "Letter Sounds & Tracing Practice Sheet",
+      "description": "Circle the beginning letter sound for illustrated pictures, match uppercase to lowercase letters, and trace featured letters on primary-ruled handwriting lines. Seeded printable TK-K phonics sheet.",
+      "type": "worksheet",
+      "topics": [
+        "alphabet",
+        "letter-sounds",
+        "phonics",
+        "uppercase-lowercase"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Identifying beginning letter sounds of familiar objects",
+        "Matching uppercase and lowercase alphabet letters",
+        "Tracing and forming uppercase and lowercase letters on primary-ruled lines"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.1.D",
+        "CCSS.ELA-LITERACY.RF.K.3.A"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/letter-sound-safari-worksheet/index.html"
+    },
+    {
       "id": "literacy/magic-e-word-transformer-game",
       "slug": "magic-e-word-transformer-game",
       "subject": "literacy",
@@ -611,6 +756,131 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/literacy/prefix-suffix-factory-game/index.html"
+    },
+    {
+      "id": "literacy/rhyming-bubble-pop-game",
+      "slug": "rhyming-bubble-pop-game",
+      "subject": "literacy",
+      "title": "Rhyming Bubble Pop",
+      "description": "Pop shimmering soap bubbles floating above a smiling whale to match rhyming words, or tap the ocean drum to count 1, 2, or 3 syllables in illustrated words.",
+      "type": "game",
+      "topics": [
+        "rhyming",
+        "phonemic-awareness",
+        "syllables",
+        "phonics"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Recognizing and matching spoken and illustrated rhyming word pairs",
+        "Identifying shared rhyming endings across word families",
+        "Counting 1, 2, and 3 syllables by tapping beats on a rhythm drum",
+        "Building phonemic awareness through read-aloud picture matching"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.2.A",
+        "CCSS.ELA-LITERACY.RF.K.2.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/rhyming-bubble-pop-game/index.html"
+    },
+    {
+      "id": "literacy/rhyming-bubble-pop-worksheet",
+      "slug": "rhyming-bubble-pop-worksheet",
+      "subject": "literacy",
+      "title": "Rhyming Words & Syllables Practice Sheet",
+      "description": "Circle the picture and word that rhymes with each starter word, draw lines to match rhyming pairs across two columns, and clap and circle 1, 2, or 3 syllables for illustrated words. Seeded TK-1 phonemic awareness sheet.",
+      "type": "worksheet",
+      "topics": [
+        "rhyming",
+        "phonemic-awareness",
+        "syllables",
+        "phonics"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Recognizing rhyming words through pictures and spoken sounds",
+        "Matching rhyming word pairs across common word families",
+        "Counting 1, 2, and 3 syllables in familiar spoken words"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.2.A",
+        "CCSS.ELA-LITERACY.RF.K.2.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/rhyming-bubble-pop-worksheet/index.html"
+    },
+    {
+      "id": "logic/attribute-sorting-lab-game",
+      "slug": "attribute-sorting-lab-game",
+      "subject": "logic",
+      "title": "Attribute Sorting Toybox",
+      "description": "Sort cheerful illustrated toys into labeled bins by color, size, shape, category, or two attributes at once, and spot the odd toy out.",
+      "type": "game",
+      "topics": [
+        "sorting",
+        "attributes",
+        "classification",
+        "logic"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Classifying objects into labeled bins by color, size, shape, or category",
+        "Sorting objects using two combined attributes at the same time",
+        "Counting objects in sorted categories to verify classification rules",
+        "Identifying the item that does not belong based on a shared attribute rule"
+      ],
+      "standards": [
+        "CCSS.MATH.K.MD.B.3",
+        "CSTA.1A-DA-06"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/logic/attribute-sorting-lab-game/index.html"
     },
     {
       "id": "logic/block-coding-maze-game",
@@ -898,6 +1168,88 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/coin-shop-change-game/index.html"
+    },
+    {
+      "id": "math/counting-subitizing-pond-game",
+      "slug": "counting-subitizing-pond-game",
+      "subject": "math",
+      "title": "Counting & Subitizing Pond",
+      "description": "Hop smiling frogs onto a lily-pad ten-frame with Read Aloud counting, and subitize tidy clusters of pond ducks and stars from 1 to 20.",
+      "type": "game",
+      "topics": [
+        "counting",
+        "subitizing",
+        "ten-frames",
+        "number-sense"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Counting objects with one-to-one correspondence up to 20",
+        "Subitizing quantities using 5-frames, ten-frames, and dice dot patterns",
+        "Building teen numbers (11 to 20) as one full ten-frame plus extra ones",
+        "Matching spoken number words and numerals to visual quantities"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.B.4",
+        "CCSS.MATH.K.CC.B.5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/counting-subitizing-pond-game/index.html"
+    },
+    {
+      "id": "math/counting-subitizing-pond-worksheet",
+      "slug": "counting-subitizing-pond-worksheet",
+      "subject": "math",
+      "title": "Counting & Ten-Frame Practice Sheet",
+      "description": "Count illustrated pond creatures with one-to-one correspondence, color dots in ten-frames to match target numbers, and trace numbers 1 through 10. Seeded printable TK-K math worksheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "counting",
+        "subitizing",
+        "ten-frames",
+        "number-sense"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Counting objects up to 10 with one-to-one correspondence",
+        "Subitizing small sets of objects in structured arrangements",
+        "Representing quantities 1 to 10 on a ten-frame",
+        "Tracing and writing numerals 1 through 10"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.B.4",
+        "CCSS.MATH.K.CC.B.5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/counting-subitizing-pond-worksheet/index.html"
     },
     {
       "id": "math/division-fair-share-game",
@@ -1349,6 +1701,133 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/ruler-measurement-lab-game/index.html"
+    },
+    {
+      "id": "math/shape-explorer-builder-game",
+      "slug": "shape-explorer-builder-game",
+      "subject": "math",
+      "title": "Shape Explorer & Builder",
+      "description": "Spot rotated and scaled 2D and 3D shapes as a Shape Detective, then snap colorful geometric tiles onto blueprints to build rockets, houses, boats, and robots.",
+      "type": "game",
+      "topics": [
+        "shapes",
+        "geometry",
+        "sorting",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Recognizing 2D shapes regardless of orientation, size, or color",
+        "Identifying defining attributes of shapes including sides and corners",
+        "Composing pictures from geometric shape tiles on visual blueprints",
+        "Identifying everyday 3D solid shapes (cube, sphere, cylinder, cone)"
+      ],
+      "standards": [
+        "CCSS.MATH.K.G.A.2",
+        "CCSS.MATH.1.G.A.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/shape-explorer-builder-game/index.html"
+    },
+    {
+      "id": "math/shape-explorer-builder-worksheet",
+      "slug": "shape-explorer-builder-worksheet",
+      "subject": "math",
+      "title": "2D Shapes & Sorting Practice Sheet",
+      "description": "Trace dashed 2D shapes and count their sides and corners, find hidden rotated triangles or rectangles in a shape hunt, and match everyday objects to their 2D shapes. Seeded printable TK-1 geometry worksheet.",
+      "type": "worksheet",
+      "topics": [
+        "shapes",
+        "geometry",
+        "sorting",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Tracing and naming 2D shapes including circles, triangles, squares, rectangles, and hexagons",
+        "Counting sides and corners of flat geometric shapes",
+        "Identifying shapes across different sizes and rotations",
+        "Matching real-world everyday objects to 2D geometric shapes"
+      ],
+      "standards": [
+        "CCSS.MATH.K.G.A.2",
+        "CCSS.MATH.1.G.A.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/math/shape-explorer-builder-worksheet/index.html"
+    },
+    {
+      "id": "science/five-senses-living-lab-game",
+      "slug": "five-senses-living-lab-game",
+      "subject": "science",
+      "title": "Five Senses & Living Things Lab",
+      "description": "Explore three nature discovery stations: match everyday observations to the five senses, sort living and non-living specimens into lab bins, and match weather and gear for the four seasons.",
+      "type": "game",
+      "topics": [
+        "five-senses",
+        "living-things",
+        "seasons",
+        "biology",
+        "earth-science"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Matching everyday observations to the five senses (see, hear, smell, taste, touch)",
+        "Sorting living organisms and non-living objects by growth and basic needs",
+        "Identifying weather clues and seasonal clothing across the four seasons",
+        "Making science predictions using visual illustrations and read-aloud clues"
+      ],
+      "standards": [
+        "NGSS.K-LS1-1",
+        "NGSS.K-ESS2-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/five-senses-living-lab-game/index.html"
     },
     {
       "id": "science/food-chain-habitat-game",

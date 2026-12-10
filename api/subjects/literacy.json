@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "literacy",
-  "totalItems": 5,
+  "totalItems": 9,
   "items": [
     {
       "id": "literacy/cvc-phonics-blending-game",
@@ -132,6 +132,87 @@
       "url": "items/literacy/digraph-blend-train-game/index.html"
     },
     {
+      "id": "literacy/letter-sound-safari-game",
+      "slug": "letter-sound-safari-game",
+      "subject": "literacy",
+      "title": "Letter Sound Safari",
+      "description": "Peer through safari binoculars to spot animals and objects, hear letter sounds read aloud, match uppercase and lowercase badges, and load beginning-letter crates onto the safari jeep.",
+      "type": "game",
+      "topics": [
+        "alphabet",
+        "letter-sounds",
+        "phonics",
+        "uppercase-lowercase"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Recognizing and matching uppercase and lowercase alphabet letters",
+        "Identifying beginning letter sounds from A to Z",
+        "Connecting spoken initial phonemes to written letter symbols",
+        "Sorting illustrated pictures that share the same beginning sound"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.1.D",
+        "CCSS.ELA-LITERACY.RF.K.3.A"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/letter-sound-safari-game/index.html"
+    },
+    {
+      "id": "literacy/letter-sound-safari-worksheet",
+      "slug": "letter-sound-safari-worksheet",
+      "subject": "literacy",
+      "title": "Letter Sounds & Tracing Practice Sheet",
+      "description": "Circle the beginning letter sound for illustrated pictures, match uppercase to lowercase letters, and trace featured letters on primary-ruled handwriting lines. Seeded printable TK-K phonics sheet.",
+      "type": "worksheet",
+      "topics": [
+        "alphabet",
+        "letter-sounds",
+        "phonics",
+        "uppercase-lowercase"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Identifying beginning letter sounds of familiar objects",
+        "Matching uppercase and lowercase alphabet letters",
+        "Tracing and forming uppercase and lowercase letters on primary-ruled lines"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.1.D",
+        "CCSS.ELA-LITERACY.RF.K.3.A"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/letter-sound-safari-worksheet/index.html"
+    },
+    {
       "id": "literacy/magic-e-word-transformer-game",
       "slug": "magic-e-word-transformer-game",
       "subject": "literacy",
@@ -215,6 +296,89 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/literacy/prefix-suffix-factory-game/index.html"
+    },
+    {
+      "id": "literacy/rhyming-bubble-pop-game",
+      "slug": "rhyming-bubble-pop-game",
+      "subject": "literacy",
+      "title": "Rhyming Bubble Pop",
+      "description": "Pop shimmering soap bubbles floating above a smiling whale to match rhyming words, or tap the ocean drum to count 1, 2, or 3 syllables in illustrated words.",
+      "type": "game",
+      "topics": [
+        "rhyming",
+        "phonemic-awareness",
+        "syllables",
+        "phonics"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Recognizing and matching spoken and illustrated rhyming word pairs",
+        "Identifying shared rhyming endings across word families",
+        "Counting 1, 2, and 3 syllables by tapping beats on a rhythm drum",
+        "Building phonemic awareness through read-aloud picture matching"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.2.A",
+        "CCSS.ELA-LITERACY.RF.K.2.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/rhyming-bubble-pop-game/index.html"
+    },
+    {
+      "id": "literacy/rhyming-bubble-pop-worksheet",
+      "slug": "rhyming-bubble-pop-worksheet",
+      "subject": "literacy",
+      "title": "Rhyming Words & Syllables Practice Sheet",
+      "description": "Circle the picture and word that rhymes with each starter word, draw lines to match rhyming pairs across two columns, and clap and circle 1, 2, or 3 syllables for illustrated words. Seeded TK-1 phonemic awareness sheet.",
+      "type": "worksheet",
+      "topics": [
+        "rhyming",
+        "phonemic-awareness",
+        "syllables",
+        "phonics"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Recognizing rhyming words through pictures and spoken sounds",
+        "Matching rhyming word pairs across common word families",
+        "Counting 1, 2, and 3 syllables in familiar spoken words"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.2.A",
+        "CCSS.ELA-LITERACY.RF.K.2.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-09",
+      "url": "items/literacy/rhyming-bubble-pop-worksheet/index.html"
     }
   ]
 }

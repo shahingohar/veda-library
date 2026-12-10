@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhyming Words &amp; Syllables Practice Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 6px;
+    }
+
+    /* Section 1: 4 rhyming choice rows */
+    .rhyme-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rhyme-row {
+      display: grid;
+      grid-template-columns: 146px 22px repeat(3, minmax(0, 1fr));
+      align-items: center;
+      gap: 8px;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+    .starter-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border: 2px solid #111827;
+      border-radius: 9px;
+      background: #f8fafc;
+    }
+    .row-arrow {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ws-muted);
+    }
+    .choice-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 4px 8px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 9px;
+      background: #ffffff;
+    }
+    .mini-svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .word-txt {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    /* Section 2: Match rhyming pairs across two columns */
+    .match-box {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+    .match-svg {
+      width: 100%;
+      height: 174px;
+      display: block;
+    }
+
+    /* Section 3: Clap & Circle 1 2 3 Syllables */
+    .syl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .syl-card {
+      padding: 7px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .syl-svg {
+      width: 58px;
+      height: 58px;
+      display: block;
+    }
+    .syl-word {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .syl-split {
+      margin: -2px 0 1px;
+      font-size: 11px;
+      height: 13px;
+      line-height: 1.1;
+    }
+    .syl-nums {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .syl-bubble {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1.75px solid #111827;
+      font-size: 16px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
+    @media (max-width: 680px) {
+      .rhyme-row {
+        grid-template-columns: 1fr;
+      }
+      .row-arrow {
+        display: none;
+      }
+      .syl-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media print {
+      .rhyme-row {
+        grid-template-columns: 146px 22px repeat(3, minmax(0, 1fr)) !important;
+      }
+      .syl-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #3059</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Rhyming Words &amp; Syllables Practice Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Literacy &bull; Rhyming Words &amp; Counting Syllables (TK&ndash;1)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; literacy/rhyming-bubble-pop-worksheet</span>
+        <span id="ws-footer-seed">Sheet #3059</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+    const eye = (x, y, r = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke-width="0"/>`;
+
+    // Crisp low-ink inline SVG icons on a 100x100 canvas for Sections 1 & 3.
+    const ICONS = {
+      cat: () => `
+        <polygon points="24,42 28,14 46,32" fill="#fed7aa"/><polygon points="76,42 72,14 54,32" fill="#fed7aa"/>
+        <circle cx="50" cy="56" r="28" fill="#ffedd5"/>${eye(40, 52)}${eye(60, 52)}
+        <polygon points="46,60 54,60 50,65" fill="#fbcfe8" stroke-width="2"/>
+        <path d="M50,65 Q44,72 38,68 M50,65 Q56,72 62,68" fill="none" stroke-width="2.5"/>
+        <path d="M30,60 L14,56 M30,66 L14,70 M70,60 L86,56 M70,66 L86,70" fill="none" stroke-width="2"/>`,
+      hat: () => `
+        <path d="M30,72 L30,30 L70,30 L70,72" fill="#e0e7ff"/>
+        <ellipse cx="50" cy="30" rx="20" ry="6" fill="#eef2ff"/>
+        <rect x="30" y="55" width="40" height="11" fill="#fecaca"/>
+        <ellipse cx="50" cy="73" rx="38" ry="10" fill="#e0e7ff"/>`,
+      dog: () => `
+        <ellipse cx="22" cy="52" rx="10" ry="20" fill="#d6d3d1" transform="rotate(10 22 52)"/>
+        <ellipse cx="78" cy="52" rx="10" ry="20" fill="#d6d3d1" transform="rotate(-10 78 52)"/>
+        <ellipse cx="50" cy="54" rx="26" ry="28" fill="#fef3c7"/>${eye(40, 46)}${eye(60, 46)}
+        <ellipse cx="50" cy="61" rx="7" ry="5" fill="${INK}"/>
+        <path d="M50,66 L50,72 M50,72 Q43,78 38,73 M50,72 Q57,78 62,73" fill="none" stroke-width="2.5"/>`,
+      frog: () => `
+        <ellipse cx="50" cy="60" rx="32" ry="22" fill="#dcfce7"/>
+        <circle cx="34" cy="34" r="11" fill="#dcfce7"/><circle cx="66" cy="34" r="11" fill="#dcfce7"/>
+        ${eye(34, 34, 4)}${eye(66, 34, 4)}
+        <path d="M34,62 Q50,74 66,62" fill="none" stroke-width="3"/>`,
+      star: () => `
+        <polygon points="50,12 61,36 88,39 68,57 73,84 50,71 27,84 32,57 12,39 39,36" fill="#fef08a"/>`,
+      car: () => `
+        <path d="M12,62 L18,46 L34,30 L66,30 L80,46 L88,62 Z" fill="#fee2e2"/>
+        <rect x="34" y="35" width="14" height="12" rx="2" fill="#e0f2fe" stroke-width="2"/>
+        <rect x="52" y="35" width="14" height="12" rx="2" fill="#e0f2fe" stroke-width="2"/>
+        <circle cx="28" cy="68" r="11" fill="#475569"/><circle cx="28" cy="68" r="4" fill="#ffffff" stroke-width="1.5"/>
+        <circle cx="72" cy="68" r="11" fill="#475569"/><circle cx="72" cy="68" r="4" fill="#ffffff" stroke-width="1.5"/>`,
+      bee: () => `
+        <ellipse cx="42" cy="30" rx="12" ry="16" transform="rotate(-18 42 30)" fill="#e0f2fe"/>
+        <ellipse cx="58" cy="30" rx="12" ry="16" transform="rotate(18 58 30)" fill="#e0f2fe"/>
+        <ellipse cx="52" cy="58" rx="28" ry="18" fill="#fef08a"/>
+        <line x1="42" y1="41" x2="42" y2="75" stroke-width="5"/><line x1="56" y1="40" x2="56" y2="76" stroke-width="5"/>
+        ${eye(70, 54, 2.8)}<polygon points="24,58 14,54 14,62" fill="${INK}" stroke-width="0"/>`,
+      tree: () => `
+        <rect x="42" y="58" width="16" height="30" fill="#fed7aa"/>
+        <circle cx="50" cy="34" r="22" fill="#dcfce7"/>
+        <circle cx="32" cy="48" r="17" fill="#dcfce7"/>
+        <circle cx="68" cy="48" r="17" fill="#dcfce7"/>`,
+      bug: () => `
+        <path d="M24,48 L12,42 M22,60 L10,62 M28,72 L16,80 M76,48 L88,42 M78,60 L90,62 M72,72 L84,80" fill="none" stroke-width="2.5"/>
+        <circle cx="50" cy="28" r="12" fill="#475569"/>
+        <ellipse cx="50" cy="58" rx="26" ry="25" fill="#fecaca"/>
+        <line x1="50" y1="36" x2="50" y2="83" stroke-width="2.5"/>
+        <circle cx="38" cy="54" r="4.5" fill="${INK}" stroke-width="0"/><circle cx="62" cy="54" r="4.5" fill="${INK}" stroke-width="0"/>
+        <circle cx="40" cy="70" r="4" fill="${INK}" stroke-width="0"/><circle cx="60" cy="70" r="4" fill="${INK}" stroke-width="0"/>`,
+      mug: () => `
+        <path d="M70,38 C90,38 90,68 70,68" fill="none" stroke-width="5"/>
+        <rect x="22" y="28" width="48" height="54" rx="8" fill="#e0f2fe"/>
+        <ellipse cx="46" cy="28" rx="24" ry="5" fill="#ffffff"/>
+        <path d="M38,18 Q42,10 38,6 M52,18 Q56,10 52,6" fill="none" stroke-width="2.2"/>`,
+      cake: () => `
+        <rect x="18" y="48" width="64" height="34" rx="5" fill="#fef3c7"/>
+        <path d="M18,52 Q30,62 42,52 Q54,62 66,52 Q74,60 82,52 L82,46 L18,46 Z" fill="#fbcfe8"/>
+        <rect x="46" y="26" width="8" height="20" fill="#bae6fd"/>
+        <path d="M50,12 Q56,20 50,25 Q44,20 50,12 Z" fill="#fef08a"/>`,
+      snake: () => `
+        <path d="M22,78 C22,58 76,66 76,46 C76,26 28,36 28,22 C28,14 48,14 54,22" fill="none" stroke="#86efac" stroke-width="13" stroke-linecap="round"/>
+        <path d="M22,78 C22,58 76,66 76,46 C76,26 28,36 28,22 C28,14 48,14 54,22" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="56" cy="23" r="8" fill="#dcfce7"/>${eye(58, 21, 2.2)}
+        <path d="M64,24 L74,22 M70,23 L75,27" fill="none" stroke-width="2"/>`,
+      boat: () => `
+        <polygon points="50,14 50,58 22,58" fill="#ffffff"/>
+        <polygon points="50,22 50,58 76,58" fill="#e0f2fe"/>
+        <path d="M12,62 L88,62 L74,82 L26,82 Z" fill="#fed7aa"/>`,
+      coat: () => `
+        <path d="M32,18 L68,18 L86,44 L74,52 L68,42 L68,84 L32,84 L32,42 L26,52 L14,44 Z" fill="#e0e7ff"/>
+        <line x1="50" y1="26" x2="50" y2="84" stroke-width="2.5"/>
+        <circle cx="44" cy="44" r="2.5" fill="${INK}" stroke-width="0"/><circle cx="44" cy="60" r="2.5" fill="${INK}" stroke-width="0"/>`,
+      sun: () => {
+        let rays = '';
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          rays += `<line x1="${(50 + 28 * Math.cos(a)).toFixed(1)}" y1="${(50 + 28 * Math.sin(a)).toFixed(1)}" x2="${(50 + 42 * Math.cos(a)).toFixed(1)}" y2="${(50 + 42 * Math.sin(a)).toFixed(1)}" stroke-width="4.5"/>`;
+        }
+        return `${rays}<circle cx="50" cy="50" r="22" fill="#fef08a"/>${eye(42, 46, 2.8)}${eye(58, 46, 2.8)}
+          <path d="M40,56 Q50,65 60,56" fill="none" stroke-width="2.5"/>`;
+      },
+      fish: () => `
+        <polygon points="26,50 10,30 10,70" fill="#bae6fd"/>
+        <ellipse cx="56" cy="50" rx="32" ry="22" fill="#e0f2fe"/>
+        ${eye(72, 44, 3)}<path d="M44,35 Q52,50 44,65" fill="none" stroke-width="2.2"/>`,
+      leaf: () => `
+        <path d="M22,82 C20,42 44,18 82,18 C82,56 58,80 22,82 Z" fill="#dcfce7"/>
+        <path d="M16,88 L76,24" fill="none" stroke-width="3"/>
+        <path d="M36,66 L36,48 M50,52 L50,36" fill="none" stroke-width="2.2"/>`,
+      apple: () => `
+        <path d="M50,24 Q52,12 60,10" fill="none" stroke-width="3.5"/>
+        <path d="M53,19 Q68,10 72,22 Q62,28 53,19 Z" fill="#dcfce7"/>
+        <path d="M50,28 C34,20 18,34 22,58 C26,78 40,86 50,80 C60,86 74,78 78,58 C82,34 66,20 50,28 Z" fill="#fee2e2"/>`,
+      turtle: () => `
+        <circle cx="80" cy="56" r="11" fill="#ecfccb"/>${eye(83, 53, 2.4)}
+        <path d="M22,68 A30,28 0 0 1 74,68 Z" fill="#d9f99d"/>
+        <path d="M34,68 L40,50 L56,50 L62,68" fill="none" stroke-width="2.2"/>
+        <line x1="30" y1="68" x2="26" y2="82" stroke-width="5"/><line x1="64" y1="68" x2="68" y2="82" stroke-width="5"/>`,
+      rocket: () => `
+        <path d="M50,12 C64,26 68,46 66,68 L34,68 C32,46 36,26 50,12 Z" fill="#f1f5f9"/>
+        <polygon points="34,54 18,74 34,70" fill="#fecaca"/><polygon points="66,54 82,74 66,70" fill="#fecaca"/>
+        <circle cx="50" cy="42" r="9" fill="#bae6fd"/>
+        <path d="M40,68 L50,88 L60,68 Z" fill="#fef08a"/>`,
+      flower: () => `
+        <line x1="50" y1="54" x2="50" y2="88" stroke-width="4"/>
+        <path d="M50,74 Q68,68 68,78 Q58,84 50,74 Z" fill="#dcfce7"/>
+        <circle cx="50" cy="24" r="12" fill="#fbcfe8"/><circle cx="70" cy="38" r="12" fill="#fbcfe8"/>
+        <circle cx="62" cy="58" r="12" fill="#fbcfe8"/><circle cx="38" cy="58" r="12" fill="#fbcfe8"/>
+        <circle cx="30" cy="38" r="12" fill="#fbcfe8"/><circle cx="50" cy="42" r="12" fill="#fef08a"/>`,
+      pencil: () => `
+        <g transform="rotate(-35 50 50)">
+          <rect x="18" y="40" width="52" height="20" fill="#fef08a"/>
+          <rect x="10" y="40" width="12" height="20" rx="3" fill="#fbcfe8"/>
+          <polygon points="70,40 90,50 70,60" fill="#fed7aa"/>
+          <polygon points="82,46 90,50 82,54" fill="${INK}" stroke-width="0"/>
+        </g>`,
+      banana: () => `
+        <path d="M24,72 C46,84 82,60 76,20 C72,14 66,18 66,24 C66,48 44,64 26,64 C18,64 18,70 24,72 Z" fill="#fef08a"/>`,
+      butterfly: () => `
+        <ellipse cx="30" cy="40" rx="20" ry="16" transform="rotate(-20 30 40)" fill="#fbcfe8"/>
+        <ellipse cx="70" cy="40" rx="20" ry="16" transform="rotate(20 70 40)" fill="#fbcfe8"/>
+        <ellipse cx="34" cy="66" rx="14" ry="12" transform="rotate(15 34 66)" fill="#e0e7ff"/>
+        <ellipse cx="66" cy="66" rx="14" ry="12" transform="rotate(-15 66 66)" fill="#e0e7ff"/>
+        <ellipse cx="50" cy="54" rx="5" ry="24" fill="#475569"/>
+        <path d="M48,30 Q40,16 34,18 M52,30 Q60,16 66,18" fill="none" stroke-width="2.5"/>`,
+      umbrella: () => `
+        <path d="M14,50 A36,34 0 0 1 86,50 Q74,42 62,50 Q50,42 38,50 Q26,42 14,50 Z" fill="#bae6fd"/>
+        <path d="M50,16 L50,78 C50,86 38,86 38,78" fill="none" stroke-width="3.5"/>`,
+      elephant: () => `
+        <ellipse cx="26" cy="48" rx="14" ry="20" fill="#e2e8f0"/><ellipse cx="74" cy="48" rx="14" ry="20" fill="#e2e8f0"/>
+        <circle cx="50" cy="48" r="24" fill="#f1f5f9"/>${eye(41, 44, 3)}${eye(59, 44, 3)}
+        <path d="M45,56 C45,76 58,86 68,78" fill="none" stroke="#f1f5f9" stroke-width="11" stroke-linecap="round"/>
+        <path d="M45,56 C45,76 58,86 68,78" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+    };
+
+    function drawIcon(name, cls = 'mini-svg') {
+      return `
+        <svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="${name}">
+          <g stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${ICONS[name]()}</g>
+        </svg>`;
+    }
+
+    // Section 1: Verified rhyming pairs with distinct word families & inline SVGs
+    const RHYME_ROWS_POOL = [
+      { family: 'at', starter: 'cat', rhyme: 'hat' },
+      { family: 'og', starter: 'dog', rhyme: 'frog' },
+      { family: 'ar', starter: 'star', rhyme: 'car' },
+      { family: 'ee', starter: 'bee', rhyme: 'tree' },
+      { family: 'ug', starter: 'bug', rhyme: 'mug' },
+      { family: 'ake', starter: 'cake', rhyme: 'snake' },
+      { family: 'oat', starter: 'boat', rhyme: 'coat' },
+    ];
+
+    // Section 2: Fresh rhyming word pairs for column matching (distinct families from each other)
+    const COLUMN_PAIRS_POOL = [
+      { left: 'fan', right: 'pan', family: 'an' },
+      { left: 'bed', right: 'red', family: 'ed' },
+      { left: 'fox', right: 'box', family: 'ox' },
+      { left: 'pig', right: 'wig', family: 'ig' },
+      { left: 'king', right: 'ring', family: 'ing' },
+      { left: 'moon', right: 'spoon', family: 'oon' },
+      { left: 'duck', right: 'truck', family: 'uck' },
+      { left: 'house', right: 'mouse', family: 'ouse' },
+    ];
+
+    // Section 3: Verified 1-, 2-, and 3-syllable illustrated words
+    const SYLLABLE_POOL = {
+      1: [
+        { word: 'sun', split: 'sun', count: 1 },
+        { word: 'fish', split: 'fish', count: 1 },
+        { word: 'leaf', split: 'leaf', count: 1 },
+        { word: 'star', split: 'star', count: 1 },
+      ],
+      2: [
+        { word: 'apple', split: 'ap · ple', count: 2 },
+        { word: 'turtle', split: 'tur · tle', count: 2 },
+        { word: 'rocket', split: 'rock · et', count: 2 },
+        { word: 'flower', split: 'flow · er', count: 2 },
+        { word: 'pencil', split: 'pen · cil', count: 2 },
+      ],
+      3: [
+        { word: 'banana', split: 'ba · na · na', count: 3 },
+        { word: 'butterfly', split: 'but · ter · fly', count: 3 },
+        { word: 'umbrella', split: 'um · brel · la', count: 3 },
+        { word: 'elephant', split: 'el · e · phant', count: 3 },
+      ],
+    };
+
+    function derangePairs(arr, shuffleFn) {
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const candidate = shuffleFn(arr);
+        if (candidate.every((item, idx) => item.family !== arr[idx].family)) return candidate;
+      }
+      return [...arr.slice(1), arr[0]];
+    }
+
+    initWorksheet({
+      itemId: 'literacy/rhyming-bubble-pop-worksheet',
+      defaultSeed: '3059',
+      render({ container, shuffle, pick }) {
+        // Section 1: 4 seeded rhyming rows; distractors drawn strictly from other rhyme families
+        const chosenRows = shuffle(RHYME_ROWS_POOL).slice(0, 4);
+        const rowData = chosenRows.map((row) => {
+          const otherWords = RHYME_ROWS_POOL
+            .filter((p) => p.family !== row.family)
+            .map((p) => p.rhyme);
+          const distractors = shuffle(otherWords).slice(0, 2);
+          const options = shuffle([
+            { word: row.rhyme, isRhyme: true },
+            { word: distractors[0], isRhyme: false },
+            { word: distractors[1], isRhyme: false },
+          ]);
+          return { starter: row.starter, options };
+        });
+
+        // Section 2: 4 seeded rhyming pairs across two columns
+        const leftPairs = shuffle(COLUMN_PAIRS_POOL).slice(0, 4);
+        const rightPairs = derangePairs(leftPairs, shuffle);
+        const rowYs = [24, 66, 108, 150];
+
+        const matchLines = leftPairs
+          .map((p, li) => {
+            const ri = rightPairs.findIndex((r) => r.family === p.family);
+            return `<line class="ws-answer" x1="226" y1="${rowYs[li]}" x2="474" y2="${rowYs[ri]}" stroke="currentColor" stroke-width="2.8" stroke-dasharray="6 4" stroke-linecap="round"/>`;
+          })
+          .join('');
+
+        const leftBoxes = leftPairs
+          .map(
+            (p, i) => `
+            <g transform="translate(0, ${rowYs[i]})">
+              <rect x="26" y="-17" width="184" height="34" rx="9" fill="#f8fafc" stroke="${INK}" stroke-width="1.8"/>
+              <text x="118" y="6" text-anchor="middle" font-size="20" font-weight="800" fill="${INK}">${p.left}</text>
+              <circle cx="226" cy="0" r="4.5" fill="${INK}"/>
+            </g>`
+          )
+          .join('');
+
+        const rightBoxes = rightPairs
+          .map(
+            (p, i) => `
+            <g transform="translate(0, ${rowYs[i]})">
+              <circle cx="474" cy="0" r="4.5" fill="${INK}"/>
+              <rect x="490" y="-17" width="184" height="34" rx="9" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>
+              <text x="582" y="6" text-anchor="middle" font-size="20" font-weight="800" fill="${INK}">${p.right}</text>
+            </g>`
+          )
+          .join('');
+
+        // Section 3: 4 illustrated syllable cards guaranteeing 1, 2, and 3 syllable coverage
+        const oneSyl = shuffle(SYLLABLE_POOL[1]);
+        const twoSyl = shuffle(SYLLABLE_POOL[2]);
+        const threeSyl = shuffle(SYLLABLE_POOL[3]);
+        const extraBucket = pick([oneSyl[1], twoSyl[1], threeSyl[1]]);
+        const syllableCards = shuffle([oneSyl[0], twoSyl[0], threeSyl[0], extraBucket]);
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Circle the Rhyming Word</h2>
+            <p class="ws-directions">Say the starter word in the box on the left. Circle the picture and word in that row that rhymes with it.</p>
+            <div class="rhyme-rows">
+              ${rowData
+                .map(
+                  (row) => `
+                <div class="rhyme-row">
+                  <div class="starter-pill">
+                    ${drawIcon(row.starter, 'mini-svg')}
+                    <span class="word-txt">${row.starter}</span>
+                  </div>
+                  <span class="row-arrow" aria-hidden="true">&rarr;</span>
+                  ${row.options
+                    .map(
+                      (opt) => `
+                    <div class="choice-pill"${opt.isRhyme ? ' data-correct="true"' : ''}>
+                      ${drawIcon(opt.word, 'mini-svg')}
+                      <span class="word-txt">${opt.word}</span>
+                    </div>`
+                    )
+                    .join('')}
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Match the Rhyming Pairs</h2>
+            <p class="ws-directions">Draw a line from each word on the left to the word on the right that rhymes with it.</p>
+            <div class="match-box">
+              <svg class="match-svg" viewBox="0 0 700 174" role="img" aria-label="Match 4 rhyming word pairs across two columns">
+                ${matchLines}
+                ${leftBoxes}
+                ${rightBoxes}
+              </svg>
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Clap &amp; Count the Syllables</h2>
+            <p class="ws-directions">Say each word and clap the beats. Circle <strong>1</strong>, <strong>2</strong>, or <strong>3</strong> to show how many syllables it has.</p>
+            <div class="syl-grid">
+              ${syllableCards
+                .map(
+                  (item) => `
+                <article class="ws-card syl-card">
+                  ${drawIcon(item.word, 'syl-svg')}
+                  <p class="syl-word">${item.word}</p>
+                  <p class="syl-split"><span class="ws-answer">${item.split}</span></p>
+                  <div class="syl-nums">
+                    ${[1, 2, 3]
+                      .map((n) => `<span class="syl-bubble"${n === item.count ? ' data-correct="true"' : ''}>${n}</span>`)
+                      .join('')}
+                  </div>
+                </article>`
+                )
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

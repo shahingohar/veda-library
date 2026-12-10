@@ -1,0 +1,1024 @@
+{
+  "schemaVersion": "1.0.0",
+  "curriculumUpdatedAt": "2026-12-10",
+  "overall": {
+    "totalTopics": 38,
+    "topicsWithGame": 26,
+    "topicsWithGamePct": 68.4,
+    "topicsWithWorksheet": 10,
+    "topicsWithWorksheetPct": 26.3,
+    "topicsTwoPlus": 11,
+    "topicsTwoPlusPct": 28.9,
+    "totalGames": 29,
+    "totalWorksheets": 10,
+    "totalItems": 39
+  },
+  "bySubject": {
+    "math": {
+      "label": "Mathematics",
+      "totalTopics": 16,
+      "topicsWithGame": 12,
+      "topicsWithGamePct": 75,
+      "topicsWithWorksheet": 6,
+      "topicsWithWorksheetPct": 37.5,
+      "topicsTwoPlus": 7,
+      "topicsTwoPlusPct": 43.8,
+      "totalGames": 14,
+      "totalWorksheets": 6,
+      "totalItems": 20
+    },
+    "literacy": {
+      "label": "Literacy & Language Arts",
+      "totalTopics": 9,
+      "topicsWithGame": 6,
+      "topicsWithGamePct": 66.7,
+      "topicsWithWorksheet": 3,
+      "topicsWithWorksheetPct": 33.3,
+      "topicsTwoPlus": 3,
+      "topicsTwoPlusPct": 33.3,
+      "totalGames": 6,
+      "totalWorksheets": 3,
+      "totalItems": 9
+    },
+    "science": {
+      "label": "Science & Engineering",
+      "totalTopics": 7,
+      "topicsWithGame": 4,
+      "topicsWithGamePct": 57.1,
+      "topicsWithWorksheet": 1,
+      "topicsWithWorksheetPct": 14.3,
+      "topicsTwoPlus": 1,
+      "topicsTwoPlusPct": 14.3,
+      "totalGames": 5,
+      "totalWorksheets": 1,
+      "totalItems": 6
+    },
+    "logic": {
+      "label": "Logic & Computational Thinking",
+      "totalTopics": 3,
+      "topicsWithGame": 3,
+      "topicsWithGamePct": 100,
+      "topicsWithWorksheet": 0,
+      "topicsWithWorksheetPct": 0,
+      "topicsTwoPlus": 0,
+      "topicsTwoPlusPct": 0,
+      "totalGames": 3,
+      "totalWorksheets": 0,
+      "totalItems": 3
+    },
+    "social-studies": {
+      "label": "Social Studies & Geography",
+      "totalTopics": 3,
+      "topicsWithGame": 1,
+      "topicsWithGamePct": 33.3,
+      "topicsWithWorksheet": 0,
+      "topicsWithWorksheetPct": 0,
+      "topicsTwoPlus": 0,
+      "topicsTwoPlusPct": 0,
+      "totalGames": 1,
+      "totalWorksheets": 0,
+      "totalItems": 1
+    }
+  },
+  "byGrade": {
+    "pre-k": {
+      "totalItems": 12,
+      "gamesCount": 7,
+      "worksheetsCount": 5
+    },
+    "kindergarten": {
+      "totalItems": 20,
+      "gamesCount": 12,
+      "worksheetsCount": 8
+    },
+    "grade-1": {
+      "totalItems": 23,
+      "gamesCount": 17,
+      "worksheetsCount": 6
+    },
+    "grade-2": {
+      "totalItems": 16,
+      "gamesCount": 13,
+      "worksheetsCount": 3
+    },
+    "grade-3": {
+      "totalItems": 14,
+      "gamesCount": 12,
+      "worksheetsCount": 2
+    },
+    "grade-4": {
+      "totalItems": 11,
+      "gamesCount": 10,
+      "worksheetsCount": 1
+    },
+    "grade-5": {
+      "totalItems": 5,
+      "gamesCount": 5,
+      "worksheetsCount": 0
+    }
+  },
+  "topics": [
+    {
+      "id": "math-counting-subitizing",
+      "subject": "math",
+      "title": "Counting, Subitizing & Ten-Frames (0-20)",
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-3",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/counting-subitizing-pond-game",
+        "math/counting-subitizing-pond-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-shapes-spatial",
+      "subject": "math",
+      "title": "2D/3D Shapes & Spatial Composition",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-3",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/shape-explorer-builder-game",
+        "math/shape-explorer-builder-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-number-bonds",
+      "subject": "math",
+      "title": "Number Bonds & Making 10",
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/number-bonds-to-10-game",
+        "math/number-bonds-to-10-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-add-sub-20",
+      "subject": "math",
+      "title": "Addition & Subtraction Within 20",
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-4",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-place-value",
+      "subject": "math",
+      "title": "Place Value & Base-Ten Regrouping",
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-6",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "math/place-value-blocks-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-mass-balance",
+      "subject": "math",
+      "title": "Mass, Weight & Balance Scales",
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/balance-scale-mass-game",
+        "math/balance-scale-mass-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-length-rulers",
+      "subject": "math",
+      "title": "Length & Ruler Measurement",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-6",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "math/ruler-measurement-lab-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-telling-time",
+      "subject": "math",
+      "title": "Telling Time & Elapsed Clocks",
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-6",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "math/clock-lab-time-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-money-coins",
+      "subject": "math",
+      "title": "Money, Coins & Making Change",
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-6",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "math/coin-shop-change-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-graphs-data",
+      "subject": "math",
+      "title": "Picture Graphs, Bar Charts & Line Plots",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-4",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-multiplication-arrays",
+      "subject": "math",
+      "title": "Multiplication Arrays & Area Models",
+      "grades": [
+        "grade-2",
+        "grade-3"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/multiplication-arrays-game",
+        "math/multiplication-arrays-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-division-remainders",
+      "subject": "math",
+      "title": "Division, Equal Groups & Remainders",
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-6",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "math/division-fair-share-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-fractions-models-lines",
+      "subject": "math",
+      "title": "Fractions, Visual Models & Number Lines",
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "targetGames": 2,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 2,
+      "worksheetsCount": 1,
+      "totalCount": 3,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/fractions-visual-bars-game",
+        "math/fractions-visual-bars-worksheet",
+        "math/fraction-number-line-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-area-perimeter-angles",
+      "subject": "math",
+      "title": "Area, Perimeter & Protractor Angles",
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
+      "targetGames": 2,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-6",
+      "gamesCount": 2,
+      "worksheetsCount": 0,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": true,
+      "pct": 67,
+      "matchedItemIds": [
+        "math/area-perimeter-architect-game",
+        "math/protractor-angle-lab-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-rounding-decimals",
+      "subject": "math",
+      "title": "Rounding & Decimal Grids (Tenths/Hundredths)",
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-5",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-coordinates-volume",
+      "subject": "math",
+      "title": "Coordinate Plane & Rectangular Volume",
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-5",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-letters-sounds",
+      "subject": "literacy",
+      "title": "Letter Recognition & Beginning Sounds",
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-3",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "literacy/letter-sound-safari-game",
+        "literacy/letter-sound-safari-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-rhyming-syllables",
+      "subject": "literacy",
+      "title": "Rhyming, Word Families & Syllables",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-3",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "literacy/rhyming-bubble-pop-game",
+        "literacy/rhyming-bubble-pop-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-cvc-phonics",
+      "subject": "literacy",
+      "title": "CVC Phonics Blending & Segmenting",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "literacy/cvc-phonics-blending-game",
+        "literacy/cvc-phonics-blending-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-sight-words",
+      "subject": "literacy",
+      "title": "High-Frequency Sight Words",
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-4",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-digraphs-blends",
+      "subject": "literacy",
+      "title": "Consonant Digraphs & Blends",
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-7",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "literacy/digraph-blend-train-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-magic-e-long-vowels",
+      "subject": "literacy",
+      "title": "Silent Magic-E & Long Vowel Teams",
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-7",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "literacy/magic-e-word-transformer-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-sentences-grammar",
+      "subject": "literacy",
+      "title": "Sentence Building, Parts of Speech & Punctuation",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-4",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-reading-comprehension",
+      "subject": "literacy",
+      "title": "Reading Comprehension, Main Idea & Inference",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-5",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-morphology-roots",
+      "subject": "literacy",
+      "title": "Prefixes, Suffixes & Greek/Latin Roots",
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-7",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "literacy/prefix-suffix-factory-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "sci-senses-living-seasons",
+      "subject": "science",
+      "title": "Five Senses, Living vs. Nonliving & Seasons",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-3",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "science/five-senses-living-lab-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "sci-plants-life-cycles",
+      "subject": "science",
+      "title": "Plant Parts & Organism Life Cycles",
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-7",
+      "gamesCount": 0,
+      "worksheetsCount": 1,
+      "totalCount": 1,
+      "hasGame": false,
+      "hasWorksheet": true,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "science/plant-life-cycle-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "sci-habitats-food-chains",
+      "subject": "science",
+      "title": "Habitats, Ecosystems & Food Chains",
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-7",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "science/food-chain-habitat-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "sci-weather-water-cycle",
+      "subject": "science",
+      "title": "Weather Patterns & the Water Cycle",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-5",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "sci-states-of-matter",
+      "subject": "science",
+      "title": "States of Matter & Phase Changes",
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-7",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "science/states-of-matter-lab-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "sci-forces-machines-circuits",
+      "subject": "science",
+      "title": "Forces, Simple Machines & Electric Circuits",
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 2,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-7",
+      "gamesCount": 2,
+      "worksheetsCount": 0,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": true,
+      "pct": 67,
+      "matchedItemIds": [
+        "science/snap-circuit-lab-game",
+        "science/simple-machines-ramp-lab-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "sci-earth-space-solar",
+      "subject": "science",
+      "title": "Earth Systems, Moon Phases & Solar System",
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-5",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "logic-patterns-sequences",
+      "subject": "logic",
+      "title": "Visual Patterns & Growing Sequences",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-8",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "logic/pattern-sequence-detective-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "logic-sorting-venn",
+      "subject": "logic",
+      "title": "Attribute Sorting, Classification & Venn Diagrams",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-3",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "logic/attribute-sorting-lab-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "logic-coding-algorithms",
+      "subject": "logic",
+      "title": "Block Coding, Loops & Grid Algorithms",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-8",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "logic/block-coding-maze-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "ss-community-needs-wants",
+      "subject": "social-studies",
+      "title": "Community Helpers, Rules, Needs & Wants",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-4",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    },
+    {
+      "id": "ss-maps-compass-landforms",
+      "subject": "social-studies",
+      "title": "Maps, Compass Rose & Landforms",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-8",
+      "gamesCount": 1,
+      "worksheetsCount": 0,
+      "totalCount": 1,
+      "hasGame": true,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 50,
+      "matchedItemIds": [
+        "social-studies/compass-map-explorer-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "ss-timelines-geography",
+      "subject": "social-studies",
+      "title": "Historical Timelines, Civics & World Geography",
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "wave-5",
+      "gamesCount": 0,
+      "worksheetsCount": 0,
+      "totalCount": 0,
+      "hasGame": false,
+      "hasWorksheet": false,
+      "meetsTwoPlus": false,
+      "pct": 0,
+      "matchedItemIds": [],
+      "missingItemIds": []
+    }
+  ],
+  "unmappedCatalogItems": []
+}

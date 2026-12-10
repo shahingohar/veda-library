@@ -1,0 +1,37 @@
+{
+  "id": "literacy/rhyming-bubble-pop-worksheet",
+  "slug": "rhyming-bubble-pop-worksheet",
+  "subject": "literacy",
+  "title": "Rhyming Words & Syllables Practice Sheet",
+  "description": "Circle the picture and word that rhymes with each starter word, draw lines to match rhyming pairs across two columns, and clap and circle 1, 2, or 3 syllables for illustrated words. Seeded TK-1 phonemic awareness sheet.",
+  "type": "worksheet",
+  "topics": [
+    "rhyming",
+    "phonemic-awareness",
+    "syllables",
+    "phonics"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [4, 7],
+  "skills": [
+    "Recognizing rhyming words through pictures and spoken sounds",
+    "Matching rhyming word pairs across common word families",
+    "Counting 1, 2, and 3 syllables in familiar spoken words"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.RF.K.2.A",
+    "CCSS.ELA-LITERACY.RF.K.2.B"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

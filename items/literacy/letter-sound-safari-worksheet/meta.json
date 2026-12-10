@@ -1,0 +1,36 @@
+{
+  "id": "literacy/letter-sound-safari-worksheet",
+  "slug": "letter-sound-safari-worksheet",
+  "subject": "literacy",
+  "title": "Letter Sounds & Tracing Practice Sheet",
+  "description": "Circle the beginning letter sound for illustrated pictures, match uppercase to lowercase letters, and trace featured letters on primary-ruled handwriting lines. Seeded printable TK-K phonics sheet.",
+  "type": "worksheet",
+  "topics": [
+    "alphabet",
+    "letter-sounds",
+    "phonics",
+    "uppercase-lowercase"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten"
+  ],
+  "ageRange": [4, 6],
+  "skills": [
+    "Identifying beginning letter sounds of familiar objects",
+    "Matching uppercase and lowercase alphabet letters",
+    "Tracing and forming uppercase and lowercase letters on primary-ruled lines"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.RF.K.1.D",
+    "CCSS.ELA-LITERACY.RF.K.3.A"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

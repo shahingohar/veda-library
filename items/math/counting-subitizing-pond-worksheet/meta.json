@@ -1,0 +1,37 @@
+{
+  "id": "math/counting-subitizing-pond-worksheet",
+  "slug": "counting-subitizing-pond-worksheet",
+  "subject": "math",
+  "title": "Counting & Ten-Frame Practice Sheet",
+  "description": "Count illustrated pond creatures with one-to-one correspondence, color dots in ten-frames to match target numbers, and trace numbers 1 through 10. Seeded printable TK-K math worksheet with an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "counting",
+    "subitizing",
+    "ten-frames",
+    "number-sense"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten"
+  ],
+  "ageRange": [4, 6],
+  "skills": [
+    "Counting objects up to 10 with one-to-one correspondence",
+    "Subitizing small sets of objects in structured arrangements",
+    "Representing quantities 1 to 10 on a ten-frame",
+    "Tracing and writing numerals 1 through 10"
+  ],
+  "standards": [
+    "CCSS.MATH.K.CC.B.4",
+    "CCSS.MATH.K.CC.B.5"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 10,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}

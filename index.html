@@ -431,6 +431,138 @@
       border-radius: 16px;
       color: var(--muted);
     }
+
+    /* TK-5 Curriculum Coverage Strip & Drawer */
+    .coverage-strip {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .coverage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .coverage-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .coverage-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .coverage-metrics {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .coverage-metrics strong {
+      color: var(--ink);
+    }
+    .coverage-meter {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      margin-top: 10px;
+      display: flex;
+      gap: 2px;
+    }
+    .coverage-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 220ms ease;
+    }
+    .coverage-meter-done { background: var(--accent); }
+    .coverage-meter-partial { background: var(--primary); opacity: 0.65; }
+    .coverage-drawer {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .coverage-drawer.is-open { display: block; }
+    .coverage-subject-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .coverage-subject-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .coverage-subject-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .coverage-subject-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .coverage-topic-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .coverage-topic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .coverage-topic-name {
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .coverage-topic-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .cov-pill {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .cov-pill-done { background: var(--accent-soft); color: var(--accent); }
+    .cov-pill-partial { background: var(--primary-soft); color: var(--primary); }
+    .cov-pill-planned { background: var(--surface-soft); color: var(--muted); }
   </style>
 </head>
 <body>
@@ -458,6 +590,18 @@
         </p>
       </div>
       <span class="api-pill" id="api-status">Loading ./api/catalog.json&hellip;</span>
+    </section>
+
+    <section class="coverage-strip" id="coverage-strip" style="display:none" aria-label="TK-5 Curriculum Coverage">
+      <div class="coverage-header">
+        <div class="coverage-title-group">
+          <span class="coverage-badge">TK&ndash;5 Coverage</span>
+          <span class="coverage-metrics" id="coverage-summary"></span>
+        </div>
+        <button type="button" class="btn" id="coverage-toggle-btn" aria-expanded="false" aria-controls="coverage-drawer" style="padding:5px 11px;font-size:12px">View Topics</button>
+      </div>
+      <div class="coverage-meter" id="coverage-meter" aria-hidden="true"></div>
+      <div class="coverage-drawer" id="coverage-drawer"></div>
     </section>
 
     <section class="filter-panel" aria-label="Library filters">
@@ -803,11 +947,98 @@ GET ${base}api/catalog.json
 GET ${base}api/facets.json
 
 # Subject slice
-GET ${base}api/subjects/math.json`;
+GET ${base}api/subjects/math.json
+
+# TK-5 Curriculum coverage metrics
+GET ${base}api/coverage.json`;
       apiModal.classList.add('is-open');
     });
     document.getElementById('close-api-btn').addEventListener('click', () => apiModal.classList.remove('is-open'));
     apiModal.addEventListener('click', (e) => { if (e.target === apiModal) apiModal.classList.remove('is-open'); });
+
+    // TK-5 Curriculum Coverage strip & drawer
+    const COVERAGE_API_URL = './api/coverage.json';
+    const coverageStripEl = document.getElementById('coverage-strip');
+    const coverageSummaryEl = document.getElementById('coverage-summary');
+    const coverageMeterEl = document.getElementById('coverage-meter');
+    const coverageDrawerEl = document.getElementById('coverage-drawer');
+    const coverageToggleBtn = document.getElementById('coverage-toggle-btn');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCoverage(cov) {
+      if (!cov || !cov.overall || !Array.isArray(cov.topics)) return;
+      const o = cov.overall;
+      const total = o.totalTopics || 0;
+      const gPct = Math.round(o.topicsWithGamePct || 0);
+      const wPct = Math.round(o.topicsWithWorksheetPct || 0);
+      const twoPct = Math.round(o.topicsTwoPlusPct || 0);
+
+      coverageSummaryEl.innerHTML =
+        `Games: <strong>${o.topicsWithGame}/${total}</strong> topics (${gPct}%) &middot; ` +
+        `Worksheets: <strong>${o.topicsWithWorksheet}/${total}</strong> (${wPct}%) &middot; ` +
+        `2+ Items/Topic: <strong>${o.topicsTwoPlus}/${total}</strong> (${twoPct}%)`;
+
+      const partialTopics = cov.topics.filter((t) => t.totalCount > 0 && !t.meetsTwoPlus).length;
+      const doneWidth = total ? (o.topicsTwoPlus / total) * 100 : 0;
+      const partialWidth = total ? (partialTopics / total) * 100 : 0;
+      coverageMeterEl.innerHTML =
+        `<div class="coverage-meter-fill coverage-meter-done" style="width:${doneWidth.toFixed(1)}%"></div>` +
+        `<div class="coverage-meter-fill coverage-meter-partial" style="width:${partialWidth.toFixed(1)}%"></div>`;
+
+      const subjects = Object.entries(cov.bySubject || {});
+      coverageDrawerEl.innerHTML =
+        '<div class="coverage-subject-grid">' +
+        subjects
+          .map(([subjectKey, s]) => {
+            const subjectTopics = cov.topics.filter((t) => t.subject === subjectKey);
+            const rows = subjectTopics
+              .map((t) => {
+                const statusClass = t.meetsTwoPlus
+                  ? 'cov-pill-done'
+                  : t.totalCount > 0
+                    ? 'cov-pill-partial'
+                    : 'cov-pill-planned';
+                const statusLabel = t.meetsTwoPlus
+                  ? `${t.gamesCount}G/${t.worksheetsCount}W`
+                  : t.totalCount > 0
+                    ? `${t.gamesCount}G/${t.worksheetsCount}W`
+                    : t.plannedWave || 'planned';
+                return `<li class="coverage-topic-row">
+                  <span class="coverage-topic-name">${escapeHtml(t.title)}</span>
+                  <span class="coverage-topic-meta">
+                    <span class="cov-pill ${statusClass}">${escapeHtml(statusLabel)}</span>
+                  </span>
+                </li>`;
+              })
+              .join('');
+            return `<div class="coverage-subject-card">
+              <div class="coverage-subject-head">
+                <span>${escapeHtml(s.label || titleCase(subjectKey))}</span>
+                <span class="coverage-subject-sub">${s.topicsTwoPlus}/${s.totalTopics} at 2+ &middot; ${s.topicsWithGame}/${s.totalTopics} games</span>
+              </div>
+              <ul class="coverage-topic-list">${rows}</ul>
+            </div>`;
+          })
+          .join('') +
+        '</div>';
+
+      coverageToggleBtn.textContent = `View ${total} Topics`;
+      coverageStripEl.style.display = 'block';
+    }
+
+    coverageToggleBtn.addEventListener('click', () => {
+      const open = coverageDrawerEl.classList.toggle('is-open');
+      coverageToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const total = coverageDrawerEl.querySelectorAll('.coverage-topic-row').length;
+      coverageToggleBtn.textContent = open ? 'Hide Topics' : `View ${total || 38} Topics`;
+    });
 
     // Filter controls
     searchInput.addEventListener('input', (e) => { state.search = e.target.value; render(); });
@@ -825,14 +1056,23 @@ GET ${base}api/subjects/math.json`;
       render();
     });
 
-    // Boot: fetch the exact static JSON API
+    // Boot: fetch the exact static JSON API (and optional coverage summary)
     try {
-      const res = await fetch(CATALOG_API_URL, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      state.catalog = await res.json();
+      const [catalogRes, coverageRes] = await Promise.all([
+        fetch(CATALOG_API_URL, { cache: 'no-cache' }),
+        fetch(COVERAGE_API_URL, { cache: 'no-cache' }).catch(() => null),
+      ]);
+      if (!catalogRes.ok) throw new Error(`HTTP ${catalogRes.status}`);
+      state.catalog = await catalogRes.json();
       apiStatusEl.textContent = `API v${state.catalog.schemaVersion} • ${state.catalog.totalItems} items`;
       populateFacets(state.catalog.facets);
       render();
+      if (coverageRes && coverageRes.ok) {
+        try {
+          const cov = await coverageRes.json();
+          renderCoverage(cov);
+        } catch {}
+      }
     } catch (err) {
       apiStatusEl.textContent = 'API load failed';
       gridEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Could not load <code>./api/catalog.json</code> (${err.message}).</div>`;

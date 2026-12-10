@@ -1,15 +1,464 @@
 {
-  "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09",
-  "description": "Elementary K-5 curriculum standards map for veda-library: tracks shipped foundation items, Wave 1 & Wave 2 interactive games (29 items total across 5 subjects), and planned Wave 3 coverage gaps.",
+  "schemaVersion": "1.1.0",
+  "updatedAt": "2026-12-10",
+  "description": "Elementary TK-Grade 5 curriculum blueprint & standards map for veda-library: tracks 38 core topics targeting 2+ items per topic (interactive games + printable worksheets) across 5 subjects.",
+  "topics": [
+    {
+      "id": "math-counting-subitizing",
+      "subject": "math",
+      "title": "Counting, Subitizing & Ten-Frames (0-20)",
+      "grades": ["pre-k", "kindergarten"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/counting-subitizing-pond-game",
+        "math/counting-subitizing-pond-worksheet"
+      ],
+      "plannedWave": "wave-3"
+    },
+    {
+      "id": "math-shapes-spatial",
+      "subject": "math",
+      "title": "2D/3D Shapes & Spatial Composition",
+      "grades": ["pre-k", "kindergarten", "grade-1"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/shape-explorer-builder-game",
+        "math/shape-explorer-builder-worksheet"
+      ],
+      "plannedWave": "wave-3"
+    },
+    {
+      "id": "math-number-bonds",
+      "subject": "math",
+      "title": "Number Bonds & Making 10",
+      "grades": ["kindergarten", "grade-1"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/number-bonds-to-10-game",
+        "math/number-bonds-to-10-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "math-add-sub-20",
+      "subject": "math",
+      "title": "Addition & Subtraction Within 20",
+      "grades": ["kindergarten", "grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-4"
+    },
+    {
+      "id": "math-place-value",
+      "subject": "math",
+      "title": "Place Value & Base-Ten Regrouping",
+      "grades": ["grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/place-value-blocks-game"
+      ],
+      "plannedWave": "wave-6"
+    },
+    {
+      "id": "math-mass-balance",
+      "subject": "math",
+      "title": "Mass, Weight & Balance Scales",
+      "grades": ["kindergarten", "grade-1"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/balance-scale-mass-game",
+        "math/balance-scale-mass-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "math-length-rulers",
+      "subject": "math",
+      "title": "Length & Ruler Measurement",
+      "grades": ["grade-1", "grade-2", "grade-3"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/ruler-measurement-lab-game"
+      ],
+      "plannedWave": "wave-6"
+    },
+    {
+      "id": "math-telling-time",
+      "subject": "math",
+      "title": "Telling Time & Elapsed Clocks",
+      "grades": ["grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/clock-lab-time-game"
+      ],
+      "plannedWave": "wave-6"
+    },
+    {
+      "id": "math-money-coins",
+      "subject": "math",
+      "title": "Money, Coins & Making Change",
+      "grades": ["grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/coin-shop-change-game"
+      ],
+      "plannedWave": "wave-6"
+    },
+    {
+      "id": "math-graphs-data",
+      "subject": "math",
+      "title": "Picture Graphs, Bar Charts & Line Plots",
+      "grades": ["grade-1", "grade-2", "grade-3"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-4"
+    },
+    {
+      "id": "math-multiplication-arrays",
+      "subject": "math",
+      "title": "Multiplication Arrays & Area Models",
+      "grades": ["grade-2", "grade-3"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/multiplication-arrays-game",
+        "math/multiplication-arrays-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "math-division-remainders",
+      "subject": "math",
+      "title": "Division, Equal Groups & Remainders",
+      "grades": ["grade-3", "grade-4"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/division-fair-share-game"
+      ],
+      "plannedWave": "wave-6"
+    },
+    {
+      "id": "math-fractions-models-lines",
+      "subject": "math",
+      "title": "Fractions, Visual Models & Number Lines",
+      "grades": ["grade-2", "grade-3", "grade-4"],
+      "targetGames": 2,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/fractions-visual-bars-game",
+        "math/fractions-visual-bars-worksheet",
+        "math/fraction-number-line-game"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "math-area-perimeter-angles",
+      "subject": "math",
+      "title": "Area, Perimeter & Protractor Angles",
+      "grades": ["grade-3", "grade-4"],
+      "targetGames": 2,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/area-perimeter-architect-game",
+        "math/protractor-angle-lab-game"
+      ],
+      "plannedWave": "wave-6"
+    },
+    {
+      "id": "math-rounding-decimals",
+      "subject": "math",
+      "title": "Rounding & Decimal Grids (Tenths/Hundredths)",
+      "grades": ["grade-3", "grade-4", "grade-5"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-5"
+    },
+    {
+      "id": "math-coordinates-volume",
+      "subject": "math",
+      "title": "Coordinate Plane & Rectangular Volume",
+      "grades": ["grade-4", "grade-5"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-5"
+    },
+    {
+      "id": "lit-letters-sounds",
+      "subject": "literacy",
+      "title": "Letter Recognition & Beginning Sounds",
+      "grades": ["pre-k", "kindergarten"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "literacy/letter-sound-safari-game",
+        "literacy/letter-sound-safari-worksheet"
+      ],
+      "plannedWave": "wave-3"
+    },
+    {
+      "id": "lit-rhyming-syllables",
+      "subject": "literacy",
+      "title": "Rhyming, Word Families & Syllables",
+      "grades": ["pre-k", "kindergarten", "grade-1"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "literacy/rhyming-bubble-pop-game",
+        "literacy/rhyming-bubble-pop-worksheet"
+      ],
+      "plannedWave": "wave-3"
+    },
+    {
+      "id": "lit-cvc-phonics",
+      "subject": "literacy",
+      "title": "CVC Phonics Blending & Segmenting",
+      "grades": ["pre-k", "kindergarten", "grade-1"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "literacy/cvc-phonics-blending-game",
+        "literacy/cvc-phonics-blending-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "lit-sight-words",
+      "subject": "literacy",
+      "title": "High-Frequency Sight Words",
+      "grades": ["kindergarten", "grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-4"
+    },
+    {
+      "id": "lit-digraphs-blends",
+      "subject": "literacy",
+      "title": "Consonant Digraphs & Blends",
+      "grades": ["grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "literacy/digraph-blend-train-game"
+      ],
+      "plannedWave": "wave-7"
+    },
+    {
+      "id": "lit-magic-e-long-vowels",
+      "subject": "literacy",
+      "title": "Silent Magic-E & Long Vowel Teams",
+      "grades": ["kindergarten", "grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "literacy/magic-e-word-transformer-game"
+      ],
+      "plannedWave": "wave-7"
+    },
+    {
+      "id": "lit-sentences-grammar",
+      "subject": "literacy",
+      "title": "Sentence Building, Parts of Speech & Punctuation",
+      "grades": ["grade-1", "grade-2", "grade-3"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-4"
+    },
+    {
+      "id": "lit-reading-comprehension",
+      "subject": "literacy",
+      "title": "Reading Comprehension, Main Idea & Inference",
+      "grades": ["grade-1", "grade-2", "grade-3", "grade-4"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-5"
+    },
+    {
+      "id": "lit-morphology-roots",
+      "subject": "literacy",
+      "title": "Prefixes, Suffixes & Greek/Latin Roots",
+      "grades": ["grade-3", "grade-4", "grade-5"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "literacy/prefix-suffix-factory-game"
+      ],
+      "plannedWave": "wave-7"
+    },
+    {
+      "id": "sci-senses-living-seasons",
+      "subject": "science",
+      "title": "Five Senses, Living vs. Nonliving & Seasons",
+      "grades": ["pre-k", "kindergarten", "grade-1"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "science/five-senses-living-lab-game"
+      ],
+      "plannedWave": "wave-3"
+    },
+    {
+      "id": "sci-plants-life-cycles",
+      "subject": "science",
+      "title": "Plant Parts & Organism Life Cycles",
+      "grades": ["kindergarten", "grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "science/plant-life-cycle-worksheet"
+      ],
+      "plannedWave": "wave-7"
+    },
+    {
+      "id": "sci-habitats-food-chains",
+      "subject": "science",
+      "title": "Habitats, Ecosystems & Food Chains",
+      "grades": ["kindergarten", "grade-1", "grade-2", "grade-3"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "science/food-chain-habitat-game"
+      ],
+      "plannedWave": "wave-7"
+    },
+    {
+      "id": "sci-weather-water-cycle",
+      "subject": "science",
+      "title": "Weather Patterns & the Water Cycle",
+      "grades": ["grade-1", "grade-2", "grade-3", "grade-4"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-5"
+    },
+    {
+      "id": "sci-states-of-matter",
+      "subject": "science",
+      "title": "States of Matter & Phase Changes",
+      "grades": ["grade-2", "grade-3", "grade-4"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "science/states-of-matter-lab-game"
+      ],
+      "plannedWave": "wave-7"
+    },
+    {
+      "id": "sci-forces-machines-circuits",
+      "subject": "science",
+      "title": "Forces, Simple Machines & Electric Circuits",
+      "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+      "targetGames": 2,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "science/snap-circuit-lab-game",
+        "science/simple-machines-ramp-lab-game"
+      ],
+      "plannedWave": "wave-7"
+    },
+    {
+      "id": "sci-earth-space-solar",
+      "subject": "science",
+      "title": "Earth Systems, Moon Phases & Solar System",
+      "grades": ["grade-3", "grade-4", "grade-5"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-5"
+    },
+    {
+      "id": "logic-patterns-sequences",
+      "subject": "logic",
+      "title": "Visual Patterns & Growing Sequences",
+      "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "logic/pattern-sequence-detective-game"
+      ],
+      "plannedWave": "wave-8"
+    },
+    {
+      "id": "logic-sorting-venn",
+      "subject": "logic",
+      "title": "Attribute Sorting, Classification & Venn Diagrams",
+      "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "logic/attribute-sorting-lab-game"
+      ],
+      "plannedWave": "wave-3"
+    },
+    {
+      "id": "logic-coding-algorithms",
+      "subject": "logic",
+      "title": "Block Coding, Loops & Grid Algorithms",
+      "grades": ["grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "logic/block-coding-maze-game"
+      ],
+      "plannedWave": "wave-8"
+    },
+    {
+      "id": "ss-community-needs-wants",
+      "subject": "social-studies",
+      "title": "Community Helpers, Rules, Needs & Wants",
+      "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-4"
+    },
+    {
+      "id": "ss-maps-compass-landforms",
+      "subject": "social-studies",
+      "title": "Maps, Compass Rose & Landforms",
+      "grades": ["grade-1", "grade-2", "grade-3"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "social-studies/compass-map-explorer-game"
+      ],
+      "plannedWave": "wave-8"
+    },
+    {
+      "id": "ss-timelines-geography",
+      "subject": "social-studies",
+      "title": "Historical Timelines, Civics & World Geography",
+      "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [],
+      "plannedWave": "wave-5"
+    }
+  ],
   "subjects": {
     "math": {
       "label": "Mathematics",
       "strands": [
         {
-          "strand": "Counting, Number Bonds & Operations (K-1)",
-          "grades": ["kindergarten", "grade-1"],
+          "strand": "Counting, Number Bonds & Operations (TK-2)",
+          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
           "standards": [
+            "CCSS.MATH.K.CC.B.4",
             "CCSS.MATH.K.OA.A.3",
             "CCSS.MATH.K.OA.A.4",
             "CCSS.MATH.1.OA.C.6"
@@ -31,8 +480,8 @@
           "plannedGaps": []
         },
         {
-          "strand": "Measurement, Mass, Time & Money (K-2)",
-          "grades": ["kindergarten", "grade-1", "grade-2"],
+          "strand": "Measurement, Mass, Time & Money (K-3)",
+          "grades": ["kindergarten", "grade-1", "grade-2", "grade-3"],
           "standards": [
             "CCSS.MATH.K.MD.A.2",
             "CCSS.MATH.1.MD.B.3",
@@ -130,7 +579,7 @@
           "wave2Items": [],
           "plannedGaps": [
             {
-              "wave": 3,
+              "wave": 5,
               "suggestedId": "math/decimal-hundredths-grid-game",
               "type": "game",
               "grades": ["grade-4", "grade-5"],
@@ -140,9 +589,9 @@
           ]
         },
         {
-          "strand": "Geometry, Angles & Coordinate Plane (Grades 3-5)",
-          "grades": ["grade-3", "grade-4", "grade-5"],
-          "standards": ["CCSS.MATH.4.G.A.1", "CCSS.MATH.4.MD.C.6", "CCSS.MATH.5.G.A.1"],
+          "strand": "Geometry, Angles & Coordinate Plane (TK-5)",
+          "grades": ["pre-k", "kindergarten", "grade-1", "grade-3", "grade-4", "grade-5"],
+          "standards": ["CCSS.MATH.K.G.A.2", "CCSS.MATH.4.G.A.1", "CCSS.MATH.4.MD.C.6", "CCSS.MATH.5.G.A.1"],
           "existingItems": [],
           "wave1Items": [],
           "wave2Items": [
@@ -156,7 +605,7 @@
           ],
           "plannedGaps": [
             {
-              "wave": 3,
+              "wave": 5,
               "suggestedId": "math/coordinate-treasure-map-game",
               "type": "game",
               "grades": ["grade-5"],
@@ -225,7 +674,7 @@
           ],
           "plannedGaps": [
             {
-              "wave": 3,
+              "wave": 4,
               "suggestedId": "literacy/sentence-builder-studio-game",
               "type": "game",
               "grades": ["grade-2", "grade-3", "grade-4"],
@@ -240,8 +689,8 @@
       "label": "Science & Engineering",
       "strands": [
         {
-          "strand": "Life Science: Plants, Habitats & Food Chains (K-5)",
-          "grades": ["kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "strand": "Life Science: Senses, Plants, Habitats & Food Chains (TK-5)",
+          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
           "standards": [
             "NGSS.K-LS1-1",
             "NGSS.1-LS1-1",
@@ -264,7 +713,7 @@
           "wave2Items": [],
           "plannedGaps": [
             {
-              "wave": 3,
+              "wave": 5,
               "suggestedId": "science/water-cycle-weather-lab-game",
               "type": "game",
               "grades": ["grade-3", "grade-4", "grade-5"],
@@ -312,9 +761,10 @@
       "label": "Logic & Computational Thinking",
       "strands": [
         {
-          "strand": "Sequencing, Loops & Spatial Algorithms (Grades 1-5)",
-          "grades": ["grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "strand": "Patterns, Sorting, Sequencing & Spatial Algorithms (TK-5)",
+          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
           "standards": [
+            "CSTA.1A-AP-08",
             "CSTA.1A-AP-10",
             "CSTA.1B-AP-10",
             "CSTA.1B-AP-15"
@@ -338,16 +788,7 @@
               "mechanic": "Complete AB, AAB, ABC, rotation, and growing number patterns on a detective clue rail with core unit brackets"
             }
           ],
-          "plannedGaps": [
-            {
-              "wave": 3,
-              "suggestedId": "logic/venn-sorting-lab-game",
-              "type": "game",
-              "grades": ["grade-2", "grade-3", "grade-4"],
-              "standards": ["CSTA.1B-DA-06", "CCSS.MATH.3.G.A.1"],
-              "mechanic": "Place multi-attribute shapes/creatures into overlapping Venn rings"
-            }
-          ]
+          "plannedGaps": []
         }
       ]
     },
@@ -355,8 +796,8 @@
       "label": "Social Studies & Geography",
       "strands": [
         {
-          "strand": "Maps, Compass Directions & Communities (K-5)",
-          "grades": ["kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "strand": "Maps, Compass Directions, Communities & Timelines (TK-5)",
+          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
           "standards": [
             "C3.D2.Geo.1.K-2",
             "C3.D2.Geo.2.3-5",
@@ -375,7 +816,7 @@
           ],
           "plannedGaps": [
             {
-              "wave": 3,
+              "wave": 5,
               "suggestedId": "social-studies/timeline-builder-game",
               "type": "game",
               "grades": ["grade-3", "grade-4", "grade-5"],
@@ -436,15 +877,46 @@
       ]
     },
     "wave-3": {
-      "status": "planned",
+      "status": "shipped",
+      "count": 10,
+      "focus": "TK-K Early Childhood Foundation (Counting, Shapes, Letters, Rhyming, Five Senses, Attribute Sorting)",
       "items": [
-        "math/decimal-hundredths-grid-game",
-        "math/coordinate-treasure-map-game",
-        "literacy/sentence-builder-studio-game",
-        "science/water-cycle-weather-lab-game",
-        "logic/venn-sorting-lab-game",
-        "social-studies/timeline-builder-game"
+        "math/counting-subitizing-pond-game",
+        "math/counting-subitizing-pond-worksheet",
+        "math/shape-explorer-builder-game",
+        "math/shape-explorer-builder-worksheet",
+        "literacy/letter-sound-safari-game",
+        "literacy/letter-sound-safari-worksheet",
+        "literacy/rhyming-bubble-pop-game",
+        "literacy/rhyming-bubble-pop-worksheet",
+        "science/five-senses-living-lab-game",
+        "logic/attribute-sorting-lab-game"
       ]
+    },
+    "wave-4": {
+      "status": "planned",
+      "focus": "K-2 Core Operations, Graphs, Sight Words, Sentences & Community",
+      "items": []
+    },
+    "wave-5": {
+      "status": "planned",
+      "focus": "Grades 3-5 Decimals, Coordinates, Comprehension, Weather, Space & Timelines",
+      "items": []
+    },
+    "wave-6": {
+      "status": "planned",
+      "focus": "Math Companion Printable Worksheets (2+ Items/Topic)",
+      "items": []
+    },
+    "wave-7": {
+      "status": "planned",
+      "focus": "Literacy & Science Companion Printable Worksheets (2+ Items/Topic)",
+      "items": []
+    },
+    "wave-8": {
+      "status": "planned",
+      "focus": "Logic & Social Studies Companion Worksheets & Full TK-5 Polish",
+      "items": []
     }
   }
 }

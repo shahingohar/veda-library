@@ -1,8 +1,50 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "logic",
-  "totalItems": 2,
+  "totalItems": 3,
   "items": [
+    {
+      "id": "logic/attribute-sorting-lab-game",
+      "slug": "attribute-sorting-lab-game",
+      "subject": "logic",
+      "title": "Attribute Sorting Toybox",
+      "description": "Sort cheerful illustrated toys into labeled bins by color, size, shape, category, or two attributes at once, and spot the odd toy out.",
+      "type": "game",
+      "topics": [
+        "sorting",
+        "attributes",
+        "classification",
+        "logic"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Classifying objects into labeled bins by color, size, shape, or category",
+        "Sorting objects using two combined attributes at the same time",
+        "Counting objects in sorted categories to verify classification rules",
+        "Identifying the item that does not belong based on a shared attribute rule"
+      ],
+      "standards": [
+        "CCSS.MATH.K.MD.B.3",
+        "CSTA.1A-DA-06"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/logic/attribute-sorting-lab-game/index.html"
+    },
     {
       "id": "logic/block-coding-maze-game",
       "slug": "block-coding-maze-game",

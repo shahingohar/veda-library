@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shape Explorer &amp; Builder — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .sb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sb-banner {
+      background: linear-gradient(135deg, #fef3c7 0%, #eef2ff 100%);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .sb-mode-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #4f46e5;
+      color: #eef2ff;
+      margin-bottom: 6px;
+    }
+
+    .sb-mode-tag.is-builder {
+      background: #0d9488;
+      color: #f0fdfa;
+    }
+
+    .sb-prompt {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .sb-clue-chip {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #a5b4fc;
+      font-size: 13px;
+      font-weight: 700;
+      color: #3730a3;
+    }
+
+    /* Detective 3x2 grid */
+    .sb-detective-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 480px;
+      margin: 0 auto 12px;
+    }
+
+    .sb-shape-card {
+      appearance: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 98px;
+      padding: 8px 6px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.07);
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .sb-shape-card:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .sb-shape-card:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .sb-shape-card.is-picked {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+    }
+
+    .sb-shape-card.is-correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .sb-shape-card.is-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .sb-shape-card.is-muted {
+      opacity: 0.48;
+    }
+
+    .sb-shape-card svg {
+      width: 68px;
+      height: 68px;
+      max-width: 100%;
+      display: block;
+    }
+
+    .sb-check-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #0d9488;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-attr-pill {
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Builder workshop */
+    .sb-blueprint-stage {
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sb-blueprint-svg {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      display: block;
+    }
+
+    .sb-slots-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 8px 0 12px;
+    }
+
+    .sb-slot {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 92px;
+      min-height: 86px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      border: 2.5px dashed #6366f1;
+      background: #eef2ff;
+      color: #1e293b;
+      position: relative;
+    }
+
+    .sb-slot svg {
+      width: 44px;
+      height: 44px;
+      display: block;
+    }
+
+    .sb-slot-num {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-slot-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+    }
+
+    .sb-tray-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 4px 0 2px;
+    }
+
+    .sb-tile-token {
+      min-width: 74px;
+      min-height: 74px;
+      padding: 6px 8px;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sb-tile-token svg {
+      width: 42px;
+      height: 42px;
+      display: block;
+    }
+
+    .sb-tile-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    @media (max-width: 420px) {
+      .sb-detective-grid {
+        gap: 6px;
+      }
+      .sb-shape-card {
+        min-height: 86px;
+        padding: 6px 4px;
+      }
+      .sb-shape-card svg {
+        width: 56px;
+        height: 56px;
+      }
+      .sb-slot {
+        min-width: 82px;
+        min-height: 78px;
+        padding: 6px 8px;
+      }
+      .sb-tile-token {
+        min-width: 64px;
+        min-height: 66px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Shape Explorer &amp; Builder</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="sb-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read directions aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/shape-explorer-builder-game';
+    const SKILLS = [
+      'Recognizing 2D shapes regardless of orientation, size, or color',
+      'Identifying defining attributes of shapes including sides and corners',
+      'Composing pictures from geometric shape tiles on visual blueprints',
+      'Identifying everyday 3D solid shapes (cube, sphere, cylinder, cone)',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const PALETTE = [
+      { fill: '#ef4444', stroke: '#991b1b', light: '#fca5a5' },
+      { fill: '#3b82f6', stroke: '#1e40af', light: '#93c5fd' },
+      { fill: '#f59e0b', stroke: '#92400e', light: '#fde68a' },
+      { fill: '#22c55e', stroke: '#15803d', light: '#86efac' },
+      { fill: '#a855f7', stroke: '#6b21a8', light: '#d8b4fe' },
+      { fill: '#14b8a6', stroke: '#0f766e', light: '#99f6e4' },
+    ];
+
+    const SHAPE_INFO = {
+      circle: { name: 'Circle', plural: 'circles', clue: '0 corners · 1 smooth round curve', badge: 'Round · 0 sides', is3D: false },
+      square: { name: 'Square', plural: 'squares', clue: '4 equal straight sides & 4 square corners', badge: '4 equal sides', is3D: false },
+      triangle: { name: 'Triangle', plural: 'triangles', clue: '3 straight sides & 3 sharp corners', badge: '3 sides', is3D: false },
+      rectangle: { name: 'Rectangle', plural: 'rectangles', clue: '2 long sides, 2 short sides & 4 square corners', badge: '2 long + 2 short', is3D: false },
+      hexagon: { name: 'Hexagon', plural: 'hexagons', clue: '6 straight sides & 6 corners', badge: '6 sides', is3D: false },
+      trapezoid: { name: 'Trapezoid', plural: 'trapezoids', clue: '4 sides with 1 flat top & wider flat bottom', badge: '4 sides (flat top)', is3D: false },
+      rhombus: { name: 'Rhombus', plural: 'rhombuses', clue: '4 equal slanted diamond sides', badge: '4 equal slanted', is3D: false },
+      cube: { name: 'Cube', plural: 'cubes', clue: '6 flat square faces like a gift box or die', badge: 'Cube (flat faces)', is3D: true },
+      sphere: { name: 'Sphere', plural: 'spheres', clue: 'Completely round 3D ball that rolls everywhere', badge: 'Sphere (3D ball)', is3D: true },
+      cylinder: { name: 'Cylinder', plural: 'cylinders', clue: '2 flat circle ends & a curved side like a can', badge: 'Cylinder (can)', is3D: true },
+      cone: { name: 'Cone', plural: 'cones', clue: '1 flat circle base & 1 pointy tip like a party hat', badge: 'Cone (pointy tip)', is3D: true },
+    };
+
+    function renderVertexDots(pts) {
+      return pts.map(([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="4.2" fill="#facc15" stroke="#0f172a" stroke-width="1.6"/>`
+      ).join('');
+    }
+
+    function renderShapeSVG(shapeType, {
+      colorIdx = 0,
+      rotate = 0,
+      scale = 1,
+      variant = 0,
+      showVertices = false,
+      dashed = false,
+    } = {}) {
+      const pal = PALETTE[colorIdx % PALETTE.length];
+      const fill = dashed ? 'none' : pal.fill;
+      const stroke = dashed ? '#6366f1' : pal.stroke;
+      const dashAttr = dashed ? 'stroke-dasharray="5 4" stroke-width="3"' : 'stroke-width="3"';
+
+      if (SHAPE_INFO[shapeType]?.is3D) {
+        return render3DShapeSVG(shapeType, { pal, variant, dashed });
+      }
+
+      let body = '';
+      let pts = [];
+
+      if (shapeType === 'circle') {
+        body = `<circle cx="40" cy="40" r="26" fill="${fill}" stroke="${stroke}" ${dashAttr}/>` +
+          (dashed ? '' : `<circle cx="32" cy="30" r="5" fill="${pal.light}" opacity="0.7"/>`);
+      } else if (shapeType === 'square') {
+        pts = [[17, 17], [63, 17], [63, 63], [17, 63]];
+        body = `<rect x="17" y="17" width="46" height="46" rx="2" fill="${fill}" stroke="${stroke}" ${dashAttr}/>`;
+      } else if (shapeType === 'rectangle') {
+        pts = [[9, 23], [71, 23], [71, 57], [9, 57]];
+        body = `<rect x="9" y="23" width="62" height="34" rx="2" fill="${fill}" stroke="${stroke}" ${dashAttr}/>`;
+      } else if (shapeType === 'triangle') {
+        // Variant 1 gives a wider/taller triangle to teach general triangles!
+        pts = variant === 1 ? [[40, 10], [64, 65], [16, 65]] : [[40, 12], [68, 63], [12, 63]];
+        body = `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-linejoin="round" ${dashAttr}/>`;
+      } else if (shapeType === 'hexagon') {
+        pts = [[25, 14], [55, 14], [69, 40], [55, 66], [25, 66], [11, 40]];
+        body = `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-linejoin="round" ${dashAttr}/>`;
+      } else if (shapeType === 'trapezoid') {
+        pts = [[23, 20], [57, 20], [70, 60], [10, 60]];
+        body = `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-linejoin="round" ${dashAttr}/>`;
+      } else if (shapeType === 'rhombus') {
+        pts = [[40, 10], [64, 40], [40, 70], [16, 40]];
+        body = `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-linejoin="round" ${dashAttr}/>`;
+      }
+
+      const dots = showVertices && pts.length > 0 ? renderVertexDots(pts) : '';
+      const transform = `translate(40 40) rotate(${rotate}) scale(${scale}) translate(-40 -40)`;
+      return `<svg viewBox="0 0 80 80" aria-hidden="true"><g transform="${transform}">${body}${dots}</g></svg>`;
+    }
+
+    function render3DShapeSVG(shapeType, { pal, variant = 0, dashed = false }) {
+      const f1 = dashed ? 'none' : pal.fill;
+      const f2 = dashed ? 'none' : pal.light;
+      const s = dashed ? '#6366f1' : pal.stroke;
+      const d = dashed ? 'stroke-dasharray="4 3"' : '';
+
+      if (shapeType === 'cube') {
+        // Everyday variants: gift box, die, wooden block
+        const detail = !dashed && variant === 1
+          ? `<circle cx="28" cy="48" r="3" fill="#ffffff"/><circle cx="38" cy="56" r="3" fill="#ffffff"/>`
+          : !dashed && variant === 2
+            ? `<path d="M40 16 L40 68 M16 30 L40 42 L64 30" stroke="#fde047" stroke-width="4" fill="none"/>`
+            : '';
+        return `<svg viewBox="0 0 80 80" aria-hidden="true">
+          <polygon points="40,14 66,27 40,40 14,27" fill="${f2}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round" ${d}/>
+          <polygon points="14,27 40,40 40,68 14,55" fill="${f1}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round" ${d}/>
+          <polygon points="66,27 40,40 40,68 66,55" fill="${f1}" opacity="${dashed ? 1 : 0.8}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round" ${d}/>
+          ${detail}
+        </svg>`;
+      }
+
+      if (shapeType === 'sphere') {
+        const detail = !dashed && variant === 1
+          ? `<path d="M18 40 Q40 52 62 40 M40 14 Q50 40 40 66" fill="none" stroke="${s}" stroke-width="2" opacity="0.55"/>`
+          : !dashed && variant === 2
+            ? `<circle cx="40" cy="40" r="8" fill="#ffffff" opacity="0.55"/>`
+            : '';
+        return `<svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="26" fill="${f1}" stroke="${s}" stroke-width="2.5" ${d}/>
+          ${dashed ? `<ellipse cx="40" cy="40" rx="26" ry="9" fill="none" stroke="${s}" stroke-width="2" ${d}/>` : `
+            <ellipse cx="31" cy="29" rx="9" ry="6" transform="rotate(-28 31 29)" fill="${f2}" opacity="0.8"/>
+            <path d="M17 44 Q40 56 63 44" fill="none" stroke="${s}" stroke-width="1.8" stroke-dasharray="3 3" opacity="0.5"/>
+          `}
+          ${detail}
+        </svg>`;
+      }
+
+      if (shapeType === 'cylinder') {
+        const detail = !dashed && variant === 1
+          ? `<line x1="20" y1="36" x2="60" y2="36" stroke="#ffffff" stroke-width="3" opacity="0.7"/><line x1="20" y1="48" x2="60" y2="48" stroke="#ffffff" stroke-width="3" opacity="0.7"/>`
+          : '';
+        return `<svg viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M20 24 L20 58 A20 9 0 0 0 60 58 L60 24 Z" fill="${f1}" stroke="${s}" stroke-width="2.5" ${d}/>
+          <ellipse cx="40" cy="24" rx="20" ry="9" fill="${f2}" stroke="${s}" stroke-width="2.5" ${d}/>
+          ${detail}
+        </svg>`;
+      }
+
+      // cone
+      const detail = !dashed && variant === 1
+        ? `<circle cx="40" cy="12" r="4" fill="#fde047" stroke="${s}" stroke-width="1.8"/>`
+        : !dashed && variant === 2
+          ? `<path d="M28 45 L52 45" stroke="#ffffff" stroke-width="3.5" opacity="0.8"/>`
+          : '';
+      return `<svg viewBox="0 0 80 80" aria-hidden="true">
+        <path d="M40 13 L63 59 A23 9 0 0 1 17 59 Z" fill="${f1}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round" ${d}/>
+        <ellipse cx="40" cy="59" rx="23" ry="9" fill="${f2}" stroke="${s}" stroke-width="2.5" ${d}/>
+        ${detail}
+      </svg>`;
+    }
+
+    // Builder blueprints: each blueprint renders a joyful SVG scene where filled slots snap into full bright color!
+    const BLUEPRINTS = {
+      rocket: {
+        title: 'Blast-Off Rocket',
+        slots: [
+          { id: 'nose', label: 'Nose', shape: 'triangle', colorIdx: 0 },
+          { id: 'body', label: 'Body', shape: 'rectangle', colorIdx: 1 },
+          { id: 'window', label: 'Window', shape: 'circle', colorIdx: 2 },
+        ],
+        renderScene(placed) {
+          const noseFilled = placed.nose === 'triangle';
+          const bodyFilled = placed.body === 'rectangle';
+          const winFilled = placed.window === 'circle';
+          return `<svg class="sb-blueprint-svg" viewBox="0 0 240 210" role="img" aria-label="Rocket ship blueprint">
+            <rect x="6" y="6" width="228" height="198" rx="18" fill="#0f172a"/>
+            <circle cx="34" cy="36" r="2.5" fill="#fde047"/><circle cx="204" cy="48" r="3" fill="#fde047"/>
+            <circle cx="54" cy="156" r="2" fill="#e2e8f0"/><circle cx="192" cy="144" r="2.5" fill="#e2e8f0"/>
+            <!-- Static fins + flame -->
+            <polygon points="88,125 60,164 88,158" fill="#f97316" stroke="#9a3412" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="152,125 180,164 152,158" fill="#f97316" stroke="#9a3412" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="104,160 120,194 136,160" fill="#fbbf24"/>
+            <!-- Slot 2: Body (Rectangle) -->
+            <rect x="88" y="76" width="64" height="84" rx="4" fill="${bodyFilled ? '#3b82f6' : 'rgba(148,163,184,0.16)'}" stroke="${bodyFilled ? '#93c5fd' : '#818cf8'}" stroke-width="3" ${bodyFilled ? '' : 'stroke-dasharray="6 5"'}/>
+            ${bodyFilled ? '' : '<circle cx="102" cy="92" r="10" fill="#4f46e5"/><text x="102" y="96" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">2</text>'}
+            <!-- Slot 1: Nose (Triangle) -->
+            <polygon points="120,20 154,76 86,76" fill="${noseFilled ? '#ef4444' : 'rgba(148,163,184,0.16)'}" stroke="${noseFilled ? '#fca5a5' : '#818cf8'}" stroke-width="3" stroke-linejoin="round" ${noseFilled ? '' : 'stroke-dasharray="6 5"'}/>
+            ${noseFilled ? '' : '<circle cx="120" cy="56" r="10" fill="#4f46e5"/><text x="120" y="60" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">1</text>'}
+            <!-- Slot 3: Window (Circle) -->
+            <circle cx="120" cy="118" r="19" fill="${winFilled ? '#fde047' : 'rgba(148,163,184,0.16)'}" stroke="${winFilled ? '#ffffff' : '#818cf8'}" stroke-width="3" ${winFilled ? '' : 'stroke-dasharray="5 4"'}/>
+            ${winFilled ? '<circle cx="114" cy="112" r="5" fill="#ffffff" opacity="0.7"/>' : '<circle cx="120" cy="118" r="10" fill="#4f46e5"/><text x="120" y="122" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">3</text>'}
+          </svg>`;
+        },
+      },
+      house: {
+        title: 'Cozy Sunny House',
+        slots: [
+          { id: 'roof', label: 'Roof', shape: 'triangle', colorIdx: 0 },
+          { id: 'walls', label: 'House', shape: 'square', colorIdx: 2 },
+        ],
+        renderScene(placed) {
+          const roofFilled = placed.roof === 'triangle';
+          const wallsFilled = placed.walls === 'square';
+          return `<svg class="sb-blueprint-svg" viewBox="0 0 240 200" role="img" aria-label="Cozy house blueprint">
+            <rect x="6" y="6" width="228" height="188" rx="18" fill="#e0f2fe"/>
+            <rect x="6" y="164" width="228" height="30" rx="10" fill="#4ade80"/>
+            <circle cx="196" cy="38" r="16" fill="#fde047" stroke="#f59e0b" stroke-width="2"/>
+            <!-- Slot 2: House Square (84x84 exact square) -->
+            <rect x="78" y="88" width="84" height="84" rx="3" fill="${wallsFilled ? '#fbbf24' : 'rgba(255,255,255,0.65)'}" stroke="${wallsFilled ? '#92400e' : '#6366f1'}" stroke-width="3" ${wallsFilled ? '' : 'stroke-dasharray="6 5"'}/>
+            ${wallsFilled ? '<rect x="106" y="130" width="28" height="42" rx="3" fill="#92400e"/><circle cx="128" cy="151" r="2.5" fill="#fde047"/>' : '<circle cx="120" cy="130" r="11" fill="#4f46e5"/><text x="120" y="134" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">2</text>'}
+            <!-- Slot 1: Roof Triangle -->
+            <polygon points="120,26 178,88 62,88" fill="${roofFilled ? '#ef4444' : 'rgba(255,255,255,0.65)'}" stroke="${roofFilled ? '#991b1b' : '#6366f1'}" stroke-width="3" stroke-linejoin="round" ${roofFilled ? '' : 'stroke-dasharray="6 5"'}/>
+            ${roofFilled ? '' : '<circle cx="120" cy="64" r="11" fill="#4f46e5"/><text x="120" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">1</text>'}
+          </svg>`;
+        },
+      },
+      sailboat: {
+        title: 'Ocean Sailboat',
+        slots: [
+          { id: 'sail', label: 'Sail', shape: 'triangle', colorIdx: 2 },
+          { id: 'hull', label: 'Boat Hull', shape: 'trapezoid', colorIdx: 0 },
+        ],
+        renderScene(placed) {
+          const sailFilled = placed.sail === 'triangle';
+          const hullFilled = placed.hull === 'trapezoid';
+          return `<svg class="sb-blueprint-svg" viewBox="0 0 240 200" role="img" aria-label="Sailboat blueprint">
+            <rect x="6" y="6" width="228" height="188" rx="18" fill="#e0f2fe"/>
+            <path d="M6 154 Q46 144 86 154 T166 154 T234 154 L234 194 L6 194 Z" fill="#38bdf8"/>
+            <line x1="114" y1="30" x2="114" y2="124" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+            <!-- Slot 1: Sail Triangle -->
+            <polygon points="118,32 184,116 118,116" fill="${sailFilled ? '#f59e0b' : 'rgba(255,255,255,0.7)'}" stroke="${sailFilled ? '#92400e' : '#6366f1'}" stroke-width="3" stroke-linejoin="round" ${sailFilled ? '' : 'stroke-dasharray="6 5"'}/>
+            ${sailFilled ? '' : '<circle cx="144" cy="92" r="11" fill="#4f46e5"/><text x="144" y="96" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">1</text>'}
+            <!-- Slot 2: Boat Hull Trapezoid (inverted) -->
+            <polygon points="48,122 192,122 168,162 72,162" fill="${hullFilled ? '#ef4444' : 'rgba(255,255,255,0.7)'}" stroke="${hullFilled ? '#991b1b' : '#6366f1'}" stroke-width="3" stroke-linejoin="round" ${hullFilled ? '' : 'stroke-dasharray="6 5"'}/>
+            ${hullFilled ? '' : '<circle cx="120" cy="142" r="11" fill="#4f46e5"/><text x="120" y="146" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">2</text>'}
+          </svg>`;
+        },
+      },
+      robot: {
+        title: 'Friendly Shape Robot',
+        slots: [
+          { id: 'head', label: 'Head', shape: 'square', colorIdx: 5 },
+          { id: 'chest', label: 'Badge', shape: 'rhombus', colorIdx: 4 },
+          { id: 'wheels', label: 'Wheel', shape: 'circle', colorIdx: 1 },
+        ],
+        renderScene(placed) {
+          const headFilled = placed.head === 'square';
+          const chestFilled = placed.chest === 'rhombus';
+          const wheelFilled = placed.wheels === 'circle';
+          return `<svg class="sb-blueprint-svg" viewBox="0 0 240 208" role="img" aria-label="Friendly robot blueprint">
+            <rect x="6" y="6" width="228" height="196" rx="18" fill="#f1f5f9"/>
+            <line x1="120" y1="16" x2="120" y2="34" stroke="#475569" stroke-width="4"/>
+            <circle cx="120" cy="14" r="5" fill="#ef4444"/>
+            <!-- Body frame -->
+            <rect x="74" y="88" width="92" height="72" rx="10" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/>
+            <rect x="44" y="102" width="30" height="14" rx="7" fill="#94a3b8"/>
+            <rect x="166" y="102" width="30" height="14" rx="7" fill="#94a3b8"/>
+            <!-- Slot 1: Head Square (52x52 exact square) -->
+            <rect x="94" y="32" width="52" height="52" rx="6" fill="${headFilled ? '#14b8a6' : 'rgba(255,255,255,0.75)'}" stroke="${headFilled ? '#0f766e' : '#6366f1'}" stroke-width="3" ${headFilled ? '' : 'stroke-dasharray="6 4"'}/>
+            ${headFilled ? '<circle cx="109" cy="52" r="4.8" fill="#fff"/><circle cx="131" cy="52" r="4.8" fill="#fff"/><path d="M108 69 Q120 76 132 69" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>' : '<circle cx="120" cy="58" r="11" fill="#4f46e5"/><text x="120" y="62" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">1</text>'}
+            <!-- Slot 2: Chest Rhombus -->
+            <polygon points="120,98 144,124 120,150 96,124" fill="${chestFilled ? '#a855f7' : 'rgba(255,255,255,0.8)'}" stroke="${chestFilled ? '#6b21a8' : '#6366f1'}" stroke-width="3" stroke-linejoin="round" ${chestFilled ? '' : 'stroke-dasharray="5 4"'}/>
+            ${chestFilled ? '' : '<circle cx="120" cy="124" r="10" fill="#4f46e5"/><text x="120" y="128" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">2</text>'}
+            <!-- Slot 3: Rolling Wheel Circle -->
+            <circle cx="120" cy="176" r="20" fill="${wheelFilled ? '#3b82f6' : 'rgba(255,255,255,0.8)'}" stroke="${wheelFilled ? '#1e40af' : '#6366f1'}" stroke-width="3" ${wheelFilled ? '' : 'stroke-dasharray="5 4"'}/>
+            ${wheelFilled ? '<circle cx="120" cy="176" r="7" fill="#bfdbfe"/>' : '<circle cx="120" cy="176" r="10" fill="#4f46e5"/><text x="120" y="180" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">3</text>'}
+          </svg>`;
+        },
+      },
+      honeyHome: {
+        title: 'Beehive Workshop',
+        slots: [
+          { id: 'roof', label: 'Awning', shape: 'trapezoid', colorIdx: 0 },
+          { id: 'cell', label: 'Honey Window', shape: 'hexagon', colorIdx: 2 },
+        ],
+        renderScene(placed) {
+          const roofFilled = placed.roof === 'trapezoid';
+          const cellFilled = placed.cell === 'hexagon';
+          return `<svg class="sb-blueprint-svg" viewBox="0 0 240 200" role="img" aria-label="Beehive workshop blueprint">
+            <rect x="6" y="6" width="228" height="188" rx="18" fill="#fefce8"/>
+            <rect x="68" y="84" width="104" height="92" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/>
+            <!-- Slot 1: Trapezoid Roof -->
+            <polygon points="74,36 166,36 188,84 52,84" fill="${roofFilled ? '#ef4444' : 'rgba(255,255,255,0.8)'}" stroke="${roofFilled ? '#991b1b' : '#6366f1'}" stroke-width="3" stroke-linejoin="round" ${roofFilled ? '' : 'stroke-dasharray="6 4"'}/>
+            ${roofFilled ? '' : '<circle cx="120" cy="60" r="11" fill="#4f46e5"/><text x="120" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">1</text>'}
+            <!-- Slot 2: Hexagon Window -->
+            <polygon points="103,104 137,104 152,130 137,156 103,156 88,130" fill="${cellFilled ? '#f59e0b' : 'rgba(255,255,255,0.85)'}" stroke="${cellFilled ? '#92400e' : '#6366f1'}" stroke-width="3" stroke-linejoin="round" ${cellFilled ? '' : 'stroke-dasharray="5 4"'}/>
+            ${cellFilled ? '' : '<circle cx="120" cy="130" r="11" fill="#4f46e5"/><text x="120" y="134" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">2</text>'}
+          </svg>`;
+        },
+      },
+      castle3d: {
+        title: '3D Block Castle',
+        slots: [
+          { id: 'spire', label: 'Pointy Roof', shape: 'cone', colorIdx: 4 },
+          { id: 'tower', label: 'Round Tower', shape: 'cylinder', colorIdx: 1 },
+          { id: 'gate', label: 'Block Base', shape: 'cube', colorIdx: 2 },
+        ],
+        renderScene(placed) {
+          const spireFilled = placed.spire === 'cone';
+          const towerFilled = placed.tower === 'cylinder';
+          const gateFilled = placed.gate === 'cube';
+          return `<svg class="sb-blueprint-svg" viewBox="0 0 240 212" role="img" aria-label="3D block castle blueprint">
+            <rect x="6" y="6" width="228" height="200" rx="18" fill="#ede9fe"/>
+            <rect x="6" y="170" width="228" height="36" rx="10" fill="#86efac"/>
+            <!-- Slot 3: Cube Base -->
+            <g>
+              <polygon points="120,126 164,142 120,158 76,142" fill="${gateFilled ? '#fde68a' : 'rgba(255,255,255,0.7)'}" stroke="${gateFilled ? '#92400e' : '#6366f1'}" stroke-width="2.5" ${gateFilled ? '' : 'stroke-dasharray="5 4"'}/>
+              <polygon points="76,142 120,158 120,192 76,176" fill="${gateFilled ? '#f59e0b' : 'rgba(255,255,255,0.6)'}" stroke="${gateFilled ? '#92400e' : '#6366f1'}" stroke-width="2.5" ${gateFilled ? '' : 'stroke-dasharray="5 4"'}/>
+              <polygon points="164,142 120,158 120,192 164,176" fill="${gateFilled ? '#d97706' : 'rgba(255,255,255,0.5)'}" stroke="${gateFilled ? '#92400e' : '#6366f1'}" stroke-width="2.5" ${gateFilled ? '' : 'stroke-dasharray="5 4"'}/>
+              ${gateFilled ? '' : '<circle cx="120" cy="166" r="10" fill="#4f46e5"/><text x="120" y="170" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">3</text>'}
+            </g>
+            <!-- Slot 2: Cylinder Tower -->
+            <g>
+              <path d="M96 74 L96 132 A24 10 0 0 0 144 132 L144 74 Z" fill="${towerFilled ? '#3b82f6' : 'rgba(255,255,255,0.75)'}" stroke="${towerFilled ? '#1e40af' : '#6366f1'}" stroke-width="2.5" ${towerFilled ? '' : 'stroke-dasharray="5 4"'}/>
+              <ellipse cx="120" cy="74" rx="24" ry="9" fill="${towerFilled ? '#93c5fd' : 'rgba(255,255,255,0.85)'}" stroke="${towerFilled ? '#1e40af' : '#6366f1'}" stroke-width="2.5" ${towerFilled ? '' : 'stroke-dasharray="5 4"'}/>
+              ${towerFilled ? '' : '<circle cx="120" cy="106" r="10" fill="#4f46e5"/><text x="120" y="110" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">2</text>'}
+            </g>
+            <!-- Slot 1: Cone Roof -->
+            <g>
+              <path d="M120 18 L149 72 A29 10 0 0 1 91 72 Z" fill="${spireFilled ? '#a855f7' : 'rgba(255,255,255,0.8)'}" stroke="${spireFilled ? '#6b21a8' : '#6366f1'}" stroke-width="2.5" ${spireFilled ? '' : 'stroke-dasharray="5 4"'}/>
+              ${spireFilled ? '' : '<circle cx="120" cy="52" r="10" fill="#4f46e5"/><text x="120" y="56" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">1</text>'}
+            </g>
+          </svg>`;
+        },
+      },
+      iceCream3d: {
+        title: '3D Ice Cream Treat',
+        slots: [
+          { id: 'scoop', label: 'Round Scoop', shape: 'sphere', colorIdx: 0 },
+          { id: 'cone', label: 'Waffle Cone', shape: 'cone', colorIdx: 2 },
+        ],
+        renderScene(placed) {
+          const scoopFilled = placed.scoop === 'sphere';
+          const coneFilled = placed.cone === 'cone';
+          return `<svg class="sb-blueprint-svg" viewBox="0 0 240 200" role="img" aria-label="3D ice cream cone blueprint">
+            <rect x="6" y="6" width="228" height="188" rx="18" fill="#fdf2f8"/>
+            <!-- Slot 2: Inverted Cone -->
+            <path d="M84 96 L156 96 L120 180 Z" fill="${coneFilled ? '#f59e0b' : 'rgba(255,255,255,0.85)'}" stroke="${coneFilled ? '#92400e' : '#6366f1'}" stroke-width="3" stroke-linejoin="round" ${coneFilled ? '' : 'stroke-dasharray="6 4"'}/>
+            ${coneFilled ? '' : '<circle cx="120" cy="132" r="11" fill="#4f46e5"/><text x="120" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">2</text>'}
+            <!-- Slot 1: Sphere Scoop -->
+            <circle cx="120" cy="70" r="36" fill="${scoopFilled ? '#fb7185' : 'rgba(255,255,255,0.85)'}" stroke="${scoopFilled ? '#be123c' : '#6366f1'}" stroke-width="3" ${scoopFilled ? '' : 'stroke-dasharray="6 4"'}/>
+            ${scoopFilled ? '<ellipse cx="106" cy="54" rx="10" ry="6" transform="rotate(-25 106 54)" fill="#fecdd3" opacity="0.85"/>' : '<circle cx="120" cy="70" r="11" fill="#4f46e5"/><text x="120" y="74" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">1</text>'}
+          </svg>`;
+        },
+      },
+    };
+
+    // Exclude mathematically overlapping quadrilaterals from distractors (every square is a rectangle & rhombus, etc.)
+    const AMBIGUOUS_DISTRACTORS = {
+      rectangle: new Set(['square']),
+      rhombus: new Set(['square']),
+      trapezoid: new Set(['square', 'rectangle', 'rhombus']),
+    };
+
+    function buildDetectiveRound(rand, target, pool) {
+      const excluded = AMBIGUOUS_DISTRACTORS[target] || new Set();
+      const distractors = shuffle(rand, pool.filter((s) => s !== target && !excluded.has(s)));
+      const matchCount = randInt(rand, 2, 3);
+      const angles = [-42, -25, 0, 28, 45, 90, 135, 180];
+      const scales = [0.82, 0.92, 1.0, 1.08];
+      const items = [];
+
+      for (let i = 0; i < matchCount; i++) {
+        items.push({
+          id: `c-${i}`,
+          shape: target,
+          isTarget: true,
+          colorIdx: randInt(rand, 0, PALETTE.length - 1),
+          rotate: SHAPE_INFO[target].is3D ? 0 : pick(rand, angles),
+          scale: pick(rand, scales),
+          variant: i % 3,
+        });
+      }
+      for (let i = matchCount; i < 6; i++) {
+        const dShape = distractors[(i - matchCount) % distractors.length];
+        items.push({
+          id: `c-${i}`,
+          shape: dShape,
+          isTarget: false,
+          colorIdx: randInt(rand, 0, PALETTE.length - 1),
+          rotate: SHAPE_INFO[dShape].is3D ? 0 : pick(rand, angles),
+          scale: pick(rand, scales),
+          variant: i % 3,
+        });
+      }
+
+      const info = SHAPE_INFO[target];
+      const extraHint = info.is3D
+        ? `Tap ALL the ${info.plural}!`
+        : `Tap ALL the ${info.plural}! (Tilted ones count too!)`;
+
+      return {
+        mode: 'detective',
+        target,
+        cards: shuffle(rand, items),
+        prompt: extraHint,
+        clue: info.clue,
+        readText: `${extraHint} Remember: a ${info.name.toLowerCase()} has ${info.clue}.`,
+      };
+    }
+
+    function buildBuilderRound(rand, blueprintKey, extraPool) {
+      const bp = BLUEPRINTS[blueprintKey];
+      const neededShapes = bp.slots.map((s) => s.shape);
+      const distractors = shuffle(rand, extraPool.filter((s) => !neededShapes.includes(s))).slice(0, 2);
+      const trayShapes = shuffle(rand, [...neededShapes, ...distractors]).map((shape, idx) => ({
+        uid: `tok-${idx}-${shape}`,
+        shape,
+        colorIdx: (idx * 2 + 1) % PALETTE.length,
+      }));
+
+      return {
+        mode: 'builder',
+        blueprintKey,
+        blueprint: bp,
+        tray: trayShapes,
+        prompt: `Build the ${bp.title}! Snap the matching shapes into the blueprint.`,
+        readText: `Build the ${bp.title}! Tap a shape tile from the tray, then tap its matching numbered blueprint slot.`,
+      };
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rand = createRng(seed);
+      let detTargets;
+      let detPool;
+      let bpKeys;
+      let bpExtras;
+
+      if (difficulty === 'warmup') {
+        detPool = ['circle', 'square', 'triangle', 'rectangle'];
+        detTargets = shuffle(rand, detPool);
+        bpKeys = shuffle(rand, ['house', 'rocket', 'house', 'rocket']);
+        bpExtras = ['circle', 'square', 'triangle', 'rectangle'];
+      } else if (difficulty === 'challenge') {
+        detPool = ['cube', 'sphere', 'cylinder', 'cone'];
+        detTargets = shuffle(rand, detPool);
+        bpKeys = shuffle(rand, ['castle3d', 'iceCream3d', 'robot', 'castle3d']);
+        bpExtras = ['cube', 'sphere', 'cylinder', 'cone', 'hexagon', 'trapezoid'];
+      } else {
+        detPool = ['hexagon', 'trapezoid', 'rhombus', 'triangle', 'rectangle', 'square', 'circle'];
+        detTargets = shuffle(rand, ['hexagon', 'trapezoid', 'rhombus', 'triangle']);
+        bpKeys = shuffle(rand, ['rocket', 'sailboat', 'robot', 'honeyHome']);
+        bpExtras = ['circle', 'square', 'triangle', 'rectangle', 'hexagon', 'trapezoid', 'rhombus'];
+      }
+
+      const rounds = [];
+      for (let i = 0; i < 4; i++) {
+        rounds.push(buildDetectiveRound(rand, detTargets[i], detPool));
+        rounds.push(buildBuilderRound(rand, bpKeys[i], bpExtras));
+      }
+      return rounds;
+    }
+
+    // State
+    let difficulty = 'practice';
+    let seed = randomSeed();
+    try {
+      const qs = new URLSearchParams(window.location.search).get('seed');
+      if (qs && qs.trim()) seed = qs.trim();
+    } catch {
+      // Ignore restricted URL access.
+    }
+
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showScaffold = false;
+    let selectedCardIds = new Set();
+    let placedBySlot = {}; // slotId -> { uid, shape, colorIdx }
+    let wrongSlotIds = new Set();
+
+    const cardEl = document.getElementById('game-card');
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[roundIdx];
+        if (!r) return 'Awesome work in Shape Explorer and Builder!';
+        return r.readText;
+      },
+      () => muted,
+      { rate: 0.9 }
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLevel) => {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    // Dual tap-to-place & drag-and-drop controller for Builder rounds
+    const tapController = createTapSlotController({
+      sourceSelector: '.sb-tile-token',
+      slotSelector: '.sb-slot',
+      container: cardEl,
+      onPlace: (sourceEl, slotEl) => {
+        if (solvedThisRound) return;
+        const r = rounds[roundIdx];
+        if (!r || r.mode !== 'builder') return;
+        const uid = sourceEl.dataset.uid;
+        const slotId = slotEl.dataset.slotId;
+        const tok = r.tray.find((t) => t.uid === uid);
+        if (!tok || !slotId) return;
+        placedBySlot[slotId] = tok;
+        wrongSlotIds.delete(slotId);
+        playTone('pop', muted);
+        renderRound({ cls: 'is-empty', text: '' });
+        const filledSlot = cardEl.querySelector(`.sb-slot[data-slot-id="${slotId}"]`);
+        if (filledSlot) popEl(filledSlot);
+      },
+      onClear: (slotEl) => {
+        if (solvedThisRound) return;
+        const slotId = slotEl.dataset.slotId;
+        if (!slotId || !placedBySlot[slotId]) return;
+        delete placedBySlot[slotId];
+        wrongSlotIds.delete(slotId);
+        playTone('tap', muted);
+        renderRound({ cls: 'is-empty', text: '' });
+      },
+    });
+
+    function updateHud() {
+      const displayRound = Math.min(roundIdx + 1, TOTAL_ROUNDS);
+      hudRound.textContent = `Round ${displayRound} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+        hudStreak.classList.add('is-hot');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+        hudStreak.classList.remove('is-hot');
+      }
+    }
+
+    function startSession() {
+      stopSpeech();
+      rounds = generateRounds(difficulty, seed);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      stopSpeech();
+      tapController.clearSelection();
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showScaffold = false;
+      selectedCardIds = new Set();
+      placedBySlot = {};
+      wrongSlotIds = new Set();
+      updateHud();
+      renderRound();
+    }
+
+    function renderRound(feedbackState = { cls: 'is-empty', text: '' }) {
+      tapController.clearSelection();
+      const r = rounds[roundIdx];
+
+      if (r.mode === 'detective') {
+        const cardsHtml = r.cards.map((c) => {
+          const picked = selectedCardIds.has(c.id);
+          let cls = '';
+          if (solvedThisRound) {
+            cls = c.isTarget ? ' is-correct' : ' is-muted';
+          } else if (picked) {
+            cls = ' is-picked';
+          }
+          const info = SHAPE_INFO[c.shape];
+          return `
+            <button
+              type="button"
+              class="sb-shape-card${cls}"
+              data-card-id="${c.id}"
+              aria-pressed="${picked ? 'true' : 'false'}"
+              aria-label="${info.name} card${picked ? ', selected' : ''}"
+              ${solvedThisRound ? 'disabled' : ''}
+            >
+              ${picked && !solvedThisRound ? '<span class="sb-check-badge" aria-hidden="true">✓</span>' : ''}
+              ${solvedThisRound && c.isTarget ? '<span class="sb-check-badge" style="background:#16a34a" aria-hidden="true">✓</span>' : ''}
+              ${renderShapeSVG(c.shape, {
+                colorIdx: c.colorIdx,
+                rotate: c.rotate,
+                scale: c.scale,
+                variant: c.variant,
+                showVertices: showScaffold,
+              })}
+              ${showScaffold ? `<span class="sb-attr-pill">${info.badge}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        cardEl.innerHTML = `
+          <div class="sb-banner">
+            <span class="sb-mode-tag">Shape Detective</span>
+            <p class="sb-prompt">${r.prompt}</p>
+            <span class="sb-clue-chip">Clue: ${r.clue}</span>
+          </div>
+
+          <div class="sb-detective-grid" id="detective-grid">
+            ${cardsHtml}
+          </div>
+
+          <div class="g-feedback ${feedbackState.cls}" id="feedback-box" aria-live="polite">${feedbackState.text}</div>
+
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="check-btn" ${solvedThisRound ? 'hidden' : ''}>Check Shapes</button>
+            <button type="button" class="g-btn g-btn-primary" id="next-btn" ${solvedThisRound ? '' : 'hidden'}>${roundIdx === TOTAL_ROUNDS - 1 ? 'See My Stars' : 'Next Workshop →'}</button>
+          </div>
+        `;
+
+        cardEl.querySelectorAll('.sb-shape-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (solvedThisRound) return;
+            const id = btn.dataset.cardId;
+            if (selectedCardIds.has(id)) {
+              selectedCardIds.delete(id);
+              playTone('tap', muted);
+            } else {
+              selectedCardIds.add(id);
+              playTone('pop', muted);
+            }
+            renderRound({ cls: 'is-empty', text: '' });
+          });
+        });
+
+        cardEl.querySelector('#check-btn')?.addEventListener('click', handleDetectiveCheck);
+        cardEl.querySelector('#next-btn')?.addEventListener('click', advanceRound);
+      } else {
+        // Shape Picture Builder
+        const bp = r.blueprint;
+        const placedShapeMap = {};
+        bp.slots.forEach((s) => {
+          if (placedBySlot[s.id]) placedShapeMap[s.id] = placedBySlot[s.id].shape;
+        });
+        const usedUids = new Set(Object.values(placedBySlot).map((t) => t.uid));
+
+        const slotsHtml = bp.slots.map((s, idx) => {
+          const placed = placedBySlot[s.id];
+          const isWrong = wrongSlotIds.has(s.id);
+          let cls = '';
+          if (solvedThisRound) cls = ' is-filled is-correct';
+          else if (isWrong) cls = ' is-filled is-wrong';
+          else if (placed) cls = ' is-filled';
+
+          const innerSvg = placed
+            ? renderShapeSVG(placed.shape, { colorIdx: placed.colorIdx, showVertices: showScaffold })
+            : renderShapeSVG(s.shape, { dashed: true });
+          const subLabel = placed
+            ? SHAPE_INFO[placed.shape].name
+            : showScaffold
+              ? `${s.label} (${SHAPE_INFO[s.shape].name})`
+              : s.label;
+
+          return `
+            <button
+              type="button"
+              class="g-slot sb-slot${cls}"
+              data-slot-id="${s.id}"
+              data-filled="${placed ? 'true' : 'false'}"
+              aria-label="Slot ${idx + 1}: ${s.label}${placed ? `, filled with ${SHAPE_INFO[placed.shape].name}, tap to remove` : ', empty'}"
+              ${solvedThisRound ? 'disabled' : ''}
+            >
+              <span class="sb-slot-num">${idx + 1}</span>
+              ${innerSvg}
+              <span class="sb-slot-label">${subLabel}</span>
+            </button>
+          `;
+        }).join('');
+
+        const trayHtml = r.tray.map((tok) => {
+          const used = usedUids.has(tok.uid);
+          const info = SHAPE_INFO[tok.shape];
+          return `
+            <button
+              type="button"
+              class="g-token sb-tile-token${used ? ' is-used' : ''}"
+              draggable="${used || solvedThisRound ? 'false' : 'true'}"
+              data-uid="${tok.uid}"
+              data-value="${tok.shape}"
+              aria-label="${info.name} tile"
+              ${used || solvedThisRound ? 'disabled' : ''}
+            >
+              ${renderShapeSVG(tok.shape, { colorIdx: tok.colorIdx })}
+              <span class="sb-tile-name">${info.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        cardEl.innerHTML = `
+          <div class="sb-banner">
+            <span class="sb-mode-tag is-builder">Picture Builder</span>
+            <p class="sb-prompt">${r.prompt}</p>
+            <span class="sb-clue-chip">Tap a tile, then tap a numbered slot (or drag &amp; drop)!</span>
+          </div>
+
+          <div class="sb-blueprint-stage" id="builder-stage">
+            ${bp.renderScene(placedShapeMap)}
+          </div>
+
+          <div class="sb-slots-row" role="group" aria-label="Blueprint slots">
+            ${slotsHtml}
+          </div>
+
+          <div class="sb-tray-label">Shape Tile Tray</div>
+          <div class="g-manip-tray" role="group" aria-label="Shape tiles">
+            ${trayHtml}
+          </div>
+
+          <div class="g-feedback ${feedbackState.cls}" id="feedback-box" aria-live="polite">${feedbackState.text}</div>
+
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="check-btn" ${solvedThisRound ? 'hidden' : ''}>Check Build</button>
+            <button type="button" class="g-btn g-btn-primary" id="next-btn" ${solvedThisRound ? '' : 'hidden'}>${roundIdx === TOTAL_ROUNDS - 1 ? 'See My Stars' : 'Next Workshop →'}</button>
+          </div>
+        `;
+
+        cardEl.querySelector('#check-btn')?.addEventListener('click', handleBuilderCheck);
+        cardEl.querySelector('#next-btn')?.addEventListener('click', advanceRound);
+      }
+
+      bridge.reportHeight();
+    }
+
+    function handleDetectiveCheck() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      const info = SHAPE_INFO[r.target];
+
+      if (selectedCardIds.size === 0) {
+        playTone('hint', muted);
+        renderRound({ cls: 'is-hint', text: `💡 Tap the ${info.plural} you spot first, then tap Check Shapes!` });
+        shakeEl(cardEl.querySelector('#detective-grid'));
+        return;
+      }
+
+      const targetIds = r.cards.filter((c) => c.isTarget).map((c) => c.id);
+      const isExact =
+        selectedCardIds.size === targetIds.length &&
+        targetIds.every((id) => selectedCardIds.has(id));
+
+      if (isExact) {
+        solvedThisRound = true;
+        showScaffold = true;
+        if (attemptsThisRound === 0) score++;
+        streak++;
+        bestStreak = Math.max(bestStreak, streak);
+
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        if (isHot) launchConfetti(36);
+
+        const msg = `Super eye! You spotted all ${targetIds.length} ${info.plural} — ${info.clue}!`;
+        renderRound({ cls: 'is-good', text: `✅ ${msg}` });
+        const gridEl = cardEl.querySelector('#detective-grid');
+        popEl(gridEl);
+        showFloatingBadge(gridEl, isHot ? `🔥 ${streak}x Streak!` : `⭐ Sharp Eye!`);
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        updateHud();
+        return;
+      }
+
+      attemptsThisRound++;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showScaffold = true;
+        playTone('hint', muted);
+        const missingCount = targetIds.filter((id) => !selectedCardIds.has(id)).length;
+        const extraCount = [...selectedCardIds].filter((id) => !targetIds.includes(id)).length;
+        const hintText = extraCount > 0
+          ? `Look at the corner dots and labels! A ${info.name.toLowerCase()} has ${info.clue}. Uncheck shapes that don't match!`
+          : `Almost! You missed ${missingCount} ${info.name.toLowerCase()} — remember, tilted or turned ones still count!`;
+        renderRound({ cls: 'is-hint', text: `💡 ${hintText}` });
+        shakeEl(cardEl.querySelector('#detective-grid'));
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        solvedThisRound = true;
+        showScaffold = true;
+        playTone('wrong', muted);
+        const explain = `Look at the green checkmarks: all ${targetIds.length} ${info.plural} have ${info.clue}, no matter how they turn!`;
+        renderRound({ cls: 'is-bad', text: `🔍 ${explain}` });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: explain,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function handleBuilderCheck() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      const bp = r.blueprint;
+
+      const missing = bp.slots.filter((s) => !placedBySlot[s.id]);
+      if (missing.length > 0) {
+        playTone('hint', muted);
+        renderRound({ cls: 'is-hint', text: `💡 Place a shape tile into every numbered slot before checking!` });
+        shakeEl(cardEl.querySelector('.sb-slots-row'));
+        return;
+      }
+
+      wrongSlotIds = new Set();
+      bp.slots.forEach((s) => {
+        if (placedBySlot[s.id]?.shape !== s.shape) {
+          wrongSlotIds.add(s.id);
+        }
+      });
+
+      if (wrongSlotIds.size === 0) {
+        solvedThisRound = true;
+        if (attemptsThisRound === 0) score++;
+        streak++;
+        bestStreak = Math.max(bestStreak, streak);
+
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        if (isHot) launchConfetti(36);
+
+        const msg = `Woohoo! Your ${bp.title} is complete!`;
+        renderRound({ cls: 'is-good', text: `✅ ${msg}` });
+        const stageEl = cardEl.querySelector('#builder-stage');
+        popEl(stageEl);
+        showFloatingBadge(stageEl, isHot ? `🔥 ${streak}x Streak!` : `🛠️ Built It!`);
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        updateHud();
+        return;
+      }
+
+      attemptsThisRound++;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showScaffold = true;
+        playTone('hint', muted);
+        const firstWrong = bp.slots.find((s) => wrongSlotIds.has(s.id));
+        const slotNum = bp.slots.indexOf(firstWrong) + 1;
+        const needInfo = SHAPE_INFO[firstWrong.shape];
+        const hintText = `Tap the red slot to clear it! Slot ${slotNum} (${firstWrong.label}) needs a ${needInfo.name} (${needInfo.clue}).`;
+        renderRound({ cls: 'is-hint', text: `💡 ${hintText}` });
+        shakeEl(cardEl.querySelector('.sb-slots-row'));
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        solvedThisRound = true;
+        showScaffold = true;
+        wrongSlotIds = new Set();
+        // Snap exact pieces into blueprint so learner sees the completed model
+        const used = new Set();
+        bp.slots.forEach((s) => {
+          const match = r.tray.find((t) => t.shape === s.shape && !used.has(t.uid));
+          if (match) {
+            used.add(match.uid);
+            placedBySlot[s.id] = match;
+          }
+        });
+        playTone('wrong', muted);
+        const partsSummary = bp.slots.map((s) => `${SHAPE_INFO[s.shape].name} for the ${s.label.toLowerCase()}`).join(', ');
+        const explain = `Here is the finished ${bp.title}: ${partsSummary}!`;
+        renderRound({ cls: 'is-bad', text: `🛠️ ${explain}` });
+        popEl(cardEl.querySelector('#builder-stage'));
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: explain,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      roundIdx++;
+      if (roundIdx >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound();
+      }
+    }
+
+    function showSummary() {
+      stopSpeech();
+      progressFill.style.width = '100%';
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(64);
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 class="g-prompt">Master Shape Builder!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} in a row · Level: ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      cardEl.querySelector('#play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak, stars },
+      });
+    }
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

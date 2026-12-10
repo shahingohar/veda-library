@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attribute Sorting Toybox — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .as-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .as-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #f0fdfa 100%);
+      border: 2px solid #99f6e4;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .as-mode-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #0d9488;
+      color: #f0fdfa;
+      margin-bottom: 6px;
+    }
+
+    .as-mode-tag.is-odd {
+      background: #d97706;
+      color: #fffbeb;
+    }
+
+    .as-prompt {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .as-subclue {
+      margin: 5px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    /* Sorting bins */
+    .as-bins {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .as-bins.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .as-bins.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .as-bin {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      min-width: 0;
+      min-height: 136px;
+      padding: 8px;
+      border-radius: 18px;
+      border: 2.5px dashed #94a3b8;
+      background: #f8fafc;
+      text-align: left;
+      transition: transform 100ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .as-bin.is-armed,
+    .as-bin.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    .as-bin.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .as-bin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #0f172a;
+    }
+
+    .as-bin-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      line-height: 1.15;
+    }
+
+    .as-bin-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .as-bin-icon svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .as-bin-count {
+      flex-shrink: 0;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(15, 23, 42, 0.16);
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .as-bin-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-height: 64px;
+    }
+
+    .as-bin-empty {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      text-align: center;
+      margin: auto;
+      padding: 6px 4px;
+    }
+
+    .as-placed-chip {
+      appearance: none;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      min-height: 52px;
+      padding: 4px 5px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.06);
+    }
+
+    .as-placed-chip svg {
+      width: 40px;
+      height: 40px;
+      display: block;
+    }
+
+    .as-placed-chip.is-wrong-item {
+      border-color: #dc2626;
+      background: #fef2f2;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
+    }
+
+    .as-placed-chip.is-good-item {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .as-tray-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 4px 0 2px;
+    }
+
+    .as-token {
+      min-width: 68px;
+      min-height: 68px;
+      padding: 6px 8px;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .as-token svg {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
+
+    .as-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 1px 6px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    /* Odd-one-out wooden toy shelf */
+    .as-shelf-wrap {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border: 2.5px solid #d97706;
+      border-radius: 18px;
+      padding: 14px 10px;
+      margin-bottom: 12px;
+    }
+
+    .as-shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .as-odd-card {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 104px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(120, 53, 15, 0.14);
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .as-odd-card:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .as-odd-card:focus-visible {
+      outline: 3px solid #4f46e5;
+      outline-offset: 2px;
+    }
+
+    .as-odd-card svg {
+      width: 62px;
+      height: 62px;
+      display: block;
+    }
+
+    .as-odd-card.is-picked {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+    }
+
+    .as-odd-card.is-correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .as-odd-card.is-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+      opacity: 0.6;
+    }
+
+    .as-odd-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    @media (max-width: 460px) {
+      .as-bins.cols-3 {
+        gap: 6px;
+      }
+      .as-bins.cols-3 .as-bin {
+        padding: 6px 4px;
+      }
+      .as-bins.cols-3 .as-bin-head {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        font-size: 11.5px;
+        padding: 5px 4px;
+      }
+      .as-placed-chip {
+        min-width: 48px;
+        min-height: 48px;
+      }
+      .as-placed-chip svg {
+        width: 34px;
+        height: 34px;
+      }
+      .as-token {
+        min-width: 60px;
+        min-height: 60px;
+        padding: 5px 6px;
+      }
+      .as-token svg {
+        width: 42px;
+        height: 42px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Attribute Sorting Toybox</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 8</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="as-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read directions aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'logic/attribute-sorting-lab-game';
+    const SKILLS = [
+      'Classifying objects into labeled bins by color, size, shape, or category',
+      'Sorting objects using two combined attributes at the same time',
+      'Counting objects in sorted categories to verify classification rules',
+      'Identifying the item that does not belong based on a shared attribute rule',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const COLORS = {
+      red: { label: 'Red', fill: '#ef4444', stroke: '#991b1b', bg: '#fee2e2' },
+      blue: { label: 'Blue', fill: '#3b82f6', stroke: '#1e40af', bg: '#dbeafe' },
+      yellow: { label: 'Yellow', fill: '#facc15', stroke: '#a16207', bg: '#fef9c3' },
+      green: { label: 'Green', fill: '#22c55e', stroke: '#15803d', bg: '#dcfce7' },
+    };
+
+    // Illustrated SVG generator for geometric toys (with dramatic Big vs Small sizing!)
+    function shapeToySVG(shape, colorKey, size = 'big') {
+      const c = COLORS[colorKey] || COLORS.blue;
+      const sc = size === 'small' ? 0.52 : 1.0;
+      let inner = '';
+      if (shape === 'circle') {
+        inner = `<circle cx="32" cy="32" r="24" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#ffffff" opacity="0.5"/>`;
+      } else if (shape === 'square') {
+        inner = `<rect x="10" y="10" width="44" height="44" rx="6" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3"/><rect x="16" y="16" width="12" height="5" rx="2" fill="#ffffff" opacity="0.5"/>`;
+      } else if (shape === 'triangle') {
+        inner = `<polygon points="32,8 56,54 8,54" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3" stroke-linejoin="round"/>`;
+      } else {
+        // star
+        inner = `<polygon points="32,6 39,23 57,24 43,36 47,54 32,44 17,54 21,36 7,24 25,23" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.8" stroke-linejoin="round"/>`;
+      }
+      const dashedSmallRing = size === 'small'
+        ? `<circle cx="32" cy="32" r="28" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 3"/>`
+        : '';
+      return `<svg viewBox="0 0 64 64" aria-hidden="true">${dashedSmallRing}<g transform="translate(32 32) scale(${sc}) translate(-32 -32)">${inner}</g></svg>`;
+    }
+
+    // Illustrated SVG toys for Animals, Fruits, and Vehicles
+    const CATEGORY_TOYS = {
+      cat: {
+        name: 'Cat',
+        category: 'animals',
+        color: 'yellow',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="14,28 18,10 29,22" fill="#fb923c" stroke="#9a3412" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="50,28 46,10 35,22" fill="#fb923c" stroke="#9a3412" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="32" cy="36" r="20" fill="#fdba74" stroke="#9a3412" stroke-width="2.5"/>
+          <circle cx="24" cy="33" r="2.8" fill="#0f172a"/><circle cx="40" cy="33" r="2.8" fill="#0f172a"/>
+          <polygon points="32,38 29,42 35,42" fill="#ec4899"/>
+          <path d="M27 45 Q32 49 37 45" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+          <line x1="12" y1="38" x2="21" y2="39" stroke="#7c2d12" stroke-width="1.8"/><line x1="52" y1="38" x2="43" y2="39" stroke="#7c2d12" stroke-width="1.8"/>
+        </svg>`,
+      },
+      duck: {
+        name: 'Duck',
+        category: 'animals',
+        color: 'yellow',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <ellipse cx="29" cy="42" rx="18" ry="13" fill="#fde047" stroke="#ca8a04" stroke-width="2.4"/>
+          <circle cx="39" cy="24" r="12" fill="#fde047" stroke="#ca8a04" stroke-width="2.4"/>
+          <polygon points="49,22 59,26 49,30" fill="#f97316" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="42" cy="22" r="2.4" fill="#0f172a"/>
+          <path d="M20 41 Q27 47 36 42" fill="none" stroke="#ca8a04" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      frog: {
+        name: 'Frog',
+        category: 'animals',
+        color: 'green',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="21" cy="21" r="8" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>
+          <circle cx="43" cy="21" r="8" fill="#22c55e" stroke="#15803d" stroke-width="2.2"/>
+          <ellipse cx="32" cy="39" rx="22" ry="17" fill="#22c55e" stroke="#15803d" stroke-width="2.4"/>
+          <ellipse cx="32" cy="45" rx="14" ry="9" fill="#bbf7d0"/>
+          <circle cx="21" cy="21" r="4" fill="#fff"/><circle cx="43" cy="21" r="4" fill="#fff"/>
+          <circle cx="22" cy="21" r="2" fill="#0f172a"/><circle cx="44" cy="21" r="2" fill="#0f172a"/>
+          <path d="M23 36 Q32 43 41 36" fill="none" stroke="#14532d" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`,
+      },
+      puppy: {
+        name: 'Puppy',
+        category: 'animals',
+        color: 'blue',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <ellipse cx="14" cy="34" rx="7" ry="14" transform="rotate(14 14 34)" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+          <ellipse cx="50" cy="34" rx="7" ry="14" transform="rotate(-14 50 34)" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+          <circle cx="32" cy="34" r="19" fill="#d97706" stroke="#78350f" stroke-width="2.4"/>
+          <ellipse cx="32" cy="42" rx="10" ry="7" fill="#fef3c7"/>
+          <circle cx="25" cy="30" r="2.8" fill="#0f172a"/><circle cx="39" cy="30" r="2.8" fill="#0f172a"/>
+          <ellipse cx="32" cy="39" rx="4" ry="3" fill="#0f172a"/>
+          <path d="M28 45 Q32 49 36 45" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      apple: {
+        name: 'Apple',
+        category: 'fruits',
+        color: 'red',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 20 C22 14, 11 22, 13 36 C15 49, 24 56, 32 53 C40 56, 49 49, 51 36 C53 22, 42 14, 32 20 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+          <path d="M32 20 Q33 12 37 9" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="42" cy="14" rx="7" ry="4" transform="rotate(-20 42 14)" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/>
+          <ellipse cx="22" cy="30" rx="3.5" ry="7" transform="rotate(-15 22 30)" fill="#fca5a5" opacity="0.7"/>
+        </svg>`,
+      },
+      banana: {
+        name: 'Banana',
+        category: 'fruits',
+        color: 'yellow',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M14 44 C26 54, 48 44, 52 16 C44 26, 32 36, 14 38 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M50 14 L54 11" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+          <path d="M12 41 L15 44" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`,
+      },
+      pear: {
+        name: 'Pear',
+        category: 'fruits',
+        color: 'green',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 16 C25 16, 23 24, 21 31 C16 39, 17 53, 32 54 C47 53, 48 39, 43 31 C41 24, 39 16, 32 16 Z" fill="#84cc16" stroke="#3f6212" stroke-width="2.5"/>
+          <line x1="32" y1="16" x2="34" y2="8" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="41" cy="12" rx="6" ry="3.5" transform="rotate(-18 41 12)" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/>
+        </svg>`,
+      },
+      strawberry: {
+        name: 'Berry',
+        category: 'fruits',
+        color: 'red',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 55 C20 50, 14 34, 17 24 C20 18, 44 18, 47 24 C50 34, 44 50, 32 55 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="2.4"/>
+          <polygon points="20,21 27,13 32,20 37,13 44,21 32,25" fill="#22c55e" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="25" cy="31" r="1.8" fill="#fef08a"/><circle cx="38" cy="31" r="1.8" fill="#fef08a"/>
+          <circle cx="32" cy="38" r="1.8" fill="#fef08a"/><circle cx="27" cy="44" r="1.8" fill="#fef08a"/><circle cx="37" cy="44" r="1.8" fill="#fef08a"/>
+        </svg>`,
+      },
+      car: {
+        name: 'Car',
+        category: 'vehicles',
+        color: 'red',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M12 36 L19 22 L45 22 L52 36 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.4" stroke-linejoin="round"/>
+          <rect x="8" y="34" width="48" height="14" rx="5" fill="#ef4444" stroke="#991b1b" stroke-width="2.4"/>
+          <rect x="21" y="25" width="22" height="9" rx="2" fill="#bae6fd"/>
+          <circle cx="20" cy="49" r="7" fill="#1e293b"/><circle cx="20" cy="49" r="3" fill="#cbd5e1"/>
+          <circle cx="44" cy="49" r="7" fill="#1e293b"/><circle cx="44" cy="49" r="3" fill="#cbd5e1"/>
+        </svg>`,
+      },
+      bus: {
+        name: 'Bus',
+        category: 'vehicles',
+        color: 'yellow',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="8" y="20" width="48" height="27" rx="5" fill="#facc15" stroke="#a16207" stroke-width="2.4"/>
+          <rect x="13" y="25" width="10" height="10" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+          <rect x="27" y="25" width="10" height="10" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+          <rect x="41" y="25" width="11" height="10" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+          <circle cx="20" cy="49" r="6.5" fill="#1e293b"/><circle cx="20" cy="49" r="2.6" fill="#cbd5e1"/>
+          <circle cx="44" cy="49" r="6.5" fill="#1e293b"/><circle cx="44" cy="49" r="2.6" fill="#cbd5e1"/>
+        </svg>`,
+      },
+      boat: {
+        name: 'Boat',
+        category: 'vehicles',
+        color: 'blue',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <line x1="31" y1="11" x2="31" y2="39" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="33,12 52,36 33,36" fill="#ffffff" stroke="#3b82f6" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="10,39 54,39 46,52 18,52" fill="#3b82f6" stroke="#1e40af" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>`,
+      },
+      rocket: {
+        name: 'Rocket',
+        category: 'vehicles',
+        color: 'blue',
+        svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="22,42 13,52 22,50" fill="#f97316"/><polygon points="42,42 51,52 42,50" fill="#f97316"/>
+          <path d="M32 9 C40 17, 43 29, 42 46 L22 46 C21 29, 24 17, 32 9 Z" fill="#6366f1" stroke="#312e81" stroke-width="2.3"/>
+          <circle cx="32" cy="29" r="6" fill="#bae6fd" stroke="#ffffff" stroke-width="2"/>
+          <polygon points="27,46 32,57 37,46" fill="#facc15"/>
+        </svg>`,
+      },
+    };
+
+    function makeBinIcon(kind) {
+      if (kind === 'red' || kind === 'blue' || kind === 'yellow' || kind === 'green') {
+        const c = COLORS[kind];
+        return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2"/></svg>`;
+      }
+      if (kind === 'big') {
+        return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#4f46e5"/></svg>`;
+      }
+      if (kind === 'small') {
+        return `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="3" fill="#0d9488"/></svg>`;
+      }
+      if (kind === 'circle' || kind === 'triangle' || kind === 'square') {
+        return shapeToySVG(kind, 'blue', 'big');
+      }
+      if (kind === 'animals') return CATEGORY_TOYS.cat.svg;
+      if (kind === 'fruits') return CATEGORY_TOYS.apple.svg;
+      if (kind === 'vehicles') return CATEGORY_TOYS.car.svg;
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#6366f1"/></svg>`;
+    }
+
+    function buildWarmupRounds(rand) {
+      const rounds = [];
+      // 4 Color sorting rounds (2 bins, 4 toys) + 4 Size sorting rounds (2 bins, 4 toys), interleaved
+      const colorPairs = [
+        ['red', 'blue'],
+        ['yellow', 'green'],
+        ['red', 'green'],
+        ['blue', 'yellow'],
+      ];
+      const shapes = ['circle', 'square', 'triangle', 'star'];
+
+      for (let i = 0; i < 4; i++) {
+        // Color round
+        const [c1, c2] = colorPairs[i];
+        const sPick = shuffle(rand, shapes);
+        const tokens = shuffle(rand, [
+          { uid: `t1`, binId: c1, label: `${COLORS[c1].label}`, svg: shapeToySVG(sPick[0], c1, 'big'), tag: COLORS[c1].label },
+          { uid: `t2`, binId: c1, label: `${COLORS[c1].label}`, svg: shapeToySVG(sPick[1], c1, 'big'), tag: COLORS[c1].label },
+          { uid: `t3`, binId: c2, label: `${COLORS[c2].label}`, svg: shapeToySVG(sPick[2], c2, 'big'), tag: COLORS[c2].label },
+          { uid: `t4`, binId: c2, label: `${COLORS[c2].label}`, svg: shapeToySVG(sPick[3], c2, 'big'), tag: COLORS[c2].label },
+        ]);
+        rounds.push({
+          mode: 'sort',
+          ruleName: 'Color',
+          prompt: `Sort the toys by COLOR: ${COLORS[c1].label} vs. ${COLORS[c2].label}!`,
+          readText: `Sort the toys by color! Put all ${COLORS[c1].label} toys in the ${COLORS[c1].label} bin, and all ${COLORS[c2].label} toys in the ${COLORS[c2].label} bin.`,
+          bins: [
+            { id: c1, label: `${COLORS[c1].label}`, bg: COLORS[c1].bg, icon: makeBinIcon(c1) },
+            { id: c2, label: `${COLORS[c2].label}`, bg: COLORS[c2].bg, icon: makeBinIcon(c2) },
+          ],
+          tokens,
+        });
+
+        // Size round (Big vs Small)
+        const szShapes = shuffle(rand, shapes);
+        const szColors = shuffle(rand, ['red', 'blue', 'yellow', 'green']);
+        const szTokens = shuffle(rand, [
+          { uid: `s1`, binId: 'big', label: 'Big toy', svg: shapeToySVG(szShapes[0], szColors[0], 'big'), tag: 'Big' },
+          { uid: `s2`, binId: 'big', label: 'Big toy', svg: shapeToySVG(szShapes[1], szColors[1], 'big'), tag: 'Big' },
+          { uid: `s3`, binId: 'small', label: 'Small toy', svg: shapeToySVG(szShapes[2], szColors[2], 'small'), tag: 'Small' },
+          { uid: `s4`, binId: 'small', label: 'Small toy', svg: shapeToySVG(szShapes[3], szColors[3], 'small'), tag: 'Small' },
+        ]);
+        rounds.push({
+          mode: 'sort',
+          ruleName: 'Size',
+          prompt: 'Sort the toys by SIZE: Big Toys vs. Small Toys!',
+          readText: 'Sort the toys by size! Put the big toys in the Big bin and the tiny toys in the Small bin.',
+          bins: [
+            { id: 'big', label: 'Big Toys', bg: '#eef2ff', icon: makeBinIcon('big') },
+            { id: 'small', label: 'Small Toys', bg: '#f0fdfa', icon: makeBinIcon('small') },
+          ],
+          tokens: szTokens,
+        });
+      }
+      return rounds;
+    }
+
+    function buildPracticeRounds(rand) {
+      const rounds = [];
+      const colorKeys = ['red', 'blue', 'yellow', 'green'];
+      const animalKeys = ['cat', 'duck', 'frog', 'puppy'];
+      const fruitKeys = ['apple', 'banana', 'pear', 'strawberry'];
+      const vehicleKeys = ['car', 'bus', 'boat', 'rocket'];
+
+      for (let i = 0; i < 4; i++) {
+        // 3-bin Shape sort (Circles / Triangles / Squares)
+        const cShuf = shuffle(rand, colorKeys);
+        const shapeTokens = shuffle(rand, [
+          { uid: `sh1`, binId: 'circle', label: 'Circle', svg: shapeToySVG('circle', cShuf[0], 'big'), tag: 'Circle' },
+          { uid: `sh2`, binId: 'circle', label: 'Circle', svg: shapeToySVG('circle', cShuf[1], i % 2 === 0 ? 'small' : 'big'), tag: 'Circle' },
+          { uid: `sh3`, binId: 'triangle', label: 'Triangle', svg: shapeToySVG('triangle', cShuf[2], 'big'), tag: 'Triangle' },
+          { uid: `sh4`, binId: 'triangle', label: 'Triangle', svg: shapeToySVG('triangle', cShuf[3], i % 2 === 1 ? 'small' : 'big'), tag: 'Triangle' },
+          { uid: `sh5`, binId: 'square', label: 'Square', svg: shapeToySVG('square', cShuf[0], 'big'), tag: 'Square' },
+          { uid: `sh6`, binId: 'square', label: 'Square', svg: shapeToySVG('square', cShuf[2], 'big'), tag: 'Square' },
+        ]);
+        rounds.push({
+          mode: 'sort',
+          ruleName: 'Shape',
+          prompt: 'Sort all 6 toys by SHAPE: Circles, Triangles, or Squares!',
+          readText: 'Sort all six toys by shape into the Circles, Triangles, and Squares bins! Color and size do not matter.',
+          bins: [
+            { id: 'circle', label: 'Circles', bg: '#dbeafe', icon: makeBinIcon('circle') },
+            { id: 'triangle', label: 'Triangles', bg: '#fef3c7', icon: makeBinIcon('triangle') },
+            { id: 'square', label: 'Squares', bg: '#dcfce7', icon: makeBinIcon('square') },
+          ],
+          tokens: shapeTokens,
+        });
+
+        // 3-bin Category sort (Animals / Fruits / Vehicles)
+        const aPick = shuffle(rand, animalKeys).slice(0, 2);
+        const fPick = shuffle(rand, fruitKeys).slice(0, 2);
+        const vPick = shuffle(rand, vehicleKeys).slice(0, 2);
+        const catTokens = shuffle(rand, [
+          ...aPick.map((k, idx) => ({ uid: `an-${idx}`, binId: 'animals', label: CATEGORY_TOYS[k].name, svg: CATEGORY_TOYS[k].svg, tag: 'Animal' })),
+          ...fPick.map((k, idx) => ({ uid: `fr-${idx}`, binId: 'fruits', label: CATEGORY_TOYS[k].name, svg: CATEGORY_TOYS[k].svg, tag: 'Fruit' })),
+          ...vPick.map((k, idx) => ({ uid: `vh-${idx}`, binId: 'vehicles', label: CATEGORY_TOYS[k].name, svg: CATEGORY_TOYS[k].svg, tag: 'Vehicle' })),
+        ]);
+        rounds.push({
+          mode: 'sort',
+          ruleName: 'Category',
+          prompt: 'Sort the toybox by CATEGORY: Animals, Fruits, or Vehicles!',
+          readText: 'Sort the toys into three category bins: Animals, Fruits, and Vehicles!',
+          bins: [
+            { id: 'animals', label: 'Animals', bg: '#fef3c7', icon: makeBinIcon('animals') },
+            { id: 'fruits', label: 'Fruits', bg: '#fee2e2', icon: makeBinIcon('fruits') },
+            { id: 'vehicles', label: 'Vehicles', bg: '#dbeafe', icon: makeBinIcon('vehicles') },
+          ],
+          tokens: catTokens,
+        });
+      }
+      return rounds;
+    }
+
+    function buildChallengeRounds(rand) {
+      // 5 two-attribute sorting rounds + 3 Find-the-One-That-Doesn't-Belong rounds
+      const shapes = ['circle', 'square', 'triangle', 'star'];
+
+      const twoAttrTemplates = [
+        () => {
+          const s = shuffle(rand, shapes);
+          return {
+            mode: 'sort',
+            ruleName: 'Size & Color',
+            prompt: 'Check BOTH rules! Sort into "Big Red" vs. "Small Blue"!',
+            readText: 'Check both size and color! Put Big Red toys in the Big Red bin, and Small Blue toys in the Small Blue bin.',
+            bins: [
+              { id: 'big-red', label: 'Big Red', bg: '#fee2e2', icon: shapeToySVG('circle', 'red', 'big') },
+              { id: 'small-blue', label: 'Small Blue', bg: '#dbeafe', icon: shapeToySVG('circle', 'blue', 'small') },
+            ],
+            tokens: shuffle(rand, [
+              { uid: 'c1', binId: 'big-red', label: 'Big Red', svg: shapeToySVG(s[0], 'red', 'big'), tag: 'Big · Red' },
+              { uid: 'c2', binId: 'big-red', label: 'Big Red', svg: shapeToySVG(s[1], 'red', 'big'), tag: 'Big · Red' },
+              { uid: 'c3', binId: 'small-blue', label: 'Small Blue', svg: shapeToySVG(s[2], 'blue', 'small'), tag: 'Small · Blue' },
+              { uid: 'c4', binId: 'small-blue', label: 'Small Blue', svg: shapeToySVG(s[3], 'blue', 'small'), tag: 'Small · Blue' },
+            ]),
+          };
+        },
+        () => {
+          const s = shuffle(rand, shapes);
+          return {
+            mode: 'sort',
+            ruleName: 'Size & Color',
+            prompt: 'Look closely at SIZE and COLOR: Big Red, Small Red, or Big Blue!',
+            readText: 'Sort into three bins using both size and color: Big Red, Small Red, and Big Blue!',
+            bins: [
+              { id: 'big-red', label: 'Big Red', bg: '#fee2e2', icon: shapeToySVG('square', 'red', 'big') },
+              { id: 'small-red', label: 'Small Red', bg: '#fff1f2', icon: shapeToySVG('square', 'red', 'small') },
+              { id: 'big-blue', label: 'Big Blue', bg: '#dbeafe', icon: shapeToySVG('square', 'blue', 'big') },
+            ],
+            tokens: shuffle(rand, [
+              { uid: 'c1', binId: 'big-red', label: 'Big Red', svg: shapeToySVG(s[0], 'red', 'big'), tag: 'Big · Red' },
+              { uid: 'c2', binId: 'big-red', label: 'Big Red', svg: shapeToySVG(s[1], 'red', 'big'), tag: 'Big · Red' },
+              { uid: 'c3', binId: 'small-red', label: 'Small Red', svg: shapeToySVG(s[2], 'red', 'small'), tag: 'Small · Red' },
+              { uid: 'c4', binId: 'small-red', label: 'Small Red', svg: shapeToySVG(s[3], 'red', 'small'), tag: 'Small · Red' },
+              { uid: 'c5', binId: 'big-blue', label: 'Big Blue', svg: shapeToySVG(s[0], 'blue', 'big'), tag: 'Big · Blue' },
+              { uid: 'c6', binId: 'big-blue', label: 'Big Blue', svg: shapeToySVG(s[2], 'blue', 'big'), tag: 'Big · Blue' },
+            ]),
+          };
+        },
+        () => {
+          const s = shuffle(rand, shapes);
+          return {
+            mode: 'sort',
+            ruleName: 'Size & Color',
+            prompt: 'Sort by BOTH attributes: "Big Yellow" vs. "Small Green"!',
+            readText: 'Sort by both size and color: Big Yellow toys in one bin, and Small Green toys in the other bin!',
+            bins: [
+              { id: 'big-yellow', label: 'Big Yellow', bg: '#fef9c3', icon: shapeToySVG('star', 'yellow', 'big') },
+              { id: 'small-green', label: 'Small Green', bg: '#dcfce7', icon: shapeToySVG('star', 'green', 'small') },
+            ],
+            tokens: shuffle(rand, [
+              { uid: 'y1', binId: 'big-yellow', label: 'Big Yellow', svg: shapeToySVG(s[0], 'yellow', 'big'), tag: 'Big · Yellow' },
+              { uid: 'y2', binId: 'big-yellow', label: 'Big Yellow', svg: shapeToySVG(s[1], 'yellow', 'big'), tag: 'Big · Yellow' },
+              { uid: 'g1', binId: 'small-green', label: 'Small Green', svg: shapeToySVG(s[2], 'green', 'small'), tag: 'Small · Green' },
+              { uid: 'g2', binId: 'small-green', label: 'Small Green', svg: shapeToySVG(s[3], 'green', 'small'), tag: 'Small · Green' },
+            ]),
+          };
+        },
+        () => ({
+          mode: 'sort',
+          ruleName: 'Size & Shape',
+          prompt: 'Check SIZE and SHAPE: "Big Circles" vs. "Small Squares"!',
+          readText: 'Check both size and shape! Put Big Circles in the first bin, and Small Squares in the second bin.',
+          bins: [
+            { id: 'big-circle', label: 'Big Circles', bg: '#eef2ff', icon: shapeToySVG('circle', 'blue', 'big') },
+            { id: 'small-square', label: 'Small Squares', bg: '#fef3c7', icon: shapeToySVG('square', 'yellow', 'small') },
+          ],
+          tokens: shuffle(rand, [
+            { uid: 'bc1', binId: 'big-circle', label: 'Big Circle', svg: shapeToySVG('circle', 'red', 'big'), tag: 'Big · Circle' },
+            { uid: 'bc2', binId: 'big-circle', label: 'Big Circle', svg: shapeToySVG('circle', 'green', 'big'), tag: 'Big · Circle' },
+            { uid: 'ss1', binId: 'small-square', label: 'Small Square', svg: shapeToySVG('square', 'blue', 'small'), tag: 'Small · Square' },
+            { uid: 'ss2', binId: 'small-square', label: 'Small Square', svg: shapeToySVG('square', 'yellow', 'small'), tag: 'Small · Square' },
+          ]),
+        }),
+        () => ({
+          mode: 'sort',
+          ruleName: 'Size & Shape',
+          prompt: 'Sort by SIZE & SHAPE: Big Triangles, Small Triangles, or Big Stars!',
+          readText: 'Sort into three bins: Big Triangles, Small Triangles, and Big Stars!',
+          bins: [
+            { id: 'big-tri', label: 'Big Triangles', bg: '#fef3c7', icon: shapeToySVG('triangle', 'yellow', 'big') },
+            { id: 'small-tri', label: 'Small Triangles', bg: '#fee2e2', icon: shapeToySVG('triangle', 'red', 'small') },
+            { id: 'big-star', label: 'Big Stars', bg: '#dcfce7', icon: shapeToySVG('star', 'green', 'big') },
+          ],
+          tokens: shuffle(rand, [
+            { uid: 'bt1', binId: 'big-tri', label: 'Big Triangle', svg: shapeToySVG('triangle', 'blue', 'big'), tag: 'Big · Triangle' },
+            { uid: 'bt2', binId: 'big-tri', label: 'Big Triangle', svg: shapeToySVG('triangle', 'green', 'big'), tag: 'Big · Triangle' },
+            { uid: 'st1', binId: 'small-tri', label: 'Small Triangle', svg: shapeToySVG('triangle', 'red', 'small'), tag: 'Small · Triangle' },
+            { uid: 'st2', binId: 'small-tri', label: 'Small Triangle', svg: shapeToySVG('triangle', 'yellow', 'small'), tag: 'Small · Triangle' },
+            { uid: 'bs1', binId: 'big-star', label: 'Big Star', svg: shapeToySVG('star', 'yellow', 'big'), tag: 'Big · Star' },
+            { uid: 'bs2', binId: 'big-star', label: 'Big Star', svg: shapeToySVG('star', 'blue', 'big'), tag: 'Big · Star' },
+          ]),
+        }),
+      ];
+
+      const oddTemplates = [
+        {
+          mode: 'odd',
+          prompt: 'Find the ONE toy that does NOT belong on this shelf!',
+          readText: 'Three of these toys belong in the same group, and one does not belong! Tap the odd toy out.',
+          explanation: 'The Car is a vehicle, while the Apple, Banana, and Pear are all fruits!',
+          hintText: 'Look at the category tags! Three of these are Fruits — which one is a Vehicle?',
+          items: shuffle(rand, [
+            { id: 'o1', isOdd: false, label: 'Apple', tag: 'Fruit', svg: CATEGORY_TOYS.apple.svg },
+            { id: 'o2', isOdd: false, label: 'Banana', tag: 'Fruit', svg: CATEGORY_TOYS.banana.svg },
+            { id: 'o3', isOdd: false, label: 'Pear', tag: 'Fruit', svg: CATEGORY_TOYS.pear.svg },
+            { id: 'o4', isOdd: true, label: 'Car', tag: 'Vehicle', svg: CATEGORY_TOYS.car.svg },
+          ]),
+        },
+        {
+          mode: 'odd',
+          prompt: 'Which ONE toy does NOT match the others?',
+          readText: 'Look closely at all four toys! Which one does not match the others?',
+          explanation: 'The Small Red Circle is small and red, while the other three are all BIG and BLUE!',
+          hintText: 'Check the size and color tags! Three toys are Big Blue — spot the different one!',
+          items: shuffle(rand, [
+            { id: 'o1', isOdd: false, label: 'Big Blue Circle', tag: 'Big · Blue', svg: shapeToySVG('circle', 'blue', 'big') },
+            { id: 'o2', isOdd: false, label: 'Big Blue Square', tag: 'Big · Blue', svg: shapeToySVG('square', 'blue', 'big') },
+            { id: 'o3', isOdd: false, label: 'Big Blue Star', tag: 'Big · Blue', svg: shapeToySVG('star', 'blue', 'big') },
+            { id: 'o4', isOdd: true, label: 'Small Red Circle', tag: 'Small · Red', svg: shapeToySVG('circle', 'red', 'small') },
+          ]),
+        },
+        {
+          mode: 'odd',
+          prompt: 'Spot the ONE toy that breaks the group rule!',
+          readText: 'Spot the one toy that does not belong in this group!',
+          explanation: 'The Rocket is a vehicle, while the Cat, Duck, and Frog are all animals!',
+          hintText: 'Check the tags: three of these are Animals — which one is NOT an animal?',
+          items: shuffle(rand, [
+            { id: 'o1', isOdd: false, label: 'Cat', tag: 'Animal', svg: CATEGORY_TOYS.cat.svg },
+            { id: 'o2', isOdd: false, label: 'Duck', tag: 'Animal', svg: CATEGORY_TOYS.duck.svg },
+            { id: 'o3', isOdd: false, label: 'Frog', tag: 'Animal', svg: CATEGORY_TOYS.frog.svg },
+            { id: 'o4', isOdd: true, label: 'Rocket', tag: 'Vehicle', svg: CATEGORY_TOYS.rocket.svg },
+          ]),
+        },
+      ];
+
+      const sorts = shuffle(rand, twoAttrTemplates).map((fn) => fn());
+      const odds = shuffle(rand, oddTemplates);
+      // Interleave 5 two-attribute sorts + 3 odd-one-out rounds = 8 rounds
+      return [sorts[0], odds[0], sorts[1], sorts[2], odds[1], sorts[3], odds[2], sorts[4]];
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rand = createRng(seed);
+      if (difficulty === 'warmup') return buildWarmupRounds(rand);
+      if (difficulty === 'challenge') return buildChallengeRounds(rand);
+      return buildPracticeRounds(rand);
+    }
+
+    // State
+    let difficulty = 'practice';
+    let seed = randomSeed();
+    try {
+      const qs = new URLSearchParams(window.location.search).get('seed');
+      if (qs && qs.trim()) seed = qs.trim();
+    } catch {
+      // Ignore restricted URL access.
+    }
+
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showScaffold = false;
+    // Sorting state: tokenUid -> binId
+    let placements = {};
+    let wrongTokenUids = new Set();
+    // Odd-one-out state
+    let pickedOddId = null;
+    let wrongOddIds = new Set();
+
+    const cardEl = document.getElementById('game-card');
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[roundIdx];
+        if (!r) return 'Awesome sorting in the Attribute Sorting Toybox!';
+        return r.readText;
+      },
+      () => muted,
+      { rate: 0.9 }
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLevel) => {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    const tapController = createTapSlotController({
+      sourceSelector: '.as-token',
+      slotSelector: '.as-bin',
+      container: cardEl,
+      onPlace: (sourceEl, slotEl) => {
+        if (solvedThisRound) return;
+        const r = rounds[roundIdx];
+        if (!r || r.mode !== 'sort') return;
+        const uid = sourceEl.dataset.uid;
+        const binId = slotEl.dataset.binId;
+        if (!uid || !binId) return;
+        placements[uid] = binId;
+        wrongTokenUids.delete(uid);
+        playTone('pop', muted);
+        renderRound({ cls: 'is-empty', text: '' });
+        const targetBin = cardEl.querySelector(`.as-bin[data-bin-id="${binId}"]`);
+        if (targetBin) popEl(targetBin);
+      },
+      onClear: (slotEl) => {
+        if (solvedThisRound) return;
+        const r = rounds[roundIdx];
+        if (!r || r.mode !== 'sort') return;
+        const binId = slotEl.dataset.binId;
+        const inBin = r.tokens.filter((t) => placements[t.uid] === binId);
+        if (inBin.length === 0) return;
+        const last = inBin[inBin.length - 1];
+        delete placements[last.uid];
+        wrongTokenUids.delete(last.uid);
+        playTone('tap', muted);
+        renderRound({ cls: 'is-empty', text: '' });
+      },
+    });
+
+    function updateHud() {
+      const displayRound = Math.min(roundIdx + 1, TOTAL_ROUNDS);
+      hudRound.textContent = `Round ${displayRound} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+        hudStreak.classList.add('is-hot');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+        hudStreak.classList.remove('is-hot');
+      }
+    }
+
+    function startSession() {
+      stopSpeech();
+      rounds = generateRounds(difficulty, seed);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      stopSpeech();
+      tapController.clearSelection();
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showScaffold = false;
+      placements = {};
+      wrongTokenUids = new Set();
+      pickedOddId = null;
+      wrongOddIds = new Set();
+      updateHud();
+      renderRound();
+    }
+
+    function renderRound(feedbackState = { cls: 'is-empty', text: '' }) {
+      tapController.clearSelection();
+      const r = rounds[roundIdx];
+
+      if (r.mode === 'sort') {
+        const colsClass = r.bins.length === 3 ? 'cols-3' : 'cols-2';
+        const binsHtml = r.bins.map((b) => {
+          const placedHere = r.tokens.filter((t) => placements[t.uid] === b.id);
+          const isFilled = placedHere.length > 0;
+          const binCls = solvedThisRound ? ' is-correct' : isFilled ? ' is-filled' : '';
+
+          const itemsHtml = placedHere.length > 0
+            ? placedHere.map((t) => {
+                const chipCls = solvedThisRound
+                  ? ' is-good-item'
+                  : wrongTokenUids.has(t.uid)
+                    ? ' is-wrong-item'
+                    : '';
+                return `
+                  <button
+                    type="button"
+                    class="as-placed-chip${chipCls}"
+                    data-return-uid="${t.uid}"
+                    aria-label="${t.label} in ${b.label} bin, tap to return to tray"
+                    ${solvedThisRound ? 'disabled' : ''}
+                  >
+                    ${t.svg}
+                    ${showScaffold ? `<span class="as-tag">${t.tag}</span>` : ''}
+                  </button>
+                `;
+              }).join('')
+            : `<span class="as-bin-empty">Drop or tap here</span>`;
+
+          return `
+            <div
+              class="g-slot as-bin${binCls}"
+              role="region"
+              tabindex="0"
+              data-bin-id="${b.id}"
+              data-filled="${isFilled ? 'true' : 'false'}"
+              aria-label="${b.label} sorting bin, ${placedHere.length} toys inside"
+            >
+              <div class="as-bin-head" style="background:${b.bg}">
+                <span class="as-bin-title">
+                  <span class="as-bin-icon">${b.icon}</span>
+                  <span>${b.label}</span>
+                </span>
+                <span class="as-bin-count">${placedHere.length}</span>
+              </div>
+              <div class="as-bin-items">${itemsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        const unplaced = r.tokens.filter((t) => !placements[t.uid]);
+        const trayHtml = unplaced.length > 0
+          ? unplaced.map((t) => `
+              <button
+                type="button"
+                class="g-token as-token"
+                draggable="${solvedThisRound ? 'false' : 'true'}"
+                data-uid="${t.uid}"
+                data-value="${t.uid}"
+                aria-label="${t.label} toy"
+                ${solvedThisRound ? 'disabled' : ''}
+              >
+                ${t.svg}
+                ${showScaffold ? `<span class="as-tag">${t.tag}</span>` : ''}
+              </button>
+            `).join('')
+          : `<span class="as-bin-empty">All toys are in bins! Tap Check Bins below.</span>`;
+
+        cardEl.innerHTML = `
+          <div class="as-banner">
+            <span class="as-mode-tag">Sort by ${r.ruleName}</span>
+            <p class="as-prompt">${r.prompt}</p>
+            <p class="as-subclue">Tap a toy, then tap a bin (or drag it in)! Tap a toy inside a bin to take it out.</p>
+          </div>
+
+          <div class="as-bins ${colsClass}" id="bins-stage">
+            ${binsHtml}
+          </div>
+
+          <div class="as-tray-label">Toybox Tray (${unplaced.length} left)</div>
+          <div class="g-manip-tray" role="group" aria-label="Unsorted toys">
+            ${trayHtml}
+          </div>
+
+          <div class="g-feedback ${feedbackState.cls}" id="feedback-box" aria-live="polite">${feedbackState.text}</div>
+
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="check-btn" ${solvedThisRound ? 'hidden' : ''}>Check Bins</button>
+            <button type="button" class="g-btn g-btn-primary" id="next-btn" ${solvedThisRound ? '' : 'hidden'}>${roundIdx === TOTAL_ROUNDS - 1 ? 'See My Stars' : 'Next Toybox →'}</button>
+          </div>
+        `;
+
+        // Individual chip tap returns that exact toy back to the tray (unless placing a selected toy)
+        cardEl.querySelectorAll('.as-placed-chip').forEach((chip) => {
+          chip.addEventListener('click', (e) => {
+            if (tapController.getSelected()) return;
+            e.stopPropagation();
+            if (solvedThisRound) return;
+            const uid = chip.dataset.returnUid;
+            if (!uid || !placements[uid]) return;
+            delete placements[uid];
+            wrongTokenUids.delete(uid);
+            playTone('tap', muted);
+            renderRound({ cls: 'is-empty', text: '' });
+          });
+        });
+
+        cardEl.querySelector('#check-btn')?.addEventListener('click', handleSortCheck);
+        cardEl.querySelector('#next-btn')?.addEventListener('click', advanceRound);
+      } else {
+        // Odd-One-Out round (Challenge)
+        const shelfHtml = r.items.map((item) => {
+          let cls = '';
+          let disabled = false;
+          if (solvedThisRound && item.isOdd) {
+            cls = ' is-correct';
+            disabled = true;
+          } else if (wrongOddIds.has(item.id)) {
+            cls = ' is-wrong';
+            disabled = true;
+          } else if (solvedThisRound) {
+            disabled = true;
+          } else if (pickedOddId === item.id) {
+            cls = ' is-picked';
+          }
+          return `
+            <button
+              type="button"
+              class="as-odd-card${cls}"
+              data-odd-id="${item.id}"
+              aria-pressed="${pickedOddId === item.id ? 'true' : 'false'}"
+              ${disabled ? 'disabled' : ''}
+            >
+              ${item.svg}
+              <span class="as-odd-label">${item.label}</span>
+              ${showScaffold ? `<span class="as-tag">${item.tag}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        cardEl.innerHTML = `
+          <div class="as-banner">
+            <span class="as-mode-tag is-odd">Which One Doesn't Belong?</span>
+            <p class="as-prompt">${r.prompt}</p>
+            <p class="as-subclue">Three toys share a secret rule. Tap the ONE toy that breaks the rule!</p>
+          </div>
+
+          <div class="as-shelf-wrap" id="shelf-stage">
+            <div class="as-shelf-grid" role="group" aria-label="Mystery toy shelf">
+              ${shelfHtml}
+            </div>
+          </div>
+
+          <div class="g-feedback ${feedbackState.cls}" id="feedback-box" aria-live="polite">${feedbackState.text}</div>
+
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="check-btn" ${solvedThisRound ? 'hidden' : ''}>Check Toy</button>
+            <button type="button" class="g-btn g-btn-primary" id="next-btn" ${solvedThisRound ? '' : 'hidden'}>${roundIdx === TOTAL_ROUNDS - 1 ? 'See My Stars' : 'Next Toybox →'}</button>
+          </div>
+        `;
+
+        cardEl.querySelectorAll('.as-odd-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (solvedThisRound) return;
+            pickedOddId = btn.dataset.oddId;
+            playTone('pop', muted);
+            renderRound({ cls: 'is-empty', text: '' });
+          });
+        });
+
+        cardEl.querySelector('#check-btn')?.addEventListener('click', handleOddCheck);
+        cardEl.querySelector('#next-btn')?.addEventListener('click', advanceRound);
+      }
+
+      bridge.reportHeight();
+    }
+
+    function handleSortCheck() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+
+      const unplaced = r.tokens.filter((t) => !placements[t.uid]);
+      if (unplaced.length > 0) {
+        playTone('hint', muted);
+        renderRound({ cls: 'is-hint', text: `💡 Sort all ${r.tokens.length} toys into the bins first (${unplaced.length} left in the tray)!` });
+        shakeEl(cardEl.querySelector('.g-manip-tray'));
+        return;
+      }
+
+      wrongTokenUids = new Set();
+      r.tokens.forEach((t) => {
+        if (placements[t.uid] !== t.binId) wrongTokenUids.add(t.uid);
+      });
+
+      if (wrongTokenUids.size === 0) {
+        solvedThisRound = true;
+        if (attemptsThisRound === 0) score++;
+        streak++;
+        bestStreak = Math.max(bestStreak, streak);
+
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        if (isHot) launchConfetti(36);
+
+        const countsSummary = r.bins
+          .map((b) => `${r.tokens.filter((t) => t.binId === b.id).length} in ${b.label}`)
+          .join(', ');
+        const msg = `Super sorting! ${countsSummary}!`;
+        renderRound({ cls: 'is-good', text: `✅ ${msg}` });
+        const binsEl = cardEl.querySelector('#bins-stage');
+        popEl(binsEl);
+        showFloatingBadge(binsEl, isHot ? `🔥 ${streak}x Streak!` : `🧺 Tidy Bins!`);
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        updateHud();
+        return;
+      }
+
+      attemptsThisRound++;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showScaffold = true;
+        playTone('hint', muted);
+        const hintText = `Look at the red-outlined toys and their ${r.ruleName.toLowerCase()} tags! Tap a red toy to take it out, then place it in the matching bin.`;
+        renderRound({ cls: 'is-hint', text: `💡 ${hintText}` });
+        shakeEl(cardEl.querySelector('#bins-stage'));
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText,
+        });
+      } else {
+        solvedThisRound = true;
+        showScaffold = true;
+        wrongTokenUids = new Set();
+        r.tokens.forEach((t) => {
+          placements[t.uid] = t.binId;
+        });
+        playTone('wrong', muted);
+        const explain = `Look how neatly they match by ${r.ruleName.toLowerCase()} — every tag matches its bin!`;
+        renderRound({ cls: 'is-bad', text: `🧺 ${explain}` });
+        popEl(cardEl.querySelector('#bins-stage'));
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: explain,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function handleOddCheck() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      if (!pickedOddId) {
+        playTone('hint', muted);
+        renderRound({ cls: 'is-hint', text: '💡 Tap one toy on the shelf first!' });
+        shakeEl(cardEl.querySelector('#shelf-stage'));
+        return;
+      }
+
+      const chosen = r.items.find((it) => it.id === pickedOddId);
+      if (chosen?.isOdd) {
+        solvedThisRound = true;
+        showScaffold = true;
+        if (attemptsThisRound === 0) score++;
+        streak++;
+        bestStreak = Math.max(bestStreak, streak);
+
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        if (isHot) launchConfetti(36);
+
+        renderRound({ cls: 'is-good', text: `✅ You found it! ${r.explanation}` });
+        const shelfEl = cardEl.querySelector('#shelf-stage');
+        popEl(shelfEl);
+        showFloatingBadge(shelfEl, isHot ? `🔥 ${streak}x Streak!` : `⭐ Smart Logic!`);
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        updateHud();
+        return;
+      }
+
+      attemptsThisRound++;
+      streak = 0;
+      wrongOddIds.add(pickedOddId);
+      pickedOddId = null;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showScaffold = true;
+        playTone('hint', muted);
+        renderRound({ cls: 'is-hint', text: `💡 ${r.hintText}` });
+        shakeEl(cardEl.querySelector('#shelf-stage'));
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hintText,
+        });
+      } else {
+        solvedThisRound = true;
+        showScaffold = true;
+        playTone('wrong', muted);
+        renderRound({ cls: 'is-bad', text: `🔍 ${r.explanation}` });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.explanation,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      roundIdx++;
+      if (roundIdx >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound();
+      }
+    }
+
+    function showSummary() {
+      stopSpeech();
+      progressFill.style.width = '100%';
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(64);
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 class="g-prompt">Toybox Sorted Like a Pro!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} in a row · Level: ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      cardEl.querySelector('#play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak, stars },
+      });
+    }
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

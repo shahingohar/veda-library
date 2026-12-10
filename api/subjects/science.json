@@ -1,8 +1,51 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "science",
-  "totalItems": 5,
+  "totalItems": 6,
   "items": [
+    {
+      "id": "science/five-senses-living-lab-game",
+      "slug": "five-senses-living-lab-game",
+      "subject": "science",
+      "title": "Five Senses & Living Things Lab",
+      "description": "Explore three nature discovery stations: match everyday observations to the five senses, sort living and non-living specimens into lab bins, and match weather and gear for the four seasons.",
+      "type": "game",
+      "topics": [
+        "five-senses",
+        "living-things",
+        "seasons",
+        "biology",
+        "earth-science"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Matching everyday observations to the five senses (see, hear, smell, taste, touch)",
+        "Sorting living organisms and non-living objects by growth and basic needs",
+        "Identifying weather clues and seasonal clothing across the four seasons",
+        "Making science predictions using visual illustrations and read-aloud clues"
+      ],
+      "standards": [
+        "NGSS.K-LS1-1",
+        "NGSS.K-ESS2-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/five-senses-living-lab-game/index.html"
+    },
     {
       "id": "science/food-chain-habitat-game",
       "slug": "food-chain-habitat-game",

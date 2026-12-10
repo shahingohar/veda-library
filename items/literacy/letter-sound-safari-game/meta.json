@@ -1,0 +1,40 @@
+{
+  "id": "literacy/letter-sound-safari-game",
+  "slug": "letter-sound-safari-game",
+  "subject": "literacy",
+  "title": "Letter Sound Safari",
+  "description": "Peer through safari binoculars to spot animals and objects, hear letter sounds read aloud, match uppercase and lowercase badges, and load beginning-letter crates onto the safari jeep.",
+  "type": "game",
+  "topics": [
+    "alphabet",
+    "letter-sounds",
+    "phonics",
+    "uppercase-lowercase"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten"
+  ],
+  "ageRange": [
+    4,
+    6
+  ],
+  "skills": [
+    "Recognizing and matching uppercase and lowercase alphabet letters",
+    "Identifying beginning letter sounds from A to Z",
+    "Connecting spoken initial phonemes to written letter symbols",
+    "Sorting illustrated pictures that share the same beginning sound"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.RF.K.1.D",
+    "CCSS.ELA-LITERACY.RF.K.3.A"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

@@ -1,23 +1,23 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 29,
+  "totalItems": 39,
   "facets": {
     "subjects": [
       {
         "value": "literacy",
-        "count": 5
+        "count": 9
       },
       {
         "value": "logic",
-        "count": 2
+        "count": 3
       },
       {
         "value": "math",
-        "count": 16
+        "count": 20
       },
       {
         "value": "science",
-        "count": 5
+        "count": 6
       },
       {
         "value": "social-studies",
@@ -36,6 +36,10 @@
       {
         "value": "algorithms",
         "count": 1
+      },
+      {
+        "value": "alphabet",
+        "count": 2
       },
       {
         "value": "angles",
@@ -58,12 +62,16 @@
         "count": 2
       },
       {
+        "value": "attributes",
+        "count": 1
+      },
+      {
         "value": "base-ten",
         "count": 1
       },
       {
         "value": "biology",
-        "count": 2
+        "count": 3
       },
       {
         "value": "blends",
@@ -71,6 +79,10 @@
       },
       {
         "value": "circuits",
+        "count": 1
+      },
+      {
+        "value": "classification",
         "count": 1
       },
       {
@@ -98,6 +110,10 @@
         "count": 1
       },
       {
+        "value": "counting",
+        "count": 2
+      },
+      {
         "value": "counting-by-tens",
         "count": 2
       },
@@ -119,6 +135,10 @@
       },
       {
         "value": "division",
+        "count": 1
+      },
+      {
+        "value": "earth-science",
         "count": 1
       },
       {
@@ -150,6 +170,10 @@
         "count": 1
       },
       {
+        "value": "five-senses",
+        "count": 1
+      },
+      {
         "value": "food-chains",
         "count": 1
       },
@@ -167,7 +191,7 @@
       },
       {
         "value": "geometry",
-        "count": 2
+        "count": 4
       },
       {
         "value": "habitats",
@@ -178,12 +202,20 @@
         "count": 1
       },
       {
+        "value": "letter-sounds",
+        "count": 2
+      },
+      {
         "value": "life-cycles",
         "count": 1
       },
       {
+        "value": "living-things",
+        "count": 1
+      },
+      {
         "value": "logic",
-        "count": 2
+        "count": 3
       },
       {
         "value": "long-vowels",
@@ -235,7 +267,7 @@
       },
       {
         "value": "number-sense",
-        "count": 1
+        "count": 3
       },
       {
         "value": "parentheses",
@@ -254,8 +286,12 @@
         "count": 1
       },
       {
+        "value": "phonemic-awareness",
+        "count": 2
+      },
+      {
         "value": "phonics",
-        "count": 4
+        "count": 8
       },
       {
         "value": "physical-science",
@@ -294,11 +330,23 @@
         "count": 1
       },
       {
+        "value": "rhyming",
+        "count": 2
+      },
+      {
         "value": "rulers",
         "count": 1
       },
       {
+        "value": "seasons",
+        "count": 1
+      },
+      {
         "value": "sequencing",
+        "count": 2
+      },
+      {
+        "value": "shapes",
         "count": 2
       },
       {
@@ -310,8 +358,12 @@
         "count": 2
       },
       {
+        "value": "sorting",
+        "count": 3
+      },
+      {
         "value": "spatial-reasoning",
-        "count": 1
+        "count": 3
       },
       {
         "value": "spelling",
@@ -322,8 +374,16 @@
         "count": 1
       },
       {
+        "value": "subitizing",
+        "count": 2
+      },
+      {
         "value": "suffixes",
         "count": 1
+      },
+      {
+        "value": "syllables",
+        "count": 2
       },
       {
         "value": "telling-time",
@@ -335,6 +395,10 @@
       },
       {
         "value": "ten-frames",
+        "count": 4
+      },
+      {
+        "value": "uppercase-lowercase",
         "count": 2
       },
       {
@@ -349,15 +413,15 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 2
+        "count": 12
       },
       {
         "value": "kindergarten",
-        "count": 10
+        "count": 20
       },
       {
         "value": "grade-1",
-        "count": 17
+        "count": 23
       },
       {
         "value": "grade-2",
@@ -379,17 +443,17 @@
     "types": [
       {
         "value": "game",
-        "count": 23
+        "count": 29
       },
       {
         "value": "worksheet",
-        "count": 6
+        "count": 10
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 16
+        "count": 26
       },
       {
         "value": "intermediate",

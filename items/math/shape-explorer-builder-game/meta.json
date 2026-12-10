@@ -1,0 +1,41 @@
+{
+  "id": "math/shape-explorer-builder-game",
+  "slug": "shape-explorer-builder-game",
+  "subject": "math",
+  "title": "Shape Explorer & Builder",
+  "description": "Spot rotated and scaled 2D and 3D shapes as a Shape Detective, then snap colorful geometric tiles onto blueprints to build rockets, houses, boats, and robots.",
+  "type": "game",
+  "topics": [
+    "shapes",
+    "geometry",
+    "sorting",
+    "spatial-reasoning"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [
+    4,
+    7
+  ],
+  "skills": [
+    "Recognizing 2D shapes regardless of orientation, size, or color",
+    "Identifying defining attributes of shapes including sides and corners",
+    "Composing pictures from geometric shape tiles on visual blueprints",
+    "Identifying everyday 3D solid shapes (cube, sphere, cylinder, cone)"
+  ],
+  "standards": [
+    "CCSS.MATH.K.G.A.2",
+    "CCSS.MATH.1.G.A.1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

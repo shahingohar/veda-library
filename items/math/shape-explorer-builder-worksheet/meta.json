@@ -1,0 +1,38 @@
+{
+  "id": "math/shape-explorer-builder-worksheet",
+  "slug": "shape-explorer-builder-worksheet",
+  "subject": "math",
+  "title": "2D Shapes & Sorting Practice Sheet",
+  "description": "Trace dashed 2D shapes and count their sides and corners, find hidden rotated triangles or rectangles in a shape hunt, and match everyday objects to their 2D shapes. Seeded printable TK-1 geometry worksheet.",
+  "type": "worksheet",
+  "topics": [
+    "shapes",
+    "geometry",
+    "sorting",
+    "spatial-reasoning"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [4, 7],
+  "skills": [
+    "Tracing and naming 2D shapes including circles, triangles, squares, rectangles, and hexagons",
+    "Counting sides and corners of flat geometric shapes",
+    "Identifying shapes across different sizes and rotations",
+    "Matching real-world everyday objects to 2D geometric shapes"
+  ],
+  "standards": [
+    "CCSS.MATH.K.G.A.2",
+    "CCSS.MATH.1.G.A.1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-09"
+}
