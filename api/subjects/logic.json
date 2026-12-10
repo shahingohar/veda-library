@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "logic",
-  "totalItems": 5,
+  "totalItems": 6,
   "items": [
     {
       "id": "logic/attribute-sorting-lab-game",
@@ -131,6 +131,51 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/logic/block-coding-maze-game/index.html"
+    },
+    {
+      "id": "logic/block-coding-maze-worksheet",
+      "slug": "block-coding-maze-worksheet",
+      "subject": "logic",
+      "title": "Unplugged Block Coding & Loops Maze Sheet",
+      "description": "Trace a Mars rover's exact path on 5x5 crater grids from arrow block programs to predict where it lands, write step-by-step directional algorithms around rocks to reach the flag, and compress repeated sequences into Repeat x N loops. Seeded printable Grades 1-5 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "coding",
+        "algorithms",
+        "logic",
+        "sequencing",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Tracing directional block programs step-by-step on a 5x5 grid",
+        "Writing sequential arrow algorithms to navigate around obstacles",
+        "Compressing repeated command sequences using Repeat x N loop blocks",
+        "Verifying spatial movement paths and grid coordinates"
+      ],
+      "standards": [
+        "CSTA.1A-AP-10",
+        "CSTA.1B-AP-10"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/logic/block-coding-maze-worksheet/index.html"
     },
     {
       "id": "logic/pattern-sequence-detective-game",

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Machines &amp; Electric Circuits Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 6px;
+      font-size: 12px;
+    }
+
+    /* Section 1: Electric Circuits */
+    .circuit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .circuit-card {
+      border: 1.45px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 7px 9px 8px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      break-inside: avoid;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--ws-ink);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .circuit-svg {
+      width: 100%;
+      height: 102px;
+      display: block;
+    }
+    .choice-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .choice-label {
+      color: var(--ws-muted);
+      min-width: 42px;
+    }
+    .pill-pair {
+      flex: 1 1 auto;
+      display: flex;
+      gap: 5px;
+    }
+    .pill-opt {
+      flex: 1 1 0;
+      text-align: center;
+      padding: 2.5px 5px;
+      border: 1.3px solid var(--ws-ink);
+      border-radius: 999px;
+      font-size: 10.8px;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--ws-ink);
+    }
+
+    /* Section 2: Conductors vs. Insulators */
+    .cond-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .cond-card {
+      border: 1.4px solid var(--ws-border);
+      border-radius: 9px;
+      padding: 6px 8px 7px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      break-inside: avoid;
+    }
+    .cond-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cond-svg {
+      width: 34px;
+      height: 28px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .cond-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-ink);
+      line-height: 1.15;
+    }
+    .cond-mat {
+      font-size: 10px;
+      color: var(--ws-muted);
+      display: block;
+    }
+
+    /* Section 3: Simple Machines & Mechanical Advantage */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      margin-bottom: 7px;
+      background: var(--ws-soft);
+      border: 1.25px solid var(--ws-border);
+      border-radius: 8px;
+    }
+    .word-bank-label {
+      font-size: 10.8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ws-muted);
+      margin-right: 3px;
+    }
+    .word-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1.2px solid var(--ws-ink);
+      background: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .machine-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .machine-card {
+      border: 1.4px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 6px 8px 8px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      break-inside: avoid;
+    }
+    .machine-svg {
+      width: 100%;
+      max-width: 132px;
+      height: 76px;
+      display: block;
+    }
+    .machine-line {
+      width: 100%;
+      border-bottom: 1.5px solid var(--ws-ink);
+      min-height: 21px;
+      text-align: center;
+      font-size: 12px;
+      padding-top: 2px;
+    }
+    .ma-box {
+      margin-top: 8px;
+      padding: 7px 11px;
+      border: 1.4px solid var(--ws-border);
+      border-radius: 9px;
+      background: var(--ws-soft);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+      align-items: center;
+      font-size: 11.8px;
+      line-height: 1.38;
+      break-inside: avoid;
+    }
+    .ma-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .inline-fill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 20px;
+      border-bottom: 1.5px solid var(--ws-ink);
+      padding: 0 4px;
+      margin: 0 2px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .inline-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border: 1.3px solid var(--ws-ink);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #ffffff;
+      margin: 0 2px;
+    }
+
+    @media (max-width: 680px) {
+      .circuit-grid,
+      .cond-grid,
+      .ma-box {
+        grid-template-columns: 1fr;
+      }
+      .machine-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media print {
+      .circuit-grid,
+      .cond-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .machine-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+      .ma-box {
+        grid-template-columns: 1.15fr 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #3652</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Simple Machines &amp; Electric Circuits Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Physics &amp; Engineering &bull; Circuits, Conductors, Simple Machines &amp; Mechanical Advantage (Grades 2&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; science/simple-machines-circuits-worksheet</span>
+        <span id="ws-footer-seed">Sheet #3652</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    // Crisp technical SVG electric circuits: identical neutral bulb so students trace the wire/switch path!
+    function drawCircuitSvg(variant) {
+      const bulb = `
+        <!-- Neutral Light Bulb at top center -->
+        <circle cx="105" cy="24" r="12" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+        <path d="M100,28 L103,20 L107,26 L110,20" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>
+        <rect x="99" y="35" width="12" height="7" rx="1.5" fill="#cbd5e1" stroke="${INK}" stroke-width="1.6"/>
+        <line x1="99" y1="38.5" x2="111" y2="38.5" stroke="${INK}" stroke-width="1.2"/>
+      `;
+
+      const battery = `
+        <!-- Battery on left side -->
+        <rect x="20" y="38" width="18" height="36" rx="3" fill="#e2e8f0" stroke="${INK}" stroke-width="2"/>
+        <rect x="25" y="33" width="8" height="5" rx="1" fill="${INK}"/>
+        <text x="29" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="${INK}">+</text>
+        <text x="29" y="69" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">&minus;</text>
+      `;
+
+      let wiresAndSwitch = '';
+      if (variant === 'closed-switch') {
+        wiresAndSwitch = `
+          <!-- Complete closed loop -->
+          <path d="M29,33 L29,24 L93,24" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M117,24 L182,24 L182,86 L128,86" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M84,86 L29,86 L29,74" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Closed Switch -->
+          <circle cx="84" cy="86" r="3.8" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <circle cx="128" cy="86" r="3.8" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <line x1="88" y1="86" x2="124" y2="86" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+          <text x="106" y="76" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">Switch</text>
+        `;
+      } else if (variant === 'open-switch') {
+        wiresAndSwitch = `
+          <!-- Wire with OPEN raised switch -->
+          <path d="M29,33 L29,24 L93,24" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M117,24 L182,24 L182,86 L128,86" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M84,86 L29,86 L29,74" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Open Switch raised up with clear air gap -->
+          <circle cx="84" cy="86" r="3.8" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <circle cx="128" cy="86" r="3.8" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <line x1="87" y1="84" x2="120" y2="66" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+          <text x="106" y="99" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">Switch</text>
+        `;
+      } else if (variant === 'broken-wire') {
+        wiresAndSwitch = `
+          <!-- Closed switch at bottom, but clear wire GAP on right side -->
+          <path d="M29,33 L29,24 L93,24" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M117,24 L182,24 L182,42" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M182,66 L182,86 L128,86" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M84,86 L29,86 L29,74" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Broken wire endpoints -->
+          <circle cx="182" cy="42" r="2.6" fill="${INK}"/>
+          <circle cx="182" cy="66" r="2.6" fill="${INK}"/>
+          <text x="163" y="57" text-anchor="middle" font-size="8.5" font-weight="800" fill="#475569">Gap!</text>
+          <!-- Closed Switch -->
+          <circle cx="84" cy="86" r="3.8" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <circle cx="128" cy="86" r="3.8" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <line x1="88" y1="86" x2="124" y2="86" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+          <text x="106" y="76" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">Switch</text>
+        `;
+      } else {
+        // closed-direct (no gap, complete direct loop with closed switch on right)
+        wiresAndSwitch = `
+          <path d="M29,33 L29,24 L93,24" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M117,24 L182,24 L182,86 L29,86 L29,74" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="182" cy="44" r="3.6" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <circle cx="182" cy="68" r="3.6" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <line x1="182" y1="48" x2="182" y2="64" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+          <text x="155" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">Switch</text>
+        `;
+      }
+
+      return `
+        <svg class="circuit-svg" viewBox="0 0 210 106" role="img" aria-label="Electric circuit diagram">
+          <rect x="2" y="2" width="206" height="102" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+          ${wiresAndSwitch}
+          ${battery}
+          ${bulb}
+        </svg>
+      `;
+    }
+
+    const CIRCUIT_VARIANTS = [
+      { id: 'closed-switch', closed: true, note: 'Trace the loop' },
+      { id: 'open-switch', closed: false, note: 'Check the switch' },
+      { id: 'broken-wire', closed: false, note: 'Trace every wire' },
+      { id: 'closed-direct', closed: true, note: 'Trace the loop' },
+    ];
+
+    const CONDUCTORS = [
+      {
+        name: 'Copper Penny',
+        material: 'Metal coin',
+        type: 'Conductor',
+        icon: `
+          <circle cx="18" cy="14" r="10.5" fill="#fed7aa" stroke="${INK}" stroke-width="1.8"/>
+          <circle cx="18" cy="14" r="7.5" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="2 1.5"/>
+          <text x="18" y="17.5" text-anchor="middle" font-size="9" font-weight="800" fill="${INK}">1&cent;</text>`,
+      },
+      {
+        name: 'Steel Paperclip',
+        material: 'Metal wire',
+        type: 'Conductor',
+        icon: `
+          <path d="M9,18 L24,18 C28,18 28,10 24,10 L11,10 C7,10 7,22 11,22 L27,22" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
+      },
+      {
+        name: 'Aluminum Foil',
+        material: 'Metal sheet',
+        type: 'Conductor',
+        icon: `
+          <polygon points="6,22 10,6 30,6 26,22" fill="#e2e8f0" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <line x1="12" y1="10" x2="22" y2="10" stroke="#ffffff" stroke-width="1.6"/>
+          <line x1="11" y1="16" x2="23" y2="16" stroke="#94a3b8" stroke-width="1.4"/>`,
+      },
+      {
+        name: 'Brass Key',
+        material: 'Metal key',
+        type: 'Conductor',
+        icon: `
+          <circle cx="11" cy="14" r="5.5" fill="#fef08a" stroke="${INK}" stroke-width="1.8"/>
+          <circle cx="11" cy="14" r="2" fill="#ffffff" stroke="${INK}" stroke-width="1.2"/>
+          <line x1="16.5" y1="14" x2="31" y2="14" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="25" y1="14" x2="25" y2="19" stroke="${INK}" stroke-width="2"/>
+          <line x1="29" y1="14" x2="29" y2="18" stroke="${INK}" stroke-width="2"/>`,
+      },
+    ];
+
+    const INSULATORS = [
+      {
+        name: 'Rubber Eraser',
+        material: 'Soft rubber',
+        type: 'Insulator',
+        icon: `
+          <polygon points="7,17 16,7 29,12 20,22" fill="#fce7f3" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="7,17 20,22 20,25 7,20" fill="#dbeafe" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`,
+      },
+      {
+        name: 'Wooden Ruler',
+        material: 'Dry wood',
+        type: 'Insulator',
+        icon: `
+          <rect x="4" y="9" width="28" height="10" rx="1.5" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/>
+          <line x1="9" y1="9" x2="9" y2="14" stroke="${INK}" stroke-width="1.2"/>
+          <line x1="14" y1="9" x2="14" y2="13" stroke="${INK}" stroke-width="1.2"/>
+          <line x1="19" y1="9" x2="19" y2="14" stroke="${INK}" stroke-width="1.2"/>
+          <line x1="24" y1="9" x2="24" y2="13" stroke="${INK}" stroke-width="1.2"/>
+          <line x1="29" y1="9" x2="29" y2="14" stroke="${INK}" stroke-width="1.2"/>`,
+      },
+      {
+        name: 'Plastic Spoon',
+        material: 'Plastic',
+        type: 'Insulator',
+        icon: `
+          <ellipse cx="11" cy="14" rx="6" ry="4.5" fill="#e0f2fe" stroke="${INK}" stroke-width="1.8"/>
+          <line x1="17" y1="14" x2="32" y2="14" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`,
+      },
+      {
+        name: 'Glass Marble',
+        material: 'Glass',
+        type: 'Insulator',
+        icon: `
+          <circle cx="18" cy="14" r="9.5" fill="#e0e7ff" stroke="${INK}" stroke-width="1.8"/>
+          <path d="M13,10 Q18,16 23,19" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="14.5" cy="9.5" r="1.8" fill="#ffffff"/>`,
+      },
+    ];
+
+    const SIMPLE_MACHINES = [
+      {
+        id: 'inclined-plane',
+        name: 'Inclined Plane',
+        svg: `
+          <rect x="2" y="2" width="128" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+          <!-- Ramp triangle -->
+          <polygon points="16,64 114,64 114,24" fill="#e2e8f0" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Crate sliding up -->
+          <rect x="55" y="27" width="18" height="15" transform="rotate(-22 64 35)" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/>
+          <!-- Push arrow -->
+          <line x1="31" y1="49" x2="48" y2="42" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>
+          <polygon points="46,39 51,41 48,45" fill="${INK}"/>
+          <text x="95" y="58" text-anchor="middle" font-size="8.5" font-weight="700" fill="#475569">Ramp</text>`,
+      },
+      {
+        id: 'lever',
+        name: 'Lever',
+        svg: `
+          <rect x="2" y="2" width="128" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+          <!-- Ground line -->
+          <line x1="12" y1="64" x2="120" y2="64" stroke="${INK}" stroke-width="1.6"/>
+          <!-- Fulcrum triangle -->
+          <polygon points="48,64 60,44 72,64" fill="#cbd5e1" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Beam -->
+          <line x1="18" y1="52" x2="112" y2="33" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- Load on left -->
+          <rect x="18" y="34" width="18" height="16" fill="#fed7aa" stroke="${INK}" stroke-width="1.8"/>
+          <!-- Effort arrow pushing down on right -->
+          <line x1="104" y1="12" x2="104" y2="27" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="100,25 108,25 104,31" fill="${INK}"/>
+          <text x="60" y="71" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">Fulcrum</text>`,
+      },
+      {
+        id: 'pulley',
+        name: 'Pulley',
+        svg: `
+          <rect x="2" y="2" width="128" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+          <!-- Support bar -->
+          <line x1="34" y1="10" x2="98" y2="10" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="66" y1="10" x2="66" y2="26" stroke="${INK}" stroke-width="2"/>
+          <!-- Grooved Wheel -->
+          <circle cx="66" cy="27" r="11" fill="#e0f2fe" stroke="${INK}" stroke-width="2"/>
+          <circle cx="66" cy="27" r="3" fill="${INK}"/>
+          <!-- Rope left down to weight -->
+          <line x1="55" y1="27" x2="55" y2="48" stroke="${INK}" stroke-width="1.9"/>
+          <rect x="44" y="48" width="22" height="17" rx="2" fill="#fed7aa" stroke="${INK}" stroke-width="1.8"/>
+          <!-- Rope right pulled down -->
+          <line x1="77" y1="27" x2="88" y2="55" stroke="${INK}" stroke-width="1.9"/>
+          <polygon points="84,54 92,52 90,60" fill="${INK}"/>
+          <text x="99" y="50" font-size="8" font-weight="700" fill="#475569">Pull</text>`,
+      },
+      {
+        id: 'wheel-axle',
+        name: 'Wheel & Axle',
+        svg: `
+          <rect x="2" y="2" width="128" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+          <!-- Central Axle Rod -->
+          <rect x="66" y="32" width="46" height="12" rx="3" fill="#cbd5e1" stroke="${INK}" stroke-width="1.9"/>
+          <!-- Large Wheel -->
+          <circle cx="48" cy="38" r="24" fill="#ffffff" stroke="${INK}" stroke-width="2.4"/>
+          <circle cx="48" cy="38" r="18" fill="#f1f5f9" stroke="${INK}" stroke-width="1.4"/>
+          <!-- Spokes -->
+          <line x1="48" y1="20" x2="48" y2="56" stroke="${INK}" stroke-width="1.8"/>
+          <line x1="30" y1="38" x2="66" y2="38" stroke="${INK}" stroke-width="1.8"/>
+          <!-- Center Hub -->
+          <circle cx="48" cy="38" r="6" fill="#cbd5e1" stroke="${INK}" stroke-width="1.9"/>
+          <text x="94" y="58" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">Axle</text>`,
+      },
+    ];
+
+    const RAMP_PROBLEMS = [
+      { height: 2, shortLen: 3, longLen: 6 },
+      { height: 2, shortLen: 4, longLen: 8 },
+      { height: 3, shortLen: 4, longLen: 9 },
+      { height: 2, shortLen: 4, longLen: 10 },
+      { height: 3, shortLen: 5, longLen: 12 },
+    ];
+
+    initWorksheet({
+      itemId: 'science/simple-machines-circuits-worksheet',
+      defaultSeed: '3652',
+      render({ container, shuffle, pick }) {
+        // Section 1: Pick 3 circuits ensuring at least 1 closed and 1 open
+        const closedPool = CIRCUIT_VARIANTS.filter((c) => c.closed);
+        const openPool = CIRCUIT_VARIANTS.filter((c) => !c.closed);
+        const thirdCircuit = pick([closedPool[1], openPool[1]]);
+        const circuits = shuffle([closedPool[0], openPool[0], thirdCircuit]);
+
+        // Section 2: Pick 3 conductors and 3 insulators, then shuffle all 6
+        const pickedCond = shuffle(CONDUCTORS).slice(0, 3);
+        const pickedIns = shuffle(INSULATORS).slice(0, 3);
+        const materials = shuffle([...pickedCond, ...pickedIns]);
+
+        // Section 3: Shuffle simple machine word bank and 4 diagrams independently
+        const machineBank = shuffle(SIMPLE_MACHINES);
+        const machineCards = shuffle(SIMPLE_MACHINES);
+
+        // Mechanical Advantage check computed directly from ramp geometry
+        const ramp = pick(RAMP_PROBLEMS);
+        const maValue = ramp.longLen / ramp.height;
+        const rampChoices = shuffle([
+          { label: `Short steep ramp (${ramp.shortLen} m)`, correct: false },
+          { label: `Long gentle ramp (${ramp.longLen} m)`, correct: true },
+        ]);
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Electric Circuits: Open or Closed?</h2>
+            <p class="ws-directions">Trace each loop from the battery (+) to (&minus;). Circle whether the circuit is <strong>Open</strong> or <strong>Closed</strong>, and whether the bulb is <strong>Off</strong> or <strong>Lit</strong>.</p>
+            <div class="circuit-grid">
+              ${circuits.map((c, idx) => `
+                <div class="circuit-card">
+                  <div class="card-top">
+                    <span class="badge-num">${idx + 1}</span>
+                    <span>${c.note}</span>
+                  </div>
+                  ${drawCircuitSvg(c.id)}
+                  <div class="choice-line">
+                    <span class="choice-label">Circuit:</span>
+                    <div class="pill-pair">
+                      <span class="pill-opt"${!c.closed ? ' data-correct="true"' : ''}>Open</span>
+                      <span class="pill-opt"${c.closed ? ' data-correct="true"' : ''}>Closed</span>
+                    </div>
+                  </div>
+                  <div class="choice-line">
+                    <span class="choice-label">Bulb:</span>
+                    <div class="pill-pair">
+                      <span class="pill-opt"${!c.closed ? ' data-correct="true"' : ''}>Off</span>
+                      <span class="pill-opt"${c.closed ? ' data-correct="true"' : ''}>Lit</span>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Conductors vs. Insulators</h2>
+            <p class="ws-directions">Conductors let electric current flow easily (most metals). Insulators block electricity. Circle <strong>Conductor</strong> or <strong>Insulator</strong> for each object.</p>
+            <div class="cond-grid">
+              ${materials.map((m) => `
+                <div class="cond-card">
+                  <div class="cond-head">
+                    <svg class="cond-svg" viewBox="0 0 36 28" role="img" aria-label="${m.name}">${m.icon}</svg>
+                    <div>
+                      <span class="cond-name">${m.name}</span>
+                      <span class="cond-mat">${m.material}</span>
+                    </div>
+                  </div>
+                  <div class="pill-pair">
+                    <span class="pill-opt"${m.type === 'Conductor' ? ' data-correct="true"' : ''}>Conductor</span>
+                    <span class="pill-opt"${m.type === 'Insulator' ? ' data-correct="true"' : ''}>Insulator</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 4px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Simple Machines &amp; Mechanical Advantage</h2>
+            <p class="ws-directions">Use the Word Bank to label each simple machine diagram, then solve the Mechanical Advantage check below.</p>
+            <div class="word-bank">
+              <span class="word-bank-label">Machine Word Bank:</span>
+              ${machineBank.map((m) => `<span class="word-chip">${m.name}</span>`).join('')}
+            </div>
+            <div class="machine-grid">
+              ${machineCards.map((m) => `
+                <div class="machine-card">
+                  <svg class="machine-svg" viewBox="0 0 132 76" role="img" aria-label="Simple machine diagram">${m.svg}</svg>
+                  <div class="machine-line"><span class="ws-answer">${m.name}</span></div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="ma-box">
+              <div class="ma-item">
+                <div><strong>Mechanical Advantage Check A:</strong> To lift a crate <strong>${ramp.height} m</strong> high with <strong>less pushing force</strong>, circle the better ramp:</div>
+                <div>
+                  ${rampChoices.map((rc) => `<span class="inline-pill"${rc.correct ? ' data-correct="true"' : ''}>${rc.label}</span>`).join(' ')}
+                </div>
+              </div>
+              <div class="ma-item">
+                <div><strong>Check B (Ramp Formula):</strong> A <strong>${ramp.longLen} m</strong> ramp lifts a crate <strong>${ramp.height} m</strong> high.</div>
+                <div>Mechanical Advantage = <strong>${ramp.longLen} &divide; ${ramp.height}</strong> = <span class="inline-fill"><span class="ws-answer">${maValue}</span></span>&times; easier!</div>
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

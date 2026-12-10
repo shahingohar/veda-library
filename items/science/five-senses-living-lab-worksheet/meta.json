@@ -1,0 +1,39 @@
+{
+  "id": "science/five-senses-living-lab-worksheet",
+  "slug": "five-senses-living-lab-worksheet",
+  "subject": "science",
+  "title": "Five Senses, Living Things & Seasons Sheet",
+  "description": "Print-ready early science worksheet for matching 5 illustrated everyday objects to the five senses (See, Hear, Smell, Taste, Touch), circling living things in a 6-item picture grid, and matching the four seasons to seasonal weather pictures.",
+  "type": "worksheet",
+  "topics": [
+    "five-senses",
+    "living-things",
+    "seasons",
+    "biology",
+    "earth-science"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [4, 7],
+  "skills": [
+    "Matching everyday objects to the five senses (see, hear, smell, taste, touch)",
+    "Distinguishing living organisms from non-living objects using visual clues",
+    "Matching seasonal weather pictures to spring, summer, fall, and winter",
+    "Observing patterns in nature and connecting illustrations to science vocabulary"
+  ],
+  "standards": [
+    "NGSS.K-LS1-1",
+    "NGSS.K-ESS2-1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 10,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

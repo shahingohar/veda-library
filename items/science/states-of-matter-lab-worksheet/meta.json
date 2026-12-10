@@ -1,0 +1,39 @@
+{
+  "id": "science/states-of-matter-lab-worksheet",
+  "slug": "states-of-matter-lab-worksheet",
+  "subject": "science",
+  "title": "States of Matter & Phase Changes Sheet",
+  "description": "Print-ready physical science worksheet for sorting 6 everyday materials into Solid, Liquid, and Gas, matching 3 illustrated SVG particle diagrams to their states of matter, and checking water phase changes at 0°C and 100°C.",
+  "type": "worksheet",
+  "topics": [
+    "states-of-matter",
+    "physical-science",
+    "temperature",
+    "particles"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [7, 10],
+  "skills": [
+    "Sorting everyday materials into solids, liquids, and gases by observable properties",
+    "Matching microscopic particle arrangement diagrams to solid, liquid, and gas states",
+    "Predicting water's state of matter across Celsius temperatures",
+    "Identifying freezing/melting at 0°C and boiling/evaporating at 100°C"
+  ],
+  "standards": [
+    "NGSS.2-PS1-1",
+    "NGSS.2-PS1-4",
+    "NGSS.5-PS1-1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

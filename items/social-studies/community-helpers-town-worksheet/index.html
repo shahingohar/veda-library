@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community Helpers &amp; Needs vs. Wants Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 6px;
+      font-size: 12.2px;
+    }
+
+    /* Section 1: Community Helpers Matching */
+    .match-wrap {
+      display: grid;
+      grid-template-columns: 0.92fr 28px 1.28fr;
+      gap: 6px 6px;
+      align-items: center;
+    }
+    .match-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1.4px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 4px 8px;
+      background: #ffffff;
+      min-height: 47px;
+      break-inside: avoid;
+    }
+    .match-item-left {
+      justify-content: space-between;
+    }
+    .match-left-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .match-num,
+    .match-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .match-num {
+      background: var(--ws-ink);
+      color: #ffffff;
+    }
+    .match-letter {
+      background: var(--ws-soft);
+      border: 1.5px solid var(--ws-ink);
+      color: var(--ws-ink);
+    }
+    .match-svg {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .match-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.18;
+    }
+    .match-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .match-sub {
+      font-size: 10.6px;
+      color: var(--ws-muted);
+    }
+    .match-answer-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 26px;
+      border: 1.5px solid var(--ws-ink);
+      border-radius: 6px;
+      background: var(--ws-soft);
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .match-dots {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .match-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ws-ink);
+      display: inline-block;
+    }
+    .match-dash {
+      flex: 1 1 auto;
+    }
+
+    /* Section 2: Needs vs. Wants Sort */
+    .item-bank {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .item-chip {
+      border: 1.35px solid var(--ws-ink);
+      border-radius: 8px;
+      padding: 5px 4px 4px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .item-svg {
+      width: 34px;
+      height: 30px;
+      display: block;
+    }
+    .item-label {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ws-ink);
+    }
+    .nw-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .nw-box {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 7px 11px 9px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+    .nw-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1.6px solid var(--ws-ink);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    .nw-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .nw-hint {
+      font-size: 10.5px;
+      color: var(--ws-muted);
+      font-weight: 600;
+    }
+    .nw-slot {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .nw-line {
+      flex: 1 1 auto;
+      border-bottom: 1.45px solid var(--ws-ink);
+      min-height: 21px;
+      padding: 0 5px 1px;
+      font-size: 13px;
+    }
+
+    /* Section 3: Circle Good Citizen Actions */
+    .citizen-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .citizen-card {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      break-inside: avoid;
+    }
+    .citizen-svg {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .citizen-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .citizen-text {
+      font-size: 12px;
+      line-height: 1.28;
+      font-weight: 600;
+      color: var(--ws-ink);
+    }
+    .citizen-tag {
+      display: none;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--ws-accent);
+      background: var(--ws-answer-bg);
+    }
+    .sheet.show-answers .citizen-tag {
+      display: inline-block;
+    }
+
+    @media (max-width: 680px) {
+      .match-wrap {
+        grid-template-columns: 1fr;
+      }
+      .match-dots {
+        display: none;
+      }
+      .item-bank {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .nw-grid,
+      .citizen-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media print {
+      .match-wrap {
+        grid-template-columns: 0.92fr 28px 1.28fr !important;
+      }
+      .match-dots {
+        display: flex !important;
+      }
+      .item-bank {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+      }
+      .nw-grid,
+      .citizen-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #4185</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Community Helpers &amp; Needs vs. Wants Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Social Studies &bull; Neighborhood Helpers, Economics &amp; Good Citizenship (Pre-K &ndash; Grade 2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; social-studies/community-helpers-town-worksheet</span>
+        <span id="ws-footer-seed">Sheet #4185</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    const HELPERS = [
+      {
+        id: 'firefighter',
+        name: 'Firefighter',
+        helperSvg: `
+          <!-- Fire Helmet -->
+          <path d="M9,28 C10,14 38,14 39,28 Z" fill="#fecaca" stroke="${INK}" stroke-width="2"/>
+          <path d="M5,28 L43,28 C43,32 39,34 34,34 L14,34 C9,34 5,32 5,28 Z" fill="#fee2e2" stroke="${INK}" stroke-width="2"/>
+          <polygon points="24,14 29,21 24,26 19,21" fill="#fef08a" stroke="${INK}" stroke-width="1.6"/>
+          <circle cx="24" cy="20.5" r="1.5" fill="${INK}"/>`,
+        toolTitle: 'Fire Hose & Ladder',
+        jobDesc: 'Puts out fires and keeps people safe',
+        toolSvg: `
+          <!-- Ladder + Hose -->
+          <line x1="12" y1="8" x2="12" y2="40" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="22" y1="8" x2="22" y2="40" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="12" y1="15" x2="22" y2="15" stroke="${INK}" stroke-width="1.8"/>
+          <line x1="12" y1="24" x2="22" y2="24" stroke="${INK}" stroke-width="1.8"/>
+          <line x1="12" y1="33" x2="22" y2="33" stroke="${INK}" stroke-width="1.8"/>
+          <path d="M27,36 Q37,36 37,25 Q37,16 31,16" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+          <polygon points="27,13 33,13 32,19 28,19" fill="#e2e8f0" stroke="${INK}" stroke-width="1.5"/>`,
+      },
+      {
+        id: 'doctor',
+        name: 'Doctor',
+        helperSvg: `
+          <!-- Medical Bag / Cross Badge -->
+          <rect x="8" y="15" width="32" height="23" rx="4" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <path d="M18,15 L18,10 L30,10 L30,15" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="21.5" y="20" width="5" height="13" rx="1" fill="#fecaca" stroke="${INK}" stroke-width="1.4"/>
+          <rect x="17.5" y="24" width="13" height="5" rx="1" fill="#fecaca" stroke="${INK}" stroke-width="1.4"/>`,
+        toolTitle: 'Stethoscope',
+        jobDesc: 'Checks heartbeats and helps people heal',
+        toolSvg: `
+          <!-- Stethoscope -->
+          <path d="M14,10 L14,20 C14,27 26,27 26,20 L26,10" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="14" cy="10" r="2.2" fill="${INK}"/><circle cx="26" cy="10" r="2.2" fill="${INK}"/>
+          <path d="M20,26 L20,33 C20,39 34,39 34,32 L34,26" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="34" cy="23" r="5" fill="#e0f2fe" stroke="${INK}" stroke-width="2"/>
+          <circle cx="34" cy="23" r="2" fill="${INK}"/>`,
+      },
+      {
+        id: 'librarian',
+        name: 'Librarian',
+        helperSvg: `
+          <!-- Glasses + Book -->
+          <circle cx="15" cy="18" r="6.5" fill="#e0f2fe" stroke="${INK}" stroke-width="2"/>
+          <circle cx="33" cy="18" r="6.5" fill="#e0f2fe" stroke="${INK}" stroke-width="2"/>
+          <line x1="21.5" y1="18" x2="26.5" y2="18" stroke="${INK}" stroke-width="2"/>
+          <path d="M10,33 Q17,30 24,33 Q31,30 38,33 L38,40 Q31,37 24,40 Q17,37 10,40 Z" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/>`,
+        toolTitle: 'Books & Library Card',
+        jobDesc: 'Helps neighbors find books and learn',
+        toolSvg: `
+          <!-- Stack of Books -->
+          <rect x="8" y="29" width="32" height="9" rx="2" fill="#dbeafe" stroke="${INK}" stroke-width="1.9"/>
+          <rect x="11" y="20" width="28" height="9" rx="2" fill="#dcfce7" stroke="${INK}" stroke-width="1.9"/>
+          <rect x="9" y="11" width="29" height="9" rx="2" fill="#fef3c7" stroke="${INK}" stroke-width="1.9"/>
+          <line x1="14" y1="15.5" x2="32" y2="15.5" stroke="${INK}" stroke-width="1.2"/>
+          <line x1="16" y1="24.5" x2="33" y2="24.5" stroke="${INK}" stroke-width="1.2"/>`,
+      },
+      {
+        id: 'mail-carrier',
+        name: 'Mail Carrier',
+        helperSvg: `
+          <!-- Postal Cap -->
+          <path d="M9,27 L12,14 L36,14 L39,27 Z" fill="#dbeafe" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M6,27 L42,27 C42,32 35,34 24,34 C13,34 6,32 6,27 Z" fill="#334155" stroke="${INK}" stroke-width="1.8"/>
+          <rect x="19" y="18" width="10" height="6" rx="1" fill="#ffffff" stroke="${INK}" stroke-width="1.4"/>
+          <path d="M19,18 L24,22 L29,18" fill="none" stroke="${INK}" stroke-width="1.2"/>`,
+        toolTitle: 'Letters & Mailbox',
+        jobDesc: 'Delivers letters and packages to homes',
+        toolSvg: `
+          <!-- Stamped Envelope -->
+          <rect x="7" y="13" width="34" height="23" rx="3" fill="#ffffff" stroke="${INK}" stroke-width="2"/>
+          <path d="M8,14 L24,26 L40,14" fill="none" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/>
+          <rect x="31" y="16" width="6" height="6" fill="#fecaca" stroke="${INK}" stroke-width="1.2"/>`,
+      },
+      {
+        id: 'farmer',
+        name: 'Farmer',
+        helperSvg: `
+          <!-- Straw Sun Hat -->
+          <path d="M14,25 C14,13 34,13 34,25 Z" fill="#fef08a" stroke="${INK}" stroke-width="2"/>
+          <ellipse cx="24" cy="27" rx="19" ry="5" fill="#fef3c7" stroke="${INK}" stroke-width="2"/>
+          <line x1="14" y1="23" x2="34" y2="23" stroke="${INK}" stroke-width="2.2"/>`,
+        toolTitle: 'Tractor & Fresh Crops',
+        jobDesc: 'Grows fruits and vegetables for food',
+        toolSvg: `
+          <!-- Tractor -->
+          <rect x="19" y="12" width="13" height="12" rx="2" fill="#dcfce7" stroke="${INK}" stroke-width="1.8"/>
+          <rect x="10" y="21" width="26" height="11" rx="2" fill="#dcfce7" stroke="${INK}" stroke-width="1.9"/>
+          <line x1="13" y1="21" x2="13" y2="14" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="31" cy="33" r="7" fill="#334155" stroke="${INK}" stroke-width="1.8"/>
+          <circle cx="31" cy="33" r="2.8" fill="#fef08a"/>
+          <circle cx="14" cy="35" r="4.5" fill="#334155" stroke="${INK}" stroke-width="1.8"/>
+          <circle cx="14" cy="35" r="1.8" fill="#fef08a"/>`,
+      },
+    ];
+
+    const NEEDS = [
+      {
+        name: 'Clean Water',
+        category: 'Need',
+        icon: `
+          <path d="M13,7 L31,7 L28,29 L16,29 Z" fill="#ffffff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M14.5,14 Q22,12 29.5,14 L28,29 L16,29 Z" fill="#dbeafe" stroke="${INK}" stroke-width="1.5"/>`,
+      },
+      {
+        name: 'Healthy Food',
+        category: 'Need',
+        icon: `
+          <path d="M22,11 C15,8 10,14 11,21 C12,27 16,30 20,29 C21.5,28.5 22.5,28.5 24,29 C28,30 32,27 33,21 C34,14 29,8 22,11 Z" fill="#fee2e2" stroke="${INK}" stroke-width="1.8"/>
+          <path d="M22,11 Q23,6 26,5" fill="none" stroke="${INK}" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M23,9 Q28,6 30,9 Q26,11 23,9 Z" fill="#dcfce7" stroke="${INK}" stroke-width="1.3"/>`,
+      },
+      {
+        name: 'Warm Coat',
+        category: 'Need',
+        icon: `
+          <path d="M15,7 L29,7 L36,15 L32,20 L29,17 L29,29 L15,29 L15,17 L12,20 L8,15 Z" fill="#e0e7ff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <line x1="22" y1="8" x2="22" y2="29" stroke="${INK}" stroke-width="1.5"/>`,
+      },
+      {
+        name: 'Safe Home',
+        category: 'Need',
+        icon: `
+          <polygon points="8,16 22,5 36,16" fill="#fed7aa" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+          <rect x="12" y="16" width="20" height="14" fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>
+          <rect x="19" y="21" width="6" height="9" fill="#e2e8f0" stroke="${INK}" stroke-width="1.5"/>`,
+      },
+    ];
+
+    const WANTS = [
+      {
+        name: 'Toy Robot',
+        category: 'Want',
+        icon: `
+          <line x1="22" y1="4" x2="22" y2="8" stroke="${INK}" stroke-width="1.7"/>
+          <circle cx="22" cy="4" r="1.5" fill="${INK}"/>
+          <rect x="15" y="8" width="14" height="9" rx="2" fill="#e2e8f0" stroke="${INK}" stroke-width="1.7"/>
+          <circle cx="19" cy="12" r="1.3" fill="${INK}"/><circle cx="25" cy="12" r="1.3" fill="${INK}"/>
+          <rect x="14" y="17" width="16" height="11" rx="2" fill="#dbeafe" stroke="${INK}" stroke-width="1.7"/>
+          <line x1="10" y1="20" x2="14" y2="20" stroke="${INK}" stroke-width="2"/><line x1="30" y1="20" x2="34" y2="20" stroke="${INK}" stroke-width="2"/>`,
+      },
+      {
+        name: 'Video Game',
+        category: 'Want',
+        icon: `
+          <rect x="7" y="11" width="30" height="15" rx="7" fill="#e0e7ff" stroke="${INK}" stroke-width="1.8"/>
+          <line x1="14" y1="15" x2="14" y2="22" stroke="${INK}" stroke-width="2"/>
+          <line x1="10.5" y1="18.5" x2="17.5" y2="18.5" stroke="${INK}" stroke-width="2"/>
+          <circle cx="29" cy="16.5" r="1.8" fill="${INK}"/><circle cx="32.5" cy="20" r="1.8" fill="${INK}"/>`,
+      },
+      {
+        name: 'Ice Cream',
+        category: 'Want',
+        icon: `
+          <polygon points="16,17 28,17 22,31" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/>
+          <path d="M14,17 C13,11 17,7 22,7 C27,7 31,11 30,17 Z" fill="#fce7f3" stroke="${INK}" stroke-width="1.8"/>
+          <circle cx="22" cy="5.5" r="2" fill="#fecaca" stroke="${INK}" stroke-width="1.3"/>`,
+      },
+      {
+        name: 'Skateboard',
+        category: 'Want',
+        icon: `
+          <path d="M6,16 Q10,20 14,20 L30,20 Q34,20 38,16" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="14" cy="25" r="3" fill="#334155" stroke="${INK}" stroke-width="1.5"/>
+          <circle cx="30" cy="25" r="3" fill="#334155" stroke="${INK}" stroke-width="1.5"/>`,
+      },
+    ];
+
+    const GOOD_CITIZEN = [
+      {
+        text: 'Put trash and bottles into the park recycling bin.',
+        good: true,
+        svg: `
+          <rect x="13" y="15" width="18" height="21" rx="2" fill="#dcfce7" stroke="${INK}" stroke-width="1.9"/>
+          <line x1="10" y1="15" x2="34" y2="15" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M18,15 L18,11 L26,11 L26,15" fill="none" stroke="${INK}" stroke-width="1.8"/>
+          <line x1="18" y1="20" x2="18" y2="31" stroke="${INK}" stroke-width="1.5"/>
+          <line x1="22" y1="20" x2="22" y2="31" stroke="${INK}" stroke-width="1.5"/>
+          <line x1="26" y1="20" x2="26" y2="31" stroke="${INK}" stroke-width="1.5"/>`,
+      },
+      {
+        text: 'Take turns and share swings at the neighborhood park.',
+        good: true,
+        svg: `
+          <line x1="8" y1="10" x2="36" y2="10" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="15" y1="10" x2="15" y2="30" stroke="${INK}" stroke-width="1.6"/>
+          <line x1="29" y1="10" x2="29" y2="30" stroke="${INK}" stroke-width="1.6"/>
+          <rect x="12" y="30" width="20" height="4.5" rx="2" fill="#fef3c7" stroke="${INK}" stroke-width="1.7"/>
+          <path d="M17,22 Q22,27 27,22" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+      },
+      {
+        text: 'Help a neighbor carry groceries safely to the door.',
+        good: true,
+        svg: `
+          <path d="M12,17 L32,17 L30,36 L14,36 Z" fill="#fed7aa" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="17" cy="14" r="3.5" fill="#fee2e2" stroke="${INK}" stroke-width="1.5"/>
+          <circle cx="25" cy="13" r="4" fill="#dcfce7" stroke="${INK}" stroke-width="1.5"/>
+          <path d="M17,27 Q22,31 27,27" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>`,
+      },
+      {
+        text: 'Listen kindly and raise your hand in class.',
+        good: true,
+        svg: `
+          <circle cx="22" cy="22" r="14" fill="#fef9c3" stroke="${INK}" stroke-width="1.9"/>
+          <circle cx="17" cy="19" r="1.8" fill="${INK}"/>
+          <circle cx="27" cy="19" r="1.8" fill="${INK}"/>
+          <path d="M16,26 Q22,31 28,26" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
+      },
+    ];
+
+    const NOT_GOOD_CITIZEN = [
+      {
+        text: 'Drop candy wrappers on the grass instead of a bin.',
+        good: false,
+        svg: `
+          <path d="M6,34 Q22,30 38,34" fill="none" stroke="${INK}" stroke-width="1.8"/>
+          <polygon points="15,24 27,20 29,28 17,31" fill="#e2e8f0" stroke="${INK}" stroke-width="1.7"/>
+          <line x1="11" y1="22" x2="15" y2="25" stroke="${INK}" stroke-width="1.6"/>
+          <line x1="29" y1="23" x2="33" y2="21" stroke="${INK}" stroke-width="1.6"/>
+          <line x1="10" y1="10" x2="34" y2="34" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>`,
+      },
+      {
+        text: 'Push ahead of classmates waiting in line.',
+        good: false,
+        svg: `
+          <circle cx="13" cy="15" r="4" fill="#e2e8f0" stroke="${INK}" stroke-width="1.7"/>
+          <line x1="13" y1="19" x2="13" y2="33" stroke="${INK}" stroke-width="2"/>
+          <circle cx="28" cy="15" r="4" fill="#e2e8f0" stroke="${INK}" stroke-width="1.7"/>
+          <line x1="28" y1="19" x2="28" y2="33" stroke="${INK}" stroke-width="2"/>
+          <path d="M17,24 L24,24" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="22,21 26,24 22,27" fill="${INK}"/>`,
+      },
+      {
+        text: 'Draw scribbles on a shared park bench.',
+        good: false,
+        svg: `
+          <rect x="8" y="16" width="28" height="8" rx="1.5" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/>
+          <line x1="12" y1="24" x2="12" y2="35" stroke="${INK}" stroke-width="2.2"/>
+          <line x1="32" y1="24" x2="32" y2="35" stroke="${INK}" stroke-width="2.2"/>
+          <path d="M12,20 Q16,17 20,21 Q24,23 29,18" fill="none" stroke="${INK}" stroke-width="1.6"/>`,
+      },
+      {
+        text: 'Leave borrowed library books tossed on the floor.',
+        good: false,
+        svg: `
+          <rect x="9" y="23" width="18" height="10" transform="rotate(-18 18 28)" fill="#dbeafe" stroke="${INK}" stroke-width="1.7"/>
+          <rect x="19" y="18" width="18" height="10" transform="rotate(24 28 23)" fill="#fecaca" stroke="${INK}" stroke-width="1.7"/>`,
+      },
+    ];
+
+    initWorksheet({
+      itemId: 'social-studies/community-helpers-town-worksheet',
+      defaultSeed: '4185',
+      render({ container, shuffle }) {
+        // Section 1: Shuffle helpers and tools/jobs independently (avoid mostly straight-across rows)
+        const leftHelpers = shuffle(HELPERS);
+        let rightJobs = shuffle(HELPERS);
+        for (let attempt = 0; attempt < 12; attempt++) {
+          const sameRow = leftHelpers.filter((h, i) => rightJobs[i].id === h.id).length;
+          if (sameRow <= 1) break;
+          rightJobs = shuffle(HELPERS);
+        }
+        const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+        const letterById = new Map();
+        rightJobs.forEach((h, i) => letterById.set(h.id, LETTERS[i]));
+
+        // Section 2: Pick 3 Needs + 3 Wants and shuffle all 6 into item bank
+        const pickedNeeds = shuffle(NEEDS).slice(0, 3);
+        const pickedWants = shuffle(WANTS).slice(0, 3);
+        const itemBank = shuffle([...pickedNeeds, ...pickedWants]);
+        const needAnswers = itemBank.filter((x) => x.category === 'Need').map((x) => x.name);
+        const wantAnswers = itemBank.filter((x) => x.category === 'Want').map((x) => x.name);
+
+        // Section 3: Pick 2 Good Citizen actions + 2 Not-Good actions and shuffle
+        const citizenActions = shuffle([
+          ...shuffle(GOOD_CITIZEN).slice(0, 2),
+          ...shuffle(NOT_GOOD_CITIZEN).slice(0, 2),
+        ]);
+
+        const matchRowsHtml = leftHelpers.map((helper, idx) => {
+          const job = rightJobs[idx];
+          const rightLetter = LETTERS[idx];
+          const correctLetter = letterById.get(helper.id);
+          return `
+            <div class="match-item match-item-left">
+              <div class="match-left-main">
+                <span class="match-num">${idx + 1}</span>
+                <svg class="match-svg" viewBox="0 0 48 48" role="img" aria-label="${helper.name}">${helper.helperSvg}</svg>
+                <span class="match-title">${helper.name}</span>
+              </div>
+              <span class="match-answer-box" title="Write matching letter"><span class="ws-answer">${correctLetter}</span></span>
+            </div>
+            <div class="match-dots" aria-hidden="true">
+              <span class="match-dot"></span>
+              <span class="match-dash"></span>
+              <span class="match-dot"></span>
+            </div>
+            <div class="match-item">
+              <span class="match-letter">${rightLetter}</span>
+              <svg class="match-svg" viewBox="0 0 48 48" role="img" aria-label="${job.toolTitle}">${job.toolSvg}</svg>
+              <span class="match-text">
+                <span class="match-title">${job.toolTitle}</span>
+                <span class="match-sub">${job.jobDesc}</span>
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Match Community Helpers to Their Tools &amp; Jobs</h2>
+            <p class="ws-directions">Draw a line to match each helper (1&ndash;5) to their tool and job (A&ndash;E), or write the matching letter in the box.</p>
+            <div class="match-wrap">
+              ${matchRowsHtml}
+            </div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Sort Everyday Items: Needs vs. Wants</h2>
+            <p class="ws-directions">Write each of the 6 items below into the <strong>Needs</strong> box (3 items) or the <strong>Wants</strong> box (3 items).</p>
+            <div class="item-bank">
+              ${itemBank.map((item) => `
+                <div class="item-chip">
+                  <svg class="item-svg" viewBox="0 0 44 34" role="img" aria-label="${item.name}">${item.icon}</svg>
+                  <span class="item-label">${item.name}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="nw-grid">
+              <div class="nw-box">
+                <div class="nw-head">
+                  <span class="nw-title">NEEDS</span>
+                  <span class="nw-hint">Must have to live &amp; stay healthy</span>
+                </div>
+                ${needAnswers.map((ans, i) => `
+                  <div class="nw-slot">
+                    <span>${i + 1}.</span>
+                    <span class="nw-line"><span class="ws-answer">${ans}</span></span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="nw-box">
+                <div class="nw-head">
+                  <span class="nw-title">WANTS</span>
+                  <span class="nw-hint">Fun to have, but not required</span>
+                </div>
+                ${wantAnswers.map((ans, i) => `
+                  <div class="nw-slot">
+                    <span>${i + 1}.</span>
+                    <span class="nw-line"><span class="ws-answer">${ans}</span></span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 4px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Circle the Good Citizen Actions</h2>
+            <p class="ws-directions">Good citizens care for neighbors and shared spaces. <strong>Circle the 2 Good Citizen actions</strong> below.</p>
+            <div class="citizen-grid">
+              ${citizenActions.map((act) => `
+                <div class="citizen-card"${act.good ? ' data-correct="true"' : ''}>
+                  <svg class="citizen-svg" viewBox="0 0 44 44" role="img" aria-label="${act.text}">${act.svg}</svg>
+                  <div class="citizen-body">
+                    <span class="citizen-text">${act.text}</span>
+                    ${act.good ? '<span class="citizen-tag ws-answer">Good Citizen</span>' : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

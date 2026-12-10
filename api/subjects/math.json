@@ -1,8 +1,52 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 32,
+  "totalItems": 34,
   "items": [
+    {
+      "id": "math/area-perimeter-angles-worksheet",
+      "slug": "area-perimeter-angles-worksheet",
+      "subject": "math",
+      "title": "Area, Perimeter & Angles Practice Sheet",
+      "description": "Calculate area and perimeter for tiled rectangles and rectilinear L-shapes on unit grids, read and classify acute, right, and obtuse angles on semicircular protractors, and draw a rectangle matching target area and perimeter specs. Seeded printable Grades 3-4 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "area",
+        "perimeter",
+        "angles",
+        "geometry",
+        "protractor"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        8,
+        10
+      ],
+      "skills": [
+        "Finding area by counting unit squares and decomposing rectilinear shapes",
+        "Finding perimeter by summing outer boundary edge lengths",
+        "Reading degree measures on a 180-degree semicircular protractor",
+        "Classifying angles as acute, right, or obtuse",
+        "Drawing rectangles on a grid to satisfy target area and perimeter"
+      ],
+      "standards": [
+        "CCSS.MATH.3.MD.C.7",
+        "CCSS.MATH.3.MD.D.8",
+        "CCSS.MATH.4.MD.C.6"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/area-perimeter-angles-worksheet/index.html"
+    },
     {
       "id": "math/area-perimeter-architect-game",
       "slug": "area-perimeter-architect-game",
@@ -579,6 +623,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/division-fair-share-game/index.html"
+    },
+    {
+      "id": "math/division-fair-share-worksheet",
+      "slug": "division-fair-share-worksheet",
+      "subject": "math",
+      "title": "Division, Equal Groups & Remainders Sheet",
+      "description": "Circle equal groups in illustrated treat arrays to write division equations, solve division problems with remainders and verify with multiplication (q x d + r = total), and solve fair-share word problems. Seeded printable Grades 3-4 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "division",
+        "equal-groups",
+        "remainders",
+        "multiplication"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        8,
+        10
+      ],
+      "skills": [
+        "Modeling division by circling equal groups in visual arrays",
+        "Writing exact division equations from equal-group diagrams",
+        "Computing quotients and remainders less than the divisor",
+        "Checking division with remainders using quotient x divisor + remainder",
+        "Solving fair-share word problems with and without leftovers"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.A.2",
+        "CCSS.MATH.4.NBT.B.6"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/division-fair-share-worksheet/index.html"
     },
     {
       "id": "math/fraction-number-line-game",

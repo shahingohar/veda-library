@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Area, Perimeter &amp; Angles Practice Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 7px;
+      margin-bottom: 9px;
+      gap: 8px;
+    }
+    .ws-section {
+      margin-bottom: 10px;
+    }
+    .ws-directions {
+      margin: 0 0 7px;
+    }
+    .ws-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .prob-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ws-ink);
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    /* Section A: Area & Perimeter cards */
+    .ap-card {
+      padding: 7px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .grid-svg-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 132px;
+    }
+    .grid-svg-box svg {
+      width: 100%;
+      height: 124px;
+      display: block;
+    }
+    .ap-answers {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .ap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .ap-row .ws-blank {
+      min-width: 34px;
+      height: 19px;
+      margin: 0 2px;
+      font-size: 13px;
+    }
+    .unit-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ws-muted);
+    }
+
+    /* Section B: Protractor Angle cards */
+    .ang-card {
+      padding: 7px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .prot-svg-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 130px;
+    }
+    .prot-svg-box svg {
+      width: 100%;
+      height: 124px;
+      display: block;
+    }
+    .ang-measure-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .ang-measure-row .ws-blank {
+      min-width: 38px;
+      height: 20px;
+      font-size: 13.5px;
+    }
+    .ang-choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .ang-pill {
+      text-align: center;
+      padding: 3px 2px;
+      border-radius: 6px;
+      border: 1.25px solid #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ws-ink);
+      background: #ffffff;
+    }
+
+    /* Section C: Draw Rectangle Challenge */
+    .draw-card {
+      padding: 9px 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 270px;
+      gap: 14px;
+      align-items: center;
+    }
+    .draw-specs {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .draw-prompt {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ws-ink);
+    }
+    .spec-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .spec-badge {
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1.5px solid var(--ws-ink);
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .draw-check-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .draw-check-grid .ws-blank {
+      min-width: 28px;
+      height: 19px;
+      font-size: 13px;
+    }
+    .draw-grid-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .draw-grid-wrap svg {
+      width: 100%;
+      max-width: 266px;
+      height: auto;
+      display: block;
+    }
+
+    .ws-svg-answer {
+      visibility: hidden;
+    }
+    .sheet.show-answers .ws-svg-answer {
+      visibility: visible;
+    }
+
+    @media (max-width: 720px) {
+      .ws-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .draw-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .ws-section {
+        margin-bottom: 9px;
+      }
+      .ws-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .draw-card {
+        grid-template-columns: minmax(0, 1fr) 264px !important;
+      }
+      .grid-svg-box {
+        height: 124px;
+      }
+      .grid-svg-box svg {
+        height: 116px;
+      }
+      .prot-svg-box {
+        height: 124px;
+      }
+      .prot-svg-box svg {
+        height: 118px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #7209</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Area, Perimeter &amp; Angles Practice Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Unit-Grid Rectilinear Area &amp; Perimeter, Protractors &amp; Angle Types (Grades 3&ndash;4)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/area-perimeter-angles-worksheet</span>
+        <span id="ws-footer-seed">Sheet #7209</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    // Compute exact Area and Perimeter directly from a 2D boolean occupancy grid
+    function analyzeGrid(cells) {
+      const rows = cells.length;
+      const cols = cells[0].length;
+      let area = 0;
+      let perimeter = 0;
+      const edges = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (!cells[r][c]) continue;
+          area++;
+          // Top edge
+          if (r === 0 || !cells[r - 1][c]) {
+            perimeter++;
+            edges.push([c, r, c + 1, r]);
+          }
+          // Bottom edge
+          if (r === rows - 1 || !cells[r + 1][c]) {
+            perimeter++;
+            edges.push([c, r + 1, c + 1, r + 1]);
+          }
+          // Left edge
+          if (c === 0 || !cells[r][c - 1]) {
+            perimeter++;
+            edges.push([c, r, c, r + 1]);
+          }
+          // Right edge
+          if (c === cols - 1 || !cells[r][c + 1]) {
+            perimeter++;
+            edges.push([c + 1, r, c + 1, r + 1]);
+          }
+        }
+      }
+      return { area, perimeter, edges, rows, cols };
+    }
+
+    function makeRectCells(gridCols, gridRows, w, h, ox, oy) {
+      const cells = Array.from({ length: gridRows }, () => Array(gridCols).fill(false));
+      for (let r = oy; r < oy + h; r++) {
+        for (let c = ox; c < ox + w; c++) {
+          cells[r][c] = true;
+        }
+      }
+      return cells;
+    }
+
+    function makeLShapeCells(gridCols, gridRows, w, h, cutW, cutH, corner) {
+      const ox = Math.floor((gridCols - w) / 2);
+      const oy = Math.floor((gridRows - h) / 2);
+      const cells = makeRectCells(gridCols, gridRows, w, h, ox, oy);
+      for (let r = 0; r < cutH; r++) {
+        for (let c = 0; c < cutW; c++) {
+          const rr = corner === 'tr' || corner === 'tl' ? oy + r : oy + h - 1 - r;
+          const cc = corner === 'tr' || corner === 'br' ? ox + w - 1 - c : ox + c;
+          cells[rr][cc] = false;
+        }
+      }
+      return cells;
+    }
+
+    function renderTiledShapeSvg(cells, label) {
+      const info = analyzeGrid(cells);
+      const cellSize = 20;
+      const pad = 10;
+      const svgW = info.cols * cellSize + pad * 2;
+      const svgH = info.rows * cellSize + pad * 2;
+
+      let bgGrid = '';
+      for (let r = 0; r <= info.rows; r++) {
+        const y = pad + r * cellSize;
+        bgGrid += `<line x1="${pad}" y1="${y}" x2="${pad + info.cols * cellSize}" y2="${y}" stroke="#e2e8f0" stroke-width="0.9"/>`;
+      }
+      for (let c = 0; c <= info.cols; c++) {
+        const x = pad + c * cellSize;
+        bgGrid += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${pad + info.rows * cellSize}" stroke="#e2e8f0" stroke-width="0.9"/>`;
+      }
+
+      let tiles = '';
+      let tileNums = '';
+      let idx = 0;
+      for (let r = 0; r < info.rows; r++) {
+        for (let c = 0; c < info.cols; c++) {
+          if (!cells[r][c]) continue;
+          idx++;
+          const x = pad + c * cellSize;
+          const y = pad + r * cellSize;
+          tiles += `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" fill="#e2e8f0" stroke="#475569" stroke-width="0.9"/>`;
+          tileNums += `<text class="ws-svg-answer" x="${x + cellSize / 2}" y="${y + cellSize / 2 + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">${idx}</text>`;
+        }
+      }
+
+      let outline = '';
+      for (const [x1, y1, x2, y2] of info.edges) {
+        outline += `<line x1="${pad + x1 * cellSize}" y1="${pad + y1 * cellSize}" x2="${pad + x2 * cellSize}" y2="${pad + y2 * cellSize}" stroke="#111827" stroke-width="2.4" stroke-linecap="square"/>`;
+      }
+
+      return {
+        ...info,
+        svg: `<svg viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="${label} on unit grid, area ${info.area} square units, perimeter ${info.perimeter} units">${bgGrid}${tiles}${outline}${tileNums}</svg>`,
+      };
+    }
+
+    function renderProtractorSvg(deg) {
+      // Semicircular 0..180 protractor; 0° on the right (+x), 90° straight up (-y), 180° on the left (-x)
+      const cx = 115;
+      const cy = 104;
+      const rOuter = 88;
+      const rInner = 64;
+      const rad = (d) => (d * Math.PI) / 180;
+      const pt = (r, d) => [cx + r * Math.cos(rad(d)), cy - r * Math.sin(rad(d))];
+
+      let ticks = '';
+      let labels = '';
+      for (let d = 0; d <= 180; d += 5) {
+        const isMajor = d % 20 === 0;
+        const isTen = d % 10 === 0;
+        const rStart = isMajor ? rOuter - 12 : isTen ? rOuter - 9 : rOuter - 5.5;
+        const [x1, y1] = pt(rStart, d);
+        const [x2, y2] = pt(rOuter, d);
+        const sw = isMajor ? 1.35 : isTen ? 1.0 : 0.7;
+        const col = isMajor ? '#111827' : '#475569';
+        ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}"/>`;
+
+        if (d % 30 === 0) {
+          const [lx, ly] = pt(rOuter - 20.5, d);
+          const adjustedY = d === 0 || d === 180 ? cy - 4.5 : ly + 3;
+          labels += `<text x="${lx.toFixed(1)}" y="${adjustedY.toFixed(1)}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1e293b" paint-order="stroke" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round">${d}</text>`;
+        }
+      }
+
+      // Base ray along 0° and target ray along `deg`
+      const [bx, by] = pt(rOuter + 8, 0);
+      const [rx, ry] = pt(rOuter + 6, deg);
+
+      // Arrowhead helper
+      const arrowHead = (d, rTip) => {
+        const [tx, ty] = pt(rTip, d);
+        const a = rad(d);
+        const ux = Math.cos(a);
+        const uy = -Math.sin(a);
+        const px = -uy;
+        const py = ux;
+        const p1x = tx - ux * 7 + px * 3.4;
+        const p1y = ty - uy * 7 + py * 3.4;
+        const p2x = tx - ux * 7 - px * 3.4;
+        const p2y = ty - uy * 7 - py * 3.4;
+        return `<polygon points="${tx.toFixed(1)},${ty.toFixed(1)} ${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)}" fill="#111827"/>`;
+      };
+
+      // Small angle arc near vertex
+      const rArc = 26;
+      const [ax, ay] = pt(rArc, deg);
+      const largeArc = deg > 180 ? 1 : 0;
+      const angleArc = `<path d="M ${(cx + rArc).toFixed(1)} ${cy} A ${rArc} ${rArc} 0 ${largeArc} 0 ${ax.toFixed(1)} ${ay.toFixed(1)}" fill="none" stroke="#111827" stroke-width="1.5"/>`;
+
+      // Answer key highlight arc & degree tag
+      const [ansX, ansY] = pt(rOuter - 1, deg);
+      const ansMarker = `
+        <circle class="ws-svg-answer" cx="${ansX.toFixed(1)}" cy="${ansY.toFixed(1)}" r="4.2" fill="#0d9488" stroke="#ffffff" stroke-width="1.2"/>
+        ${deg === 90 ? `<rect class="ws-svg-answer" x="${cx}" y="${cy - 13}" width="13" height="13" fill="none" stroke="#0d9488" stroke-width="1.8"/>` : ''}
+      `;
+
+      return `<svg viewBox="0 0 230 118" role="img" aria-label="Semicircular protractor showing an angle measuring ${deg} degrees">
+        <path d="M ${cx - rOuter} ${cy} A ${rOuter} ${rOuter} 0 0 1 ${cx + rOuter} ${cy} Z" fill="#f8fafc" stroke="#111827" stroke-width="1.4"/>
+        <path d="M ${cx - rInner} ${cy} A ${rInner} ${rInner} 0 0 1 ${cx + rInner} ${cy}" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>
+        ${ticks}
+        ${angleArc}
+        <line x1="${cx}" y1="${cy}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+        ${arrowHead(0, rOuter + 10)}
+        <line x1="${cx}" y1="${cy}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#111827" stroke-width="2.3" stroke-linecap="round"/>
+        ${arrowHead(deg, rOuter + 8)}
+        ${labels}
+        <circle cx="${cx}" cy="${cy}" r="3.4" fill="#111827"/>
+        ${ansMarker}
+      </svg>`;
+    }
+
+    function renderBlankDrawGridSvg(cols, rows, ansL, ansW) {
+      const cell = 27;
+      const padX = 16;
+      const padTop = 18;
+      const padBot = 10;
+      const svgW = cols * cell + padX * 2;
+      const svgH = rows * cell + padTop + padBot;
+      let lines = '';
+      for (let r = 0; r <= rows; r++) {
+        const y = padTop + r * cell;
+        lines += `<line x1="${padX}" y1="${y}" x2="${padX + cols * cell}" y2="${y}" stroke="#94a3b8" stroke-width="1"/>`;
+      }
+      for (let c = 0; c <= cols; c++) {
+        const x = padX + c * cell;
+        lines += `<line x1="${x}" y1="${padTop}" x2="${x}" y2="${padTop + rows * cell}" stroke="#94a3b8" stroke-width="1"/>`;
+      }
+
+      const ox = Math.floor((cols - ansL) / 2);
+      const oy = Math.floor((rows - ansW) / 2);
+      const rx = padX + ox * cell;
+      const ry = padTop + oy * cell;
+      const rw = ansL * cell;
+      const rh = ansW * cell;
+
+      const answerOverlay = `
+        <g class="ws-svg-answer">
+          <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="rgba(13, 148, 136, 0.22)" stroke="#0d9488" stroke-width="2.6"/>
+          <text x="${rx + rw / 2}" y="${ry - 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">${ansL} units</text>
+          <text x="${rx + rw + 6}" y="${ry + rh / 2 + 4}" text-anchor="start" font-size="11" font-weight="800" fill="#0f766e" paint-order="stroke" stroke="#ffffff" stroke-width="2.5">${ansW}</text>
+        </g>`;
+
+      return `<svg viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="${cols} by ${rows} unit grid for drawing a rectangle with area ${ansL * ansW} and perimeter ${2 * (ansL + ansW)}">
+        <rect x="${padX}" y="${padTop}" width="${cols * cell}" height="${rows * cell}" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>
+        ${lines}
+        ${answerOverlay}
+      </svg>`;
+    }
+
+    function classifyAngle(deg) {
+      if (deg < 90) return 'Acute';
+      if (deg === 90) return 'Right';
+      return 'Obtuse';
+    }
+
+    initWorksheet({
+      itemId: 'math/area-perimeter-angles-worksheet',
+      defaultSeed: '7209',
+      render({ container, pick, shuffle }) {
+        // Section A: 2 tiled rectangles + 1 tiled L-shape on 8x5 unit grids
+        const rectPool = shuffle([
+          { w: 5, h: 3 },
+          { w: 6, h: 2 },
+          { w: 4, h: 4 },
+          { w: 6, h: 3 },
+          { w: 5, h: 2 },
+          { w: 4, h: 3 },
+          { w: 7, h: 2 },
+        ]);
+        const r1 = rectPool[0];
+        const r2 = rectPool.find((r) => r.w * r.h !== r1.w * r1.h && (r.w !== r1.w || r.h !== r1.h));
+
+        const lShapePool = shuffle([
+          { w: 5, h: 4, cutW: 2, cutH: 2 },
+          { w: 6, h: 4, cutW: 3, cutH: 2 },
+          { w: 5, h: 4, cutW: 3, cutH: 2 },
+          { w: 6, h: 4, cutW: 2, cutH: 2 },
+          { w: 5, h: 3, cutW: 2, cutH: 1 },
+          { w: 6, h: 3, cutW: 3, cutH: 1 },
+        ]);
+        const lSpec = lShapePool[0];
+        const lCorner = pick(['tr', 'tl', 'br', 'bl']);
+
+        const gridCols = 8;
+        const gridRows = 5;
+        const shapes = [
+          {
+            label: 'Rectangle',
+            cells: makeRectCells(gridCols, gridRows, r1.w, r1.h, Math.floor((gridCols - r1.w) / 2), Math.floor((gridRows - r1.h) / 2)),
+          },
+          {
+            label: 'Rectangle',
+            cells: makeRectCells(gridCols, gridRows, r2.w, r2.h, Math.floor((gridCols - r2.w) / 2), Math.floor((gridRows - r2.h) / 2)),
+          },
+          {
+            label: 'L-Shape',
+            cells: makeLShapeCells(gridCols, gridRows, lSpec.w, lSpec.h, lSpec.cutW, lSpec.cutH, lCorner),
+          },
+        ];
+
+        const secACards = shapes.map((s, idx) => {
+          const rendered = renderTiledShapeSvg(s.cells, s.label);
+          return `
+            <div class="ws-card ap-card">
+              <div class="card-top">
+                <span class="prob-tag">A${idx + 1}</span>
+                <span>${s.label}</span>
+              </div>
+              <div class="grid-svg-box">${rendered.svg}</div>
+              <div class="ap-answers">
+                <div class="ap-row">
+                  <span>Area =</span>
+                  <span><span class="ws-blank"><span class="ws-answer">${rendered.area}</span></span> <span class="unit-lbl">sq units</span></span>
+                </div>
+                <div class="ap-row">
+                  <span>Perimeter =</span>
+                  <span><span class="ws-blank"><span class="ws-answer">${rendered.perimeter}</span></span> <span class="unit-lbl">units</span></span>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Section B: 3 Angles on semicircular protractors (1 Acute, 1 Right, 1 Obtuse, shuffled)
+        const acuteDeg = pick([30, 35, 40, 45, 50, 55, 60, 65, 70, 75]);
+        const rightDeg = 90;
+        const obtuseDeg = pick([105, 110, 115, 120, 125, 130, 135, 140, 145, 150]);
+        const angles = shuffle([acuteDeg, rightDeg, obtuseDeg]);
+
+        const secBCards = angles.map((deg, idx) => {
+          const kind = classifyAngle(deg);
+          const pills = ['Acute', 'Right', 'Obtuse'].map((opt) =>
+            `<span class="ang-pill" ${opt === kind ? 'data-correct="true"' : ''}>${opt}</span>`
+          ).join('');
+          return `
+            <div class="ws-card ang-card">
+              <div class="card-top">
+                <span class="prob-tag">B${idx + 1}</span>
+                <span>Read &amp; Circle</span>
+              </div>
+              <div class="prot-svg-box">${renderProtractorSvg(deg)}</div>
+              <div class="ang-measure-row">
+                <span>Measure:</span>
+                <span class="ws-blank"><span class="ws-answer">${deg}</span></span><span>&deg;</span>
+              </div>
+              <div class="ang-choices">${pills}</div>
+            </div>`;
+        }).join('');
+
+        // Section C: Draw a rectangle matching target Area and Perimeter on an 8x4 grid
+        const drawPool = [
+          { l: 5, w: 3 },
+          { l: 6, w: 2 },
+          { l: 6, w: 3 },
+          { l: 5, w: 2 },
+          { l: 4, w: 3 },
+          { l: 7, w: 2 },
+          { l: 4, w: 2 },
+        ].filter((d) => !(d.l === r1.w && d.w === r1.h) && !(d.l === r2.w && d.w === r2.h));
+        const target = pick(drawPool);
+        const targetArea = target.l * target.w;
+        const targetPerim = 2 * (target.l + target.w);
+        const drawSvg = renderBlankDrawGridSvg(8, 4, target.l, target.w);
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Calculate Area &amp; Perimeter on Unit Grids</h2>
+            <p class="ws-directions">Each grid square equals <strong>1 square unit</strong>. Count or multiply to find the <strong>Area</strong>, and add the outer edges to find the <strong>Perimeter</strong>.</p>
+            <div class="ws-grid-3">${secACards}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Measure &amp; Classify Angles on Protractors</h2>
+            <p class="ws-directions">Read each angle from the <strong>0&deg;</strong> baseline (right), write the exact degrees, and circle <strong>Acute (&lt;90&deg;)</strong>, <strong>Right (90&deg;)</strong>, or <strong>Obtuse (&gt;90&deg;)</strong>.</p>
+            <div class="ws-grid-3">${secBCards}</div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 4px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Architect's Drawing Challenge</h2>
+            <p class="ws-directions">Draw a rectangle on the unit grid that matches both target measurements, then fill in its side lengths.</p>
+            <div class="ws-card draw-card">
+              <div class="draw-specs">
+                <p class="draw-prompt">Design a rectangular garden plot on the grid with these exact specs:</p>
+                <div class="spec-badges">
+                  <span class="spec-badge">Area = ${targetArea} sq units</span>
+                  <span class="spec-badge">Perimeter = ${targetPerim} units</span>
+                </div>
+                <div class="draw-check-grid">
+                  <div>Side lengths: <span class="ws-blank"><span class="ws-answer">${target.l}</span></span> units by <span class="ws-blank"><span class="ws-answer">${target.w}</span></span> units</div>
+                  <div>Check Area: <span class="ws-blank"><span class="ws-answer">${target.l}</span></span> &times; <span class="ws-blank"><span class="ws-answer">${target.w}</span></span> = ${targetArea} sq units</div>
+                  <div>Check Perimeter: 2 &times; (<span class="ws-blank"><span class="ws-answer">${target.l}</span></span> + <span class="ws-blank"><span class="ws-answer">${target.w}</span></span>) = ${targetPerim} units</div>
+                </div>
+              </div>
+              <div class="draw-grid-wrap">${drawSvg}</div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

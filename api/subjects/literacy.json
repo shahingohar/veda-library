@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "literacy",
-  "totalItems": 17,
+  "totalItems": 18,
   "items": [
     {
       "id": "literacy/cvc-phonics-blending-game",
@@ -380,6 +380,49 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/literacy/prefix-suffix-factory-game/index.html"
+    },
+    {
+      "id": "literacy/prefix-suffix-factory-worksheet",
+      "slug": "prefix-suffix-factory-worksheet",
+      "subject": "literacy",
+      "title": "Prefixes, Suffixes & Word Roots Sheet",
+      "description": "Combine prefixes, pure base roots, and suffixes into real English words and match definitions, dissect complex affixed words into Prefix + Root + Suffix, and complete context sentences from a word bank. Seeded printable Grades 3-5 sheet with an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "vocabulary",
+        "morphology",
+        "prefixes",
+        "suffixes",
+        "reading"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Combining prefixes, base roots, and suffixes into correctly spelled words",
+        "Matching morphologically built words to their definitions",
+        "Breaking multisyllabic words into prefix, root, and suffix parts",
+        "Using context clues to select affixed words in sentences"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.3.3.A",
+        "CCSS.ELA-LITERACY.L.4.4.B"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/prefix-suffix-factory-worksheet/index.html"
     },
     {
       "id": "literacy/rhyming-bubble-pop-game",

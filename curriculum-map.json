@@ -154,9 +154,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "math/division-fair-share-game"
+        "math/division-fair-share-game",
+        "math/division-fair-share-worksheet"
       ],
-      "plannedWave": "wave-6"
+      "plannedWave": "done"
     },
     {
       "id": "math-fractions-models-lines",
@@ -181,9 +182,10 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/area-perimeter-architect-game",
-        "math/protractor-angle-lab-game"
+        "math/protractor-angle-lab-game",
+        "math/area-perimeter-angles-worksheet"
       ],
-      "plannedWave": "wave-6"
+      "plannedWave": "done"
     },
     {
       "id": "math-rounding-decimals",
@@ -323,9 +325,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "literacy/prefix-suffix-factory-game"
+        "literacy/prefix-suffix-factory-game",
+        "literacy/prefix-suffix-factory-worksheet"
       ],
-      "plannedWave": "wave-7"
+      "plannedWave": "done"
     },
     {
       "id": "sci-senses-living-seasons",
@@ -335,9 +338,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "science/five-senses-living-lab-game"
+        "science/five-senses-living-lab-game",
+        "science/five-senses-living-lab-worksheet"
       ],
-      "plannedWave": "wave-3"
+      "plannedWave": "done"
     },
     {
       "id": "sci-plants-life-cycles",
@@ -386,9 +390,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "science/states-of-matter-lab-game"
+        "science/states-of-matter-lab-game",
+        "science/states-of-matter-lab-worksheet"
       ],
-      "plannedWave": "wave-7"
+      "plannedWave": "done"
     },
     {
       "id": "sci-forces-machines-circuits",
@@ -399,9 +404,10 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "science/snap-circuit-lab-game",
-        "science/simple-machines-ramp-lab-game"
+        "science/simple-machines-ramp-lab-game",
+        "science/simple-machines-circuits-worksheet"
       ],
-      "plannedWave": "wave-7"
+      "plannedWave": "done"
     },
     {
       "id": "sci-earth-space-solar",
@@ -450,9 +456,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "logic/block-coding-maze-game"
+        "logic/block-coding-maze-game",
+        "logic/block-coding-maze-worksheet"
       ],
-      "plannedWave": "wave-8"
+      "plannedWave": "done"
     },
     {
       "id": "ss-community-needs-wants",
@@ -462,9 +469,10 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "social-studies/community-helpers-town-game"
+        "social-studies/community-helpers-town-game",
+        "social-studies/community-helpers-town-worksheet"
       ],
-      "plannedWave": "wave-8"
+      "plannedWave": "done"
     },
     {
       "id": "ss-maps-compass-landforms",
@@ -990,9 +998,19 @@
       ]
     },
     "wave-7": {
-      "status": "planned",
-      "focus": "Literacy & Science Companion Printable Worksheets (2+ Items/Topic)",
-      "items": []
+      "status": "shipped",
+      "count": 8,
+      "focus": "Final 8 Companion Printable Worksheets (100% TK-5 Games, Worksheets & 2+ Items/Topic)",
+      "items": [
+        "math/division-fair-share-worksheet",
+        "math/area-perimeter-angles-worksheet",
+        "literacy/prefix-suffix-factory-worksheet",
+        "logic/block-coding-maze-worksheet",
+        "science/five-senses-living-lab-worksheet",
+        "science/states-of-matter-lab-worksheet",
+        "science/simple-machines-circuits-worksheet",
+        "social-studies/community-helpers-town-worksheet"
+      ]
     },
     "wave-8": {
       "status": "planned",

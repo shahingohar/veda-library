@@ -10,12 +10,12 @@ import { createRng, randInt, shuffle } from '../shared/worksheet-kit.js';
 test('all library items pass schema and HTML safety validation', async () => {
   const { validItems, failures } = await validateLibrary(ROOT);
   assert.deepEqual(failures, []);
-  assert.ok(validItems.length >= 71, `Expected at least 71 items, found ${validItems.length}`);
+  assert.ok(validItems.length >= 79, `Expected at least 79 items, found ${validItems.length}`);
 
   const games = validItems.filter((i) => i.type === 'game');
   const worksheets = validItems.filter((i) => i.type === 'worksheet');
   assert.ok(games.length >= 41, `Expected at least 41 interactive games, found ${games.length}`);
-  assert.ok(worksheets.length >= 30, `Expected at least 30 printable worksheets, found ${worksheets.length}`);
+  assert.ok(worksheets.length >= 38, `Expected at least 38 printable worksheets, found ${worksheets.length}`);
 
   const combos = new Set(validItems.map((i) => `${i.subject}:${i.type}`));
   for (const subject of ['math', 'literacy', 'science', 'logic', 'social-studies']) {
@@ -77,18 +77,18 @@ test('buildCatalog produces sorted facets and matches committed api/catalog.json
   const onDisk = JSON.parse(await readFile(path.join(ROOT, 'api', 'catalog.json'), 'utf8'));
   assert.deepEqual(onDisk, fresh);
   assert.equal(fresh.totalItems, fresh.items.length);
-  assert.ok(fresh.totalItems >= 71, `Expected >= 71 catalog items, found ${fresh.totalItems}`);
+  assert.ok(fresh.totalItems >= 79, `Expected >= 79 catalog items, found ${fresh.totalItems}`);
 
   const gameCount = fresh.items.filter((i) => i.type === 'game').length;
   const worksheetCount = fresh.items.filter((i) => i.type === 'worksheet').length;
   assert.ok(gameCount >= 41, `Expected >= 41 catalog games, found ${gameCount}`);
-  assert.ok(worksheetCount >= 30, `Expected >= 30 catalog worksheets, found ${worksheetCount}`);
+  assert.ok(worksheetCount >= 38, `Expected >= 38 catalog worksheets, found ${worksheetCount}`);
 
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'math' && s.count >= 32));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'literacy' && s.count >= 17));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'science' && s.count >= 12));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'logic' && s.count >= 5));
-  assert.ok(fresh.facets.subjects.some((s) => s.value === 'social-studies' && s.count >= 5));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'math' && s.count >= 34));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'literacy' && s.count >= 18));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'science' && s.count >= 15));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'logic' && s.count >= 6));
+  assert.ok(fresh.facets.subjects.some((s) => s.value === 'social-studies' && s.count >= 6));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'phonics'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'fractions'));
   assert.ok(fresh.facets.topics.some((t) => t.value === 'number-bonds'));
@@ -100,7 +100,7 @@ test('buildCatalog produces sorted facets and matches committed api/catalog.json
   assert.ok(fresh.facets.topics.some((t) => t.value === 'mass'));
 });
 
-test('curriculum-map.json parses cleanly and all shipped Wave 1-6 item IDs exist in api/catalog.json', async () => {
+test('curriculum-map.json parses cleanly and all shipped Wave 1-7 item IDs exist in api/catalog.json', async () => {
   const raw = await readFile(path.join(ROOT, 'curriculum-map.json'), 'utf8');
   const map = JSON.parse(raw);
   assert.ok(map && typeof map === 'object');
@@ -117,9 +117,10 @@ test('curriculum-map.json parses cleanly and all shipped Wave 1-6 item IDs exist
   assert.equal(map.waves['wave-4']?.status, 'shipped');
   assert.equal(map.waves['wave-5']?.status, 'shipped');
   assert.equal(map.waves['wave-6']?.status, 'shipped');
+  assert.equal(map.waves['wave-7']?.status, 'shipped');
 
   const implementedIds = new Set();
-  for (const waveKey of ['foundation', 'wave-1', 'wave-2', 'wave-3', 'wave-4', 'wave-5', 'wave-6']) {
+  for (const waveKey of ['foundation', 'wave-1', 'wave-2', 'wave-3', 'wave-4', 'wave-5', 'wave-6', 'wave-7']) {
     const wave = map.waves[waveKey];
     assert.ok(wave && Array.isArray(wave.items) && wave.items.length > 0, `Expected ${waveKey} wave items`);
     for (const id of wave.items) {
@@ -127,7 +128,7 @@ test('curriculum-map.json parses cleanly and all shipped Wave 1-6 item IDs exist
       implementedIds.add(id);
     }
   }
-  assert.ok(implementedIds.size >= 71, `Expected >= 71 implemented items in curriculum-map.json, found ${implementedIds.size}`);
+  assert.ok(implementedIds.size >= 79, `Expected >= 79 implemented items in curriculum-map.json, found ${implementedIds.size}`);
 
   for (const [subjectKey, subjectDef] of Object.entries(map.subjects)) {
     assert.ok(Array.isArray(subjectDef.strands), `Subject "${subjectKey}" must define strands`);
@@ -156,8 +157,10 @@ test('api/coverage.json exists, parses cleanly, meets TK-5 targets, and matches 
   assert.deepEqual(onDisk, fresh);
   assert.equal(fresh.overall.totalTopics, 38);
   assert.equal(fresh.overall.topicsWithGame, 38);
+  assert.equal(fresh.overall.topicsWithWorksheet, 38);
+  assert.equal(fresh.overall.topicsTwoPlus, 38);
   assert.ok(fresh.overall.totalGames >= 41, `Expected overall.totalGames >= 41, found ${fresh.overall.totalGames}`);
-  assert.ok(fresh.overall.totalWorksheets >= 30, `Expected overall.totalWorksheets >= 30, found ${fresh.overall.totalWorksheets}`);
+  assert.ok(fresh.overall.totalWorksheets >= 38, `Expected overall.totalWorksheets >= 38, found ${fresh.overall.totalWorksheets}`);
   assert.deepEqual(fresh.unmappedCatalogItems, []);
 });
 

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unplugged Block Coding &amp; Loops Maze Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 7px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .ws-section {
+      margin-bottom: 10px;
+    }
+    .ws-directions {
+      margin: 0 0 6px;
+    }
+
+    .prob-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ws-ink);
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    /* Section A & B: 5x5 Rover Maze Cards */
+    .maze-card {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .maze-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .maze-body {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+    .maze-svg-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .maze-svg-wrap svg {
+      width: 146px;
+      height: 146px;
+      display: block;
+    }
+    .maze-side {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .code-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    .block-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .code-block {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 24px;
+      border: 1.5px solid #111827;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 14px;
+      font-weight: 800;
+      color: #111827;
+      box-shadow: 0 1.5px 0 #111827;
+    }
+    .code-block-blank {
+      background: #ffffff;
+      border-style: dashed;
+      box-shadow: none;
+    }
+    .target-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .target-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 8px;
+      border: 1.25px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #ffffff;
+    }
+    .target-coord {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: #475569;
+    }
+
+    .write-hint {
+      font-size: 11px;
+      color: var(--ws-muted);
+      line-height: 1.3;
+    }
+
+    /* Section C: Repeat x N Loop Optimizer */
+    .loop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .loop-row {
+      padding: 7px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .loop-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .loop-arrow {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ws-muted);
+      margin: 0 2px;
+    }
+    .loop-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .repeat-frame {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border: 1.75px solid #111827;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .repeat-count-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 22px;
+      border: 1.5px solid #111827;
+      border-radius: 5px;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .repeat-body-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 22px;
+      padding: 0 4px;
+      border: 1.5px dashed #475569;
+      border-radius: 5px;
+      background: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .ws-path-answer {
+      visibility: hidden;
+    }
+    .sheet.show-answers .ws-path-answer {
+      visibility: visible;
+    }
+
+    @media (max-width: 720px) {
+      .maze-body {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    @media print {
+      .ws-section {
+        margin-bottom: 8px;
+      }
+      .maze-body {
+        grid-template-columns: 144px minmax(0, 1fr) !important;
+      }
+      .maze-svg-wrap svg {
+        width: 142px;
+        height: 142px;
+      }
+      .loop-row {
+        padding: 6px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #7415</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Unplugged Block Coding &amp; Loops Maze Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Logic &amp; Coding &bull; Tracing Algorithms, Rover Path Coding &amp; Repeat Loops (Grades 1&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; logic/block-coding-maze-worksheet</span>
+        <span id="ws-footer-seed">Sheet #7415</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const DIRS = {
+      U: { dr: -1, dc: 0, arrow: '↑', name: 'Up' },
+      R: { dr: 0, dc: 1, arrow: '→', name: 'Right' },
+      D: { dr: 1, dc: 0, arrow: '↓', name: 'Down' },
+      L: { dr: 0, dc: -1, arrow: '←', name: 'Left' },
+    };
+    const DIR_KEYS = ['U', 'R', 'D', 'L'];
+    const ROW_LABELS = ['A', 'B', 'C', 'D', 'E'];
+
+    function cellCoord(r, c) {
+      return `${ROW_LABELS[r]}${c + 1}`;
+    }
+
+    function cellKey(r, c) {
+      return `${r},${c}`;
+    }
+
+    // BFS that finds shortest path AND counts how many distinct shortest paths exist
+    function solveMazeUnique(size, start, goal, cratersSet) {
+      const dist = Array.from({ length: size }, () => Array(size).fill(Infinity));
+      const ways = Array.from({ length: size }, () => Array(size).fill(0));
+      const prev = Array.from({ length: size }, () => Array(size).fill(null));
+      const queue = [start];
+      dist[start.r][start.c] = 0;
+      ways[start.r][start.c] = 1;
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        const cd = dist[cur.r][cur.c];
+        for (const key of DIR_KEYS) {
+          const nr = cur.r + DIRS[key].dr;
+          const nc = cur.c + DIRS[key].dc;
+          if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+          if (cratersSet.has(cellKey(nr, nc))) continue;
+          if (dist[nr][nc] > cd + 1) {
+            dist[nr][nc] = cd + 1;
+            ways[nr][nc] = ways[cur.r][cur.c];
+            prev[nr][nc] = { r: cur.r, c: cur.c, dir: key };
+            queue.push({ r: nr, c: nc });
+          } else if (dist[nr][nc] === cd + 1) {
+            ways[nr][nc] += ways[cur.r][cur.c];
+          }
+        }
+      }
+
+      if (!Number.isFinite(dist[goal.r][goal.c])) return null;
+      const dirs = [];
+      const points = [{ r: goal.r, c: goal.c }];
+      let cur = goal;
+      while (cur.r !== start.r || cur.c !== start.c) {
+        const p = prev[cur.r][cur.c];
+        dirs.push(p.dir);
+        cur = { r: p.r, c: p.c };
+        points.push(cur);
+      }
+      dirs.reverse();
+      points.reverse();
+      return { dirs, points, length: dirs.length, shortestCount: ways[goal.r][goal.c] };
+    }
+
+    // SVG icons for 5x5 Mars grid
+    function drawRoverIcon(cx, cy) {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <rect x="-8" y="-5" width="16" height="9" rx="2.5" fill="#f1f5f9" stroke="#111827" stroke-width="1.4"/>
+          <line x1="0" y1="-5" x2="0" y2="-9" stroke="#111827" stroke-width="1.3"/>
+          <circle cx="0" cy="-9.8" r="1.7" fill="#111827"/>
+          <circle cx="-5" cy="5.5" r="2.6" fill="#111827"/>
+          <circle cx="5" cy="5.5" r="2.6" fill="#111827"/>
+          <circle cx="-3" cy="-0.8" r="1.2" fill="#111827"/>
+          <circle cx="3" cy="-0.8" r="1.2" fill="#111827"/>
+        </g>`;
+    }
+
+    function drawCraterIcon(cx, cy) {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <path d="M-8,5 L-5,-4 L1,-7 L7,-2 L8,5 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M-4,5 L-1,-1 L3,2" fill="none" stroke="#475569" stroke-width="1"/>
+        </g>`;
+    }
+
+    function drawFlagIcon(cx, cy) {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <line x1="-5" y1="8" x2="-5" y2="-8" stroke="#111827" stroke-width="1.7" stroke-linecap="round"/>
+          <polygon points="-5,-8 8,-4 -5,0" fill="#111827"/>
+          <line x1="-8" y1="8" x2="-2" y2="8" stroke="#111827" stroke-width="1.5" stroke-linecap="round"/>
+        </g>`;
+    }
+
+    function drawStarIcon(cx, cy) {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 8.2 : 3.6;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+      }
+      return `<polygon points="${pts.join(' ')}" fill="#ffffff" stroke="#111827" stroke-width="1.5" stroke-linejoin="round"/>`;
+    }
+
+    function drawGemIcon(cx, cy) {
+      return `<polygon points="${cx},${cy - 8} ${cx + 7.5},${cy} ${cx},${cy + 8} ${cx - 7.5},${cy}" fill="#f1f5f9" stroke="#111827" stroke-width="1.5" stroke-linejoin="round"/>`;
+    }
+
+    function drawCircleBeaconIcon(cx, cy) {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <circle cx="0" cy="0" r="7.2" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="2.7" fill="#111827"/>
+        </g>`;
+    }
+
+    function renderGridSvg({ size = 5, start, craters, items = [], pathPoints = [] }) {
+      const cell = 26;
+      const offX = 16;
+      const offY = 14;
+      const svgW = offX + size * cell + 6;
+      const svgH = offY + size * cell + 6;
+
+      let grid = `<rect x="${offX}" y="${offY}" width="${size * cell}" height="${size * cell}" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>`;
+      for (let i = 1; i < size; i++) {
+        const x = offX + i * cell;
+        const y = offY + i * cell;
+        grid += `<line x1="${x}" y1="${offY}" x2="${x}" y2="${offY + size * cell}" stroke="#cbd5e1" stroke-width="1"/>`;
+        grid += `<line x1="${offX}" y1="${y}" x2="${offX + size * cell}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
+      }
+
+      // Column (1..5) and Row (A..E) labels
+      let labels = '';
+      for (let c = 0; c < size; c++) {
+        labels += `<text x="${offX + c * cell + cell / 2}" y="10" text-anchor="middle" font-size="8.8" font-weight="700" fill="#64748b">${c + 1}</text>`;
+      }
+      for (let r = 0; r < size; r++) {
+        labels += `<text x="7" y="${offY + r * cell + cell / 2 + 3}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#64748b">${ROW_LABELS[r]}</text>`;
+      }
+
+      const center = (pt) => [offX + pt.c * cell + cell / 2, offY + pt.r * cell + cell / 2];
+
+      let craterMarkup = '';
+      for (const cr of craters) {
+        const [cx, cy] = center(cr);
+        craterMarkup += drawCraterIcon(cx, cy);
+      }
+
+      let pathMarkup = '';
+      if (pathPoints.length > 1) {
+        const poly = pathPoints.map((p) => {
+          const [cx, cy] = center(p);
+          return `${cx.toFixed(1)},${cy.toFixed(1)}`;
+        }).join(' ');
+        const [ex, ey] = center(pathPoints[pathPoints.length - 1]);
+        pathMarkup = `
+          <g class="ws-path-answer">
+            <polyline points="${poly}" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+            <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="10.5" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+          </g>`;
+      }
+
+      let itemMarkup = '';
+      for (const it of items) {
+        const [cx, cy] = center(it);
+        if (it.kind === 'flag') itemMarkup += drawFlagIcon(cx, cy);
+        else if (it.kind === 'star') itemMarkup += drawStarIcon(cx, cy);
+        else if (it.kind === 'gem') itemMarkup += drawGemIcon(cx, cy);
+        else if (it.kind === 'beacon') itemMarkup += drawCircleBeaconIcon(cx, cy);
+      }
+
+      const [sx, sy] = center(start);
+      const roverMarkup = drawRoverIcon(sx, sy);
+
+      return `<svg viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="5 by 5 Mars rover grid">${labels}${grid}${craterMarkup}${pathMarkup}${itemMarkup}${roverMarkup}</svg>`;
+    }
+
+    // Generate a guaranteed valid Section A trace puzzle (5 or 6 steps, non-repeating cells, 4 craters, 3 distinct markers)
+    function generateTracePuzzle(rng, randInt, pick, shuffle, stepCount) {
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const start = { r: randInt(0, 4), c: randInt(0, 4) };
+        const visited = new Set([cellKey(start.r, start.c)]);
+        const points = [start];
+        const dirs = [];
+        let cur = start;
+        let ok = true;
+
+        for (let s = 0; s < stepCount; s++) {
+          const candidates = shuffle(DIR_KEYS).filter((d) => {
+            const nr = cur.r + DIRS[d].dr;
+            const nc = cur.c + DIRS[d].dc;
+            return nr >= 0 && nr < 5 && nc >= 0 && nc < 5 && !visited.has(cellKey(nr, nc));
+          });
+          if (candidates.length === 0) {
+            ok = false;
+            break;
+          }
+          const nextDir = candidates[0];
+          const nextPt = { r: cur.r + DIRS[nextDir].dr, c: cur.c + DIRS[nextDir].dc };
+          dirs.push(nextDir);
+          points.push(nextPt);
+          visited.add(cellKey(nextPt.r, nextPt.c));
+          cur = nextPt;
+        }
+        if (!ok) continue;
+
+        // Require at least 2 turns so tracing is interesting
+        let turns = 0;
+        for (let i = 1; i < dirs.length; i++) {
+          if (dirs[i] !== dirs[i - 1]) turns++;
+        }
+        if (turns < 2) continue;
+
+        const landing = points[points.length - 1];
+        const freeCells = [];
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (!visited.has(cellKey(r, c))) freeCells.push({ r, c });
+          }
+        }
+        if (freeCells.length < 7) continue;
+
+        // Pick 2 plausible distractor cells near landing (Manhattan distance 1..2 preferred)
+        const nearFree = shuffle(freeCells).sort((a, b) => {
+          const da = Math.abs(a.r - landing.r) + Math.abs(a.c - landing.c);
+          const db = Math.abs(b.r - landing.r) + Math.abs(b.c - landing.c);
+          return da - db;
+        });
+        const dist1 = nearFree[0];
+        const dist2 = nearFree[1];
+        const usedMarkers = new Set([cellKey(dist1.r, dist1.c), cellKey(dist2.r, dist2.c)]);
+        const craterCandidates = shuffle(freeCells.filter((p) => !usedMarkers.has(cellKey(p.r, p.c))));
+        const craters = craterCandidates.slice(0, 4);
+
+        const markerSpecs = shuffle([
+          { kind: 'star', symbol: '★', name: 'Star' },
+          { kind: 'gem', symbol: '◆', name: 'Gem' },
+          { kind: 'beacon', symbol: '◎', name: 'Beacon' },
+        ]);
+        const markers = [
+          { ...markerSpecs[0], r: landing.r, c: landing.c, correct: true },
+          { ...markerSpecs[1], r: dist1.r, c: dist1.c, correct: false },
+          { ...markerSpecs[2], r: dist2.r, c: dist2.c, correct: false },
+        ];
+
+        return {
+          start,
+          dirs,
+          points,
+          craters,
+          markers: shuffle(markers),
+        };
+      }
+      throw new Error('Could not generate trace puzzle');
+    }
+
+    // Generate a 5x5 maze with a UNIQUE shortest path of length 5 or 6 (BFS-verified!)
+    function generateUniqueMaze(rng, randInt, shuffle, minLen, maxLen) {
+      for (let attempt = 0; attempt < 400; attempt++) {
+        const start = { r: randInt(0, 4), c: randInt(0, 4) };
+        const goal = { r: randInt(0, 4), c: randInt(0, 4) };
+        const manhattan = Math.abs(start.r - goal.r) + Math.abs(start.c - goal.c);
+        if (manhattan < 3 || manhattan > 5) continue;
+
+        const allOthers = [];
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            if ((r === start.r && c === start.c) || (r === goal.r && c === goal.c)) continue;
+            allOthers.push({ r, c });
+          }
+        }
+        const craters = shuffle(allOthers).slice(0, randInt(7, 9));
+        const craterSet = new Set(craters.map((p) => cellKey(p.r, p.c)));
+        const solved = solveMazeUnique(5, start, goal, craterSet);
+        if (!solved) continue;
+        if (solved.shortestCount !== 1) continue;
+        if (solved.length < minLen || solved.length > maxLen) continue;
+
+        // Require at least 2 turns for a real maze feel
+        let turns = 0;
+        for (let i = 1; i < solved.dirs.length; i++) {
+          if (solved.dirs[i] !== solved.dirs[i - 1]) turns++;
+        }
+        if (turns < 2) continue;
+
+        return { start, goal, craters, solved };
+      }
+      // Deterministic verified fallback (unique shortest path length 6)
+      const start = { r: 4, c: 0 };
+      const goal = { r: 0, c: 2 };
+      const craters = [
+        { r: 3, c: 0 }, { r: 3, c: 1 }, { r: 2, c: 1 },
+        { r: 1, c: 1 }, { r: 1, c: 3 }, { r: 2, c: 3 },
+        { r: 4, c: 3 }, { r: 0, c: 1 },
+      ];
+      const solved = solveMazeUnique(5, start, goal, new Set(craters.map((p) => cellKey(p.r, p.c))));
+      return { start, goal, craters, solved };
+    }
+
+    initWorksheet({
+      itemId: 'logic/block-coding-maze-worksheet',
+      defaultSeed: '7415',
+      render({ container, rng, randInt, pick, shuffle }) {
+        // Section A: 2 Trace puzzles
+        const trace1 = generateTracePuzzle(rng, randInt, pick, shuffle, 5);
+        const trace2 = generateTracePuzzle(rng, randInt, pick, shuffle, 6);
+
+        const secAHtml = [trace1, trace2].map((puz, idx) => {
+          const svg = renderGridSvg({
+            start: puz.start,
+            craters: puz.craters,
+            items: puz.markers,
+            pathPoints: puz.points,
+          });
+          const blocks = puz.dirs.map((d) => `<span class="code-block">${DIRS[d].arrow}</span>`).join('');
+          const choices = puz.markers.map((m) => `
+            <div class="target-pill" ${m.correct ? 'data-correct="true"' : ''}>
+              <span>${m.symbol} ${m.name}</span>
+              <span class="target-coord">${cellCoord(m.r, m.c)}</span>
+            </div>`).join('');
+          return `
+            <div class="ws-card maze-card">
+              <div class="maze-card-head">
+                <span class="prob-tag">A${idx + 1}</span>
+                <span>Start at ${cellCoord(puz.start.r, puz.start.c)} &bull; ${puz.dirs.length} steps</span>
+              </div>
+              <div class="maze-body">
+                <div class="maze-svg-wrap">${svg}</div>
+                <div class="maze-side">
+                  <div class="code-label">Rover Program:</div>
+                  <div class="block-row">${blocks}</div>
+                  <div class="code-label">Circle Landing Spot:</div>
+                  <div class="target-choices">${choices}</div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Section B: 2 Write-the-Code mazes (BFS-verified unique shortest path!)
+        const maze1 = generateUniqueMaze(rng, randInt, shuffle, 5, 5);
+        const maze2 = generateUniqueMaze(rng, randInt, shuffle, 6, 6);
+
+        const secBHtml = [maze1, maze2].map((m, idx) => {
+          const svg = renderGridSvg({
+            start: m.start,
+            craters: m.craters,
+            items: [{ kind: 'flag', r: m.goal.r, c: m.goal.c }],
+            pathPoints: m.solved.points,
+          });
+          const slots = m.solved.dirs.map((d) =>
+            `<span class="code-block code-block-blank"><span class="ws-answer">${DIRS[d].arrow}</span></span>`
+          ).join('');
+          return `
+            <div class="ws-card maze-card">
+              <div class="maze-card-head">
+                <span class="prob-tag">B${idx + 1}</span>
+                <span>Start ${cellCoord(m.start.r, m.start.c)} &rarr; Flag ${cellCoord(m.goal.r, m.goal.c)}</span>
+              </div>
+              <div class="maze-body">
+                <div class="maze-svg-wrap">${svg}</div>
+                <div class="maze-side">
+                  <div class="code-label">Write ${m.solved.length} Arrows (&uarr; &rarr; &darr; &larr;):</div>
+                  <div class="block-row">${slots}</div>
+                  <div class="write-hint">Guide the rover around the rocks to the flag in ${m.solved.length} steps.</div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Section C: 3 Loop Optimizer challenges (generated directly from compressed Repeat x N structures)
+        const dirPool1 = shuffle(['R', 'U', 'D', 'L']);
+        const c1Count = randInt(4, 6);
+        const c1Dir = dirPool1[0];
+        const c1Expanded = Array(c1Count).fill(c1Dir);
+
+        const pairCandidates = shuffle([
+          ['R', 'U'], ['R', 'D'], ['L', 'U'], ['L', 'D'], ['U', 'R'], ['D', 'R'],
+        ]);
+        const c2Pair = pairCandidates[0];
+        const c2Count = randInt(3, 4);
+        const c2Expanded = [];
+        for (let i = 0; i < c2Count; i++) c2Expanded.push(...c2Pair);
+
+        const c3Dirs = shuffle(['R', 'D', 'U', 'L']);
+        const c3A = { count: randInt(3, 4), dir: c3Dirs[0] };
+        const c3B = { count: randInt(2, 4), dir: c3Dirs[1] };
+        const c3Expanded = [...Array(c3A.count).fill(c3A.dir), ...Array(c3B.count).fill(c3B.dir)];
+
+        const renderExpanded = (arr) => arr.map((d) => `<span class="code-block">${DIRS[d].arrow}</span>`).join('');
+
+        const secCHtml = `
+          <div class="ws-card loop-row">
+            <div class="loop-left">
+              <span class="prob-tag">C1</span>
+              <div class="block-row">${renderExpanded(c1Expanded)}</div>
+            </div>
+            <div class="loop-right">
+              <span class="loop-arrow">&rArr;</span>
+              <span class="repeat-frame">
+                <span>Repeat &times;</span>
+                <span class="repeat-count-box"><span class="ws-answer">${c1Count}</span></span>
+                <span>:</span>
+                <span class="repeat-body-box"><span class="ws-answer">${DIRS[c1Dir].arrow}</span></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="ws-card loop-row">
+            <div class="loop-left">
+              <span class="prob-tag">C2</span>
+              <div class="block-row">${renderExpanded(c2Expanded)}</div>
+            </div>
+            <div class="loop-right">
+              <span class="loop-arrow">&rArr;</span>
+              <span class="repeat-frame">
+                <span>Repeat &times;</span>
+                <span class="repeat-count-box"><span class="ws-answer">${c2Count}</span></span>
+                <span>:</span>
+                <span class="repeat-body-box"><span class="ws-answer">${DIRS[c2Pair[0]].arrow}</span></span>
+                <span class="repeat-body-box"><span class="ws-answer">${DIRS[c2Pair[1]].arrow}</span></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="ws-card loop-row">
+            <div class="loop-left">
+              <span class="prob-tag">C3</span>
+              <div class="block-row">${renderExpanded(c3Expanded)}</div>
+            </div>
+            <div class="loop-right">
+              <span class="loop-arrow">&rArr;</span>
+              <span class="repeat-frame">
+                <span>Repeat &times;</span>
+                <span class="repeat-count-box"><span class="ws-answer">${c3A.count}</span></span>
+                <span>:</span>
+                <span class="repeat-body-box"><span class="ws-answer">${DIRS[c3A.dir].arrow}</span></span>
+              </span>
+              <span class="repeat-frame">
+                <span>Repeat &times;</span>
+                <span class="repeat-count-box"><span class="ws-answer">${c3B.count}</span></span>
+                <span>:</span>
+                <span class="repeat-body-box"><span class="ws-answer">${DIRS[c3B.dir].arrow}</span></span>
+              </span>
+            </div>
+          </div>`;
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Trace the Rover Program</h2>
+            <p class="ws-directions">Follow each arrow block one square at a time from the Mars Rover (do not enter rocks). Trace the path on the grid and circle where the rover lands.</p>
+            <div class="ws-grid-2">${secAHtml}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Write Step-by-Step Rover Code</h2>
+            <p class="ws-directions">Write one arrow (<strong>&uarr; &rarr; &darr; &larr;</strong>) in each empty code block to guide the rover around rocks to the goal flag.</p>
+            <div class="ws-grid-2">${secBHtml}</div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 4px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Loop Optimizer: Compress with Repeat &times; N</h2>
+            <p class="ws-directions">Rewrite each repeated arrow sequence using compact <strong>Repeat &times; N</strong> loop blocks.</p>
+            <div class="loop-list">${secCHtml}</div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

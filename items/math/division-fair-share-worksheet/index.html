@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Division, Equal Groups &amp; Remainders Sheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .ws-header {
+      padding-bottom: 7px;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .ws-section {
+      margin-bottom: 11px;
+    }
+    .ws-directions {
+      margin: 0 0 7px;
+    }
+
+    /* Section A: Equal Groups Treat Arrays */
+    .array-card {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .array-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .prob-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ws-ink);
+      font-size: 11px;
+      font-weight: 800;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+    .array-prompt {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .array-svg-wrap {
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 92px;
+    }
+    .array-svg-wrap svg {
+      width: 100%;
+      max-height: 92px;
+      height: auto;
+      display: block;
+    }
+    .ws-group-loop {
+      visibility: hidden;
+    }
+    .sheet.show-answers .ws-group-loop {
+      visibility: visible;
+    }
+    .array-eq {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+    .array-eq .ws-blank {
+      min-width: 30px;
+      height: 21px;
+      margin: 0 2px;
+      font-size: 13.5px;
+    }
+    .each-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ws-muted);
+      white-space: nowrap;
+    }
+
+    /* Section B: Division with Remainders + Multiplication Check */
+    .rem-card {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rem-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .rem-eq {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .rem-eq .ws-blank {
+      min-width: 32px;
+      height: 22px;
+      margin: 0 2px;
+      font-size: 14.5px;
+    }
+    .rem-r {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 1px;
+    }
+    .rem-check {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+    .rem-check-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ws-muted);
+      margin-right: 3px;
+    }
+    .rem-check .ws-blank {
+      min-width: 28px;
+      height: 19px;
+      margin: 0 1px;
+      font-size: 12.5px;
+    }
+
+    /* Section C: Fair-Share Word Problems */
+    .wp-card {
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .wp-text {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ws-ink);
+    }
+    .wp-work {
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+    .wp-eq-answer {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .wp-ans-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ws-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .wp-ans-line .ws-blank {
+      min-width: 34px;
+      height: 20px;
+      margin: 0 2px;
+      font-size: 13px;
+    }
+
+    @media print {
+      .ws-section {
+        margin-bottom: 9px;
+      }
+      .array-svg-wrap {
+        min-height: 86px;
+      }
+      .array-svg-wrap svg {
+        max-height: 84px;
+      }
+      .wp-work {
+        min-height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #7104</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Division, Equal Groups &amp; Remainders Sheet <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Equal-Group Division, Remainders &amp; Multiplication Check (Grades 3&ndash;4)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/division-fair-share-worksheet</span>
+        <span id="ws-footer-seed">Sheet #7104</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const TREATS = [
+      { id: 'cupcake', plural: 'cupcakes', draw: drawCupcake },
+      { id: 'cookie', plural: 'cookies', draw: drawCookie },
+      { id: 'berry', plural: 'strawberries', draw: drawBerry },
+      { id: 'donut', plural: 'donuts', draw: drawDonut },
+    ];
+
+    function drawCupcake(cx, cy) {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <path d="M-8,1 L-6,10 L6,10 L8,1 Z" fill="#f1f5f9" stroke="#111827" stroke-width="1.35" stroke-linejoin="round"/>
+          <line x1="-3" y1="1.5" x2="-2.2" y2="9.5" stroke="#475569" stroke-width="0.9"/>
+          <line x1="3" y1="1.5" x2="2.2" y2="9.5" stroke="#475569" stroke-width="0.9"/>
+          <path d="M-9.5,1 C-9.5,-5 -4,-7 0,-8.5 C4,-7 9.5,-5 9.5,1 Z" fill="#ffffff" stroke="#111827" stroke-width="1.35" stroke-linejoin="round"/>
+          <circle cx="0" cy="-9.5" r="2.2" fill="#111827"/>
+        </g>`;
+    }
+
+    function drawCookie(cx, cy) {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <circle cx="0" cy="0" r="9.5" fill="#f8fafc" stroke="#111827" stroke-width="1.4"/>
+          <circle cx="-3.5" cy="-3" r="1.4" fill="#111827"/>
+          <circle cx="3.2" cy="-2.5" r="1.4" fill="#111827"/>
+          <circle cx="-1" cy="2" r="1.5" fill="#111827"/>
+          <circle cx="4" cy="3.5" r="1.3" fill="#111827"/>
+          <circle cx="-4.2" cy="3.8" r="1.2" fill="#111827"/>
+        </g>`;
+    }
+
+    function drawBerry(cx, cy) {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <path d="M0,10 C-6,8 -9.2,1 -8,-4.5 C-7,-8 -3,-8.5 0,-7.5 C3,-8.5 7,-8 8,-4.5 C9.2,1 6,8 0,10 Z" fill="#f1f5f9" stroke="#111827" stroke-width="1.35"/>
+          <path d="M-4,-7.5 L0,-11 L4,-7.5 L1.5,-6 L0,-8.5 L-1.5,-6 Z" fill="#111827"/>
+          <circle cx="-3" cy="-2" r="1" fill="#111827"/>
+          <circle cx="3" cy="-2" r="1" fill="#111827"/>
+          <circle cx="0" cy="1.5" r="1" fill="#111827"/>
+          <circle cx="-2.2" cy="5" r="1" fill="#111827"/>
+          <circle cx="2.2" cy="5" r="1" fill="#111827"/>
+        </g>`;
+    }
+
+    function drawDonut(cx, cy) {
+      return `
+        <g transform="translate(${cx},${cy})">
+          <circle cx="0" cy="0" r="9.5" fill="#f1f5f9" stroke="#111827" stroke-width="1.4"/>
+          <path d="M-8.8,-2.5 C-6,0 -3.5,-3 -1,-0.5 C1.5,1.5 4.5,-2.5 8.8,-1" fill="none" stroke="#475569" stroke-width="1.1"/>
+          <circle cx="0" cy="0" r="3.4" fill="#ffffff" stroke="#111827" stroke-width="1.35"/>
+          <line x1="-5" y1="-5" x2="-3.2" y2="-4.2" stroke="#111827" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="3.5" y1="-5.2" x2="5.2" y2="-4" stroke="#111827" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="0" y1="-6.8" x2="0" y2="-5.2" stroke="#111827" stroke-width="1.2" stroke-linecap="round"/>
+        </g>`;
+    }
+
+    function renderTreatArraySvg(treat, groups, perGroup) {
+      // Arrange items as `groups` columns of `perGroup` items (or `groups` rows if perGroup > groups)
+      // Keep aspect wide (~300 x 90) so treats are spacious and easy to circle.
+      const cellW = 28;
+      const cellH = 26;
+      const useColumns = groups >= perGroup;
+      const cols = useColumns ? groups : perGroup;
+      const rows = useColumns ? perGroup : groups;
+      const padX = 16;
+      const padY = 12;
+      const width = Math.max(260, cols * cellW + padX * 2);
+      const height = Math.max(82, rows * cellH + padY * 2);
+      const startX = (width - cols * cellW) / 2 + cellW / 2;
+      const startY = (height - rows * cellH) / 2 + cellH / 2;
+
+      let loops = '';
+      if (useColumns) {
+        for (let g = 0; g < groups; g++) {
+          const x = startX + g * cellW - cellW / 2 + 2;
+          const y = startY - cellH / 2 + 1;
+          const w = cellW - 4;
+          const h = rows * cellH - 2;
+          loops += `<rect class="ws-group-loop" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="4 2.5"/>`;
+        }
+      } else {
+        for (let g = 0; g < groups; g++) {
+          const x = startX - cellW / 2 + 1;
+          const y = startY + g * cellH - cellH / 2 + 2;
+          const w = cols * cellW - 2;
+          const h = cellH - 4;
+          loops += `<rect class="ws-group-loop" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="4 2.5"/>`;
+        }
+      }
+
+      let icons = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cx = startX + c * cellW;
+          const cy = startY + r * cellH;
+          icons += treat.draw(cx.toFixed(1), cy.toFixed(1));
+        }
+      }
+
+      return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${groups * perGroup} ${treat.plural} arranged to divide into ${groups} equal groups">${loops}${icons}</svg>`;
+    }
+
+    const EXACT_WP_TEMPLATES = [
+      (total, d, q) => ({
+        text: `Maya has <strong>${total} stickers</strong> to share equally among <strong>${d} friends</strong>. How many stickers does each friend receive?`,
+        unit: 'stickers each',
+        total, d, q, r: 0,
+      }),
+      (total, d, q) => ({
+        text: `A librarian stacks <strong>${total} picture books</strong> equally onto <strong>${d} shelves</strong>. How many books go on each shelf?`,
+        unit: 'books per shelf',
+        total, d, q, r: 0,
+      }),
+      (total, d, q) => ({
+        text: `Noah places <strong>${total} marbles</strong> into <strong>${d} equal pouches</strong>. How many marbles are inside each pouch?`,
+        unit: 'marbles per pouch',
+        total, d, q, r: 0,
+      }),
+      (total, d, q) => ({
+        text: `A garden club plants <strong>${total} tulip bulbs</strong> in <strong>${d} equal rows</strong>. How many tulip bulbs are in each row?`,
+        unit: 'bulbs per row',
+        total, d, q, r: 0,
+      }),
+    ];
+
+    const REM_WP_TEMPLATES = [
+      (total, d, q, r) => ({
+        text: `A baker packs <strong>${total} muffins</strong> into gift boxes that hold <strong>${d} muffins</strong> each. How many full boxes can she pack, and how many muffins are left over?`,
+        qLabel: 'full boxes',
+        rLabel: 'muffins left over',
+        total, d, q, r,
+      }),
+      (total, d, q, r) => ({
+        text: `Coach Patel shares <strong>${total} tennis balls</strong> equally among <strong>${d} practice baskets</strong>. How many balls go in each basket, and how many are left over?`,
+        qLabel: 'balls per basket',
+        rLabel: 'balls left over',
+        total, d, q, r,
+      }),
+      (total, d, q, r) => ({
+        text: `Priya strings <strong>${total} beads</strong> to make bracelets with <strong>${d} beads</strong> on each bracelet. How many full bracelets can she make, and how many beads are left over?`,
+        qLabel: 'full bracelets',
+        rLabel: 'beads left over',
+        total, d, q, r,
+      }),
+      (total, d, q, r) => ({
+        text: `A science teacher splits <strong>${total} magnifying glasses</strong> equally among <strong>${d} lab tables</strong>. How many go to each table, and how many are left over?`,
+        qLabel: 'per table',
+        rLabel: 'left over',
+        total, d, q, r,
+      }),
+    ];
+
+    initWorksheet({
+      itemId: 'math/division-fair-share-worksheet',
+      defaultSeed: '7104',
+      render({ container, randInt, pick, shuffle }) {
+        // Section A: 4 exact equal-group treat arrays (each with unique treat & unique (total, groups))
+        // Keep rows/cols <= 6 and min dimension <= 3 so SVG height stays compact on 1 page.
+        const exactPairs = shuffle([
+          { groups: 3, perGroup: 4 },
+          { groups: 4, perGroup: 3 },
+          { groups: 5, perGroup: 3 },
+          { groups: 6, perGroup: 3 },
+          { groups: 3, perGroup: 5 },
+          { groups: 4, perGroup: 2 },
+          { groups: 6, perGroup: 2 },
+          { groups: 5, perGroup: 2 },
+          { groups: 3, perGroup: 6 },
+          { groups: 2, perGroup: 6 },
+        ]);
+
+        const chosenArrays = [];
+        const usedTotals = new Set();
+        for (const pair of exactPairs) {
+          const total = pair.groups * pair.perGroup;
+          if (usedTotals.has(total)) continue;
+          usedTotals.add(total);
+          chosenArrays.push(pair);
+          if (chosenArrays.length === 4) break;
+        }
+        const treatsOrder = shuffle(TREATS);
+
+        const secACards = chosenArrays.map((item, idx) => {
+          const treat = treatsOrder[idx];
+          const total = item.groups * item.perGroup;
+          const svg = renderTreatArraySvg(treat, item.groups, item.perGroup);
+          return `
+            <div class="ws-card array-card">
+              <div class="array-head">
+                <span class="prob-tag">A${idx + 1}</span>
+                <span class="array-prompt">Circle <strong>${item.groups} equal groups</strong> of ${treat.plural} (${total} total).</span>
+              </div>
+              <div class="array-svg-wrap">${svg}</div>
+              <div class="array-eq">
+                <span>${total} &divide; ${item.groups} = <span class="ws-blank"><span class="ws-answer">${item.perGroup}</span></span></span>
+                <span class="each-note"><span class="ws-blank" style="min-width:26px;"><span class="ws-answer">${item.perGroup}</span></span> in each group</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Section B: 4 division-with-remainder problems + multiplication check (q * d + r = total)
+        const divisors = shuffle([3, 4, 5, 6, 7, 8]).slice(0, 4);
+        const remProblems = [];
+        const seenRem = new Set();
+        for (const d of divisors) {
+          let q, r, total, key;
+          let guard = 0;
+          do {
+            q = randInt(3, 8);
+            r = randInt(1, d - 1);
+            total = q * d + r;
+            key = `${total}/${d}`;
+            guard++;
+          } while ((seenRem.has(key) || total > 62) && guard < 30);
+          seenRem.add(key);
+          remProblems.push({ total, d, q, r });
+        }
+
+        const secBCards = remProblems.map((p, idx) => `
+          <div class="ws-card rem-card">
+            <div class="rem-top">
+              <span class="prob-tag">B${idx + 1}</span>
+              <span class="rem-eq">
+                <span>${p.total} &divide; ${p.d} =</span>
+                <span class="ws-blank"><span class="ws-answer">${p.q}</span></span>
+                <span class="rem-r">R</span>
+                <span class="ws-blank"><span class="ws-answer">${p.r}</span></span>
+              </span>
+            </div>
+            <div class="rem-check">
+              <span class="rem-check-label">Check:</span>
+              <span class="ws-blank"><span class="ws-answer">${p.q}</span></span>
+              <span>&times;</span>
+              <span class="ws-blank"><span class="ws-answer">${p.d}</span></span>
+              <span>+</span>
+              <span class="ws-blank"><span class="ws-answer">${p.r}</span></span>
+              <span>=</span>
+              <span class="ws-blank"><span class="ws-answer">${p.total}</span></span>
+            </div>
+          </div>`).join('');
+
+        // Section C: 2 Fair-Share Word Problems (1 exact fair-share, 1 fair-share with remainder)
+        const exactD = pick([4, 5, 6, 7, 8]);
+        const exactQ = randInt(4, 9);
+        const exactTotal = exactD * exactQ;
+        const wp1 = pick(EXACT_WP_TEMPLATES)(exactTotal, exactD, exactQ);
+
+        let remD = pick([3, 4, 5, 6, 7, 8].filter((v) => v !== exactD));
+        const remQ = randInt(4, 8);
+        const remR = randInt(1, remD - 1);
+        const remTotal = remD * remQ + remR;
+        const wp2 = pick(REM_WP_TEMPLATES)(remTotal, remD, remQ, remR);
+
+        const secCCards = `
+          <div class="ws-card wp-card">
+            <div class="array-head">
+              <span class="prob-tag">C1</span>
+              <span class="each-note">Show your equation &amp; answer</span>
+            </div>
+            <p class="wp-text">${wp1.text}</p>
+            <div class="wp-work">
+              <span>Equation:</span>
+              <span class="ws-answer wp-eq-answer">${wp1.total} &divide; ${wp1.d} = ${wp1.q}</span>
+            </div>
+            <div class="wp-ans-line">
+              <span>Answer:</span>
+              <span class="ws-blank"><span class="ws-answer">${wp1.q}</span></span>
+              <span>${wp1.unit}</span>
+            </div>
+          </div>
+          <div class="ws-card wp-card">
+            <div class="array-head">
+              <span class="prob-tag">C2</span>
+              <span class="each-note">Show your equation &amp; leftovers</span>
+            </div>
+            <p class="wp-text">${wp2.text}</p>
+            <div class="wp-work">
+              <span>Equation:</span>
+              <span class="ws-answer wp-eq-answer">${wp2.total} &divide; ${wp2.d} = ${wp2.q} R ${wp2.r}</span>
+            </div>
+            <div class="wp-ans-line">
+              <span class="ws-blank"><span class="ws-answer">${wp2.q}</span></span>
+              <span>${wp2.qLabel},</span>
+              <span class="ws-blank"><span class="ws-answer">${wp2.r}</span></span>
+              <span>${wp2.rLabel}</span>
+            </div>
+          </div>`;
+
+        container.innerHTML = `
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Circle Equal Groups &amp; Write the Division Equation</h2>
+            <p class="ws-directions">Draw loops around equal groups of treats, then complete each division equation.</p>
+            <div class="ws-grid-2">${secACards}</div>
+          </section>
+
+          <section class="ws-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Division with Remainders &amp; Multiplication Check</h2>
+            <p class="ws-directions">Find each quotient and remainder (<strong>R</strong> &lt; divisor). Verify every answer with <strong>q &times; d + r = total</strong>.</p>
+            <div class="ws-grid-2">${secBCards}</div>
+          </section>
+
+          <section class="ws-section" style="margin-bottom: 6px;">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Fair-Share Word Problems</h2>
+            <p class="ws-directions">Write a division equation to solve each real-world sharing story.</p>
+            <div class="ws-grid-2">${secCCards}</div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

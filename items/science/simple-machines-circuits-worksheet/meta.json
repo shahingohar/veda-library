@@ -1,0 +1,42 @@
+{
+  "id": "science/simple-machines-circuits-worksheet",
+  "slug": "simple-machines-circuits-worksheet",
+  "subject": "science",
+  "title": "Simple Machines & Electric Circuits Sheet",
+  "description": "Print-ready physics and engineering worksheet for identifying open vs. closed SVG electric circuits, classifying 6 everyday objects as conductors or insulators, matching 4 simple machine diagrams, and solving a mechanical advantage check.",
+  "type": "worksheet",
+  "topics": [
+    "forces",
+    "simple-machines",
+    "electricity",
+    "circuits",
+    "conductors",
+    "energy"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [7, 11],
+  "skills": [
+    "Distinguishing open electric circuits (bulb off) from closed electric circuits (bulb lit)",
+    "Classifying everyday materials as electrical conductors or insulators",
+    "Identifying inclined planes, levers, pulleys, and wheels and axles from diagrams",
+    "Applying mechanical advantage reasoning to compare ramp effort and force"
+  ],
+  "standards": [
+    "NGSS.3-PS2-1",
+    "NGSS.4-PS3-2",
+    "NGSS.4-PS3-4"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

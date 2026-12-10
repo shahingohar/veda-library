@@ -5,13 +5,13 @@
     "totalTopics": 38,
     "topicsWithGame": 38,
     "topicsWithGamePct": 100,
-    "topicsWithWorksheet": 30,
-    "topicsWithWorksheetPct": 78.9,
-    "topicsTwoPlus": 32,
-    "topicsTwoPlusPct": 84.2,
+    "topicsWithWorksheet": 38,
+    "topicsWithWorksheetPct": 100,
+    "topicsTwoPlus": 38,
+    "topicsTwoPlusPct": 100,
     "totalGames": 41,
-    "totalWorksheets": 30,
-    "totalItems": 71
+    "totalWorksheets": 38,
+    "totalItems": 79
   },
   "bySubject": {
     "math": {
@@ -19,102 +19,102 @@
       "totalTopics": 16,
       "topicsWithGame": 16,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 14,
-      "topicsWithWorksheetPct": 87.5,
-      "topicsTwoPlus": 15,
-      "topicsTwoPlusPct": 93.8,
+      "topicsWithWorksheet": 16,
+      "topicsWithWorksheetPct": 100,
+      "topicsTwoPlus": 16,
+      "topicsTwoPlusPct": 100,
       "totalGames": 18,
-      "totalWorksheets": 14,
-      "totalItems": 32
+      "totalWorksheets": 16,
+      "totalItems": 34
     },
     "literacy": {
       "label": "Literacy & Language Arts",
       "totalTopics": 9,
       "topicsWithGame": 9,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 8,
-      "topicsWithWorksheetPct": 88.9,
-      "topicsTwoPlus": 8,
-      "topicsTwoPlusPct": 88.9,
+      "topicsWithWorksheet": 9,
+      "topicsWithWorksheetPct": 100,
+      "topicsTwoPlus": 9,
+      "topicsTwoPlusPct": 100,
       "totalGames": 9,
-      "totalWorksheets": 8,
-      "totalItems": 17
+      "totalWorksheets": 9,
+      "totalItems": 18
     },
     "science": {
       "label": "Science & Engineering",
       "totalTopics": 7,
       "topicsWithGame": 7,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 4,
-      "topicsWithWorksheetPct": 57.1,
-      "topicsTwoPlus": 5,
-      "topicsTwoPlusPct": 71.4,
+      "topicsWithWorksheet": 7,
+      "topicsWithWorksheetPct": 100,
+      "topicsTwoPlus": 7,
+      "topicsTwoPlusPct": 100,
       "totalGames": 8,
-      "totalWorksheets": 4,
-      "totalItems": 12
+      "totalWorksheets": 7,
+      "totalItems": 15
     },
     "logic": {
       "label": "Logic & Computational Thinking",
       "totalTopics": 3,
       "topicsWithGame": 3,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 2,
-      "topicsWithWorksheetPct": 66.7,
-      "topicsTwoPlus": 2,
-      "topicsTwoPlusPct": 66.7,
+      "topicsWithWorksheet": 3,
+      "topicsWithWorksheetPct": 100,
+      "topicsTwoPlus": 3,
+      "topicsTwoPlusPct": 100,
       "totalGames": 3,
-      "totalWorksheets": 2,
-      "totalItems": 5
+      "totalWorksheets": 3,
+      "totalItems": 6
     },
     "social-studies": {
       "label": "Social Studies & Geography",
       "totalTopics": 3,
       "topicsWithGame": 3,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 2,
-      "topicsWithWorksheetPct": 66.7,
-      "topicsTwoPlus": 2,
-      "topicsTwoPlusPct": 66.7,
+      "topicsWithWorksheet": 3,
+      "topicsWithWorksheetPct": 100,
+      "topicsTwoPlus": 3,
+      "topicsTwoPlusPct": 100,
       "totalGames": 3,
-      "totalWorksheets": 2,
-      "totalItems": 5
+      "totalWorksheets": 3,
+      "totalItems": 6
     }
   },
   "byGrade": {
     "pre-k": {
-      "totalItems": 15,
+      "totalItems": 17,
       "gamesCount": 8,
-      "worksheetsCount": 7
+      "worksheetsCount": 9
     },
     "kindergarten": {
-      "totalItems": 30,
+      "totalItems": 32,
       "gamesCount": 16,
-      "worksheetsCount": 14
+      "worksheetsCount": 16
     },
     "grade-1": {
-      "totalItems": 47,
+      "totalItems": 50,
       "gamesCount": 25,
-      "worksheetsCount": 22
+      "worksheetsCount": 25
     },
     "grade-2": {
-      "totalItems": 42,
+      "totalItems": 46,
       "gamesCount": 22,
-      "worksheetsCount": 20
+      "worksheetsCount": 24
     },
     "grade-3": {
-      "totalItems": 31,
+      "totalItems": 37,
       "gamesCount": 19,
-      "worksheetsCount": 12
+      "worksheetsCount": 18
     },
     "grade-4": {
-      "totalItems": 23,
+      "totalItems": 29,
       "gamesCount": 16,
-      "worksheetsCount": 7
+      "worksheetsCount": 13
     },
     "grade-5": {
-      "totalItems": 13,
+      "totalItems": 16,
       "gamesCount": 9,
-      "worksheetsCount": 4
+      "worksheetsCount": 7
     }
   },
   "topics": [
@@ -396,16 +396,17 @@
       ],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "plannedWave": "wave-6",
+      "plannedWave": "done",
       "gamesCount": 1,
-      "worksheetsCount": 0,
-      "totalCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
       "hasGame": true,
-      "hasWorksheet": false,
-      "meetsTwoPlus": false,
-      "pct": 50,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
       "matchedItemIds": [
-        "math/division-fair-share-game"
+        "math/division-fair-share-game",
+        "math/division-fair-share-worksheet"
       ],
       "missingItemIds": []
     },
@@ -445,17 +446,18 @@
       ],
       "targetGames": 2,
       "targetWorksheets": 1,
-      "plannedWave": "wave-6",
+      "plannedWave": "done",
       "gamesCount": 2,
-      "worksheetsCount": 0,
-      "totalCount": 2,
+      "worksheetsCount": 1,
+      "totalCount": 3,
       "hasGame": true,
-      "hasWorksheet": false,
+      "hasWorksheet": true,
       "meetsTwoPlus": true,
-      "pct": 67,
+      "pct": 100,
       "matchedItemIds": [
         "math/area-perimeter-architect-game",
-        "math/protractor-angle-lab-game"
+        "math/protractor-angle-lab-game",
+        "math/area-perimeter-angles-worksheet"
       ],
       "missingItemIds": []
     },
@@ -718,16 +720,17 @@
       ],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "plannedWave": "wave-7",
+      "plannedWave": "done",
       "gamesCount": 1,
-      "worksheetsCount": 0,
-      "totalCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
       "hasGame": true,
-      "hasWorksheet": false,
-      "meetsTwoPlus": false,
-      "pct": 50,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
       "matchedItemIds": [
-        "literacy/prefix-suffix-factory-game"
+        "literacy/prefix-suffix-factory-game",
+        "literacy/prefix-suffix-factory-worksheet"
       ],
       "missingItemIds": []
     },
@@ -742,16 +745,17 @@
       ],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "plannedWave": "wave-3",
+      "plannedWave": "done",
       "gamesCount": 1,
-      "worksheetsCount": 0,
-      "totalCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
       "hasGame": true,
-      "hasWorksheet": false,
-      "meetsTwoPlus": false,
-      "pct": 50,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
       "matchedItemIds": [
-        "science/five-senses-living-lab-game"
+        "science/five-senses-living-lab-game",
+        "science/five-senses-living-lab-worksheet"
       ],
       "missingItemIds": []
     },
@@ -843,16 +847,17 @@
       ],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "plannedWave": "wave-7",
+      "plannedWave": "done",
       "gamesCount": 1,
-      "worksheetsCount": 0,
-      "totalCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
       "hasGame": true,
-      "hasWorksheet": false,
-      "meetsTwoPlus": false,
-      "pct": 50,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
       "matchedItemIds": [
-        "science/states-of-matter-lab-game"
+        "science/states-of-matter-lab-game",
+        "science/states-of-matter-lab-worksheet"
       ],
       "missingItemIds": []
     },
@@ -868,17 +873,18 @@
       ],
       "targetGames": 2,
       "targetWorksheets": 1,
-      "plannedWave": "wave-7",
+      "plannedWave": "done",
       "gamesCount": 2,
-      "worksheetsCount": 0,
-      "totalCount": 2,
+      "worksheetsCount": 1,
+      "totalCount": 3,
       "hasGame": true,
-      "hasWorksheet": false,
+      "hasWorksheet": true,
       "meetsTwoPlus": true,
-      "pct": 67,
+      "pct": 100,
       "matchedItemIds": [
         "science/snap-circuit-lab-game",
-        "science/simple-machines-ramp-lab-game"
+        "science/simple-machines-ramp-lab-game",
+        "science/simple-machines-circuits-worksheet"
       ],
       "missingItemIds": []
     },
@@ -973,16 +979,17 @@
       ],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "plannedWave": "wave-8",
+      "plannedWave": "done",
       "gamesCount": 1,
-      "worksheetsCount": 0,
-      "totalCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
       "hasGame": true,
-      "hasWorksheet": false,
-      "meetsTwoPlus": false,
-      "pct": 50,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
       "matchedItemIds": [
-        "logic/block-coding-maze-game"
+        "logic/block-coding-maze-game",
+        "logic/block-coding-maze-worksheet"
       ],
       "missingItemIds": []
     },
@@ -998,16 +1005,17 @@
       ],
       "targetGames": 1,
       "targetWorksheets": 1,
-      "plannedWave": "wave-8",
+      "plannedWave": "done",
       "gamesCount": 1,
-      "worksheetsCount": 0,
-      "totalCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
       "hasGame": true,
-      "hasWorksheet": false,
-      "meetsTwoPlus": false,
-      "pct": 50,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
       "matchedItemIds": [
-        "social-studies/community-helpers-town-game"
+        "social-studies/community-helpers-town-game",
+        "social-studies/community-helpers-town-worksheet"
       ],
       "missingItemIds": []
     },
