@@ -1,0 +1,44 @@
+{
+  "id": "science/rock-cycle-landforms-game",
+  "slug": "rock-cycle-landforms-game",
+  "subject": "science",
+  "title": "Rock Cycle & Landforms Lab",
+  "description": "Operate an animated Earth Cross-Section & Landscape Viewer! Pull geological process levers—Melt & Cool Magma, Weather, Erode & Compact, or Deep Heat & Pressure—to transform rocks through the rock cycle, explore 8 illustrated landforms, and map weathering, erosion, and deposition.",
+  "type": "game",
+  "topics": [
+    "rock-cycle",
+    "landforms",
+    "geology",
+    "earth-science",
+    "erosion"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    7,
+    11
+  ],
+  "skills": [
+    "Transforming rocks into igneous, sedimentary, and metamorphic types using geological processes",
+    "Building multi-step rock cycle pathways across melting, compaction, and heat and pressure",
+    "Identifying landforms (canyon, delta, peninsula, island, plateau, valley, volcano, glacier)",
+    "Distinguishing weathering, erosion, and deposition along a river landscape"
+  ],
+  "standards": [
+    "NGSS.2-ESS2-2",
+    "NGSS.4-ESS1-1",
+    "NGSS.4-ESS2-1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 8,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

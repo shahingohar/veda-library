@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 34,
+  "totalItems": 38,
   "items": [
     {
       "id": "math/area-perimeter-angles-worksheet",
@@ -665,6 +665,47 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/math/division-fair-share-worksheet/index.html"
+    },
+    {
+      "id": "math/elapsed-time-planner-game",
+      "slug": "elapsed-time-planner-game",
+      "subject": "math",
+      "title": "Elapsed Time Day Planner",
+      "description": "Plan a daily schedule by hopping across an interactive time-jump number line! Tap +1 hr, +15 min, and +5 min arcs to move a live analog clock forward or backward and master elapsed time across the hour.",
+      "type": "game",
+      "topics": [
+        "telling-time",
+        "elapsed-time",
+        "clocks",
+        "measurement"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Adding and subtracting elapsed time intervals in hours and minutes",
+        "Solving elapsed time problems that cross the hour on an analog clock",
+        "Modeling time jumps (+1 hr, +15 min, +5 min) on an open time number line",
+        "Finding missing end times, start times, and elapsed durations"
+      ],
+      "standards": [
+        "CCSS.MATH.3.MD.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/elapsed-time-planner-game/index.html"
     },
     {
       "id": "math/fraction-number-line-game",
@@ -1416,6 +1457,133 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/shape-explorer-builder-worksheet/index.html"
+    },
+    {
+      "id": "math/skip-counting-rocket-game",
+      "slug": "skip-counting-rocket-game",
+      "subject": "math",
+      "title": "Skip-Counting Rocket Launch",
+      "description": "Fuel up an animated space rocket by tapping the next stars in skip-counting sequences! Practice +2, +5, and +10 patterns on a starry number path, then tackle +3, +4, and backward launch countdowns to blast off!",
+      "type": "game",
+      "topics": [
+        "skip-counting",
+        "patterns",
+        "number-sense",
+        "multiplication"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Skip-counting forward by 2s, 5s, and 10s up to 100",
+        "Extending equal-step additive number patterns (+3, +4)",
+        "Skip-counting backward by 5s and 10s for launch countdowns",
+        "Connecting repeated equal jumps to early multiplication readiness"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.A.1",
+        "CCSS.MATH.2.NBT.A.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/skip-counting-rocket-game/index.html"
+    },
+    {
+      "id": "math/symmetry-mirror-studio-game",
+      "slug": "symmetry-mirror-studio-game",
+      "subject": "math",
+      "title": "Symmetry Mirror Studio",
+      "description": "Paint colorful reflection mosaics across vertical, horizontal, diagonal, and dual-axis mirror lines! Tap tiles on the reflection side to complete exact symmetrical artwork with visual distance hints.",
+      "type": "game",
+      "topics": [
+        "symmetry",
+        "geometry",
+        "reflections",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Identifying and completing line-symmetric figures across vertical and horizontal mirror lines",
+        "Reflecting colored mosaic tiles across diagonal and dual-axis lines of symmetry",
+        "Measuring equal perpendicular tile distances across a line of symmetry",
+        "Verifying reflection congruence using visual fold-line reasoning"
+      ],
+      "standards": [
+        "CCSS.MATH.4.G.A.3"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/symmetry-mirror-studio-game/index.html"
+    },
+    {
+      "id": "math/word-problem-tape-diagram-game",
+      "slug": "word-problem-tape-diagram-game",
+      "subject": "math",
+      "title": "Tape Diagram Problem Solver",
+      "description": "Model elementary word problems with interactive Singapore Math tape diagrams! Split the bar into equal parts, attach leftover blocks for 2-step stories, label unknowns (T, a, n), and solve multiplication and division equations.",
+      "type": "game",
+      "topics": [
+        "word-problems",
+        "tape-diagrams",
+        "multiplication",
+        "division",
+        "algebraic-thinking"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Building equal-groups tape diagrams (bar models) for multiplication and division stories",
+        "Representing unknown quantities with letter variables (T, a, n) in bar models",
+        "Solving unknown-group and unknown-size division word problems visually",
+        "Modeling and solving two-step word problems with equal groups plus extra items"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.A.3",
+        "CCSS.MATH.3.OA.D.8",
+        "CCSS.MATH.4.OA.A.2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/word-problem-tape-diagram-game/index.html"
     }
   ]
 }

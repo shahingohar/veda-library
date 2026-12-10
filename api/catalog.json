@@ -1,12 +1,16 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 79,
+  "totalItems": 89,
   "facets": {
     "subjects": [
       {
+        "value": "art",
+        "count": 1
+      },
+      {
         "value": "literacy",
-        "count": 18
+        "count": 20
       },
       {
         "value": "logic",
@@ -14,11 +18,15 @@
       },
       {
         "value": "math",
-        "count": 34
+        "count": 38
+      },
+      {
+        "value": "music",
+        "count": 1
       },
       {
         "value": "science",
-        "count": 15
+        "count": 17
       },
       {
         "value": "social-studies",
@@ -32,7 +40,7 @@
       },
       {
         "value": "algebraic-thinking",
-        "count": 2
+        "count": 3
       },
       {
         "value": "algorithms",
@@ -63,6 +71,10 @@
         "count": 2
       },
       {
+        "value": "art",
+        "count": 1
+      },
+      {
         "value": "astronomy",
         "count": 2
       },
@@ -77,6 +89,10 @@
       {
         "value": "base-ten",
         "count": 2
+      },
+      {
+        "value": "beats",
+        "count": 1
       },
       {
         "value": "biology",
@@ -100,7 +116,7 @@
       },
       {
         "value": "clocks",
-        "count": 2
+        "count": 3
       },
       {
         "value": "coding",
@@ -109,6 +125,14 @@
       {
         "value": "coins",
         "count": 2
+      },
+      {
+        "value": "color-mixing",
+        "count": 1
+      },
+      {
+        "value": "colors",
+        "count": 1
       },
       {
         "value": "community-helpers",
@@ -159,6 +183,10 @@
         "count": 2
       },
       {
+        "value": "decoding",
+        "count": 1
+      },
+      {
         "value": "digraphs",
         "count": 2
       },
@@ -172,11 +200,11 @@
       },
       {
         "value": "division",
-        "count": 2
+        "count": 3
       },
       {
         "value": "earth-science",
-        "count": 5
+        "count": 6
       },
       {
         "value": "earth-space",
@@ -189,6 +217,10 @@
       {
         "value": "ecosystems",
         "count": 4
+      },
+      {
+        "value": "elapsed-time",
+        "count": 1
       },
       {
         "value": "electricity",
@@ -209,6 +241,10 @@
       {
         "value": "equivalent-fractions",
         "count": 3
+      },
+      {
+        "value": "erosion",
+        "count": 1
       },
       {
         "value": "evaporation",
@@ -232,7 +268,7 @@
       },
       {
         "value": "forces",
-        "count": 2
+        "count": 3
       },
       {
         "value": "fractions",
@@ -243,8 +279,12 @@
         "count": 2
       },
       {
+        "value": "geology",
+        "count": 1
+      },
+      {
         "value": "geometry",
-        "count": 7
+        "count": 8
       },
       {
         "value": "grammar",
@@ -279,6 +319,10 @@
         "count": 2
       },
       {
+        "value": "landforms",
+        "count": 1
+      },
+      {
         "value": "length",
         "count": 2
       },
@@ -291,6 +335,10 @@
         "count": 2
       },
       {
+        "value": "listening",
+        "count": 1
+      },
+      {
         "value": "living-things",
         "count": 2
       },
@@ -300,11 +348,15 @@
       },
       {
         "value": "long-vowels",
-        "count": 2
+        "count": 3
       },
       {
         "value": "magic-e",
         "count": 2
+      },
+      {
+        "value": "magnets",
+        "count": 1
       },
       {
         "value": "main-idea",
@@ -327,8 +379,12 @@
         "count": 2
       },
       {
+        "value": "materials",
+        "count": 1
+      },
+      {
         "value": "measurement",
-        "count": 9
+        "count": 10
       },
       {
         "value": "money",
@@ -344,7 +400,11 @@
       },
       {
         "value": "multiplication",
-        "count": 5
+        "count": 7
+      },
+      {
+        "value": "music",
+        "count": 1
       },
       {
         "value": "needs-and-wants",
@@ -360,7 +420,7 @@
       },
       {
         "value": "number-sense",
-        "count": 4
+        "count": 5
       },
       {
         "value": "oceans",
@@ -384,7 +444,7 @@
       },
       {
         "value": "patterns",
-        "count": 2
+        "count": 4
       },
       {
         "value": "perimeter",
@@ -392,15 +452,15 @@
       },
       {
         "value": "phonemic-awareness",
-        "count": 2
+        "count": 3
       },
       {
         "value": "phonics",
-        "count": 10
+        "count": 11
       },
       {
         "value": "physical-science",
-        "count": 3
+        "count": 4
       },
       {
         "value": "physics",
@@ -431,6 +491,10 @@
         "count": 2
       },
       {
+        "value": "primary-colors",
+        "count": 1
+      },
+      {
         "value": "protractor",
         "count": 2
       },
@@ -440,7 +504,7 @@
       },
       {
         "value": "reading",
-        "count": 11
+        "count": 13
       },
       {
         "value": "reading-comprehension",
@@ -448,6 +512,10 @@
       },
       {
         "value": "rectangular-prisms",
+        "count": 1
+      },
+      {
+        "value": "reflections",
         "count": 1
       },
       {
@@ -461,6 +529,14 @@
       {
         "value": "rhyming",
         "count": 2
+      },
+      {
+        "value": "rhythm",
+        "count": 1
+      },
+      {
+        "value": "rock-cycle",
+        "count": 1
       },
       {
         "value": "rounding",
@@ -496,7 +572,7 @@
       },
       {
         "value": "skip-counting",
-        "count": 4
+        "count": 5
       },
       {
         "value": "solar-system",
@@ -508,11 +584,11 @@
       },
       {
         "value": "spatial-reasoning",
-        "count": 4
+        "count": 5
       },
       {
         "value": "spelling",
-        "count": 4
+        "count": 5
       },
       {
         "value": "states-of-matter",
@@ -540,11 +616,19 @@
       },
       {
         "value": "syllables",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "symmetry",
+        "count": 1
+      },
+      {
+        "value": "tape-diagrams",
+        "count": 1
       },
       {
         "value": "telling-time",
-        "count": 2
+        "count": 3
       },
       {
         "value": "temperature",
@@ -567,12 +651,20 @@
         "count": 2
       },
       {
+        "value": "visual-arts",
+        "count": 1
+      },
+      {
         "value": "vocabulary",
         "count": 2
       },
       {
         "value": "volume",
         "count": 2
+      },
+      {
+        "value": "vowel-teams",
+        "count": 1
       },
       {
         "value": "water-cycle",
@@ -591,6 +683,10 @@
         "count": 2
       },
       {
+        "value": "word-problems",
+        "count": 1
+      },
+      {
         "value": "world-geography",
         "count": 2
       },
@@ -602,37 +698,37 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 17
+        "count": 18
       },
       {
         "value": "kindergarten",
-        "count": 32
+        "count": 35
       },
       {
         "value": "grade-1",
-        "count": 50
+        "count": 56
       },
       {
         "value": "grade-2",
-        "count": 46
+        "count": 56
       },
       {
         "value": "grade-3",
-        "count": 37
+        "count": 45
       },
       {
         "value": "grade-4",
-        "count": 29
+        "count": 35
       },
       {
         "value": "grade-5",
-        "count": 16
+        "count": 18
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 41
+        "count": 51
       },
       {
         "value": "worksheet",
@@ -642,15 +738,61 @@
     "difficulties": [
       {
         "value": "beginner",
-        "count": 48
+        "count": 53
       },
       {
         "value": "intermediate",
-        "count": 31
+        "count": 36
       }
     ]
   },
   "items": [
+    {
+      "id": "art/color-mixing-studio-game",
+      "slug": "color-mixing-studio-game",
+      "subject": "art",
+      "title": "Color Mixing & Palette Studio",
+      "description": "Step into a vibrant painter's studio! Squeeze glossy red, yellow, blue, white, and black paint tubes into an animated mixing bowl to discover secondary colors, pastel tints, deep shades, and tertiary hues, plus sort warm and cool palettes.",
+      "type": "game",
+      "topics": [
+        "colors",
+        "color-mixing",
+        "primary-colors",
+        "art",
+        "visual-arts"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        4,
+        10
+      ],
+      "skills": [
+        "Mixing primary colors (red, yellow, blue) to create secondary colors (orange, green, purple)",
+        "Creating lighter pastel tints with white paint and darker shades with black paint",
+        "Blending unequal primary ratios to mix tertiary colors (red-orange, teal, yellow-green)",
+        "Sorting colors into warm (red, orange, yellow) and cool (blue, green, purple) palettes"
+      ],
+      "standards": [
+        "NCAS.VA.Cr1.1",
+        "NCAS.VA.Cr2.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/art/color-mixing-studio-game/index.html"
+    },
     {
       "id": "literacy/cvc-phonics-blending-game",
       "slug": "cvc-phonics-blending-game",
@@ -1415,6 +1557,91 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/literacy/story-detective-comprehension-worksheet/index.html"
+    },
+    {
+      "id": "literacy/syllable-splitter-dojo-game",
+      "slug": "syllable-splitter-dojo-game",
+      "subject": "literacy",
+      "title": "Syllable Splitter Dojo",
+      "description": "Tap glowing karate-chop dividers between letters on wooden dojo planks to split multi-syllable words into accurate spoken syllable beats across Warm-up, Practice, and Challenge tiers.",
+      "type": "game",
+      "topics": [
+        "syllables",
+        "phonemic-awareness",
+        "decoding",
+        "reading"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Dividing compound and VC/CV two-syllable words into syllables",
+        "Dividing open-syllable V/CV and closed VC/V two-syllable words",
+        "Breaking 3- and 4-syllable words into accurate spoken beats",
+        "Counting syllables and identifying vowel patterns in multi-syllable words"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.1.3.E",
+        "CCSS.ELA-LITERACY.RF.2.3.C",
+        "CCSS.ELA-LITERACY.RF.3.3.C"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/syllable-splitter-dojo-game/index.html"
+    },
+    {
+      "id": "literacy/vowel-team-sailboats-game",
+      "slug": "vowel-team-sailboats-game",
+      "subject": "literacy",
+      "title": "Vowel Team Sailboat Bay",
+      "description": "Hoist the matching vowel-team sail onto an animated wooden sailboat to spell illustrated long-vowel words (ai/ay, ee/ea, oa/ow, oo/ou) and sail across the bay.",
+      "type": "game",
+      "topics": [
+        "phonics",
+        "vowel-teams",
+        "long-vowels",
+        "reading",
+        "spelling"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Decoding and spelling ai/ay and ee/ea long-vowel teams",
+        "Decoding and spelling oa/ow and oo/ou vowel teams",
+        "Choosing vowel-team spellings by word position (middle vs. end)",
+        "Blending long-vowel teams with consonants to read and spell words"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.1.3.C",
+        "CCSS.ELA-LITERACY.RF.2.3.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/literacy/vowel-team-sailboats-game/index.html"
     },
     {
       "id": "logic/attribute-sorting-lab-game",
@@ -2339,6 +2566,47 @@
       "url": "items/math/division-fair-share-worksheet/index.html"
     },
     {
+      "id": "math/elapsed-time-planner-game",
+      "slug": "elapsed-time-planner-game",
+      "subject": "math",
+      "title": "Elapsed Time Day Planner",
+      "description": "Plan a daily schedule by hopping across an interactive time-jump number line! Tap +1 hr, +15 min, and +5 min arcs to move a live analog clock forward or backward and master elapsed time across the hour.",
+      "type": "game",
+      "topics": [
+        "telling-time",
+        "elapsed-time",
+        "clocks",
+        "measurement"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Adding and subtracting elapsed time intervals in hours and minutes",
+        "Solving elapsed time problems that cross the hour on an analog clock",
+        "Modeling time jumps (+1 hr, +15 min, +5 min) on an open time number line",
+        "Finding missing end times, start times, and elapsed durations"
+      ],
+      "standards": [
+        "CCSS.MATH.3.MD.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/elapsed-time-planner-game/index.html"
+    },
+    {
       "id": "math/fraction-number-line-game",
       "slug": "fraction-number-line-game",
       "subject": "math",
@@ -3090,6 +3358,179 @@
       "url": "items/math/shape-explorer-builder-worksheet/index.html"
     },
     {
+      "id": "math/skip-counting-rocket-game",
+      "slug": "skip-counting-rocket-game",
+      "subject": "math",
+      "title": "Skip-Counting Rocket Launch",
+      "description": "Fuel up an animated space rocket by tapping the next stars in skip-counting sequences! Practice +2, +5, and +10 patterns on a starry number path, then tackle +3, +4, and backward launch countdowns to blast off!",
+      "type": "game",
+      "topics": [
+        "skip-counting",
+        "patterns",
+        "number-sense",
+        "multiplication"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Skip-counting forward by 2s, 5s, and 10s up to 100",
+        "Extending equal-step additive number patterns (+3, +4)",
+        "Skip-counting backward by 5s and 10s for launch countdowns",
+        "Connecting repeated equal jumps to early multiplication readiness"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.A.1",
+        "CCSS.MATH.2.NBT.A.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/skip-counting-rocket-game/index.html"
+    },
+    {
+      "id": "math/symmetry-mirror-studio-game",
+      "slug": "symmetry-mirror-studio-game",
+      "subject": "math",
+      "title": "Symmetry Mirror Studio",
+      "description": "Paint colorful reflection mosaics across vertical, horizontal, diagonal, and dual-axis mirror lines! Tap tiles on the reflection side to complete exact symmetrical artwork with visual distance hints.",
+      "type": "game",
+      "topics": [
+        "symmetry",
+        "geometry",
+        "reflections",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Identifying and completing line-symmetric figures across vertical and horizontal mirror lines",
+        "Reflecting colored mosaic tiles across diagonal and dual-axis lines of symmetry",
+        "Measuring equal perpendicular tile distances across a line of symmetry",
+        "Verifying reflection congruence using visual fold-line reasoning"
+      ],
+      "standards": [
+        "CCSS.MATH.4.G.A.3"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/symmetry-mirror-studio-game/index.html"
+    },
+    {
+      "id": "math/word-problem-tape-diagram-game",
+      "slug": "word-problem-tape-diagram-game",
+      "subject": "math",
+      "title": "Tape Diagram Problem Solver",
+      "description": "Model elementary word problems with interactive Singapore Math tape diagrams! Split the bar into equal parts, attach leftover blocks for 2-step stories, label unknowns (T, a, n), and solve multiplication and division equations.",
+      "type": "game",
+      "topics": [
+        "word-problems",
+        "tape-diagrams",
+        "multiplication",
+        "division",
+        "algebraic-thinking"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        7,
+        10
+      ],
+      "skills": [
+        "Building equal-groups tape diagrams (bar models) for multiplication and division stories",
+        "Representing unknown quantities with letter variables (T, a, n) in bar models",
+        "Solving unknown-group and unknown-size division word problems visually",
+        "Modeling and solving two-step word problems with equal groups plus extra items"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.A.3",
+        "CCSS.MATH.3.OA.D.8",
+        "CCSS.MATH.4.OA.A.2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/math/word-problem-tape-diagram-game/index.html"
+    },
+    {
+      "id": "music/rhythm-beat-maker-game",
+      "slug": "rhythm-beat-maker-game",
+      "subject": "music",
+      "title": "Rhythm Beat Maker Studio",
+      "description": "Step into a glowing beat studio! Listen to and read visual music notation (ta quarter notes, ti-ti paired eighths, and shh rests), tap drum and xylophone pads to echo 4-beat and 8-step rhythms, and watch the live bouncing playhead sweep across your beat.",
+      "type": "game",
+      "topics": [
+        "rhythm",
+        "music",
+        "beats",
+        "patterns",
+        "listening"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        4,
+        11
+      ],
+      "skills": [
+        "Reading and echoing quarter notes (ta), paired eighth notes (ti-ti), and quarter rests (shh)",
+        "Keeping a steady beat across 4-beat and 8-step musical rhythm patterns",
+        "Translating heard percussion beats into visual step-sequencer patterns",
+        "Layering two-track drum and xylophone rhythm patterns in time"
+      ],
+      "standards": [
+        "NCAS.MU.Cr1.1",
+        "NCAS.MU.Pr4.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/music/rhythm-beat-maker-game/index.html"
+    },
+    {
       "id": "science/earth-moon-solar-lab-game",
       "slug": "earth-moon-solar-lab-game",
       "subject": "science",
@@ -3352,6 +3793,48 @@
       "url": "items/science/food-chain-habitat-worksheet/index.html"
     },
     {
+      "id": "science/magnet-polarity-lab-game",
+      "slug": "magnet-polarity-lab-game",
+      "subject": "science",
+      "title": "Magnet Polarity & Materials Lab",
+      "description": "Experiment on a live Magnetic Track Bench! Flip bar magnet poles to attract or repel a magnetic train car with live magnetic field lines, and test everyday objects—including non-magnetic metals like aluminum foil and copper pennies—to sort Magnetic vs. Non-Magnetic materials.",
+      "type": "game",
+      "topics": [
+        "magnets",
+        "forces",
+        "physical-science",
+        "materials"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Predicting attraction between opposite poles (N-S) and repulsion between like poles (N-N, S-S)",
+        "Using non-contact magnetic push and pull forces to move objects along a track",
+        "Sorting everyday materials into magnetic (iron, steel) and non-magnetic groups",
+        "Recognizing that some shiny metals like copper and aluminum are non-magnetic"
+      ],
+      "standards": [
+        "NGSS.3-PS2-3",
+        "NGSS.3-PS2-4"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/magnet-polarity-lab-game/index.html"
+    },
+    {
       "id": "science/plant-grower-lab-game",
       "slug": "plant-grower-lab-game",
       "subject": "science",
@@ -3434,6 +3917,51 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/science/plant-life-cycle-worksheet/index.html"
+    },
+    {
+      "id": "science/rock-cycle-landforms-game",
+      "slug": "rock-cycle-landforms-game",
+      "subject": "science",
+      "title": "Rock Cycle & Landforms Lab",
+      "description": "Operate an animated Earth Cross-Section & Landscape Viewer! Pull geological process levers—Melt & Cool Magma, Weather, Erode & Compact, or Deep Heat & Pressure—to transform rocks through the rock cycle, explore 8 illustrated landforms, and map weathering, erosion, and deposition.",
+      "type": "game",
+      "topics": [
+        "rock-cycle",
+        "landforms",
+        "geology",
+        "earth-science",
+        "erosion"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Transforming rocks into igneous, sedimentary, and metamorphic types using geological processes",
+        "Building multi-step rock cycle pathways across melting, compaction, and heat and pressure",
+        "Identifying landforms (canyon, delta, peninsula, island, plateau, valley, volcano, glacier)",
+        "Distinguishing weathering, erosion, and deposition along a river landscape"
+      ],
+      "standards": [
+        "NGSS.2-ESS2-2",
+        "NGSS.4-ESS1-1",
+        "NGSS.4-ESS2-1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/science/rock-cycle-landforms-game/index.html"
     },
     {
       "id": "science/simple-machines-circuits-worksheet",

@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Mixing &amp; Palette Studio — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .cm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cm-mode-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .cm-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #fce7f3;
+      border: 1.5px solid #f9a8d4;
+      color: #9d174d;
+    }
+
+    .cm-mode-badge.is-practice {
+      background: #e0e7ff;
+      border-color: #a5b4fc;
+      color: #3730a3;
+    }
+
+    .cm-mode-badge.is-challenge {
+      background: #ccfbf1;
+      border-color: #5eead4;
+      color: #115e59;
+    }
+
+    .cm-mode-badge.is-sort {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    /* Painter's Studio Bench */
+    .cm-studio {
+      border-radius: 18px;
+      border: 2px solid #e2d5c3;
+      background: linear-gradient(175deg, #fffdf8 0%, #faf3e6 100%);
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 2px 10px rgba(180, 145, 100, 0.09);
+    }
+
+    .cm-bench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Target Paint Swatch Card */
+    .cm-swatch-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      position: relative;
+    }
+
+    .cm-swatch-pin {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #f87171, #b91c1c);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      margin: -16px auto 6px;
+    }
+
+    .cm-swatch-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .cm-swatch-svg-wrap {
+      width: 100%;
+      max-width: 140px;
+      margin: 0 auto 6px;
+    }
+
+    .cm-swatch-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .cm-swatch-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+      margin: 0 0 4px;
+    }
+
+    .cm-swatch-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    /* Mixing Bowl Panel */
+    .cm-bowl-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .cm-bowl-svg-wrap {
+      width: 100%;
+      max-width: 230px;
+      margin: 0 auto;
+    }
+
+    .cm-bowl-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    #bowl-liquid,
+    #bowl-swirl-1,
+    #bowl-swirl-2 {
+      transition: fill 260ms ease, stroke 260ms ease;
+    }
+
+    @keyframes cm-splash-drop {
+      0% { transform: translateY(-28px) scale(0.7); opacity: 0; }
+      35% { transform: translateY(-4px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(16px) scale(0.2); opacity: 0; }
+    }
+
+    @keyframes cm-ripple {
+      0% { transform: scale(0.45); opacity: 0.85; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .cm-drop-anim {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: cm-splash-drop 420ms ease-out forwards;
+    }
+
+    .cm-ripple-anim {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: cm-ripple 520ms ease-out forwards;
+    }
+
+    .cm-live-result {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      max-width: 100%;
+    }
+
+    .cm-live-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(15, 23, 42, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* Drop Recipe Bar */
+    .cm-recipe-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px dashed #cbd5e1;
+      min-height: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .cm-recipe-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .cm-recipe-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.3);
+      flex-shrink: 0;
+    }
+
+    /* Paint Tubes Tray */
+    .cm-tubes-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cm-tubes-cap {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .cm-tubes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cm-tubes-grid.is-five {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .cm-tube-btn {
+      appearance: none;
+      position: relative;
+      min-height: 92px;
+      padding: 8px 4px 7px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 80ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .cm-tube-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      transform: translateY(-2px);
+    }
+
+    .cm-tube-btn:active:not(:disabled) {
+      transform: scale(0.95) translateY(1px);
+      box-shadow: 0 1px 0 #94a3b8;
+    }
+
+    .cm-tube-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .cm-tube-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .cm-tube-btn.is-hint-tube {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), 0 3px 0 #d97706;
+    }
+
+    .cm-tube-svg {
+      width: 34px;
+      height: 50px;
+      display: block;
+    }
+
+    .cm-tube-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .cm-tube-count {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Warm vs Cool Palette Sorting Mode (Challenge) */
+    .cm-sort-buckets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .cm-bucket {
+      border-radius: 16px;
+      padding: 10px 8px;
+      border: 2px solid #cbd5e1;
+    }
+
+    .cm-bucket.is-warm {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+      border-color: #fdba74;
+    }
+
+    .cm-bucket.is-cool {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #93c5fd;
+    }
+
+    .cm-bucket-head {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 3px;
+    }
+
+    .cm-bucket.is-warm .cm-bucket-head { color: #9a3412; }
+    .cm-bucket.is-cool .cm-bucket-head { color: #1e40af; }
+
+    .cm-bucket-sub {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      margin: 0 0 8px;
+    }
+
+    .cm-slot-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cm-sort-slot {
+      width: 100%;
+      min-height: 56px;
+      border-radius: 13px;
+      border: 2.5px dashed #94a3b8;
+      background: rgba(255, 255, 255, 0.85);
+      color: #475569;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .cm-sort-slot.is-armed,
+    .cm-sort-slot.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .cm-sort-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .cm-sort-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .cm-sort-slot.is-wrong {
+      border-style: solid;
+      border-color: #ea580c;
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .cm-swatch-token {
+      min-height: 52px;
+      min-width: 112px;
+      padding: 6px 12px;
+      gap: 7px;
+      font-size: 14px;
+    }
+
+    .cm-blob-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50% 42% 55% 45%;
+      border: 2px solid rgba(15, 23, 42, 0.22);
+      flex-shrink: 0;
+      box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.14);
+    }
+
+    .cm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .cm-bench-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .cm-swatch-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        padding: 8px 10px;
+      }
+      .cm-swatch-pin {
+        display: none;
+      }
+      .cm-swatch-svg-wrap {
+        width: 78px;
+        flex-shrink: 0;
+        margin: 0;
+      }
+      .cm-bowl-svg-wrap {
+        max-width: 205px;
+      }
+      .cm-tubes-grid.is-five {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .cm-tubes-grid.is-five .cm-tube-btn {
+        min-height: 82px;
+        padding: 6px 2px;
+      }
+      .cm-tubes-grid.is-five .cm-tube-svg {
+        width: 28px;
+        height: 42px;
+      }
+      .cm-tubes-grid.is-five .cm-tube-name {
+        font-size: 11px;
+      }
+      .cm-sort-buckets {
+        gap: 7px;
+      }
+      .cm-swatch-token {
+        min-width: 96px;
+        padding: 6px 9px;
+        font-size: 13px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #bowl-liquid,
+      #bowl-swirl-1,
+      #bowl-swirl-2,
+      .cm-tube-btn {
+        transition: none;
+      }
+      .cm-drop-anim,
+      .cm-ripple-anim {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">&#127912; Color Mixing &amp; Palette Studio</h1>
+      <div class="g-hud">
+        <span class="g-pill" id="hud-round">Mix 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" hidden aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          &#128266; Sound
+        </button>
+      </div>
+    </header>
+
+    <div class="cm-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-aloud-btn" aria-label="Read instructions aloud">
+        &#128266; Read Aloud
+      </button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%;"></div>
+    </div>
+
+    <section class="g-card" id="game-card" aria-live="polite">
+      <div class="cm-mode-row">
+        <span class="cm-mode-badge" id="mode-badge">Secondary Colors</span>
+      </div>
+      <h2 class="g-prompt" id="round-prompt">Mix Orange paint in your studio bowl!</h2>
+      <p class="g-subprompt" id="round-subprompt">Tap the paint tubes to squeeze drops into the bowl, then check your color.</p>
+
+      <!-- MIXING WORKSPACE -->
+      <div id="mix-workspace">
+        <div class="cm-studio">
+          <div class="cm-bench-grid">
+            <!-- Target Swatch Card -->
+            <div class="cm-swatch-card">
+              <div class="cm-swatch-pin" aria-hidden="true"></div>
+              <div class="cm-swatch-svg-wrap" id="target-swatch-svg"></div>
+              <div>
+                <div class="cm-swatch-eyebrow">Target Paint Swatch</div>
+                <div class="cm-swatch-name" id="target-name">Orange</div>
+                <span class="cm-swatch-tag" id="target-tag">Secondary Color</span>
+              </div>
+            </div>
+
+            <!-- Animated SVG Mixing Bowl -->
+            <div class="cm-bowl-panel">
+              <div class="cm-bowl-svg-wrap" id="bowl-svg-wrap">
+                <svg viewBox="0 0 240 165" role="img" id="bowl-svg" aria-label="Painter mixing bowl">
+                  <!-- Wooden palette shadow -->
+                  <ellipse cx="120" cy="148" rx="86" ry="12" fill="rgba(120, 88, 52, 0.16)"/>
+                  <!-- Splash drop animation group -->
+                  <g id="splash-drop-group" opacity="0">
+                    <path id="splash-drop-path" d="M120 12 C120 12 130 26 130 33 A10 10 0 1 1 110 33 C110 26 120 12 120 12 Z" fill="#ef233c"/>
+                  </g>
+                  <!-- Outer ceramic bowl body -->
+                  <path d="M26 70 C26 128 62 148 120 148 C178 148 214 128 214 70 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+                  <!-- Bowl base foot -->
+                  <ellipse cx="120" cy="145" rx="46" ry="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                  <!-- Ceramic shine highlight -->
+                  <path d="M44 90 C48 114 64 128 84 134" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+                  <!-- Bowl rim outer -->
+                  <ellipse cx="120" cy="70" rx="94" ry="30" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+                  <!-- Bowl interior well -->
+                  <ellipse cx="120" cy="72" rx="84" ry="24" fill="#f1f5f9"/>
+                  <!-- Live mixed paint liquid -->
+                  <ellipse id="bowl-liquid" cx="120" cy="75" rx="79" ry="21" fill="#e2e8f0"/>
+                  <!-- Swirl highlights inside paint -->
+                  <path id="bowl-swirl-1" d="M74 75 C92 63 130 63 152 72 C164 77 148 87 122 86 C100 85 88 79 96 74" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-linecap="round"/>
+                  <ellipse id="bowl-swirl-2" cx="92" cy="69" rx="14" ry="4" fill="rgba(255,255,255,0.35)"/>
+                  <!-- Animated ripple ring -->
+                  <ellipse id="bowl-ripple" cx="120" cy="75" rx="34" ry="9" fill="none" stroke="#ffffff" stroke-width="3" opacity="0"/>
+                </svg>
+              </div>
+              <div class="cm-live-result" id="live-mix-pill">
+                <span class="cm-live-dot" id="live-mix-dot" style="background:#e2e8f0"></span>
+                <span id="live-mix-label">Empty Bowl</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Drop Recipe Bar -->
+          <div class="cm-recipe-bar" id="recipe-bar" aria-live="polite">
+            Squeeze paint tubes below to add drops!
+          </div>
+        </div>
+
+        <!-- Glossy SVG Paint Tubes -->
+        <div class="cm-tubes-label">
+          <span>&#128396;&#65039; Tap Paint Tubes to Squeeze Drops</span>
+          <span class="cm-tubes-cap" id="drops-counter">0 / 4 drops</span>
+        </div>
+        <div class="cm-tubes-grid" id="tubes-grid"></div>
+      </div>
+
+      <!-- WARM VS COOL SORTING WORKSPACE (Challenge mode) -->
+      <div id="sort-workspace" hidden>
+        <div class="cm-sort-buckets">
+          <div class="cm-bucket is-warm">
+            <h3 class="cm-bucket-head">&#9728;&#65039; Warm Palette</h3>
+            <p class="cm-bucket-sub">Sun &amp; fire (reds, oranges, yellows)</p>
+            <div class="cm-slot-stack" id="warm-slots"></div>
+          </div>
+          <div class="cm-bucket is-cool">
+            <h3 class="cm-bucket-head">&#10052;&#65039; Cool Palette</h3>
+            <p class="cm-bucket-sub">Ocean &amp; sky (blues, greens, purples)</p>
+            <div class="cm-slot-stack" id="cool-slots"></div>
+          </div>
+        </div>
+        <div class="g-manip-tray" id="sort-tray" aria-label="Paint swatches to sort"></div>
+      </div>
+
+      <div class="cm-actions">
+        <button type="button" class="g-btn" id="undo-btn">&#8617; Undo Drop</button>
+        <button type="button" class="g-btn" id="clear-btn">&#128465;&#65039; Clear Bowl</button>
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">&#10003; Check Color!</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Color &#8594;</button>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback" role="status" aria-live="polite">
+        Tap paint tubes to squeeze drops into the bowl!
+      </div>
+    </section>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 class="g-prompt" id="summary-heading">Master Studio Artist!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p class="g-subprompt" id="summary-msg">You mixed brilliant colors and explored artist palettes!</p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Primary &amp; Secondary Colors</span>
+        <span class="g-skill-chip">Tints &amp; Shades</span>
+        <span class="g-skill-chip">Tertiary Hues</span>
+        <span class="g-skill-chip">Warm &amp; Cool Palettes</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">&#127912; Play Again (New Round)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar, createTapSlotController } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'art/color-mixing-studio-game';
+    const SKILLS = [
+      'Mixing primary colors (red, yellow, blue) to create secondary colors (orange, green, purple)',
+      'Creating lighter pastel tints with white paint and darker shades with black paint',
+      'Blending unequal primary ratios to mix tertiary colors (red-orange, teal, yellow-green)',
+      'Sorting colors into warm (red, orange, yellow) and cool (blue, green, purple) palettes',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // --- DOM References ---
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const muteBtn = document.getElementById('mute-btn');
+    const readAloudBtn = document.getElementById('read-aloud-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const modeBadge = document.getElementById('mode-badge');
+    const roundPrompt = document.getElementById('round-prompt');
+    const roundSubprompt = document.getElementById('round-subprompt');
+    const mixWorkspace = document.getElementById('mix-workspace');
+    const sortWorkspace = document.getElementById('sort-workspace');
+    const targetSwatchSvg = document.getElementById('target-swatch-svg');
+    const targetNameEl = document.getElementById('target-name');
+    const targetTagEl = document.getElementById('target-tag');
+    const bowlLiquid = document.getElementById('bowl-liquid');
+    const bowlSwirl1 = document.getElementById('bowl-swirl-1');
+    const bowlSwirl2 = document.getElementById('bowl-swirl-2');
+    const bowlRipple = document.getElementById('bowl-ripple');
+    const splashDropGroup = document.getElementById('splash-drop-group');
+    const splashDropPath = document.getElementById('splash-drop-path');
+    const bowlSvg = document.getElementById('bowl-svg');
+    const liveMixDot = document.getElementById('live-mix-dot');
+    const liveMixLabel = document.getElementById('live-mix-label');
+    const recipeBar = document.getElementById('recipe-bar');
+    const dropsCounter = document.getElementById('drops-counter');
+    const tubesGrid = document.getElementById('tubes-grid');
+    const warmSlotsEl = document.getElementById('warm-slots');
+    const coolSlotsEl = document.getElementById('cool-slots');
+    const sortTrayEl = document.getElementById('sort-tray');
+    const undoBtn = document.getElementById('undo-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackEl = document.getElementById('feedback');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // --- Paint Tube Definitions ---
+    const TUBES = {
+      red: { id: 'red', label: 'Red', hex: '#e62e3d', cap: '#991b1b', light: '#fca5a5' },
+      yellow: { id: 'yellow', label: 'Yellow', hex: '#ffd60a', cap: '#b45309', light: '#fef08a' },
+      blue: { id: 'blue', label: 'Blue', hex: '#2563eb', cap: '#1e3a8a', light: '#93c5fd' },
+      white: { id: 'white', label: 'White', hex: '#ffffff', cap: '#64748b', light: '#f1f5f9' },
+      black: { id: 'black', label: 'Black', hex: '#1e293b', cap: '#0f172a', light: '#64748b' },
+    };
+
+    // --- True RYB Subtractive Artist Pigment Color Engine ---
+    // Gossett & Chen RYB cube corners tuned for vivid elementary tempera paints
+    const RYB_CORNERS = {
+      c000: [248, 250, 252], // none
+      c100: [230, 46, 61],   // Red
+      c010: [255, 214, 10],  // Yellow
+      c001: [37, 99, 235],   // Blue
+      c110: [251, 133, 0],   // Orange (R + Y)
+      c011: [22, 163, 74],   // Green (Y + B)
+      c101: [126, 34, 206],  // Purple (R + B)
+      c111: [122, 75, 42],   // Earthy Brown (R + Y + B)
+    };
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function rgbToHex(r, g, b) {
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      return (
+        '#' +
+        [clamp(r), clamp(g), clamp(b)]
+          .map((x) => x.toString(16).padStart(2, '0'))
+          .join('')
+      );
+    }
+
+    function countDrops(dropList) {
+      const counts = { red: 0, yellow: 0, blue: 0, white: 0, black: 0 };
+      for (const c of dropList) {
+        if (c in counts) counts[c] += 1;
+      }
+      return counts;
+    }
+
+    function mixPaintHex(dropList) {
+      if (!dropList || dropList.length === 0) return '#e2e8f0';
+      const { red: r, yellow: y, blue: b, white: w, black: k } = countDrops(dropList);
+      const maxP = Math.max(r, y, b);
+
+      let rgb;
+      if (maxP === 0) {
+        // Pure neutral (White / Black / Gray)
+        if (w > 0 && k === 0) rgb = [255, 255, 255];
+        else if (k > 0 && w === 0) rgb = [24, 32, 48];
+        else {
+          const t = w / (w + k);
+          rgb = [lerp(30, 245, t), lerp(36, 248, t), lerp(48, 252, t)];
+        }
+      } else {
+        const nr = r / maxP;
+        const ny = y / maxP;
+        const nb = b / maxP;
+        rgb = [0, 1, 2].map((ch) => {
+          const x00 = lerp(RYB_CORNERS.c000[ch], RYB_CORNERS.c100[ch], nr);
+          const x10 = lerp(RYB_CORNERS.c010[ch], RYB_CORNERS.c110[ch], nr);
+          const x01 = lerp(RYB_CORNERS.c001[ch], RYB_CORNERS.c101[ch], nr);
+          const x11 = lerp(RYB_CORNERS.c011[ch], RYB_CORNERS.c111[ch], nr);
+          const y0 = lerp(x00, x10, ny);
+          const y1 = lerp(x01, x11, ny);
+          return lerp(y0, y1, nb);
+        });
+
+        // Apply White (Tint) and Black (Shade) smoothly
+        if (w > 0 && k === 0) {
+          const tintAmt = Math.min(0.72, 0.44 + (w - 1) * 0.14);
+          rgb = rgb.map((c) => lerp(c, 255, tintAmt));
+        } else if (k > 0 && w === 0) {
+          const shadeAmt = Math.min(0.7, 0.46 + (k - 1) * 0.13);
+          rgb = rgb.map((c) => lerp(c, 14, shadeAmt));
+        } else if (w > 0 && k > 0) {
+          const gray = lerp(40, 220, w / (w + k));
+          rgb = rgb.map((c) => lerp(c, gray, 0.48));
+        }
+      }
+      return rgbToHex(rgb[0], rgb[1], rgb[2]);
+    }
+
+    function classifyLiveMix(dropList) {
+      if (!dropList || dropList.length === 0) return 'Empty Bowl';
+      const { red: r, yellow: y, blue: b, white: w, black: k } = countDrops(dropList);
+
+      // Pure neutral
+      if (r === 0 && y === 0 && b === 0) {
+        if (w > 0 && k === 0) return 'Pure White';
+        if (k > 0 && w === 0) return 'Pure Black';
+        return 'Cool Gray';
+      }
+
+      // All 3 primaries -> Brown
+      if (r > 0 && y > 0 && b > 0) {
+        if (w > 0 && k === 0) return 'Light Tan / Beige';
+        if (k > 0 && w === 0) return 'Dark Chocolate Brown';
+        return 'Earthy Brown';
+      }
+
+      // Base hue family
+      let base = '';
+      if (r > 0 && y === 0 && b === 0) base = 'Red';
+      else if (y > 0 && r === 0 && b === 0) base = 'Yellow';
+      else if (b > 0 && r === 0 && y === 0) base = 'Blue';
+      else if (r > 0 && y > 0 && b === 0) {
+        if (r === y) base = 'Orange';
+        else if (r > y) base = 'Red-Orange';
+        else base = 'Yellow-Orange';
+      } else if (y > 0 && b > 0 && r === 0) {
+        if (y === b) base = 'Green';
+        else if (y > b) base = 'Yellow-Green';
+        else base = 'Blue-Green (Teal)';
+      } else if (r > 0 && b > 0 && y === 0) {
+        if (r === b) base = 'Purple';
+        else if (b > r) base = 'Blue-Purple (Indigo)';
+        else base = 'Red-Purple (Magenta)';
+      }
+
+      if (w > 0 && k > 0) return `Dusty ${base}`;
+      if (w > 0) {
+        if (base === 'Red') return 'Pink (Tint)';
+        if (base === 'Blue') return 'Sky Blue (Tint)';
+        if (base === 'Yellow') return 'Lemon Cream (Tint)';
+        if (base === 'Green') return 'Mint Green (Tint)';
+        if (base === 'Purple') return 'Lavender (Tint)';
+        if (base === 'Orange') return 'Peach (Tint)';
+        return `Pastel ${base}`;
+      }
+      if (k > 0) {
+        if (base === 'Blue') return 'Navy Blue (Shade)';
+        if (base === 'Red') return 'Maroon (Shade)';
+        if (base === 'Green') return 'Forest Green (Shade)';
+        if (base === 'Purple') return 'Deep Plum (Shade)';
+        if (base === 'Orange') return 'Rust Brown (Shade)';
+        if (base === 'Yellow') return 'Olive Gold (Shade)';
+        return `Dark ${base}`;
+      }
+      return base;
+    }
+
+    // --- SVG Builders ---
+    function createTargetSwatchSVG(hex, motif) {
+      const darkBorder = hex.toLowerCase() === '#ffffff' ? '#cbd5e1' : 'rgba(15,23,42,0.16)';
+      // Paint brush stroke splat + tiny art icon badge
+      return `<svg viewBox="0 0 140 94" role="img" aria-label="Target color paint swatch">
+        <path d="M16 48 C14 24 38 14 70 15 C104 16 128 24 125 48 C122 72 98 83 68 81 C36 79 18 70 16 48 Z"
+          fill="${hex}" stroke="${darkBorder}" stroke-width="2.5"/>
+        <circle cx="118" cy="22" r="7" fill="${hex}" stroke="${darkBorder}" stroke-width="1.5"/>
+        <circle cx="24" cy="76" r="5" fill="${hex}" stroke="${darkBorder}" stroke-width="1.5"/>
+        <path d="M36 33 C52 24 82 24 98 31" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4.5" stroke-linecap="round"/>
+        ${motif ? `<text x="70" y="56" text-anchor="middle" font-size="24" aria-hidden="true">${motif}</text>` : ''}
+      </svg>`;
+    }
+
+    function createPaintTubeSVG(tube) {
+      const stroke = tube.id === 'white' ? '#94a3b8' : tube.cap;
+      return `<svg class="cm-tube-svg" viewBox="0 0 40 58" aria-hidden="true">
+        <!-- Crimped top end -->
+        <rect x="6" y="3" width="28" height="6" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+        <!-- Tube body -->
+        <path d="M7 9 L33 9 L29 44 L11 44 Z" fill="${tube.hex}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Label stripe -->
+        <rect x="10" y="19" width="20" height="11" rx="2.5" fill="rgba(255,255,255,0.85)" stroke="${stroke}" stroke-width="1"/>
+        <circle cx="20" cy="24.5" r="3.4" fill="${tube.hex}" stroke="${stroke}" stroke-width="1"/>
+        <!-- Glossy highlight -->
+        <line x1="12" y1="12" x2="14" y2="40" stroke="rgba(255,255,255,0.5)" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Nozzle cap -->
+        <rect x="15" y="44" width="10" height="5" rx="1" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>
+        <path d="M16 49 L24 49 L22 55 L18 55 Z" fill="${tube.cap}"/>
+      </svg>`;
+    }
+
+    // --- Round Banks ---
+    const WARMUP_TARGETS = [
+      {
+        name: 'Orange',
+        tag: 'Secondary Color',
+        motif: '🎃',
+        prompt: 'Mix bright Orange paint for a pumpkin!',
+        clue: 'Mix 2 primary colors to make Orange.',
+        canonical: ['red', 'yellow'],
+        hintTubes: ['red', 'yellow'],
+        hintText: 'Orange sits between Red and Yellow! Squeeze 1 Red + 1 Yellow (no Blue).',
+        explain: 'Red + Yellow always makes vibrant Orange!',
+        check: (c) => c.red > 0 && c.yellow > 0 && c.red === c.yellow && c.blue === 0,
+      },
+      {
+        name: 'Green',
+        tag: 'Secondary Color',
+        motif: '🐸',
+        prompt: 'Mix fresh Green paint for a happy frog!',
+        clue: 'Mix 2 primary colors to make Green.',
+        canonical: ['yellow', 'blue'],
+        hintTubes: ['yellow', 'blue'],
+        hintText: 'Green is made from sunny Yellow + ocean Blue! Try 1 Yellow + 1 Blue.',
+        explain: 'Yellow + Blue mixes into fresh Green!',
+        check: (c) => c.yellow > 0 && c.blue > 0 && c.yellow === c.blue && c.red === 0,
+      },
+      {
+        name: 'Purple',
+        tag: 'Secondary Color',
+        motif: '🍇',
+        prompt: 'Mix juicy Purple paint for a bunch of grapes!',
+        clue: 'Mix 2 primary colors to make Purple.',
+        canonical: ['red', 'blue'],
+        hintTubes: ['red', 'blue'],
+        hintText: 'Purple blends Red and Blue! Squeeze 1 Red + 1 Blue (no Yellow).',
+        explain: 'Red + Blue combines to make royal Purple!',
+        check: (c) => c.red > 0 && c.blue > 0 && c.red === c.blue && c.yellow === 0,
+      },
+      {
+        name: 'Orange',
+        tag: 'Secondary Color',
+        motif: '🥕',
+        prompt: 'Mix crunchy Orange paint for a garden carrot!',
+        clue: 'Combine two warm primary colors.',
+        canonical: ['red', 'yellow'],
+        hintTubes: ['red', 'yellow'],
+        hintText: 'Try mixing equal Red and Yellow drops to paint Orange!',
+        explain: 'Equal parts Red and Yellow create warm Orange!',
+        check: (c) => c.red > 0 && c.yellow > 0 && c.red === c.yellow && c.blue === 0,
+      },
+      {
+        name: 'Green',
+        tag: 'Secondary Color',
+        motif: '🌿',
+        prompt: 'Mix leafy Green paint for a forest fern!',
+        clue: 'Which two primaries make Green?',
+        canonical: ['yellow', 'blue'],
+        hintTubes: ['yellow', 'blue'],
+        hintText: 'Mix Yellow + Blue together (keep Red out) to create Green!',
+        explain: 'Yellow + Blue makes lush leafy Green!',
+        check: (c) => c.yellow > 0 && c.blue > 0 && c.yellow === c.blue && c.red === 0,
+      },
+      {
+        name: 'Purple',
+        tag: 'Secondary Color',
+        motif: '👑',
+        prompt: 'Mix royal Purple paint for a velvet crown!',
+        clue: 'Combine two primaries with no Yellow.',
+        canonical: ['red', 'blue'],
+        hintTubes: ['red', 'blue'],
+        hintText: 'Tap the glowing Red and Blue tubes once each for Purple!',
+        explain: 'Red + Blue makes rich royal Purple!',
+        check: (c) => c.red > 0 && c.blue > 0 && c.red === c.blue && c.yellow === 0,
+      },
+      {
+        name: 'Orange',
+        tag: 'Secondary Color',
+        motif: '🦊',
+        prompt: 'Mix glowing Orange paint for a friendly fox!',
+        clue: 'Mix 2 primary drops in equal parts.',
+        canonical: ['red', 'yellow'],
+        hintTubes: ['red', 'yellow'],
+        hintText: 'Mix Red + Yellow to make Orange!',
+        explain: 'Red + Yellow creates bright fox Orange!',
+        check: (c) => c.red > 0 && c.yellow > 0 && c.red === c.yellow && c.blue === 0,
+      },
+      {
+        name: 'Green',
+        tag: 'Secondary Color',
+        motif: '🐢',
+        prompt: 'Mix emerald Green paint for a sea turtle!',
+        clue: 'Mix 2 primary drops with no Red.',
+        canonical: ['yellow', 'blue'],
+        hintTubes: ['yellow', 'blue'],
+        hintText: 'Squeeze 1 Yellow + 1 Blue into the bowl for Green!',
+        explain: 'Yellow + Blue mixes into bright turtle Green!',
+        check: (c) => c.yellow > 0 && c.blue > 0 && c.yellow === c.blue && c.red === 0,
+      },
+    ];
+
+    const PRACTICE_TINTS = [
+      {
+        name: 'Pink',
+        tag: 'Pastel Tint (+ White)',
+        motif: '🌸',
+        prompt: 'Mix soft Pink paint for cherry blossoms!',
+        clue: 'Start with a primary color and add White to make a lighter tint.',
+        canonical: ['red', 'white'],
+        hintTubes: ['red', 'white'],
+        hintText: 'Pink is a light tint of Red! Squeeze Red + White into your bowl.',
+        explain: 'Adding White to Red creates a bright pastel Pink tint!',
+        check: (c) => c.red > 0 && c.white > 0 && c.yellow === 0 && c.blue === 0 && c.black === 0,
+      },
+      {
+        name: 'Sky Blue',
+        tag: 'Pastel Tint (+ White)',
+        motif: '☁️',
+        prompt: 'Mix breezy Sky Blue paint for a sunny day!',
+        clue: 'Lighten a cool primary color using White paint.',
+        canonical: ['blue', 'white'],
+        hintTubes: ['blue', 'white'],
+        hintText: 'Sky Blue is a light tint of Blue! Mix Blue + White.',
+        explain: 'Blue + White lightens into airy Sky Blue!',
+        check: (c) => c.blue > 0 && c.white > 0 && c.red === 0 && c.yellow === 0 && c.black === 0,
+      },
+      {
+        name: 'Mint Green',
+        tag: 'Pastel Tint (+ White)',
+        motif: '🍦',
+        prompt: 'Mix cool Mint Green paint for mint ice cream!',
+        clue: 'First mix Green, then add White to lighten it.',
+        canonical: ['yellow', 'blue', 'white'],
+        hintTubes: ['yellow', 'blue', 'white'],
+        hintText: 'Make Green (Yellow + Blue) and add White for Mint Green!',
+        explain: 'Yellow + Blue + White makes fresh Mint Green!',
+        check: (c) => c.yellow > 0 && c.blue > 0 && c.white > 0 && c.red === 0 && c.black === 0,
+      },
+      {
+        name: 'Lavender',
+        tag: 'Pastel Tint (+ White)',
+        motif: '🦋',
+        prompt: 'Mix dreamy Lavender paint for butterfly wings!',
+        clue: 'Mix Purple first, then lighten it with White.',
+        canonical: ['red', 'blue', 'white'],
+        hintTubes: ['red', 'blue', 'white'],
+        hintText: 'Lavender is light Purple! Mix Red + Blue + White.',
+        explain: 'Red + Blue + White creates soft Lavender!',
+        check: (c) => c.red > 0 && c.blue > 0 && c.white > 0 && c.yellow === 0 && c.black === 0,
+      },
+      {
+        name: 'Peach',
+        tag: 'Pastel Tint (+ White)',
+        motif: '🍑',
+        prompt: 'Mix warm Peach paint for a ripe summer peach!',
+        clue: 'Mix Orange first, then add White for a pastel tint.',
+        canonical: ['red', 'yellow', 'white'],
+        hintTubes: ['red', 'yellow', 'white'],
+        hintText: 'Peach is light Orange! Squeeze Red + Yellow + White.',
+        explain: 'Red + Yellow + White blends into warm Peach!',
+        check: (c) => c.red > 0 && c.yellow > 0 && c.white > 0 && c.blue === 0 && c.black === 0,
+      },
+    ];
+
+    const PRACTICE_SHADES = [
+      {
+        name: 'Navy Blue',
+        tag: 'Deep Shade (+ Black)',
+        motif: '🌙',
+        prompt: 'Mix deep Navy Blue paint for a starry night sky!',
+        clue: 'Darken a cool primary color by adding Black paint.',
+        canonical: ['blue', 'black'],
+        hintTubes: ['blue', 'black'],
+        hintText: 'Navy Blue is a dark shade of Blue! Mix Blue + Black.',
+        explain: 'Adding Black to Blue deepens it into midnight Navy Blue!',
+        check: (c) => c.blue > 0 && c.black > 0 && c.red === 0 && c.yellow === 0 && c.white === 0,
+      },
+      {
+        name: 'Forest Green',
+        tag: 'Deep Shade (+ Black)',
+        motif: '🌲',
+        prompt: 'Mix deep Forest Green paint for tall pine trees!',
+        clue: 'Mix Green, then darken it with Black paint.',
+        canonical: ['yellow', 'blue', 'black'],
+        hintTubes: ['yellow', 'blue', 'black'],
+        hintText: 'Make Green (Yellow + Blue) and add Black for Forest Green!',
+        explain: 'Yellow + Blue + Black creates deep Forest Green!',
+        check: (c) => c.yellow > 0 && c.blue > 0 && c.black > 0 && c.red === 0 && c.white === 0,
+      },
+      {
+        name: 'Maroon',
+        tag: 'Deep Shade (+ Black)',
+        motif: '🍒',
+        prompt: 'Mix rich Maroon paint for dark winter cherries!',
+        clue: 'Darken Red paint into a shade using Black.',
+        canonical: ['red', 'black'],
+        hintTubes: ['red', 'black'],
+        hintText: 'Maroon is a dark shade of Red! Squeeze Red + Black.',
+        explain: 'Red + Black creates rich, deep Maroon!',
+        check: (c) => c.red > 0 && c.black > 0 && c.yellow === 0 && c.blue === 0 && c.white === 0,
+      },
+      {
+        name: 'Deep Plum',
+        tag: 'Deep Shade (+ Black)',
+        motif: '🌌',
+        prompt: 'Mix Deep Plum paint for a twilight galaxy!',
+        clue: 'Mix Purple, then add Black to make a shade.',
+        canonical: ['red', 'blue', 'black'],
+        hintTubes: ['red', 'blue', 'black'],
+        hintText: 'Make Purple (Red + Blue) and add Black for Deep Plum!',
+        explain: 'Red + Blue + Black mixes into rich Deep Plum!',
+        check: (c) => c.red > 0 && c.blue > 0 && c.black > 0 && c.yellow === 0 && c.white === 0,
+      },
+    ];
+
+    const CHALLENGE_TERTIARY = [
+      {
+        name: 'Red-Orange',
+        tag: 'Tertiary Hue (2:1 Mix)',
+        motif: '🌋',
+        prompt: 'Mix fiery Red-Orange paint for volcano lava!',
+        clue: 'Make Orange, then add an extra drop of Red (2 Red + 1 Yellow).',
+        canonical: ['red', 'red', 'yellow'],
+        hintTubes: ['red', 'yellow'],
+        hintText: 'Red-Orange needs MORE Red than Yellow! Try 2 Red + 1 Yellow.',
+        explain: '2 parts Red + 1 part Yellow makes glowing Red-Orange!',
+        check: (c) => c.red > c.yellow && c.yellow > 0 && c.blue === 0,
+      },
+      {
+        name: 'Blue-Green (Teal)',
+        tag: 'Tertiary Hue (2:1 Mix)',
+        motif: '🦚',
+        prompt: 'Mix shimmering Blue-Green (Teal) for a peacock feather!',
+        clue: 'Make Green, with MORE Blue than Yellow (2 Blue + 1 Yellow).',
+        canonical: ['blue', 'blue', 'yellow'],
+        hintTubes: ['blue', 'yellow'],
+        hintText: 'Teal leans toward Blue! Squeeze 2 Blue + 1 Yellow (no Red).',
+        explain: '2 parts Blue + 1 part Yellow creates ocean Blue-Green (Teal)!',
+        check: (c) => c.blue > c.yellow && c.yellow > 0 && c.red === 0,
+      },
+      {
+        name: 'Yellow-Green',
+        tag: 'Tertiary Hue (2:1 Mix)',
+        motif: '🍐',
+        prompt: 'Mix zesty Yellow-Green paint for a fresh pear!',
+        clue: 'Make Green, with MORE Yellow than Blue (2 Yellow + 1 Blue).',
+        canonical: ['yellow', 'yellow', 'blue'],
+        hintTubes: ['yellow', 'blue'],
+        hintText: 'Yellow-Green needs extra Yellow! Try 2 Yellow + 1 Blue.',
+        explain: '2 parts Yellow + 1 part Blue mixes into bright Yellow-Green!',
+        check: (c) => c.yellow > c.blue && c.blue > 0 && c.red === 0,
+      },
+      {
+        name: 'Blue-Purple (Indigo)',
+        tag: 'Tertiary Hue (2:1 Mix)',
+        motif: '🌠',
+        prompt: 'Mix deep Blue-Purple (Indigo) for a comet tail!',
+        clue: 'Make Purple, with MORE Blue than Red (2 Blue + 1 Red).',
+        canonical: ['blue', 'blue', 'red'],
+        hintTubes: ['blue', 'red'],
+        hintText: 'Blue-Purple leans cool! Squeeze 2 Blue + 1 Red (no Yellow).',
+        explain: '2 parts Blue + 1 part Red creates cosmic Blue-Purple (Indigo)!',
+        check: (c) => c.blue > c.red && c.red > 0 && c.yellow === 0,
+      },
+      {
+        name: 'Yellow-Orange',
+        tag: 'Tertiary Hue (2:1 Mix)',
+        motif: '🌻',
+        prompt: 'Mix golden Yellow-Orange paint for marigold petals!',
+        clue: 'Make Orange, with MORE Yellow than Red (2 Yellow + 1 Red).',
+        canonical: ['yellow', 'yellow', 'red'],
+        hintTubes: ['yellow', 'red'],
+        hintText: 'Yellow-Orange needs extra Yellow! Try 2 Yellow + 1 Red.',
+        explain: '2 parts Yellow + 1 part Red blends into sunny Yellow-Orange!',
+        check: (c) => c.yellow > c.red && c.red > 0 && c.blue === 0,
+      },
+      {
+        name: 'Red-Purple (Magenta)',
+        tag: 'Tertiary Hue (2:1 Mix)',
+        motif: '🌺',
+        prompt: 'Mix bold Red-Purple (Magenta) for a hibiscus flower!',
+        clue: 'Make Purple, with MORE Red than Blue (2 Red + 1 Blue).',
+        canonical: ['red', 'red', 'blue'],
+        hintTubes: ['red', 'blue'],
+        hintText: 'Red-Purple needs MORE Red than Blue! Try 2 Red + 1 Blue.',
+        explain: '2 parts Red + 1 part Blue creates vivid Red-Purple (Magenta)!',
+        check: (c) => c.red > c.blue && c.blue > 0 && c.yellow === 0,
+      },
+    ];
+
+    const WARM_COOL_SWATCHES = [
+      { id: 'crimson', label: 'Crimson Red', hex: '#dc2626', group: 'warm' },
+      { id: 'tangerine', label: 'Tangerine', hex: '#f97316', group: 'warm' },
+      { id: 'sunflower', label: 'Sun Yellow', hex: '#facc15', group: 'warm' },
+      { id: 'coral', label: 'Coral Orange', hex: '#fb7185', group: 'warm' },
+      { id: 'marigold', label: 'Marigold', hex: '#f59e0b', group: 'warm' },
+      { id: 'vermilion', label: 'Red-Orange', hex: '#ea580c', group: 'warm' },
+      { id: 'cobalt', label: 'Ocean Blue', hex: '#2563eb', group: 'cool' },
+      { id: 'emerald', label: 'Leaf Green', hex: '#16a34a', group: 'cool' },
+      { id: 'teal', label: 'Teal', hex: '#0d9488', group: 'cool' },
+      { id: 'violet', label: 'Violet', hex: '#7c3aed', group: 'cool' },
+      { id: 'mint', label: 'Mint Green', hex: '#34d399', group: 'cool' },
+      { id: 'indigo', label: 'Indigo', hex: '#4338ca', group: 'cool' },
+    ];
+
+    // --- State ---
+    let difficulty = 'warmup';
+    let seed = getInitialSeed();
+    let muted = false;
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let wrongAttempts = 0;
+    let lastWrongSignature = null;
+    let roundLocked = false;
+    let advancing = false;
+
+    // Mixing round state
+    let drops = [];
+    let hintedTubes = new Set();
+
+    // Sorting round state
+    let sortAssignments = { warm0: null, warm1: null, cool0: null, cool1: null };
+    let sortController = null;
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && s.trim()) return s.trim();
+      } catch {
+        // Ignore.
+      }
+      return String(randomSeed());
+    }
+
+    function buildRounds(level, currentSeed) {
+      const rng = createRng(`${ITEM_ID}:${level}:${currentSeed}`);
+      if (level === 'warmup') {
+        return shuffle(rng, WARMUP_TARGETS).slice(0, TOTAL_ROUNDS).map((t) => ({
+          kind: 'mix',
+          tier: 'warmup',
+          availableTubes: ['red', 'yellow', 'blue'],
+          maxDrops: 4,
+          target: t,
+        }));
+      }
+      if (level === 'practice') {
+        const tints = shuffle(rng, PRACTICE_TINTS).slice(0, 4);
+        const shades = shuffle(rng, PRACTICE_SHADES).slice(0, 4);
+        const mixed = [];
+        for (let i = 0; i < 4; i++) {
+          mixed.push(tints[i], shades[i]);
+        }
+        return mixed.map((t) => ({
+          kind: 'mix',
+          tier: 'practice',
+          availableTubes: ['red', 'yellow', 'blue', 'white', 'black'],
+          maxDrops: 5,
+          target: t,
+        }));
+      }
+      // Challenge: 5 Tertiary Mixing rounds + 3 Warm vs. Cool Sorting rounds
+      const tertiaries = shuffle(rng, CHALLENGE_TERTIARY).slice(0, 5);
+      const warmPool = shuffle(
+        rng,
+        WARM_COOL_SWATCHES.filter((s) => s.group === 'warm')
+      );
+      const coolPool = shuffle(
+        rng,
+        WARM_COOL_SWATCHES.filter((s) => s.group === 'cool')
+      );
+      const sortRounds = [];
+      for (let i = 0; i < 3; i++) {
+        const pairWarm = [warmPool[i * 2], warmPool[i * 2 + 1]];
+        const pairCool = [coolPool[i * 2], coolPool[i * 2 + 1]];
+        sortRounds.push({
+          kind: 'sort',
+          tier: 'challenge',
+          swatches: shuffle(rng, [...pairWarm, ...pairCool]),
+        });
+      }
+      // Interleave: Mix, Mix, Sort, Mix, Sort, Mix, Sort, Mix (8 total)
+      return [
+        { kind: 'mix', tier: 'challenge', availableTubes: ['red', 'yellow', 'blue'], maxDrops: 5, target: tertiaries[0] },
+        { kind: 'mix', tier: 'challenge', availableTubes: ['red', 'yellow', 'blue'], maxDrops: 5, target: tertiaries[1] },
+        sortRounds[0],
+        { kind: 'mix', tier: 'challenge', availableTubes: ['red', 'yellow', 'blue'], maxDrops: 5, target: tertiaries[2] },
+        sortRounds[1],
+        { kind: 'mix', tier: 'challenge', availableTubes: ['red', 'yellow', 'blue'], maxDrops: 5, target: tertiaries[3] },
+        sortRounds[2],
+        { kind: 'mix', tier: 'challenge', availableTubes: ['red', 'yellow', 'blue'], maxDrops: 5, target: tertiaries[4] },
+      ];
+    }
+
+    // --- UI Helpers ---
+    function getMixSignature() {
+      const c = countDrops(drops);
+      return `r:${c.red}|y:${c.yellow}|b:${c.blue}|w:${c.white}|k:${c.black}`;
+    }
+
+    function getSortSignature() {
+      const warmIds = [sortAssignments.warm0 || '', sortAssignments.warm1 || ''].sort().join(',');
+      const coolIds = [sortAssignments.cool0 || '', sortAssignments.cool1 || ''].sort().join(',');
+      return `w:${warmIds}|c:${coolIds}`;
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Mix ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (streak >= 2) {
+        hudStreak.hidden = false;
+        hudStreak.classList.remove('is-empty');
+        hudStreak.textContent = `🔥 ${streak}x Streak`;
+      } else {
+        hudStreak.hidden = true;
+        hudStreak.classList.add('is-empty');
+        hudStreak.classList.remove('is-hot');
+      }
+    }
+
+    function setFeedback(kind, message) {
+      feedbackEl.className = `g-feedback is-${kind}`;
+      feedbackEl.textContent = message;
+    }
+
+    function triggerSplashAnimation(dropHex) {
+      try {
+        splashDropPath.setAttribute('fill', dropHex);
+        splashDropGroup.setAttribute('opacity', '1');
+        splashDropGroup.classList.remove('cm-drop-anim');
+        bowlRipple.classList.remove('cm-ripple-anim');
+        void bowlSvg.getBoundingClientRect();
+        splashDropGroup.classList.add('cm-drop-anim');
+        bowlRipple.setAttribute('stroke', dropHex === '#ffffff' ? '#94a3b8' : '#ffffff');
+        bowlRipple.classList.add('cm-ripple-anim');
+      } catch {
+        // Ignore SVG animation edge cases.
+      }
+    }
+
+    function updateBowlVisuals() {
+      const round = rounds[roundIdx];
+      const mixedHex = mixPaintHex(drops);
+      const liveName = classifyLiveMix(drops);
+
+      bowlLiquid.setAttribute('fill', mixedHex);
+      const isDark = drops.includes('black') || mixedHex === '#1e293b';
+      bowlSwirl1.setAttribute('stroke', isDark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.48)');
+      bowlSwirl2.setAttribute('fill', isDark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.36)');
+      bowlSvg.setAttribute('aria-label', `Painter mixing bowl currently containing ${liveName}`);
+
+      liveMixDot.style.background = mixedHex;
+      liveMixLabel.textContent = liveName;
+      dropsCounter.textContent = `${drops.length} / ${round.maxDrops} drops`;
+
+      // Render drop recipe chips
+      if (drops.length === 0) {
+        recipeBar.innerHTML = '<span>Squeeze paint tubes below to add drops!</span>';
+      } else {
+        const counts = countDrops(drops);
+        const parts = round.availableTubes
+          .filter((id) => counts[id] > 0)
+          .map((id) => {
+            const t = TUBES[id];
+            return `<span class="cm-recipe-chip"><span class="cm-recipe-dot" style="background:${t.hex}"></span>${counts[id]} ${t.label}</span>`;
+          });
+        recipeBar.innerHTML = `${parts.join('<span aria-hidden="true">+</span>')}<span aria-hidden="true">=</span><strong>${liveName}</strong>`;
+      }
+
+      // Update tube count badges & disabled state
+      renderPaintTubes(round);
+
+      const sameWrong = lastWrongSignature !== null && getMixSignature() === lastWrongSignature;
+      undoBtn.disabled = roundLocked || drops.length === 0;
+      clearBtn.disabled = roundLocked || drops.length === 0;
+      checkBtn.disabled = roundLocked || drops.length === 0 || sameWrong;
+    }
+
+    function renderPaintTubes(round) {
+      const counts = countDrops(drops);
+      tubesGrid.className = `cm-tubes-grid${round.availableTubes.length === 5 ? ' is-five' : ''}`;
+      tubesGrid.innerHTML = '';
+
+      const bowlFull = drops.length >= round.maxDrops;
+
+      round.availableTubes.forEach((tubeId) => {
+        const tube = TUBES[tubeId];
+        const count = counts[tubeId] || 0;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cm-tube-btn';
+        if (hintedTubes.has(tubeId)) btn.classList.add('is-hint-tube');
+        btn.disabled = roundLocked || bowlFull;
+        btn.setAttribute(
+          'aria-label',
+          `Squeeze ${tube.label} paint drop (${count} currently in bowl)`
+        );
+        btn.innerHTML = `
+          ${count > 0 ? `<span class="cm-tube-count" aria-hidden="true">${count}</span>` : ''}
+          ${createPaintTubeSVG(tube)}
+          <span class="cm-tube-name">${tube.label}</span>
+        `;
+        btn.addEventListener('click', () => handleSqueezeTube(tubeId));
+        tubesGrid.appendChild(btn);
+      });
+    }
+
+    function handleSqueezeTube(tubeId) {
+      if (roundLocked) return;
+      const round = rounds[roundIdx];
+      if (drops.length >= round.maxDrops) return;
+
+      drops.push(tubeId);
+      playTone('pop', muted);
+      triggerSplashAnimation(TUBES[tubeId].hex);
+      updateBowlVisuals();
+      popEl(liveMixLabel);
+    }
+
+    // --- Warm vs Cool Sorting Rendering ---
+    function destroySortController() {
+      if (sortController) {
+        sortController.destroy();
+        sortController = null;
+      }
+    }
+
+    function renderSortWorkspace(round, wrongSlotIds = new Set()) {
+      destroySortController();
+
+      const buildSlots = (groupKey, containerEl) => {
+        containerEl.innerHTML = '';
+        for (let i = 0; i < 2; i++) {
+          const slotId = `${groupKey}${i}`;
+          const assignedId = sortAssignments[slotId];
+          const sw = assignedId ? round.swatches.find((s) => s.id === assignedId) : null;
+
+          const slot = document.createElement('button');
+          slot.type = 'button';
+          slot.className = 'cm-sort-slot';
+          slot.dataset.slotId = slotId;
+          slot.dataset.group = groupKey;
+          slot.disabled = roundLocked;
+
+          if (sw) {
+            slot.classList.add('is-filled');
+            slot.dataset.filled = 'true';
+            if (roundLocked) {
+              slot.classList.add('is-correct');
+            } else if (wrongSlotIds.has(slotId)) {
+              slot.classList.add('is-wrong');
+            }
+            slot.innerHTML = `<span class="cm-blob-dot" style="background:${sw.hex}"></span><span>${sw.label}</span>`;
+            slot.setAttribute('aria-label', `${groupKey} slot ${i + 1}: ${sw.label}. Tap to remove.`);
+          } else {
+            slot.dataset.filled = 'false';
+            slot.textContent = `Tap swatch → place here`;
+            slot.setAttribute('aria-label', `Empty ${groupKey} palette slot ${i + 1}`);
+          }
+          containerEl.appendChild(slot);
+        }
+      };
+
+      buildSlots('warm', warmSlotsEl);
+      buildSlots('cool', coolSlotsEl);
+
+      // Render swatch tokens tray
+      const usedIds = new Set(Object.values(sortAssignments).filter(Boolean));
+      sortTrayEl.innerHTML = '';
+      round.swatches.forEach((sw) => {
+        const token = document.createElement('button');
+        token.type = 'button';
+        token.className = 'g-token cm-swatch-token';
+        if (usedIds.has(sw.id)) token.classList.add('is-used');
+        token.disabled = roundLocked || usedIds.has(sw.id);
+        token.dataset.swatchId = sw.id;
+        token.dataset.value = sw.id;
+        token.setAttribute('aria-pressed', 'false');
+        token.setAttribute('aria-label', `${sw.label} paint swatch`);
+        token.innerHTML = `<span class="cm-blob-dot" style="background:${sw.hex}"></span><span>${sw.label}</span>`;
+        sortTrayEl.appendChild(token);
+      });
+
+      const placedCount = Object.values(sortAssignments).filter(Boolean).length;
+      const sameWrong = lastWrongSignature !== null && getSortSignature() === lastWrongSignature;
+      clearBtn.disabled = roundLocked || placedCount === 0;
+      checkBtn.disabled = roundLocked || placedCount < 4 || sameWrong;
+
+      if (!roundLocked) {
+        sortController = createTapSlotController({
+          sourceSelector: '.cm-swatch-token',
+          slotSelector: '.cm-sort-slot',
+          container: sortWorkspace,
+          onPlace(sourceEl, slotEl) {
+            const swatchId = sourceEl.dataset.swatchId;
+            const slotId = slotEl.dataset.slotId;
+            if (!swatchId || !slotId) return;
+            // Remove from any previous slot
+            for (const key of Object.keys(sortAssignments)) {
+              if (sortAssignments[key] === swatchId) sortAssignments[key] = null;
+            }
+            sortAssignments[slotId] = swatchId;
+            playTone('pop', muted);
+            renderSortWorkspace(round);
+          },
+          onClear(slotEl) {
+            const slotId = slotEl.dataset.slotId;
+            if (slotId && sortAssignments[slotId]) {
+              sortAssignments[slotId] = null;
+              playTone('pop', muted);
+              renderSortWorkspace(round);
+            }
+          },
+        });
+      }
+    }
+
+    // --- Round Lifecycle ---
+    function renderRound() {
+      stopSpeech();
+      destroySortController();
+      advancing = false;
+      roundLocked = false;
+      wrongAttempts = 0;
+      lastWrongSignature = null;
+      drops = [];
+      hintedTubes = new Set();
+      sortAssignments = { warm0: null, warm1: null, cool0: null, cool1: null };
+
+      const round = rounds[roundIdx];
+      updateHud();
+
+      if (round.kind === 'mix') {
+        mixWorkspace.hidden = false;
+        sortWorkspace.hidden = true;
+        undoBtn.hidden = false;
+        clearBtn.hidden = false;
+        clearBtn.innerHTML = '&#128465;&#65039; Clear Bowl';
+        checkBtn.hidden = false;
+        checkBtn.innerHTML = '&#10003; Check Color!';
+        nextBtn.hidden = true;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Color →';
+
+        const target = round.target;
+        const targetHex = mixPaintHex(target.canonical);
+
+        if (round.tier === 'warmup') {
+          modeBadge.className = 'cm-mode-badge';
+          modeBadge.textContent = 'Warm-up • Secondary Colors';
+        } else if (round.tier === 'practice') {
+          modeBadge.className = 'cm-mode-badge is-practice';
+          modeBadge.textContent = 'Practice • Tints & Shades';
+        } else {
+          modeBadge.className = 'cm-mode-badge is-challenge';
+          modeBadge.textContent = 'Challenge • Tertiary Mix';
+        }
+
+        roundPrompt.textContent = target.prompt;
+        roundSubprompt.textContent = target.clue;
+        targetSwatchSvg.innerHTML = createTargetSwatchSVG(targetHex, target.motif);
+        targetNameEl.textContent = target.name;
+        targetTagEl.textContent = target.tag;
+
+        updateBowlVisuals();
+        setFeedback('empty', 'Tap paint tubes to squeeze drops into the bowl, then tap Check Color!');
+      } else {
+        // Warm vs Cool Sorting Round
+        mixWorkspace.hidden = true;
+        sortWorkspace.hidden = false;
+        undoBtn.hidden = true;
+        clearBtn.hidden = false;
+        clearBtn.innerHTML = '&#8634; Clear Palette';
+        checkBtn.hidden = false;
+        checkBtn.innerHTML = '&#10003; Check Palette!';
+        nextBtn.hidden = true;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Color →';
+
+        modeBadge.className = 'cm-mode-badge is-sort';
+        modeBadge.textContent = 'Challenge • Warm vs. Cool Palette';
+        roundPrompt.textContent = 'Sort all 4 paint swatches into Warm and Cool palettes!';
+        roundSubprompt.textContent = 'Tap a swatch then tap a slot (or drag it) to place all 4 colors.';
+
+        renderSortWorkspace(round);
+        setFeedback('empty', 'Place all 4 paint swatches into the Warm or Cool palette, then check!');
+      }
+
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (roundLocked) return;
+      const round = rounds[roundIdx];
+      if (round.kind === 'mix') {
+        evaluateMixRound(round);
+      } else {
+        evaluateSortRound(round);
+      }
+    }
+
+    function evaluateMixRound(round) {
+      if (drops.length === 0) return;
+      const currentSig = getMixSignature();
+      if (lastWrongSignature !== null && currentSig === lastWrongSignature) return;
+
+      const target = round.target;
+      const counts = countDrops(drops);
+      const isCorrect = target.check(counts);
+
+      if (isCorrect) {
+        roundLocked = true;
+        lastWrongSignature = null;
+        hintedTubes = new Set();
+        score += 1;
+        streak += 1;
+        if (streak > bestStreak) bestStreak = streak;
+
+        updateHud();
+        updateBowlVisuals();
+
+        const isHotStreak = streak >= 3;
+        playTone(isHotStreak ? 'streak' : 'correct', muted);
+        popEl(bowlSvg);
+        showFloatingBadge(checkBtn, isHotStreak ? `🔥 ${streak}x Streak!` : `+1 ${target.name}!`);
+        if (isHotStreak) {
+          hudStreak.classList.add('is-hot');
+          launchConfetti(32);
+        }
+
+        setFeedback('good', `Brilliant! ${target.explain}`);
+
+        bridge.feedback({
+          kind: isHotStreak ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: target.name,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        undoBtn.hidden = true;
+        clearBtn.hidden = true;
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+        return;
+      }
+
+      // Wrong attempt -> 2-step visual scaffolding
+      wrongAttempts += 1;
+      streak = 0;
+      updateHud();
+      shakeEl(bowlSvg);
+
+      if (wrongAttempts === 1) {
+        // Step 1: Keep bowl open, glow the needed paint tubes, and require changing the mix before re-checking
+        lastWrongSignature = currentSig;
+        hintedTubes = new Set(target.hintTubes);
+        updateBowlVisuals();
+
+        playTone('hint', muted);
+        setFeedback('hint', `Almost! ${target.hintText}`);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: target.name,
+          hintText: target.hintText,
+        });
+      } else {
+        // Step 2: Pour the exact target recipe into the bowl so the child sees the live transformation!
+        roundLocked = true;
+        lastWrongSignature = null;
+        hintedTubes = new Set();
+        drops = [...target.canonical];
+        triggerSplashAnimation(mixPaintHex(drops));
+        updateBowlVisuals();
+
+        const revealMsg = `Watch the magic mix! ${target.explain}`;
+        playTone('wrong', muted);
+        setFeedback('bad', revealMsg);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: target.name,
+          hintText: revealMsg,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        undoBtn.hidden = true;
+        clearBtn.hidden = true;
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+      }
+    }
+
+    function evaluateSortRound(round) {
+      const placedCount = Object.values(sortAssignments).filter(Boolean).length;
+      if (placedCount < 4) return;
+      const currentSig = getSortSignature();
+      if (lastWrongSignature !== null && currentSig === lastWrongSignature) return;
+
+      const wrongSlots = new Set();
+      for (const slotId of ['warm0', 'warm1', 'cool0', 'cool1']) {
+        const expectedGroup = slotId.startsWith('warm') ? 'warm' : 'cool';
+        const sw = round.swatches.find((s) => s.id === sortAssignments[slotId]);
+        if (!sw || sw.group !== expectedGroup) {
+          wrongSlots.add(slotId);
+        }
+      }
+
+      if (wrongSlots.size === 0) {
+        roundLocked = true;
+        lastWrongSignature = null;
+        score += 1;
+        streak += 1;
+        if (streak > bestStreak) bestStreak = streak;
+
+        updateHud();
+        renderSortWorkspace(round);
+
+        const isHotStreak = streak >= 3;
+        playTone(isHotStreak ? 'streak' : 'correct', muted);
+        popEl(sortWorkspace);
+        showFloatingBadge(checkBtn, isHotStreak ? `🔥 ${streak}x Streak!` : '+1 Artist Eye!');
+        if (isHotStreak) {
+          hudStreak.classList.add('is-hot');
+          launchConfetti(32);
+        }
+
+        setFeedback(
+          'good',
+          'Perfect palette! Warm colors remind us of sunshine and fire; cool colors feel like water and forest shade.'
+        );
+
+        bridge.feedback({
+          kind: isHotStreak ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: 'Warm vs Cool Palette',
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        clearBtn.hidden = true;
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+        return;
+      }
+
+      wrongAttempts += 1;
+      streak = 0;
+      updateHud();
+      shakeEl(sortWorkspace);
+
+      if (wrongAttempts === 1) {
+        lastWrongSignature = currentSig;
+        renderSortWorkspace(round, wrongSlots);
+        const hintText =
+          'Check the orange-outlined slot(s)! Reds, oranges, and yellows belong in Warm; blues, greens, and purples belong in Cool. Tap a slot to move a swatch.';
+        playTone('hint', muted);
+        setFeedback('hint', hintText);
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: 'Warm vs Cool Palette',
+          hintText,
+        });
+      } else {
+        roundLocked = true;
+        lastWrongSignature = null;
+        const warms = round.swatches.filter((s) => s.group === 'warm');
+        const cools = round.swatches.filter((s) => s.group === 'cool');
+        sortAssignments = {
+          warm0: warms[0].id,
+          warm1: warms[1].id,
+          cool0: cools[0].id,
+          cool1: cools[1].id,
+        };
+        renderSortWorkspace(round);
+
+        const revealMsg = `Here is the sorted palette: Warm = ${warms.map((w) => w.label).join(' & ')}; Cool = ${cools.map((c) => c.label).join(' & ')}.`;
+        playTone('wrong', muted);
+        setFeedback('bad', revealMsg);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: 'Warm vs Cool Palette',
+          hintText: revealMsg,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        clearBtn.hidden = true;
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+      }
+    }
+
+    function advanceRound() {
+      if (!roundLocked || advancing) return;
+      advancing = true;
+      stopSpeech();
+      destroySortController();
+
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx += 1;
+        renderRound();
+      }
+    }
+
+    function showSummary() {
+      progressFill.style.width = '100%';
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+
+      if (stars === 3) {
+        summaryHeading.textContent = 'Master Studio Artist!';
+        summaryMsg.textContent = `Magnificent brushwork! You mixed ${score} of ${TOTAL_ROUNDS} studio colors with a best streak of ${bestStreak}.`;
+      } else if (stars === 2) {
+        summaryHeading.textContent = 'Creative Color Explorer!';
+        summaryMsg.textContent = `You solved ${score} of ${TOTAL_ROUNDS} color challenges! Try Practice or Challenge next.`;
+      } else {
+        summaryHeading.textContent = 'Great Studio Experimenting!';
+        summaryMsg.textContent = `You finished all ${TOTAL_ROUNDS} rounds! Every artist learns by mixing and experimenting.`;
+      }
+
+      playTone('complete', muted);
+      launchConfetti(stars === 3 ? 72 : 44);
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function startSession(newSeed = seed) {
+      stopSpeech();
+      destroySortController();
+      seed = String(newSeed);
+      rounds = buildRounds(difficulty, seed);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      advancing = false;
+
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      renderRound();
+    }
+
+    // --- Event Listeners ---
+    undoBtn.addEventListener('click', () => {
+      if (roundLocked || drops.length === 0) return;
+      drops.pop();
+      playTone('pop', muted);
+      updateBowlVisuals();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (roundLocked) return;
+      const round = rounds[roundIdx];
+      playTone('pop', muted);
+      if (round.kind === 'mix') {
+        drops = [];
+        updateBowlVisuals();
+        setFeedback('empty', 'Bowl rinsed clean! Squeeze paint tubes to mix again.');
+      } else {
+        sortAssignments = { warm0: null, warm1: null, cool0: null, cool1: null };
+        renderSortWorkspace(round);
+        setFeedback('empty', 'Palette cleared! Place all 4 swatches into Warm or Cool.');
+      }
+    });
+
+    checkBtn.addEventListener('click', handleCheck);
+    nextBtn.addEventListener('click', advanceRound);
+
+    playAgainBtn.addEventListener('click', () => {
+      startSession(String(randomSeed()));
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.innerHTML = muted ? '&#128263; Muted' : '&#128266; Sound';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startSession(String(randomSeed()));
+      },
+    });
+
+    bindReadAloudButton(
+      readAloudBtn,
+      () => `${roundPrompt.textContent} ${roundSubprompt.textContent}`,
+      () => muted
+    );
+
+    // --- Boot ---
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

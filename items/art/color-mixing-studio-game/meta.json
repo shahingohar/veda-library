@@ -1,0 +1,45 @@
+{
+  "id": "art/color-mixing-studio-game",
+  "slug": "color-mixing-studio-game",
+  "subject": "art",
+  "title": "Color Mixing & Palette Studio",
+  "description": "Step into a vibrant painter's studio! Squeeze glossy red, yellow, blue, white, and black paint tubes into an animated mixing bowl to discover secondary colors, pastel tints, deep shades, and tertiary hues, plus sort warm and cool palettes.",
+  "type": "game",
+  "topics": [
+    "colors",
+    "color-mixing",
+    "primary-colors",
+    "art",
+    "visual-arts"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [
+    4,
+    10
+  ],
+  "skills": [
+    "Mixing primary colors (red, yellow, blue) to create secondary colors (orange, green, purple)",
+    "Creating lighter pastel tints with white paint and darker shades with black paint",
+    "Blending unequal primary ratios to mix tertiary colors (red-orange, teal, yellow-green)",
+    "Sorting colors into warm (red, orange, yellow) and cool (blue, green, purple) palettes"
+  ],
+  "standards": [
+    "NCAS.VA.Cr1.1",
+    "NCAS.VA.Cr2.1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

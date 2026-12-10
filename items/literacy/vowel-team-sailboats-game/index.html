@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vowel Team Sailboat Bay — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .vt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .vt-clue-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 16px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .vt-pic-frame {
+      width: 104px;
+      height: 104px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .vt-pic-frame svg {
+      width: 96px;
+      height: 96px;
+      display: block;
+    }
+
+    .vt-clue-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+      max-width: 320px;
+      flex: 1 1 180px;
+    }
+
+    .vt-clue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .vt-clue-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+
+    .vt-hear-btn {
+      min-height: 48px;
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 999px;
+      border-color: #99f6e4;
+      background: #f0fdfa;
+      color: #0f766e;
+    }
+
+    .vt-hear-btn:hover:not(:disabled) {
+      background: #ccfbf1;
+      border-color: #2dd4bf;
+    }
+
+    /* Animated Bay Stage */
+    .vt-bay {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 2px solid #7dd3fc;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 54%, #38bdf8 54%, #0284c7 100%);
+      padding: 14px 10px 36px;
+      margin-bottom: 12px;
+      min-height: 218px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .vt-sky-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes vt-cloud-drift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(14px); }
+    }
+
+    .vt-cloud-a {
+      animation: vt-cloud-drift 8s ease-in-out infinite;
+    }
+
+    .vt-cloud-b {
+      animation: vt-cloud-drift 11s ease-in-out infinite reverse;
+    }
+
+    @keyframes vt-bob {
+      0%, 100% { transform: translateY(0) rotate(-0.8deg); }
+      50% { transform: translateY(-4px) rotate(0.9deg); }
+    }
+
+    .vt-boat-rig {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: vt-bob 3.2s ease-in-out infinite;
+      transition: transform 900ms cubic-bezier(0.22, 0.9, 0.32, 1);
+      max-width: 100%;
+    }
+
+    .vt-boat-rig.is-sailing {
+      animation: none;
+      transform: translateX(42px) translateY(-4px) rotate(-2deg);
+    }
+
+    .vt-mast-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: -2px;
+      z-index: 2;
+    }
+
+    .vt-sail-deck {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 3px solid #f59e0b;
+      border-radius: 26px 26px 12px 12px;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      max-width: 100%;
+    }
+
+    .vt-mast-pole {
+      width: 8px;
+      height: 16px;
+      background: linear-gradient(90deg, #78350f, #b45309, #78350f);
+      margin: -2px auto -3px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .vt-chunk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 54px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+    }
+
+    .vt-sail-slot {
+      min-width: 78px;
+      min-height: 62px;
+      padding: 6px 14px;
+      border-radius: 14px;
+      border: 3px dashed #4f46e5;
+      background: rgba(255, 255, 255, 0.96);
+      color: #4f46e5;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.16);
+    }
+
+    .vt-sail-slot .vt-slot-sub {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6366f1;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .vt-sail-slot.is-armed,
+    .vt-sail-slot.is-over {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 0 0 5px rgba(13, 148, 136, 0.22);
+    }
+
+    .vt-sail-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+    }
+
+    .vt-sail-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .vt-sail-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .vt-hull-wrap {
+      width: 248px;
+      max-width: 92%;
+      height: 50px;
+      margin-top: -1px;
+    }
+
+    .vt-hull-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Animated water wave overlays */
+    .vt-waves-front {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -2px;
+      height: 44px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    @keyframes vt-wave-slide {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(18px); }
+    }
+
+    .vt-wave-a {
+      animation: vt-wave-slide 4.2s ease-in-out infinite;
+    }
+
+    .vt-wave-b {
+      animation: vt-wave-slide 5.4s ease-in-out infinite reverse;
+    }
+
+    .vt-hint-banner {
+      position: relative;
+      z-index: 4;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 251, 235, 0.96);
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      max-width: 96%;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .vt-word-readout {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--g-muted);
+      margin-bottom: 8px;
+    }
+
+    .vt-word-readout strong {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--g-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .vt-tray-title {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--g-muted);
+      margin-bottom: 4px;
+    }
+
+    .vt-sail-token {
+      min-width: 72px;
+      min-height: 56px;
+      padding: 8px 16px;
+      border-radius: 18px 18px 10px 10px;
+      border: 2.5px solid #0284c7;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+      color: #0c4a6e;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 rgba(2, 132, 199, 0.28);
+      gap: 6px;
+    }
+
+    .vt-sail-token:hover:not(:disabled) {
+      border-color: #0369a1;
+      transform: translateY(-2px);
+    }
+
+    @keyframes vt-suggest-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.15); }
+    }
+
+    .vt-sail-token.is-suggest {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      color: #78350f;
+      animation: vt-suggest-pulse 1.25s ease-in-out infinite;
+    }
+
+    @media (max-width: 480px) {
+      .vt-pic-frame {
+        width: 86px;
+        height: 86px;
+      }
+      .vt-pic-frame svg {
+        width: 78px;
+        height: 78px;
+      }
+      .vt-chunk {
+        min-width: 38px;
+        min-height: 50px;
+        padding: 4px 8px;
+        font-size: 23px;
+      }
+      .vt-sail-slot {
+        min-width: 68px;
+        min-height: 56px;
+        font-size: 24px;
+        padding: 4px 10px;
+      }
+      .vt-sail-token {
+        min-width: 64px;
+        min-height: 52px;
+        font-size: 20px;
+        padding: 6px 12px;
+      }
+      .vt-boat-rig.is-sailing {
+        transform: translateX(22px) translateY(-4px) rotate(-2deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vt-cloud-a,
+      .vt-cloud-b,
+      .vt-boat-rig,
+      .vt-wave-a,
+      .vt-wave-b,
+      .vt-sail-token.is-suggest {
+        animation: none;
+      }
+      .vt-boat-rig {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">⛵ Vowel Team Sailboat Bay</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1/8</span>
+        <span class="g-pill" id="hud-score">Score 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite" hidden>🔥 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">🔊</button>
+      </div>
+    </header>
+
+    <div class="vt-toolbar">
+      <div id="diff-bar-slot"></div>
+      <button type="button" class="g-read-btn" id="read-aloud-btn" hidden>🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section class="g-card" id="game-card" aria-live="polite"></section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      speakText,
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/vowel-team-sailboats-game';
+    const SKILLS = [
+      'Decoding and spelling ai/ay and ee/ea long-vowel teams',
+      'Decoding and spelling oa/ow and oo/ou vowel teams',
+      'Choosing vowel-team spellings by word position (middle vs. end)',
+      'Blending long-vowel teams with consonants to read and spell words',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const ALL_TEAMS = ['ai', 'ay', 'ee', 'ea', 'oa', 'ow', 'oo', 'ou'];
+    const PAIR_MATE = {
+      ai: 'ay',
+      ay: 'ai',
+      ee: 'ea',
+      ea: 'ee',
+      oa: 'ow',
+      ow: 'oa',
+      oo: 'ou',
+      ou: 'oo',
+    };
+
+    // 24 illustrated words across ai/ay, ee/ea, oa/ow, oo/ou.
+    // Every clue carefully avoids spoiling the target word or target vowel team!
+    const WORD_BANK = [
+      // --- ai / ay (Warm-up & Challenge) ---
+      {
+        word: 'rain',
+        pre: 'r',
+        team: 'ai',
+        post: 'n',
+        group: 'ai-ay',
+        badge: 'Long A Sound',
+        clue: 'Water drops falling from dark sky clouds',
+        hint: 'Hear long A in the middle before n — "ai" sails in the middle of a word!',
+        why: '"ai" makes the long A sound in the middle of rain.',
+      },
+      {
+        word: 'train',
+        pre: 'tr',
+        team: 'ai',
+        post: 'n',
+        group: 'ai-ay',
+        badge: 'Long A Sound',
+        clue: 'Chugs down metal tracks with lots of cars',
+        hint: 'Hear long A in the middle before n — use "ai" inside the word!',
+        why: '"ai" makes the long A sound in the middle of train.',
+      },
+      {
+        word: 'snail',
+        pre: 'sn',
+        team: 'ai',
+        post: 'l',
+        group: 'ai-ay',
+        badge: 'Long A Sound',
+        clue: 'Slow little garden bug with a spiral shell',
+        hint: 'Hear long A in the middle before l — "ai" sits inside the word!',
+        why: '"ai" makes the long A sound in the middle of snail.',
+      },
+      {
+        word: 'play',
+        pre: 'pl',
+        team: 'ay',
+        post: '',
+        group: 'ai-ay',
+        badge: 'Long A Sound',
+        clue: 'Have fun with toys and friends at recess',
+        hint: 'Hear long A at the very end — "ay" loves the end of a word!',
+        why: '"ay" makes the long A sound at the end of play.',
+      },
+      {
+        word: 'tray',
+        pre: 'tr',
+        team: 'ay',
+        post: '',
+        group: 'ai-ay',
+        badge: 'Long A Sound',
+        clue: 'Flat dish used to carry lunch or snacks',
+        hint: 'Hear long A at the very end — "ay" loves the end of a word!',
+        why: '"ay" makes the long A sound at the end of tray.',
+      },
+      {
+        word: 'hay',
+        pre: 'h',
+        team: 'ay',
+        post: '',
+        group: 'ai-ay',
+        badge: 'Long A Sound',
+        clue: 'Dry golden grass stacked in a barn for horses',
+        hint: 'Hear long A at the very end — "ay" finishes the word!',
+        why: '"ay" makes the long A sound at the end of hay.',
+      },
+
+      // --- ee / ea (Warm-up & Challenge) ---
+      {
+        word: 'tree',
+        pre: 'tr',
+        team: 'ee',
+        post: '',
+        group: 'ee-ea',
+        badge: 'Long E Sound',
+        clue: 'Tall plant with a brown trunk and branches',
+        hint: 'Long E at the end of this tall plant word — use double e ("ee")!',
+        why: '"ee" makes the long E sound at the end of tree.',
+      },
+      {
+        word: 'bee',
+        pre: 'b',
+        team: 'ee',
+        post: '',
+        group: 'ee-ea',
+        badge: 'Long E Sound',
+        clue: 'Fuzzy striped bug that buzzes and makes honey',
+        hint: 'Short buzzing word with long E — use double e ("ee")!',
+        why: '"ee" makes the long E sound at the end of bee.',
+      },
+      {
+        word: 'sheep',
+        pre: 'sh',
+        team: 'ee',
+        post: 'p',
+        group: 'ee-ea',
+        badge: 'Long E Sound',
+        clue: 'Fluffy white farm animal with soft wool',
+        hint: 'Long E inside this wooly farm animal — use double e ("ee")!',
+        why: '"ee" makes the long E sound in the middle of sheep.',
+      },
+      {
+        word: 'leaf',
+        pre: 'l',
+        team: 'ea',
+        post: 'f',
+        group: 'ee-ea',
+        badge: 'Long E Sound',
+        clue: 'Flat part growing on a branch that turns red in fall',
+        hint: 'Long E before f — this autumn nature word uses "ea"!',
+        why: '"ea" makes the long E sound in leaf.',
+      },
+      {
+        word: 'peach',
+        pre: 'p',
+        team: 'ea',
+        post: 'ch',
+        group: 'ee-ea',
+        badge: 'Long E Sound',
+        clue: 'Sweet fuzzy orange fruit with a big pit inside',
+        hint: 'Long E before ch — this juicy fruit uses "ea"!',
+        why: '"ea" makes the long E sound in peach.',
+      },
+      {
+        word: 'seal',
+        pre: 's',
+        team: 'ea',
+        post: 'l',
+        group: 'ee-ea',
+        badge: 'Long E Sound',
+        clue: 'Flippery blue-water animal that barks and swims fast',
+        hint: 'Long E before l — this coastal swimmer uses "ea"!',
+        why: '"ea" makes the long E sound in seal.',
+      },
+
+      // --- oa / ow (Practice & Challenge) ---
+      {
+        word: 'boat',
+        pre: 'b',
+        team: 'oa',
+        post: 't',
+        group: 'oa-ow',
+        badge: 'Long O Sound',
+        clue: 'Glides on water and carries people across a lake',
+        hint: 'Long O in the middle before t — "oa" sails in the middle of a word!',
+        why: '"oa" makes the long O sound in the middle of boat.',
+      },
+      {
+        word: 'coat',
+        pre: 'c',
+        team: 'oa',
+        post: 't',
+        group: 'oa-ow',
+        badge: 'Long O Sound',
+        clue: 'Warm jacket you zip up on chilly winter days',
+        hint: 'Long O in the middle before t — "oa" sits inside the word!',
+        why: '"oa" makes the long O sound in the middle of coat.',
+      },
+      {
+        word: 'goat',
+        pre: 'g',
+        team: 'oa',
+        post: 't',
+        group: 'oa-ow',
+        badge: 'Long O Sound',
+        clue: 'Bearded farm animal with horns that climbs hills',
+        hint: 'Long O in the middle before t — "oa" goes in the middle!',
+        why: '"oa" makes the long O sound in the middle of goat.',
+      },
+      {
+        word: 'soap',
+        pre: 's',
+        team: 'oa',
+        post: 'p',
+        group: 'oa-ow',
+        badge: 'Long O Sound',
+        clue: 'Bubbly bar you rub with water to wash hands',
+        hint: 'Long O in the middle before p — "oa" sits inside the word!',
+        why: '"oa" makes the long O sound in the middle of soap.',
+      },
+      {
+        word: 'snow',
+        pre: 'sn',
+        team: 'ow',
+        post: '',
+        group: 'oa-ow',
+        badge: 'Long O Sound',
+        clue: 'Soft white flakes falling from winter skies',
+        hint: 'Long O at the very end — "ow" loves the end of a word!',
+        why: '"ow" makes the long O sound at the end of snow.',
+      },
+      {
+        word: 'crow',
+        pre: 'cr',
+        team: 'ow',
+        post: '',
+        group: 'oa-ow',
+        badge: 'Long O Sound',
+        clue: 'Shiny black bird that calls caw from a fence',
+        hint: 'Long O at the very end — "ow" finishes the word!',
+        why: '"ow" makes the long O sound at the end of crow.',
+      },
+
+      // --- oo / ou (Practice & Challenge) ---
+      {
+        word: 'moon',
+        pre: 'm',
+        team: 'oo',
+        post: 'n',
+        group: 'oo-ou',
+        badge: 'Special Vowel Team',
+        clue: 'Bright silver circle glowing in the night sky',
+        hint: 'Hear the /oo/ sound before n — use double o ("oo")!',
+        why: '"oo" makes the /oo/ sound in moon.',
+      },
+      {
+        word: 'spoon',
+        pre: 'sp',
+        team: 'oo',
+        post: 'n',
+        group: 'oo-ou',
+        badge: 'Special Vowel Team',
+        clue: 'Curved metal utensil used for eating cereal',
+        hint: 'Hear the /oo/ sound before n — use double o ("oo")!',
+        why: '"oo" makes the /oo/ sound in spoon.',
+      },
+      {
+        word: 'boot',
+        pre: 'b',
+        team: 'oo',
+        post: 't',
+        group: 'oo-ou',
+        badge: 'Special Vowel Team',
+        clue: 'Tall sturdy shoe worn to splash in puddles',
+        hint: 'Hear the /oo/ sound before t — use double o ("oo")!',
+        why: '"oo" makes the /oo/ sound in boot.',
+      },
+      {
+        word: 'cloud',
+        pre: 'cl',
+        team: 'ou',
+        post: 'd',
+        group: 'oo-ou',
+        badge: 'Special Vowel Team',
+        clue: 'Fluffy white puff drifting high in the blue sky',
+        hint: 'Hear the /ow/ sound inside before d — use "ou"!',
+        why: '"ou" makes the /ow/ sound in cloud.',
+      },
+      {
+        word: 'house',
+        pre: 'h',
+        team: 'ou',
+        post: 'se',
+        group: 'oo-ou',
+        badge: 'Special Vowel Team',
+        clue: 'Cozy building with a roof and door where people live',
+        hint: 'Hear the /ow/ sound inside before se — use "ou"!',
+        why: '"ou" makes the /ow/ sound in house.',
+      },
+      {
+        word: 'mouse',
+        pre: 'm',
+        team: 'ou',
+        post: 'se',
+        group: 'oo-ou',
+        badge: 'Special Vowel Team',
+        clue: 'Tiny gray critter with big ears and a long tail',
+        hint: 'Hear the /ow/ sound inside before se — use "ou"!',
+        why: '"ou" makes the /ow/ sound in mouse.',
+      },
+    ];
+
+    // 24 crisp bespoke inline SVG illustrations
+    function getWordArtSvg(word) {
+      const arts = {
+        rain: `
+          <rect width="100" height="100" rx="14" fill="#e0f2fe"/>
+          <path d="M24 48 C18 48 14 43 16 37 C18 31 24 29 29 31 C33 21 47 19 56 26 C64 22 76 28 76 37 C83 38 85 48 77 48 Z" fill="#64748b"/>
+          <path d="M28 58 L23 70 M42 60 L37 74 M56 58 L51 72 M70 60 L65 73 M34 78 L30 88 M58 78 L54 88" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+        `,
+        train: `
+          <rect width="100" height="100" rx="14" fill="#eff6ff"/>
+          <rect x="10" y="76" width="80" height="6" rx="3" fill="#64748b"/>
+          <circle cx="28" cy="24" r="6" fill="#cbd5e1"/><circle cx="38" cy="18" r="8" fill="#e2e8f0"/>
+          <rect x="20" y="34" width="10" height="16" rx="2" fill="#334155"/>
+          <rect x="16" y="46" width="38" height="24" rx="5" fill="#ef4444"/>
+          <rect x="52" y="36" width="28" height="34" rx="5" fill="#2563eb"/>
+          <rect x="58" y="42" width="16" height="12" rx="3" fill="#bae6fd"/>
+          <polygon points="16,70 8,74 16,60" fill="#f59e0b"/>
+          <circle cx="28" cy="72" r="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+          <circle cx="48" cy="72" r="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+          <circle cx="68" cy="72" r="9" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+        `,
+        snail: `
+          <rect width="100" height="100" rx="14" fill="#ecfdf5"/>
+          <rect x="8" y="74" width="84" height="18" rx="6" fill="#86efac"/>
+          <path d="M18 72 C18 62 32 62 56 62 C70 62 78 52 80 46 C83 45 86 50 84 62 C82 72 72 75 56 75 L22 75 C18 75 18 74 18 72 Z" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+          <circle cx="46" cy="48" r="21" fill="#f97316" stroke="#9a3412" stroke-width="3"/>
+          <path d="M46 48 m-12 0 a12 12 0 1 0 22 -4 a8 8 0 1 0 -14 4 a4 4 0 1 0 6 2" fill="none" stroke="#ffedd5" stroke-width="3" stroke-linecap="round"/>
+          <line x1="78" y1="47" x2="84" y2="34" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="73" y1="49" x2="76" y2="35" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="84" cy="33" r="3" fill="#0f172a"/><circle cx="76" cy="34" r="3" fill="#0f172a"/>
+        `,
+        play: `
+          <rect width="100" height="100" rx="14" fill="#fef3c7"/>
+          <circle cx="34" cy="58" r="19" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+          <path d="M20 46 Q34 58 20 70 M48 46 Q34 58 48 70" fill="none" stroke="#fef08a" stroke-width="3"/>
+          <rect x="56" y="48" width="26" height="26" rx="5" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="69" y="66" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff" font-family="system-ui, sans-serif">A</text>
+          <polygon points="69,16 74,28 87,28 76,35 80,47 69,40 58,47 62,35 51,28 64,28" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>
+        `,
+        tray: `
+          <rect width="100" height="100" rx="14" fill="#f1f5f9"/>
+          <polygon points="10,64 20,46 80,46 90,64" fill="#38bdf8" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="10" y="64" width="80" height="10" rx="4" fill="#0284c7"/>
+          <circle cx="36" cy="44" r="11" fill="#ef4444"/><path d="M36 33 Q40 26 44 28" stroke="#15803d" stroke-width="2.5" fill="none"/>
+          <rect x="56" y="30" width="16" height="22" rx="3" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <line x1="66" y1="30" x2="72" y2="18" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/>
+        `,
+        hay: `
+          <rect width="100" height="100" rx="14" fill="#fef9c3"/>
+          <rect x="10" y="74" width="80" height="18" rx="6" fill="#86efac"/>
+          <rect x="18" y="44" width="64" height="34" rx="6" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+          <line x1="34" y1="44" x2="34" y2="78" stroke="#92400e" stroke-width="3"/>
+          <line x1="66" y1="44" x2="66" y2="78" stroke="#92400e" stroke-width="3"/>
+          <path d="M24 54 L74 52 M22 62 L76 64 M26 70 L72 69 M14 48 L22 52 M78 50 L87 46" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+        `,
+        tree: `
+          <rect width="100" height="100" rx="14" fill="#e0f2fe"/>
+          <rect x="8" y="78" width="84" height="14" rx="5" fill="#86efac"/>
+          <rect x="42" y="54" width="16" height="30" rx="3" fill="#92400e"/>
+          <circle cx="50" cy="36" r="22" fill="#16a34a"/>
+          <circle cx="34" cy="46" r="16" fill="#22c55e"/>
+          <circle cx="66" cy="46" r="16" fill="#22c55e"/>
+          <circle cx="42" cy="34" r="4" fill="#ef4444"/><circle cx="60" cy="42" r="4" fill="#ef4444"/><circle cx="48" cy="49" r="4" fill="#ef4444"/>
+        `,
+        bee: `
+          <rect width="100" height="100" rx="14" fill="#fefce8"/>
+          <ellipse cx="44" cy="34" rx="12" ry="16" transform="rotate(-22 44 34)" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+          <ellipse cx="58" cy="34" rx="12" ry="16" transform="rotate(22 58 34)" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+          <ellipse cx="50" cy="56" rx="25" ry="17" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+          <path d="M40 40 L40 72 M52 39 L52 73 M64 42 L64 70" stroke="#1e293b" stroke-width="5"/>
+          <circle cx="31" cy="52" r="3" fill="#0f172a"/>
+          <path d="M26 44 Q20 34 15 36 M32 42 Q28 32 24 32" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+          <polygon points="75,56 85,56 75,61" fill="#1e293b"/>
+        `,
+        sheep: `
+          <rect width="100" height="100" rx="14" fill="#ecfdf5"/>
+          <rect x="8" y="76" width="84" height="16" rx="6" fill="#86efac"/>
+          <rect x="36" y="64" width="6" height="16" rx="2" fill="#334155"/>
+          <rect x="60" y="64" width="6" height="16" rx="2" fill="#334155"/>
+          <circle cx="42" cy="48" r="15" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="58" cy="48" r="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="50" cy="38" r="15" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="50" cy="56" r="15" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <ellipse cx="26" cy="50" rx="12" ry="11" fill="#334155"/>
+          <ellipse cx="18" cy="45" rx="6" ry="3.5" transform="rotate(-25 18 45)" fill="#1e293b"/>
+          <circle cx="22" cy="48" r="2.2" fill="#ffffff"/><circle cx="29" cy="48" r="2.2" fill="#ffffff"/>
+        `,
+        leaf: `
+          <rect width="100" height="100" rx="14" fill="#f0fdf4"/>
+          <path d="M22 76 C22 34 52 16 82 20 C82 54 62 80 22 76 Z" fill="#22c55e" stroke="#15803d" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M16 84 Q46 56 76 26" fill="none" stroke="#14532d" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M40 60 L38 42 M54 48 L52 32 M46 54 L64 56 M58 42 L72 44" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/>
+        `,
+        peach: `
+          <rect width="100" height="100" rx="14" fill="#fff7ed"/>
+          <path d="M50 32 C34 26 20 40 22 58 C24 76 42 84 50 86 C58 84 76 76 78 58 C80 40 66 26 50 32 Z" fill="#fb923c" stroke="#c2410c" stroke-width="3"/>
+          <path d="M50 32 C46 48 48 68 50 85" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+          <path d="M50 31 C56 16 74 16 76 26 C66 32 56 32 50 31 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <circle cx="36" cy="48" r="6" fill="#fed7aa" opacity="0.7"/>
+        `,
+        seal: `
+          <rect width="100" height="100" rx="14" fill="#e0f2fe"/>
+          <path d="M8 76 Q28 68 50 76 T92 76 L92 94 L8 94 Z" fill="#38bdf8"/>
+          <path d="M22 74 C24 44 38 30 50 30 C60 30 66 38 66 48 C66 60 76 66 84 68 C78 76 62 78 22 74 Z" fill="#64748b" stroke="#334155" stroke-width="2.5"/>
+          <circle cx="44" cy="42" r="3" fill="#0f172a"/><circle cx="56" cy="42" r="3" fill="#0f172a"/>
+          <ellipse cx="50" cy="49" rx="4" ry="2.8" fill="#0f172a"/>
+          <path d="M36 51 L26 49 M36 54 L27 56 M64 51 L74 49 M64 54 L73 56" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="50" cy="20" r="9" fill="#ef4444"/><path d="M43 15 Q50 20 57 15" stroke="#facc15" stroke-width="3" fill="none"/>
+        `,
+        boat: `
+          <rect width="100" height="100" rx="14" fill="#e0f2fe"/>
+          <line x1="50" y1="18" x2="50" y2="62" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="52,20 80,54 52,54" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+          <polygon points="48,26 24,54 48,54" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <polygon points="16,60 84,60 74,76 26,76" fill="#b45309" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M8 78 Q28 70 50 78 T92 78 L92 94 L8 94 Z" fill="#0284c7"/>
+        `,
+        coat: `
+          <rect width="100" height="100" rx="14" fill="#eef2ff"/>
+          <path d="M32 22 L14 42 L24 52 L30 44 L30 82 L70 82 L70 44 L76 52 L86 42 L68 22 L58 28 L42 28 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.8" stroke-linejoin="round"/>
+          <line x1="50" y1="28" x2="50" y2="82" stroke="#7f1d1d" stroke-width="2.5"/>
+          <circle cx="44" cy="44" r="3" fill="#fde047"/><circle cx="44" cy="56" r="3" fill="#fde047"/><circle cx="44" cy="68" r="3" fill="#fde047"/>
+          <path d="M38 22 L50 32 L62 22" fill="none" stroke="#fef2f2" stroke-width="3"/>
+        `,
+        goat: `
+          <rect width="100" height="100" rx="14" fill="#ecfdf5"/>
+          <rect x="8" y="78" width="84" height="14" rx="5" fill="#86efac"/>
+          <path d="M34 30 Q28 14 22 18 M62 30 Q68 14 74 18" fill="none" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="48" cy="50" rx="22" ry="20" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+          <ellipse cx="24" cy="44" rx="8" ry="4" transform="rotate(-18 24 44)" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+          <ellipse cx="72" cy="44" rx="8" ry="4" transform="rotate(18 72 44)" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+          <circle cx="40" cy="46" r="3" fill="#0f172a"/><circle cx="56" cy="46" r="3" fill="#0f172a"/>
+          <ellipse cx="48" cy="58" rx="7" ry="4.5" fill="#fda4af"/>
+          <polygon points="42,68 54,68 48,82" fill="#94a3b8"/>
+        `,
+        soap: `
+          <rect width="100" height="100" rx="14" fill="#f0fdfa"/>
+          <rect x="20" y="42" width="60" height="36" rx="14" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+          <rect x="30" y="50" width="40" height="20" rx="8" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+          <circle cx="26" cy="28" r="8" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="44" cy="22" r="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="72" cy="26" r="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="82" cy="42" r="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+        `,
+        snow: `
+          <rect width="100" height="100" rx="14" fill="#1e3a8a"/>
+          <path d="M8 78 Q30 68 52 76 T92 74 L92 94 L8 94 Z" fill="#f8fafc"/>
+          <g stroke="#e0f2fe" stroke-width="3" stroke-linecap="round">
+            <line x1="50" y1="20" x2="50" y2="60"/><line x1="30" y1="40" x2="70" y2="40"/>
+            <line x1="36" y1="26" x2="64" y2="54"/><line x1="64" y1="26" x2="36" y2="54"/>
+          </g>
+          <circle cx="24" cy="26" r="3" fill="#ffffff"/><circle cx="78" cy="28" r="3" fill="#ffffff"/>
+          <circle cx="26" cy="60" r="2.5" fill="#ffffff"/><circle cx="76" cy="58" r="2.5" fill="#ffffff"/>
+        `,
+        crow: `
+          <rect width="100" height="100" rx="14" fill="#fef3c7"/>
+          <line x1="10" y1="80" x2="90" y2="80" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="48" cy="56" rx="22" ry="15" fill="#1e293b"/>
+          <circle cx="66" cy="36" r="13" fill="#1e293b"/>
+          <polygon points="76,34 92,38 76,43" fill="#f59e0b"/>
+          <polygon points="28,56 12,48 16,66" fill="#0f172a"/>
+          <circle cx="69" cy="34" r="2.8" fill="#ffffff"/><circle cx="70" cy="34" r="1.4" fill="#0f172a"/>
+          <path d="M46 70 L46 80 M56 70 L56 80" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+        `,
+        moon: `
+          <rect width="100" height="100" rx="14" fill="#1e1b4b"/>
+          <path d="M62 20 A30 30 0 1 0 78 68 A23 23 0 1 1 62 20 Z" fill="#fde047" stroke="#eab308" stroke-width="2"/>
+          <circle cx="74" cy="26" r="3" fill="#fef08a"/><circle cx="82" cy="44" r="2.2" fill="#ffffff"/>
+          <circle cx="24" cy="24" r="2.4" fill="#ffffff"/><circle cx="22" cy="74" r="2" fill="#fef08a"/>
+        `,
+        spoon: `
+          <rect width="100" height="100" rx="14" fill="#f1f5f9"/>
+          <ellipse cx="32" cy="36" rx="17" ry="23" transform="rotate(-38 32 36)" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+          <ellipse cx="30" cy="34" rx="9" ry="14" transform="rotate(-38 30 34)" fill="#f8fafc"/>
+          <line x1="45" y1="50" x2="80" y2="82" stroke="#64748b" stroke-width="9" stroke-linecap="round"/>
+          <line x1="45" y1="50" x2="80" y2="82" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+        `,
+        boot: `
+          <rect width="100" height="100" rx="14" fill="#eff6ff"/>
+          <ellipse cx="52" cy="84" rx="34" ry="7" fill="#7dd3fc"/>
+          <path d="M30 20 L58 20 L58 58 L78 62 C84 64 84 78 76 78 L28 78 L28 24 C28 21 29 20 30 20 Z" fill="#eab308" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="26" y="74" width="56" height="8" rx="3" fill="#334155"/>
+          <rect x="30" y="20" width="28" height="8" fill="#dc2626"/>
+        `,
+        cloud: `
+          <rect width="100" height="100" rx="14" fill="#38bdf8"/>
+          <path d="M24 68 C14 68 10 56 18 49 C18 36 32 28 45 34 C54 22 74 26 76 42 C86 44 88 60 78 68 Z" fill="#ffffff" stroke="#e0f2fe" stroke-width="3"/>
+          <circle cx="42" cy="54" r="2.6" fill="#0f172a"/><circle cx="58" cy="54" r="2.6" fill="#0f172a"/>
+          <path d="M45 60 Q50 65 55 60" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+        `,
+        house: `
+          <rect width="100" height="100" rx="14" fill="#e0f2fe"/>
+          <rect x="8" y="78" width="84" height="14" rx="5" fill="#86efac"/>
+          <rect x="64" y="22" width="10" height="20" fill="#991b1b"/>
+          <rect x="22" y="46" width="56" height="36" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+          <polygon points="14,48 50,18 86,48" fill="#ef4444" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="43" y="58" width="14" height="24" rx="2" fill="#92400e"/>
+          <rect x="28" y="54" width="11" height="11" rx="2" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.8"/>
+          <rect x="61" y="54" width="11" height="11" rx="2" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.8"/>
+        `,
+        mouse: `
+          <rect width="100" height="100" rx="14" fill="#fefce8"/>
+          <path d="M74 68 C90 66 90 50 78 48" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="32" cy="34" r="14" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+          <circle cx="32" cy="34" r="8" fill="#fbcfe8"/>
+          <circle cx="62" cy="34" r="14" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+          <circle cx="62" cy="34" r="8" fill="#fbcfe8"/>
+          <ellipse cx="48" cy="58" rx="25" ry="20" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+          <circle cx="40" cy="54" r="3" fill="#0f172a"/><circle cx="56" cy="54" r="3" fill="#0f172a"/>
+          <circle cx="48" cy="64" r="4" fill="#f472b6"/>
+          <path d="M32 62 L18 60 M32 66 L20 69 M64 62 L78 60 M64 66 L76 69" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+        `,
+      };
+      const inner = arts[word] || arts.boat;
+      return `<svg viewBox="0 0 100 100" role="img" aria-label="Picture clue" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+    }
+
+    function buildBaySkySvg() {
+      return `
+        <svg class="vt-sky-bg" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="530" cy="40" r="24" fill="#fde047" opacity="0.92"/>
+          <circle cx="530" cy="40" r="33" fill="#fef08a" opacity="0.35"/>
+          <g class="vt-cloud-a" fill="#ffffff" opacity="0.88">
+            <circle cx="95" cy="36" r="15"/><circle cx="112" cy="32" r="18"/><circle cx="130" cy="37" r="14"/>
+            <rect x="92" y="36" width="40" height="14" rx="7"/>
+          </g>
+          <g class="vt-cloud-b" fill="#ffffff" opacity="0.82">
+            <circle cx="340" cy="28" r="12"/><circle cx="355" cy="24" r="15"/><circle cx="370" cy="29" r="11"/>
+            <rect x="338" y="28" width="34" height="11" rx="5"/>
+          </g>
+          <path d="M0 124 Q100 94 210 124 L0 124 Z" fill="#86efac" opacity="0.55"/>
+          <path d="M400 124 Q510 92 600 120 L600 124 Z" fill="#86efac" opacity="0.55"/>
+        </svg>
+      `;
+    }
+
+    function buildHullSvg() {
+      return `
+        <svg viewBox="0 0 260 54" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 8 L248 8 L224 44 C220 49 212 51 204 51 L56 51 C48 51 40 49 36 44 Z" fill="#b45309" stroke="#78350f" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="20" y="13" width="220" height="8" rx="4" fill="#f59e0b"/>
+          <circle cx="80" cy="33" r="6" fill="#e0f2fe" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="130" cy="33" r="6" fill="#e0f2fe" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="180" cy="33" r="6" fill="#e0f2fe" stroke="#78350f" stroke-width="2.5"/>
+        </svg>
+      `;
+    }
+
+    function buildWavesSvg() {
+      return `
+        <svg class="vt-waves-front" viewBox="0 0 640 48" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <g class="vt-wave-b">
+            <path d="M-40 22 Q0 8 40 22 T120 22 T200 22 T280 22 T360 22 T440 22 T520 22 T600 22 T680 22 L680 48 L-40 48 Z" fill="#0ea5e9" opacity="0.78"/>
+          </g>
+          <g class="vt-wave-a">
+            <path d="M-40 30 Q0 18 40 30 T120 30 T200 30 T280 30 T360 30 T440 30 T520 30 T600 30 T680 30 L680 48 L-40 48 Z" fill="#0369a1" opacity="0.9"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    const urlSeed = new URLSearchParams(window.location.search).get('seed');
+    let seed = urlSeed && urlSeed.trim() ? urlSeed.trim() : randomSeed();
+    let difficulty = 'warmup';
+    let muted = false;
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let placedTeam = null;
+    let lastWrongTeam = null;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let advancing = false;
+    let showHint = false;
+    let tapCtrl = null;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const muteBtn = document.getElementById('mute-btn');
+    const readAloudBtn = document.getElementById('read-aloud-btn');
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    bindReadAloudButton(
+      readAloudBtn,
+      () => {
+        const r = rounds[roundIdx];
+        if (!r) return 'Vowel Team Sailboat Bay! Hoist the matching vowel-team sail to spell the word.';
+        return `${r.word}. ${r.clue}. Hoist the vowel team sail to spell ${r.word}.`;
+      },
+      () => muted,
+      { rate: 0.9 }
+    );
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar-slot'),
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startNewSession(randomSeed());
+      },
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    });
+
+    function buildOptionsForItem(item, level, rng) {
+      const mate = PAIR_MATE[item.team];
+      if (level === 'warmup') {
+        const pool = ['ai', 'ay', 'ee', 'ea'];
+        const distractors = shuffle(
+          rng,
+          pool.filter((t) => t !== item.team)
+        ).slice(0, 2);
+        // Ensure mate is included often so kids begin noticing ai vs ay and ee vs ea
+        if (!distractors.includes(mate) && rng() < 0.6) {
+          distractors[0] = mate;
+        }
+        return shuffle(rng, [item.team, ...distractors]);
+      }
+
+      if (level === 'practice') {
+        const pool = ['oa', 'ow', 'oo', 'ou'];
+        const distractors = shuffle(
+          rng,
+          pool.filter((t) => t !== item.team)
+        );
+        return shuffle(rng, [item.team, ...distractors.slice(0, 3)]);
+      }
+
+      // Challenge: always include the close sound-alike mate (e.g. ai vs ay, oa vs ow, ee vs ea, oo vs ou) + 2 more vowel teams
+      const others = shuffle(
+        rng,
+        ALL_TEAMS.filter((t) => t !== item.team && t !== mate)
+      ).slice(0, 2);
+      return shuffle(rng, [item.team, mate, ...others]);
+    }
+
+    function generateRounds(level, currentSeed) {
+      const rng = createRng(currentSeed);
+      let pool;
+      if (level === 'warmup') {
+        pool = WORD_BANK.filter((w) => w.group === 'ai-ay' || w.group === 'ee-ea');
+      } else if (level === 'practice') {
+        pool = WORD_BANK.filter((w) => w.group === 'oa-ow' || w.group === 'oo-ou');
+      } else {
+        pool = WORD_BANK.slice();
+      }
+      const chosen = shuffle(rng, pool).slice(0, TOTAL_ROUNDS);
+      return chosen.map((item) => ({
+        ...item,
+        options: buildOptionsForItem(item, level, rng),
+      }));
+    }
+
+    function destroyTapController() {
+      if (tapCtrl) {
+        tapCtrl.destroy();
+        tapCtrl = null;
+      }
+    }
+
+    function updateHud() {
+      const clampedRound = Math.min(roundIdx + 1, TOTAL_ROUNDS);
+      hudRound.textContent = `Round ${clampedRound}/${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (streak >= 2) {
+        hudStreak.hidden = false;
+        hudStreak.classList.remove('is-empty');
+        hudStreak.textContent = `🔥 ${streak}`;
+      } else {
+        hudStreak.hidden = true;
+        hudStreak.classList.add('is-empty');
+        hudStreak.classList.remove('is-hot');
+      }
+    }
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      destroyTapController();
+      seed = newSeed;
+      rounds = generateRounds(difficulty, seed);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      advancing = false;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      destroyTapController();
+      placedTeam = null;
+      lastWrongTeam = null;
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      advancing = false;
+      showHint = false;
+      updateHud();
+      renderRound();
+      bridge.reportHeight();
+    }
+
+    function getAssembledWord(r) {
+      return `${r.pre}${placedTeam || '___'}${r.post}`;
+    }
+
+    function renderRound() {
+      const r = rounds[roundIdx];
+      const preHtml = r.pre ? `<span class="vt-chunk" aria-hidden="true">${r.pre}</span>` : '';
+      const postHtml = r.post ? `<span class="vt-chunk" aria-hidden="true">${r.post}</span>` : '';
+      const slotText = placedTeam || '?';
+      const tokensHtml = r.options
+        .map((team) => {
+          const suggestClass = showHint && team === r.team ? ' is-suggest' : '';
+          return `<button type="button" class="g-token vt-sail-token${suggestClass}" data-value="${team}" aria-pressed="false" aria-label="Vowel team ${team}">⛵ ${team}</button>`;
+        })
+        .join('');
+
+      gameCard.innerHTML = `
+        <p class="g-prompt">Hoist the vowel-team sail to spell the pictured word!</p>
+
+        <div class="vt-clue-card">
+          <div class="vt-pic-frame">${getWordArtSvg(r.word)}</div>
+          <div class="vt-clue-body">
+            <span class="vt-clue-badge">${r.badge}</span>
+            <p class="vt-clue-text">${r.clue}</p>
+            <button type="button" class="g-btn vt-hear-btn" id="hear-word-btn">🔊 Hear Word</button>
+          </div>
+        </div>
+
+        <div class="vt-bay" id="bay-stage">
+          ${buildBaySkySvg()}
+          <div class="vt-boat-rig" id="boat-rig">
+            <div class="vt-mast-top" aria-hidden="true">
+              <svg width="36" height="22" viewBox="0 0 36 22" xmlns="http://www.w3.org/2000/svg">
+                <line x1="8" y1="22" x2="8" y2="2" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+                <polygon points="10,3 34,9 10,15" fill="#ef4444"/>
+              </svg>
+            </div>
+            <div class="vt-sail-deck" role="group" aria-label="Sailboat word builder">
+              ${preHtml}
+              <button
+                type="button"
+                class="g-slot vt-sail-slot${placedTeam ? ' is-filled' : ''}"
+                id="sail-slot"
+                data-filled="${placedTeam ? 'true' : 'false'}"
+                aria-label="Vowel team sail slot, currently ${placedTeam || 'empty'}"
+              >
+                <span id="slot-val">${slotText}</span>
+                <span class="vt-slot-sub">sail</span>
+              </button>
+              ${postHtml}
+            </div>
+            <div class="vt-mast-pole" aria-hidden="true"></div>
+            <div class="vt-hull-wrap">${buildHullSvg()}</div>
+          </div>
+          ${buildWavesSvg()}
+        </div>
+
+        <div class="vt-word-readout" aria-live="polite">
+          Your sail spells: <strong id="word-preview">${getAssembledWord(r)}</strong>
+        </div>
+
+        <div class="vt-tray-title">Sail Dock — Tap a sail, then tap the ? slot (or drag!)</div>
+        <div class="g-manip-tray" id="sail-tray">${tokensHtml}</div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Pick a vowel-team sail and hoist it onto the mast!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn" ${placedTeam ? '' : 'disabled'}>⛵ Set Sail!</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Boat &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById('hear-word-btn').addEventListener('click', () => {
+        speakText(r.word, { muted, rate: 0.84 });
+      });
+
+      tapCtrl = createTapSlotController({
+        sourceSelector: '.vt-sail-token',
+        slotSelector: '#sail-slot',
+        container: gameCard,
+        onPlace(srcEl) {
+          if (solvedThisRound) return;
+          placedTeam = srcEl.dataset.value || null;
+          playTone('pop', muted);
+          syncSlotUI();
+        },
+        onClear() {
+          if (solvedThisRound) return;
+          placedTeam = null;
+          playTone('tap', muted);
+          syncSlotUI();
+        },
+      });
+
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+      document.getElementById('next-btn').addEventListener('click', advanceRound);
+    }
+
+    function syncSlotUI() {
+      const r = rounds[roundIdx];
+      const slotEl = document.getElementById('sail-slot');
+      const valEl = document.getElementById('slot-val');
+      const previewEl = document.getElementById('word-preview');
+      const checkBtn = document.getElementById('check-btn');
+
+      if (valEl) valEl.textContent = placedTeam || '?';
+      if (slotEl) {
+        slotEl.classList.toggle('is-filled', Boolean(placedTeam));
+        slotEl.classList.remove('is-wrong', 'is-correct');
+        slotEl.dataset.filled = placedTeam ? 'true' : 'false';
+        slotEl.setAttribute(
+          'aria-label',
+          `Vowel team sail slot, currently ${placedTeam || 'empty'}`
+        );
+      }
+      if (previewEl) previewEl.textContent = getAssembledWord(r);
+      if (checkBtn) {
+        checkBtn.disabled =
+          !placedTeam || solvedThisRound || (lastWrongTeam !== null && placedTeam === lastWrongTeam);
+      }
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (solvedThisRound || !placedTeam) return;
+      if (lastWrongTeam !== null && placedTeam === lastWrongTeam) return;
+      const r = rounds[roundIdx];
+      const isCorrect = placedTeam === r.team;
+      const built = `${r.pre}${placedTeam}${r.post}`;
+      const slotEl = document.getElementById('sail-slot');
+      const boatRig = document.getElementById('boat-rig');
+      const bayStage = document.getElementById('bay-stage');
+      const feedbackEl = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      if (isCorrect) {
+        solvedThisRound = true;
+        score += 1;
+        if (attemptsThisRound === 0) {
+          streak += 1;
+        } else {
+          streak = 1;
+        }
+        if (streak > bestStreak) bestStreak = streak;
+
+        if (slotEl) {
+          slotEl.classList.remove('is-wrong');
+          slotEl.classList.add('is-correct');
+          popEl(slotEl);
+        }
+        if (boatRig) boatRig.classList.add('is-sailing');
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.disabled = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Boat →';
+
+        feedbackEl.className = 'g-feedback is-good';
+        feedbackEl.textContent = `Smooth sailing! "${r.team}" completes ${r.word.toUpperCase()} — ${r.why}`;
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(boatRig, `⛵ ${streak}x Streak!`);
+          launchConfetti(34);
+          bridge.feedback({
+            kind: 'streak',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.word,
+          });
+        } else {
+          playTone('correct', muted);
+          showFloatingBadge(boatRig, `✓ ${r.word}!`);
+          bridge.feedback({
+            kind: 'correct',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.word,
+          });
+        }
+
+        speakText(r.word, { muted, rate: 0.88 });
+        updateHud();
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showHint = true;
+        lastWrongTeam = placedTeam;
+        if (checkBtn) checkBtn.disabled = true;
+        playTone('hint', muted);
+        shakeEl(boatRig);
+        if (slotEl) slotEl.classList.add('is-wrong');
+
+        if (bayStage && !bayStage.querySelector('.vt-hint-banner')) {
+          const banner = document.createElement('div');
+          banner.className = 'vt-hint-banner';
+          banner.setAttribute('role', 'note');
+          banner.textContent = `💡 Captain's Hint: ${r.hint}`;
+          bayStage.appendChild(banner);
+        }
+
+        gameCard.querySelectorAll('.vt-sail-token').forEach((btn) => {
+          if (btn.dataset.value === r.team) {
+            btn.classList.add('is-suggest');
+          }
+        });
+
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = `Not quite — "${built}" isn't right. Check the Captain's Hint and hoist a different sail!`;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.word,
+          hintText: r.hint,
+        });
+        bridge.reportHeight();
+      } else {
+        solvedThisRound = true;
+        placedTeam = r.team;
+        syncSlotUI();
+        if (slotEl) slotEl.classList.add('is-correct');
+        if (boatRig) boatRig.classList.add('is-sailing');
+        playTone('wrong', muted);
+
+        feedbackEl.className = 'g-feedback is-bad';
+        feedbackEl.textContent = `Good try! The word is ${r.word.toUpperCase()} — ${r.why}`;
+
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.disabled = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Boat →';
+
+        speakText(r.word, { muted, rate: 0.88 });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.word,
+          hintText: r.why,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound || advancing) return;
+      advancing = true;
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.disabled = true;
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) {
+        renderSummary();
+      } else {
+        loadRound();
+      }
+    }
+
+    function renderSummary() {
+      destroyTapController();
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      const levelLabel = difficulty === 'warmup' ? 'Warm-up' : difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Voyage Complete!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${levelLabel}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">⛵ Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

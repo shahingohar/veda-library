@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tape Diagram Problem Solver — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css" />
+  <style>
+    .tdp-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tdp-step-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tdp-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .tdp-step-pill.is-active {
+      background: var(--g-primary-soft);
+      border-color: var(--g-primary);
+      color: var(--g-primary);
+    }
+
+    .tdp-step-pill.is-done {
+      background: var(--g-good-soft);
+      border-color: var(--g-good);
+      color: #166534;
+    }
+
+    .tdp-story-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eef2ff 0%, #fffbeb 100%);
+      border: 1.5px solid #c7d2fe;
+    }
+
+    .tdp-story-icon {
+      flex-shrink: 0;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .tdp-story-text {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.44;
+      color: var(--g-ink);
+    }
+
+    .tdp-story-text .tdp-num {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #a5b4fc;
+      color: #3730a3;
+      font-weight: 800;
+    }
+
+    .tdp-story-text .tdp-var {
+      display: inline-block;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-style: italic;
+      font-weight: 800;
+    }
+
+    .tdp-diagram-box {
+      width: 100%;
+      margin: 0 auto 12px;
+      padding: 10px 8px 6px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .tdp-diagram-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .tdp-builder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tdp-part-counter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      min-height: 48px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--g-ink);
+    }
+
+    .tdp-extra-btn {
+      border-color: #d97706;
+      color: #92400e;
+      background: #fffbeb;
+    }
+
+    .tdp-extra-btn.is-attached {
+      background: #f59e0b;
+      border-color: #b45309;
+      color: #ffffff;
+    }
+
+    .tdp-solve-panel {
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .tdp-equation-banner {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--g-primary);
+      margin: 0 0 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .tdp-choices-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .tdp-choice-btn {
+      appearance: none;
+      min-height: 52px;
+      padding: 10px 8px;
+      border-radius: 13px;
+      border: 2px solid #c7d2fe;
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 rgba(79, 70, 229, 0.2);
+      transition: transform 90ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .tdp-choice-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+    }
+
+    .tdp-choice-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .tdp-choice-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .tdp-choice-btn.is-correct {
+      background: var(--g-good-soft);
+      border-color: var(--g-good);
+      color: #166534;
+    }
+
+    .tdp-choice-btn.is-wrong {
+      background: var(--g-bad-soft);
+      border-color: var(--g-bad);
+      color: #991b1b;
+    }
+
+    @media (max-width: 480px) {
+      .tdp-controls-bar {
+        justify-content: center;
+      }
+      .tdp-story-text {
+        font-size: 14.5px;
+      }
+      .tdp-equation-banner {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html" aria-label="Back to Veda Library">&larr; Back to Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Tape Diagram Problem Solver</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Story 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          <span id="mute-icon" aria-hidden="true">&#x1F50A;</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <div class="tdp-controls-bar">
+      <div id="diff-container"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read word problem aloud">
+        <span aria-hidden="true">&#x1F5E3;&#xFE0F;</span> Read Aloud
+      </button>
+    </div>
+
+    <main class="g-card" id="play-card">
+      <div class="tdp-step-strip" aria-label="Problem steps">
+        <span class="tdp-step-pill is-active" id="step1-pill">1. Build Tape Diagram</span>
+        <span class="tdp-step-pill" id="step2-pill">2. Solve for Unknown</span>
+      </div>
+
+      <div class="tdp-story-card">
+        <div class="tdp-story-icon" id="story-icon" aria-hidden="true">&#x1F330;</div>
+        <p class="tdp-story-text" id="story-text"></p>
+      </div>
+
+      <div class="tdp-diagram-box" id="diagram-box"></div>
+
+      <!-- Step 1: Build Tape Diagram -->
+      <div id="builder-area">
+        <div class="tdp-builder-controls">
+          <button type="button" class="g-btn" id="minus-part-btn" aria-label="Remove one equal part">&minus; Part</button>
+          <span class="tdp-part-counter" id="part-counter">1 part</span>
+          <button type="button" class="g-btn" id="plus-part-btn" aria-label="Add one equal part">+ Part</button>
+          <button type="button" class="g-btn tdp-extra-btn" id="extra-btn" hidden>+ Extra (+5)</button>
+        </div>
+        <div class="g-actions" style="margin-top: 4px;">
+          <button type="button" class="g-btn g-btn-primary" id="lock-model-btn">Check Tape Diagram</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Solve for Unknown -->
+      <div class="tdp-solve-panel" id="solve-area" hidden>
+        <p class="tdp-equation-banner" id="equation-banner"></p>
+        <div class="tdp-choices-grid" id="choices-grid" role="group" aria-label="Choose the unknown value"></div>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Step 1: Tap + Part or &minus; Part to split the tape diagram into equal units!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Story &rarr;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden aria-live="polite">
+      <div class="g-summary-stars" id="summary-stars" aria-label="Star rating"></div>
+      <h2 style="margin: 4px 0 6px; font-size: 22px;">Bar Model Master!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p style="margin: 0 0 12px; color: var(--g-muted); font-size: 14.5px;" id="summary-msg"></p>
+      <div class="g-skill-chips" id="summary-skills"></div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="replay-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/word-problem-tape-diagram-game';
+    const SKILLS = [
+      'Building equal-groups tape diagrams (bar models) for multiplication and division stories',
+      'Representing unknown quantities with letter variables (T, a, n) in bar models',
+      'Solving unknown-group and unknown-size division word problems visually',
+      'Modeling and solving two-step word problems with equal groups plus extra items',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const playCard = document.getElementById('play-card');
+    const summaryCard = document.getElementById('summary-card');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const progressFill = document.getElementById('progress-fill');
+    const step1Pill = document.getElementById('step1-pill');
+    const step2Pill = document.getElementById('step2-pill');
+    const storyIcon = document.getElementById('story-icon');
+    const storyText = document.getElementById('story-text');
+    const diagramBox = document.getElementById('diagram-box');
+    const builderArea = document.getElementById('builder-area');
+    const minusPartBtn = document.getElementById('minus-part-btn');
+    const partCounter = document.getElementById('part-counter');
+    const plusPartBtn = document.getElementById('plus-part-btn');
+    const extraBtn = document.getElementById('extra-btn');
+    const lockModelBtn = document.getElementById('lock-model-btn');
+    const solveArea = document.getElementById('solve-area');
+    const equationBanner = document.getElementById('equation-banner');
+    const choicesGrid = document.getElementById('choices-grid');
+    const feedbackBox = document.getElementById('feedback-box');
+    const nextBtn = document.getElementById('next-btn');
+    const muteBtn = document.getElementById('mute-btn');
+    const muteIcon = document.getElementById('mute-icon');
+    const readBtn = document.getElementById('read-btn');
+    const diffContainer = document.getElementById('diff-container');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const summarySkills = document.getElementById('summary-skills');
+    const replayBtn = document.getElementById('replay-btn');
+
+    // Curated, verified K-4 word problem banks across 3 tiers
+    const WARMUP_BANK = [
+      {
+        icon: '🖍️',
+        groups: 4, size: 6, extra: 0, unknown: 'T', itemUnit: 'crayons', groupUnit: 'boxes',
+        html: 'Maya puts <span class="tdp-num">6</span> crayons in each of <span class="tdp-num">4</span> boxes. How many crayons <span class="tdp-var">T</span> does she have in all?',
+        plain: 'Maya puts 6 crayons in each of 4 boxes. How many crayons T does she have in all?',
+      },
+      {
+        icon: '🧁',
+        groups: 3, size: 8, extra: 0, unknown: 'T', itemUnit: 'cupcakes', groupUnit: 'trays',
+        html: 'Leo bakes <span class="tdp-num">3</span> trays with <span class="tdp-num">8</span> cupcakes on each tray. How many cupcakes <span class="tdp-var">T</span> did he bake altogether?',
+        plain: 'Leo bakes 3 trays with 8 cupcakes on each tray. How many cupcakes T did he bake altogether?',
+      },
+      {
+        icon: '🐚',
+        groups: 5, size: 4, extra: 0, unknown: 'T', itemUnit: 'shells', groupUnit: 'jars',
+        html: 'Nora collects <span class="tdp-num">5</span> jars with <span class="tdp-num">4</span> seashells in each jar. What is the total number of shells <span class="tdp-var">T</span>?',
+        plain: 'Nora collects 5 jars with 4 seashells in each jar. What is the total number of shells T?',
+      },
+      {
+        icon: '🍎',
+        groups: 6, size: 5, extra: 0, unknown: 'T', itemUnit: 'apples', groupUnit: 'bags',
+        html: 'Omar fills <span class="tdp-num">6</span> bags with <span class="tdp-num">5</span> apples in every bag. How many apples <span class="tdp-var">T</span> are there in total?',
+        plain: 'Omar fills 6 bags with 5 apples in every bag. How many apples T are there in total?',
+      },
+      {
+        icon: '📚',
+        groups: 4, size: 7, extra: 0, unknown: 'T', itemUnit: 'books', groupUnit: 'shelves',
+        html: 'Ava arranges <span class="tdp-num">7</span> storybooks on each of <span class="tdp-num">4</span> shelves. How many books <span class="tdp-var">T</span> are on the shelves?',
+        plain: 'Ava arranges 7 storybooks on each of 4 shelves. How many books T are on the shelves?',
+      },
+      {
+        icon: '⭐',
+        groups: 3, size: 9, extra: 0, unknown: 'T', itemUnit: 'stickers', groupUnit: 'sheets',
+        html: 'Ben has <span class="tdp-num">3</span> sticker sheets with <span class="tdp-num">9</span> star stickers on each sheet. How many stickers <span class="tdp-var">T</span> does he have?',
+        plain: 'Ben has 3 sticker sheets with 9 star stickers on each sheet. How many stickers T does he have?',
+      },
+      {
+        icon: '🔮',
+        groups: 5, size: 6, extra: 0, unknown: 'T', itemUnit: 'marbles', groupUnit: 'pouches',
+        html: 'Chloe packs <span class="tdp-num">6</span> marbles into each of <span class="tdp-num">5</span> pouches. How many marbles <span class="tdp-var">T</span> does she pack in all?',
+        plain: 'Chloe packs 6 marbles into each of 5 pouches. How many marbles T does she pack in all?',
+      },
+      {
+        icon: '🍑',
+        groups: 6, size: 4, extra: 0, unknown: 'T', itemUnit: 'peaches', groupUnit: 'baskets',
+        html: 'Sam picks <span class="tdp-num">6</span> baskets with <span class="tdp-num">4</span> peaches in each basket. How many peaches <span class="tdp-var">T</span> did Sam pick?',
+        plain: 'Sam picks 6 baskets with 4 peaches in each basket. How many peaches T did Sam pick?',
+      },
+    ];
+
+    const PRACTICE_BANK = [
+      {
+        icon: '🌰',
+        groups: 5, size: 9, extra: 0, unknown: 'n', itemUnit: 'almonds', groupUnit: 'packs',
+        html: 'Elijah gives each friend a pack of <span class="tdp-num">9</span> almonds. He gives away <span class="tdp-num">45</span> almonds in total. How many packs <span class="tdp-var">n</span> did he give away?',
+        plain: 'Elijah gives each friend a pack of 9 almonds. He gives away 45 almonds in total. How many packs n did he give away?',
+      },
+      {
+        icon: '⭐',
+        groups: 4, size: 7, extra: 0, unknown: 'a', itemUnit: 'stickers', groupUnit: 'pages',
+        html: 'Noah places <span class="tdp-num">28</span> stickers equally onto <span class="tdp-num">4</span> album pages. How many stickers <span class="tdp-var">a</span> go on each page?',
+        plain: 'Noah places 28 stickers equally onto 4 album pages. How many stickers a go on each page?',
+      },
+      {
+        icon: '🧁',
+        groups: 4, size: 6, extra: 0, unknown: 'n', itemUnit: 'muffins', groupUnit: 'boxes',
+        html: 'Hana packs <span class="tdp-num">6</span> muffins into each box. She packs <span class="tdp-num">24</span> muffins altogether. How many boxes <span class="tdp-var">n</span> did she fill?',
+        plain: 'Hana packs 6 muffins into each box. She packs 24 muffins altogether. How many boxes n did she fill?',
+      },
+      {
+        icon: '📿',
+        groups: 5, size: 7, extra: 0, unknown: 'a', itemUnit: 'beads', groupUnit: 'bracelets',
+        html: 'Sofia uses <span class="tdp-num">35</span> beads equally to make <span class="tdp-num">5</span> bracelets. How many beads <span class="tdp-var">a</span> are on each bracelet?',
+        plain: 'Sofia uses 35 beads equally to make 5 bracelets. How many beads a are on each bracelet?',
+      },
+      {
+        icon: '🃏',
+        groups: 4, size: 8, extra: 0, unknown: 'n', itemUnit: 'cards', groupUnit: 'packs',
+        html: 'Milo buys packs of <span class="tdp-num">8</span> trading cards. He gets <span class="tdp-num">32</span> cards in all. How many packs <span class="tdp-var">n</span> did he buy?',
+        plain: 'Milo buys packs of 8 trading cards. He gets 32 cards in all. How many packs n did he buy?',
+      },
+      {
+        icon: '📚',
+        groups: 6, size: 6, extra: 0, unknown: 'a', itemUnit: 'books', groupUnit: 'bins',
+        html: 'Ms. Lin sorts <span class="tdp-num">36</span> library books equally into <span class="tdp-num">6</span> bins. How many books <span class="tdp-var">a</span> are in each bin?',
+        plain: 'Ms. Lin sorts 36 library books equally into 6 bins. How many books a are in each bin?',
+      },
+      {
+        icon: '🐚',
+        groups: 6, size: 7, extra: 0, unknown: 'n', itemUnit: 'shells', groupUnit: 'jars',
+        html: 'Kai puts <span class="tdp-num">7</span> shells in every jar. He stores <span class="tdp-num">42</span> shells in total. How many jars <span class="tdp-var">n</span> did Kai use?',
+        plain: 'Kai puts 7 shells in every jar. He stores 42 shells in total. How many jars n did Kai use?',
+      },
+      {
+        icon: '🖍️',
+        groups: 3, size: 9, extra: 0, unknown: 'a', itemUnit: 'crayons', groupUnit: 'cups',
+        html: 'Aria divides <span class="tdp-num">27</span> crayons equally among <span class="tdp-num">3</span> art cups. How many crayons <span class="tdp-var">a</span> go in each cup?',
+        plain: 'Aria divides 27 crayons equally among 3 art cups. How many crayons a go in each cup?',
+      },
+    ];
+
+    const CHALLENGE_BANK = [
+      {
+        icon: '🍎',
+        groups: 3, size: 6, extra: 5, unknown: 'T', itemUnit: 'apples', groupUnit: 'baskets',
+        html: 'Zoe fills <span class="tdp-num">3</span> baskets with <span class="tdp-num">6</span> apples each and holds <span class="tdp-num">5</span> extra apples. How many apples <span class="tdp-var">T</span> does she have in all?',
+        plain: 'Zoe fills 3 baskets with 6 apples each and holds 5 extra apples. How many apples T does she have in all?',
+      },
+      {
+        icon: '🔮',
+        groups: 4, size: 6, extra: 5, unknown: 'a', itemUnit: 'marbles', groupUnit: 'pouches',
+        html: 'Liam has <span class="tdp-num">29</span> marbles. He keeps <span class="tdp-num">5</span> extra in his pocket and splits the rest equally into <span class="tdp-num">4</span> pouches. How many marbles <span class="tdp-var">a</span> are in each pouch?',
+        plain: 'Liam has 29 marbles. He keeps 5 extra in his pocket and splits the rest equally into 4 pouches. How many marbles a are in each pouch?',
+      },
+      {
+        icon: '⭐',
+        groups: 4, size: 7, extra: 6, unknown: 'T', itemUnit: 'stickers', groupUnit: 'packs',
+        html: 'Ruby buys <span class="tdp-num">4</span> packs of <span class="tdp-num">7</span> stickers and gets <span class="tdp-num">6</span> bonus stickers. How many stickers <span class="tdp-var">T</span> does Ruby have now?',
+        plain: 'Ruby buys 4 packs of 7 stickers and gets 6 bonus stickers. How many stickers T does Ruby have now?',
+      },
+      {
+        icon: '📿',
+        groups: 5, size: 6, extra: 8, unknown: 'a', itemUnit: 'beads', groupUnit: 'bags',
+        html: 'Priya has <span class="tdp-num">38</span> beads. She leaves <span class="tdp-num">8</span> extra on her desk and puts the rest equally into <span class="tdp-num">5</span> bags. How many beads <span class="tdp-var">a</span> are in each bag?',
+        plain: 'Priya has 38 beads. She leaves 8 extra on her desk and puts the rest equally into 5 bags. How many beads a are in each bag?',
+      },
+      {
+        icon: '🖍️',
+        groups: 5, size: 4, extra: 7, unknown: 'T', itemUnit: 'markers', groupUnit: 'boxes',
+        html: 'Owen opens <span class="tdp-num">5</span> boxes of <span class="tdp-num">4</span> markers and finds <span class="tdp-num">7</span> loose markers in his desk. How many markers <span class="tdp-var">T</span> does he have altogether?',
+        plain: 'Owen opens 5 boxes of 4 markers and finds 7 loose markers in his desk. How many markers T does he have altogether?',
+      },
+      {
+        icon: '🍪',
+        groups: 3, size: 9, extra: 4, unknown: 'a', itemUnit: 'cookies', groupUnit: 'tins',
+        html: 'Grandma bakes <span class="tdp-num">31</span> cookies. She sets <span class="tdp-num">4</span> extra on a plate and packs the rest equally into <span class="tdp-num">3</span> tins. How many cookies <span class="tdp-var">a</span> go in each tin?',
+        plain: 'Grandma bakes 31 cookies. She sets 4 extra on a plate and packs the rest equally into 3 tins. How many cookies a go in each tin?',
+      },
+      {
+        icon: '📚',
+        groups: 4, size: 8, extra: 5, unknown: 'T', itemUnit: 'books', groupUnit: 'shelves',
+        html: 'Devon stacks <span class="tdp-num">4</span> shelves with <span class="tdp-num">8</span> books each and puts <span class="tdp-num">5</span> extra books on his nightstand. How many books <span class="tdp-var">T</span> does he have?',
+        plain: 'Devon stacks 4 shelves with 8 books each and puts 5 extra books on his nightstand. How many books T does he have?',
+      },
+      {
+        icon: '🐚',
+        groups: 6, size: 7, extra: 4, unknown: 'a', itemUnit: 'shells', groupUnit: 'jars',
+        html: 'Isla gathers <span class="tdp-num">46</span> shells. She keeps <span class="tdp-num">4</span> extra in her pocket and divides the rest equally into <span class="tdp-num">6</span> jars. How many shells <span class="tdp-var">a</span> are in each jar?',
+        plain: 'Isla gathers 46 shells. She keeps 4 extra in her pocket and divides the rest equally into 6 jars. How many shells a are in each jar?',
+      },
+    ];
+
+    let state = {
+      difficulty: 'warmup',
+      seed: 0,
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      muted: false,
+      stage: 1, // 1 = build tape diagram, 2 = solve unknown
+      parts: 1,
+      extraAttached: false,
+      attempts: 0,
+      showSkipHint: false,
+      roundDone: false,
+      advancing: false,
+    };
+
+    function getSeedFromQuery() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const s = Number(sp.get('seed'));
+        if (Number.isInteger(s) && s > 0) return s;
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function enrichProblem(raw, rng) {
+      const total = raw.groups * raw.size + raw.extra;
+      const answer =
+        raw.unknown === 'T' ? total : raw.unknown === 'a' ? raw.size : raw.groups;
+
+      // Build 6 unique, plausible choices including the exact answer
+      const distractors = new Set([answer]);
+      const candList =
+        raw.unknown === 'T'
+          ? [
+              raw.groups + raw.size + raw.extra,
+              raw.groups * raw.size, // forgot extra!
+              answer + raw.size,
+              answer - raw.size,
+              answer + 2,
+              answer - 2,
+              answer + 1,
+              answer - 1,
+              raw.groups * raw.size - raw.extra,
+            ]
+          : raw.unknown === 'a'
+          ? [
+              answer + 1,
+              answer - 1,
+              answer + 2,
+              answer - 2,
+              raw.groups,
+              raw.groups + 2,
+              Math.floor(total / raw.groups),
+              answer + 3,
+            ]
+          : [
+              answer + 1,
+              answer - 1,
+              answer + 2,
+              answer - 2,
+              raw.size,
+              answer + 3,
+              Math.max(2, answer - 3),
+            ];
+
+      for (const c of candList) {
+        if (distractors.size >= 6) break;
+        if (Number.isInteger(c) && c > 0 && !distractors.has(c)) {
+          distractors.add(c);
+        }
+      }
+      let pad = answer + 1;
+      while (distractors.size < 6) {
+        if (!distractors.has(pad)) distractors.add(pad);
+        pad++;
+      }
+
+      const choices = [...distractors].sort((x, y) => x - y);
+
+      let equationPrompt;
+      if (raw.extra > 0 && raw.unknown === 'T') {
+        equationPrompt = `${raw.groups} × ${raw.size} + ${raw.extra} = T`;
+      } else if (raw.extra > 0 && raw.unknown === 'a') {
+        equationPrompt = `${raw.groups} × a + ${raw.extra} = ${total}`;
+      } else if (raw.unknown === 'T') {
+        equationPrompt = `${raw.groups} × ${raw.size} = T`;
+      } else if (raw.unknown === 'a') {
+        equationPrompt = `${raw.groups} × a = ${total}`;
+      } else {
+        equationPrompt = `n × ${raw.size} = ${total}`;
+      }
+
+      return {
+        ...raw,
+        total,
+        answer,
+        choices,
+        equationPrompt,
+      };
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rng = createRng(seed);
+      const bank =
+        difficulty === 'warmup'
+          ? WARMUP_BANK
+          : difficulty === 'practice'
+          ? PRACTICE_BANK
+          : CHALLENGE_BANK;
+      return shuffle(rng, bank)
+        .slice(0, TOTAL_ROUNDS)
+        .map((item) => enrichProblem(item, rng));
+    }
+
+    function renderTapeDiagramSVG() {
+      const round = state.rounds[state.roundIdx];
+      const width = 460;
+      const height = 166;
+      const barX = 24;
+      const barY = 58;
+      const barW = width - barX * 2;
+      const barH = 54;
+
+      const hasExtra = round.extra > 0 && state.extraAttached;
+      const extraW = hasExtra ? Math.max(58, Math.round(barW * 0.19)) : 0;
+      const equalTotalW = barW - extraW;
+      const partW = equalTotalW / state.parts;
+
+      const els = [];
+
+      // Top Total Bracket
+      const topLabel =
+        round.unknown === 'T'
+          ? state.roundDone
+            ? `Total: T = ${round.total} ${round.itemUnit}`
+            : `Total: T = ? ${round.itemUnit}`
+          : `Total: ${round.total} ${round.itemUnit}`;
+      const topColor = round.unknown === 'T' ? '#d97706' : '#0f172a';
+
+      els.push(
+        `<path d="M ${barX} ${barY - 8} L ${barX} ${barY - 18} L ${barX + barW} ${barY - 18} L ${barX + barW} ${barY - 8}" fill="none" stroke="${topColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+      );
+      els.push(
+        `<text x="${width / 2}" y="${barY - 26}" text-anchor="middle" font-size="14" font-weight="800" fill="${topColor}" font-family="system-ui, sans-serif">${topLabel}</text>`
+      );
+
+      // Equal-unit blocks
+      const unitColors = ['#eef2ff', '#e0e7ff'];
+      for (let i = 0; i < state.parts; i++) {
+        const x = barX + i * partW;
+        const unitLabel =
+          round.unknown === 'a'
+            ? state.roundDone
+              ? `a = ${round.size}`
+              : 'a'
+            : String(round.size);
+        const isVar = round.unknown === 'a' && !state.roundDone;
+        els.push(
+          `<rect x="${x.toFixed(1)}" y="${barY}" width="${partW.toFixed(1)}" height="${barH}" fill="${
+            unitColors[i % 2]
+          }" stroke="#4f46e5" stroke-width="2.4"/>`
+        );
+        els.push(
+          `<text x="${(x + partW / 2).toFixed(1)}" y="${barY + 34}" text-anchor="middle" font-size="${
+            partW < 52 ? '15' : '18'
+          }" font-weight="800" font-style="${isVar ? 'italic' : 'normal'}" fill="${
+            isVar ? '#b45309' : '#312e81'
+          }" font-family="system-ui, sans-serif">${unitLabel}</text>`
+        );
+
+        // Skip-counting cumulative scaffold below each equal part when hint is active or solved!
+        if ((state.showSkipHint || state.roundDone) && round.unknown !== 'a') {
+          const cumVal = (i + 1) * round.size;
+          els.push(
+            `<text x="${(x + partW / 2).toFixed(1)}" y="${barY + barH + 17}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e" font-family="system-ui, sans-serif">${cumVal}</text>`
+          );
+        }
+      }
+
+      // Optional Extra tail block (Challenge 2-step)
+      if (hasExtra) {
+        const exX = barX + equalTotalW;
+        els.push(
+          `<rect x="${exX.toFixed(1)}" y="${barY}" width="${extraW.toFixed(1)}" height="${barH}" fill="#fef3c7" stroke="#d97706" stroke-width="2.6"/>`
+        );
+        els.push(
+          `<text x="${(exX + extraW / 2).toFixed(1)}" y="${barY + 28}" text-anchor="middle" font-size="16" font-weight="800" fill="#92400e" font-family="system-ui, sans-serif">+${round.extra}</text>`
+        );
+        els.push(
+          `<text x="${(exX + extraW / 2).toFixed(1)}" y="${barY + 44}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309" font-family="system-ui, sans-serif">extra</text>`
+        );
+      }
+
+      // Bottom equal-groups bracket
+      const botY = barY + barH + (state.showSkipHint || state.roundDone ? 24 : 10);
+      const bottomLabel =
+        round.unknown === 'n' && !state.roundDone
+          ? state.stage === 1
+            ? `${state.parts} ${round.groupUnit} (n = ?)`
+            : `n equal ${round.groupUnit} (n = ?)`
+          : round.unknown === 'n' && state.roundDone
+          ? `n = ${round.groups} ${round.groupUnit}`
+          : `${state.parts} equal ${round.groupUnit}`;
+
+      els.push(
+        `<path d="M ${barX} ${botY} L ${barX} ${botY + 10} L ${barX + equalTotalW} ${botY + 10} L ${barX + equalTotalW} ${botY}" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+      );
+      els.push(
+        `<text x="${(barX + equalTotalW / 2).toFixed(1)}" y="${botY + 26}" text-anchor="middle" font-size="13" font-weight="800" fill="#4f46e5" font-family="system-ui, sans-serif">${bottomLabel}</text>`
+      );
+
+      // Extra subtraction helper note for Challenge unknown 'a' when skip hint active
+      if ((state.showSkipHint || state.roundDone) && round.unknown === 'a' && round.extra > 0) {
+        const equalPartTotal = round.total - round.extra;
+        els.push(
+          `<text x="${(barX + equalTotalW / 2).toFixed(1)}" y="${barY + barH + 17}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e" font-family="system-ui, sans-serif">${round.total} − ${round.extra} = ${equalPartTotal} split into ${round.groups} parts</text>`
+        );
+      }
+
+      diagramBox.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Tape diagram showing ${state.parts} equal parts${
+        hasExtra ? ` plus ${round.extra} extra` : ''
+      }">${els.join('')}</svg>`;
+    }
+
+    function renderBuilderControls() {
+      const round = state.rounds[state.roundIdx];
+      partCounter.textContent = `${state.parts} ${state.parts === 1 ? 'part' : 'parts'}`;
+      minusPartBtn.disabled = state.parts <= 1 || state.stage !== 1 || state.roundDone;
+      plusPartBtn.disabled = state.parts >= 9 || state.stage !== 1 || state.roundDone;
+
+      if (round.extra > 0) {
+        extraBtn.hidden = false;
+        extraBtn.disabled = state.stage !== 1 || state.roundDone;
+        extraBtn.classList.toggle('is-attached', state.extraAttached);
+        extraBtn.textContent = state.extraAttached
+          ? `✓ Extra (+${round.extra}) Attached`
+          : `+ Add Extra (+${round.extra})`;
+      } else {
+        extraBtn.hidden = true;
+      }
+    }
+
+    function renderStepPills() {
+      if (state.stage === 1 && !state.roundDone) {
+        step1Pill.className = 'tdp-step-pill is-active';
+        step2Pill.className = 'tdp-step-pill';
+      } else if (state.stage === 2 && !state.roundDone) {
+        step1Pill.className = 'tdp-step-pill is-done';
+        step2Pill.className = 'tdp-step-pill is-active';
+      } else {
+        step1Pill.className = 'tdp-step-pill is-done';
+        step2Pill.className = 'tdp-step-pill is-done';
+      }
+    }
+
+    function renderChoices() {
+      const round = state.rounds[state.roundIdx];
+      equationBanner.textContent = `${round.equationPrompt}   →   ${round.unknown} = ?`;
+      choicesGrid.innerHTML = '';
+
+      round.choices.forEach((val) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tdp-choice-btn';
+        btn.textContent = `${round.unknown} = ${val}`;
+        btn.dataset.val = String(val);
+        if (state.roundDone) {
+          btn.disabled = true;
+          if (val === round.answer) btn.classList.add('is-correct');
+        }
+        btn.addEventListener('click', () => handleSolveChoice(val, btn));
+        choicesGrid.appendChild(btn);
+      });
+    }
+
+    let lastLockTs = 0;
+    let lastWrongModelSig = null;
+
+    function handleLockModel() {
+      if (state.stage !== 1 || state.roundDone) return;
+      const now = Date.now();
+      if (now - lastLockTs < 450) return;
+      lastLockTs = now;
+      const round = state.rounds[state.roundIdx];
+      const modelSig = `${state.parts}:${state.extraAttached ? 1 : 0}`;
+      if (state.attempts === 1 && lastWrongModelSig !== null && modelSig === lastWrongModelSig) {
+        shakeEl(diagramBox);
+        playTone('tap', state.muted);
+        setFeedback('is-hint', 'Adjust + Part, − Part, or Extra first, then tap Check Tape Diagram!');
+        return;
+      }
+
+      const partsOk = state.parts === round.groups;
+      const extraOk = round.extra === 0 || state.extraAttached;
+
+      if (partsOk && extraOk) {
+        state.stage = 2;
+        state.attempts = 0;
+        lastWrongModelSig = null;
+        playTone('pop', state.muted);
+        popEl(diagramBox);
+        builderArea.hidden = true;
+        solveArea.hidden = false;
+        renderStepPills();
+        renderTapeDiagramSVG();
+        renderChoices();
+        setFeedback('is-good', `Awesome tape diagram! Now Step 2: solve for ${round.unknown}!`);
+        return;
+      }
+
+      // Miss on Step 1 — 2-step scaffold
+      state.attempts += 1;
+      state.streak = 0;
+      updateHud();
+
+      if (state.attempts === 1) {
+        lastWrongModelSig = modelSig;
+        shakeEl(diagramBox);
+        playTone('hint', state.muted);
+        let hintMsg = '';
+        if (round.extra > 0 && !extraOk) {
+          hintMsg = `Don't forget the ${round.extra} extra ${round.itemUnit}! Tap "+ Add Extra (+${round.extra})" to snap it onto the bar.`;
+        } else if (round.unknown === 'n') {
+          const curSum = state.parts * round.size;
+          hintMsg =
+            curSum < round.total
+              ? `${state.parts} ${round.groupUnit} of ${round.size} is only ${curSum} — tap + Part to reach ${round.total}!`
+              : `${state.parts} ${round.groupUnit} of ${round.size} is ${curSum}, which is past ${round.total} — tap − Part!`;
+        } else {
+          hintMsg =
+            state.parts < round.groups
+              ? `Look at the story: how many equal ${round.groupUnit} are there? Tap + Part to add more equal units!`
+              : `Too many parts! Re-read the story for the exact number of equal ${round.groupUnit} and tap − Part.`;
+        }
+        setFeedback('is-hint', hintMsg);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.plain,
+          hintText: hintMsg,
+        });
+      } else {
+        revealFullSolution();
+      }
+    }
+
+    function handleSolveChoice(val, btnEl) {
+      if (state.stage !== 2 || state.roundDone) return;
+      const round = state.rounds[state.roundIdx];
+
+      if (val === round.answer) {
+        state.roundDone = true;
+        state.score += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        btnEl.classList.add('is-correct');
+
+        const isHot = state.streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', state.muted);
+        popEl(diagramBox);
+        showFloatingBadge(btnEl, isHot ? `🔥 ${state.streak}x Streak!` : `+1 ${round.unknown} = ${round.answer}!`);
+        if (isHot) launchConfetti(48);
+
+        const winMsg = buildExplanation(round);
+        setFeedback('is-good', `Brilliant! ${winMsg}`);
+        updateHud();
+        renderStepPills();
+        renderTapeDiagramSVG();
+        renderChoices();
+
+        nextBtn.hidden = false;
+        nextBtn.textContent = state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Story →';
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.plain,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        return;
+      }
+
+      // Wrong answer in Step 2 — 2-step scaffold
+      state.attempts += 1;
+      state.streak = 0;
+      updateHud();
+
+      if (state.attempts === 1) {
+        btnEl.classList.add('is-wrong');
+        btnEl.disabled = true;
+        shakeEl(btnEl);
+        playTone('hint', state.muted);
+        state.showSkipHint = true;
+        renderTapeDiagramSVG();
+
+        let hintMsg;
+        if (round.extra > 0 && round.unknown === 'T') {
+          hintMsg = `Check the skip-counts under the tape bar! First find ${round.groups} × ${round.size} = ${
+            round.groups * round.size
+          }, then add the +${round.extra} extra block!`;
+        } else if (round.extra > 0 && round.unknown === 'a') {
+          const rem = round.total - round.extra;
+          hintMsg = `Take away the ${round.extra} extra first: ${round.total} − ${round.extra} = ${rem}. Now split ${rem} equally across ${round.groups} parts!`;
+        } else if (round.unknown === 'T') {
+          hintMsg = `Follow the green skip-counts under each equal part of the bar (${round.groups} groups of ${round.size})!`;
+        } else if (round.unknown === 'a') {
+          hintMsg = `What number repeated ${round.groups} equal times adds up to ${round.total}? (${round.total} ÷ ${round.groups})`;
+        } else {
+          hintMsg = `Count how many equal ${round.size}-blocks are in your tape bar to reach ${round.total}!`;
+        }
+
+        setFeedback('is-hint', hintMsg);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.plain,
+          hintText: hintMsg,
+        });
+      } else {
+        revealFullSolution();
+      }
+    }
+
+    function buildExplanation(round) {
+      if (round.extra > 0 && round.unknown === 'T') {
+        return `${round.groups} × ${round.size} = ${round.groups * round.size}, plus ${round.extra} extra gives T = ${round.total} ${round.itemUnit}!`;
+      }
+      if (round.extra > 0 && round.unknown === 'a') {
+        const rem = round.total - round.extra;
+        return `${round.total} − ${round.extra} = ${rem} in the ${round.groups} equal ${round.groupUnit}, so a = ${rem} ÷ ${round.groups} = ${round.size}!`;
+      }
+      if (round.unknown === 'T') {
+        return `${round.groups} equal parts of ${round.size} make T = ${round.total} ${round.itemUnit}.`;
+      }
+      if (round.unknown === 'a') {
+        return `${round.total} split equally into ${round.groups} ${round.groupUnit} gives a = ${round.size} ${round.itemUnit} each.`;
+      }
+      return `${round.groups} equal ${round.groupUnit} of ${round.size} make ${round.total}, so n = ${round.groups} ${round.groupUnit}.`;
+    }
+
+    function revealFullSolution() {
+      const round = state.rounds[state.roundIdx];
+      state.roundDone = true;
+      lastWrongModelSig = null;
+      state.stage = 2;
+      state.parts = round.groups;
+      state.extraAttached = round.extra > 0;
+      state.showSkipHint = true;
+
+      builderArea.hidden = true;
+      solveArea.hidden = false;
+      playTone('wrong', state.muted);
+
+      const explain = `Let's look at the model: ${buildExplanation(round)}`;
+      setFeedback('is-bad', explain);
+      renderStepPills();
+      renderTapeDiagramSVG();
+      renderChoices();
+
+      nextBtn.hidden = false;
+      nextBtn.textContent = state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Story →';
+
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: state.roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: round.plain,
+        hintText: explain,
+      });
+      bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+    }
+
+    function setFeedback(kind, msg) {
+      feedbackBox.className = `g-feedback ${kind}`;
+      feedbackBox.textContent = msg;
+    }
+
+    function updateHud() {
+      const rNum = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+      roundPill.textContent = `Story ${rNum} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${state.score}`;
+      progressFill.style.width = `${Math.round((state.roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (state.streak >= 2) {
+        streakPill.textContent = `🔥 ${state.streak}x Streak`;
+        streakPill.classList.remove('is-empty');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function loadRound(idx) {
+      stopSpeech();
+      state.roundIdx = idx;
+      state.stage = 1;
+      state.parts = 1;
+      state.extraAttached = false;
+      state.attempts = 0;
+      state.showSkipHint = false;
+      state.roundDone = false;
+      state.advancing = false;
+      lastWrongModelSig = null;
+
+      const round = state.rounds[idx];
+      storyIcon.textContent = round.icon;
+      storyText.innerHTML = round.html;
+
+      builderArea.hidden = false;
+      solveArea.hidden = true;
+      nextBtn.hidden = true;
+
+      const step1Hint =
+        round.extra > 0
+          ? `Step 1: Set the equal parts with + Part / − Part AND attach the +${round.extra} extra block!`
+          : 'Step 1: Tap + Part or − Part to split the tape bar into equal parts, then Check Tape Diagram.';
+      setFeedback('is-empty', step1Hint);
+
+      updateHud();
+      renderStepPills();
+      renderBuilderControls();
+      renderTapeDiagramSVG();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      playCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryScore.textContent = `${state.score} / ${TOTAL_ROUNDS}`;
+      summaryMsg.textContent =
+        stars === 3
+          ? 'Outstanding mathematical modeler! Your tape diagrams unlocked every equation.'
+          : stars === 2
+          ? 'Strong bar-model thinking! Try Challenge mode for 2-step equal groups plus extras.'
+          : 'Great practice! Splitting a story into equal tape blocks turns word problems into clear pictures.';
+
+      summarySkills.innerHTML = '';
+      SKILLS.forEach((sk) => {
+        const chip = document.createElement('span');
+        chip.className = 'g-skill-chip';
+        chip.textContent = sk;
+        summarySkills.appendChild(chip);
+      });
+
+      playTone('complete', state.muted);
+      launchConfetti(64);
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed: state.seed,
+        details: { difficulty: state.difficulty, bestStreak: state.bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (state.advancing) return;
+      state.advancing = true;
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound(state.roundIdx + 1);
+      }
+    }
+
+    function startSession(difficulty, customSeed) {
+      stopSpeech();
+      state.difficulty = difficulty;
+      state.seed = customSeed ?? randomSeed();
+      state.rounds = generateRounds(difficulty, state.seed);
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+
+      summaryCard.hidden = true;
+      playCard.hidden = false;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: state.seed });
+      loadRound(0);
+    }
+
+    // Bind Step 1 builder buttons
+    minusPartBtn.addEventListener('click', () => {
+      if (state.stage !== 1 || state.roundDone || state.parts <= 1) return;
+      state.parts -= 1;
+      playTone('tap', state.muted);
+      renderBuilderControls();
+      renderTapeDiagramSVG();
+    });
+
+    plusPartBtn.addEventListener('click', () => {
+      if (state.stage !== 1 || state.roundDone || state.parts >= 9) return;
+      state.parts += 1;
+      playTone('pop', state.muted);
+      renderBuilderControls();
+      renderTapeDiagramSVG();
+    });
+
+    extraBtn.addEventListener('click', () => {
+      if (state.stage !== 1 || state.roundDone) return;
+      state.extraAttached = !state.extraAttached;
+      playTone('pop', state.muted);
+      renderBuilderControls();
+      renderTapeDiagramSVG();
+    });
+
+    lockModelBtn.addEventListener('click', handleLockModel);
+    nextBtn.addEventListener('click', advanceRound);
+    replayBtn.addEventListener('click', () => startSession(state.difficulty, randomSeed()));
+
+    muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      muteIcon.textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) stopSpeech();
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const round = state.rounds[state.roundIdx];
+        return round ? round.plain : '';
+      },
+      () => state.muted
+    );
+
+    createDifficultyBar({
+      container: diffContainer,
+      current: 'warmup',
+      onChange: (lvl) => startSession(lvl, randomSeed()),
+    });
+
+    bridge.ready();
+    startSession('warmup', getSeedFromQuery());
+  </script>
+</body>
+</html>

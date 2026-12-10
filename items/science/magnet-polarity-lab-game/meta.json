@@ -1,0 +1,41 @@
+{
+  "id": "science/magnet-polarity-lab-game",
+  "slug": "magnet-polarity-lab-game",
+  "subject": "science",
+  "title": "Magnet Polarity & Materials Lab",
+  "description": "Experiment on a live Magnetic Track Bench! Flip bar magnet poles to attract or repel a magnetic train car with live magnetic field lines, and test everyday objects—including non-magnetic metals like aluminum foil and copper pennies—to sort Magnetic vs. Non-Magnetic materials.",
+  "type": "game",
+  "topics": [
+    "magnets",
+    "forces",
+    "physical-science",
+    "materials"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [
+    6,
+    9
+  ],
+  "skills": [
+    "Predicting attraction between opposite poles (N-S) and repulsion between like poles (N-N, S-S)",
+    "Using non-contact magnetic push and pull forces to move objects along a track",
+    "Sorting everyday materials into magnetic (iron, steel) and non-magnetic groups",
+    "Recognizing that some shiny metals like copper and aluminum are non-magnetic"
+  ],
+  "standards": [
+    "NGSS.3-PS2-3",
+    "NGSS.3-PS2-4"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "math/elapsed-time-planner-game",
+  "slug": "elapsed-time-planner-game",
+  "subject": "math",
+  "title": "Elapsed Time Day Planner",
+  "description": "Plan a daily schedule by hopping across an interactive time-jump number line! Tap +1 hr, +15 min, and +5 min arcs to move a live analog clock forward or backward and master elapsed time across the hour.",
+  "type": "game",
+  "topics": [
+    "telling-time",
+    "elapsed-time",
+    "clocks",
+    "measurement"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [
+    7,
+    10
+  ],
+  "skills": [
+    "Adding and subtracting elapsed time intervals in hours and minutes",
+    "Solving elapsed time problems that cross the hour on an analog clock",
+    "Modeling time jumps (+1 hr, +15 min, +5 min) on an open time number line",
+    "Finding missing end times, start times, and elapsed durations"
+  ],
+  "standards": [
+    "CCSS.MATH.3.MD.A.1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 8,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

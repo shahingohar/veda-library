@@ -1,0 +1,43 @@
+{
+  "id": "math/word-problem-tape-diagram-game",
+  "slug": "word-problem-tape-diagram-game",
+  "subject": "math",
+  "title": "Tape Diagram Problem Solver",
+  "description": "Model elementary word problems with interactive Singapore Math tape diagrams! Split the bar into equal parts, attach leftover blocks for 2-step stories, label unknowns (T, a, n), and solve multiplication and division equations.",
+  "type": "game",
+  "topics": [
+    "word-problems",
+    "tape-diagrams",
+    "multiplication",
+    "division",
+    "algebraic-thinking"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [
+    7,
+    10
+  ],
+  "skills": [
+    "Building equal-groups tape diagrams (bar models) for multiplication and division stories",
+    "Representing unknown quantities with letter variables (T, a, n) in bar models",
+    "Solving unknown-group and unknown-size division word problems visually",
+    "Modeling and solving two-step word problems with equal groups plus extra items"
+  ],
+  "standards": [
+    "CCSS.MATH.3.OA.A.3",
+    "CCSS.MATH.3.OA.D.8",
+    "CCSS.MATH.4.OA.A.2"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 8,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

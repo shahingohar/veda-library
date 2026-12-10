@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhythm Beat Maker Studio — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .rm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rm-mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .rm-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+    }
+
+    .rm-mode-badge.is-practice {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+
+    .rm-mode-badge.is-challenge {
+      background: #f3e8ff;
+      border-color: #d8b4fe;
+      color: #6b21a8;
+    }
+
+    /* Dark luminous music studio stage */
+    .rm-stage {
+      border-radius: 18px;
+      border: 2px solid #312e81;
+      background: linear-gradient(165deg, #1e1b4b 0%, #0f172a 68%, #090d1f 100%);
+      padding: 12px 10px 14px;
+      margin-bottom: 12px;
+      color: #f8fafc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .rm-stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rm-stage-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rm-play-target-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid #fbbf24;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+      transition: transform 90ms ease, filter 120ms ease;
+    }
+
+    .rm-play-target-btn:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+
+    .rm-play-target-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .rm-play-target-btn:focus-visible {
+      outline: 3px solid #fde047;
+      outline-offset: 2px;
+    }
+
+    .rm-play-target-btn.is-playing {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      border-color: #5eead4;
+      box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.3);
+    }
+
+    /* Visual Notation Ribbon */
+    .rm-ribbon-wrap {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 10px 8px 8px;
+      margin-bottom: 10px;
+    }
+
+    .rm-ribbon-track-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin: 0 0 6px 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rm-ribbon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .rm-ribbon-cell {
+      position: relative;
+      border-radius: 11px;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.85);
+      padding: 6px 4px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 70px;
+      transition: transform 110ms ease, border-color 110ms ease, background 110ms ease, box-shadow 110ms ease;
+    }
+
+    .rm-ribbon-cell.is-ta {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .rm-ribbon-cell.is-titi {
+      background: rgba(20, 184, 166, 0.18);
+      border-color: rgba(45, 212, 191, 0.55);
+    }
+
+    .rm-ribbon-cell.is-bell {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: rgba(192, 132, 252, 0.6);
+    }
+
+    .rm-ribbon-cell.is-rest {
+      background: rgba(30, 41, 59, 0.5);
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .rm-ribbon-cell.is-playhead {
+      transform: translateY(-3px) scale(1.04);
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45), 0 6px 14px rgba(250, 204, 21, 0.25);
+      background: rgba(250, 204, 21, 0.24);
+    }
+
+    .rm-playhead-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #475569;
+      transition: transform 100ms ease, background 100ms ease, box-shadow 100ms ease;
+    }
+
+    .rm-ribbon-cell.is-playhead .rm-playhead-dot {
+      background: #fde047;
+      transform: scale(1.35);
+      box-shadow: 0 0 10px #fde047;
+    }
+
+    .rm-beat-num {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      line-height: 1;
+    }
+
+    .rm-ribbon-cell.is-playhead .rm-beat-num {
+      color: #fef08a;
+    }
+
+    .rm-note-svg {
+      width: 34px;
+      height: 30px;
+      display: block;
+    }
+
+    .rm-syllable {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+      line-height: 1.1;
+    }
+
+    .rm-ribbon-cell.is-rest .rm-syllable {
+      color: #94a3b8;
+    }
+
+    .rm-measure-gap {
+      margin-top: 8px;
+    }
+
+    /* Legend strip */
+    .rm-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rm-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+    }
+
+    .rm-legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* Interactive Sequencer Pads */
+    .rm-pad-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rm-pad-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .rm-track-block {
+      margin-bottom: 10px;
+    }
+
+    .rm-track-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .rm-track-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rm-pads-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .rm-pad {
+      appearance: none;
+      position: relative;
+      min-height: 78px;
+      padding: 8px 4px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 80ms ease, background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .rm-pad:hover:not(:disabled) {
+      border-color: #6366f1;
+    }
+
+    .rm-pad:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #94a3b8;
+    }
+
+    .rm-pad:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .rm-pad:disabled {
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+
+    .rm-pad.is-ta {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 4px 0 #d97706;
+    }
+
+    .rm-pad.is-titi {
+      background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%);
+      border-color: #0d9488;
+      color: #115e59;
+      box-shadow: 0 4px 0 #0f766e;
+    }
+
+    .rm-pad.is-bell {
+      background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);
+      border-color: #9333ea;
+      color: #581c87;
+      box-shadow: 0 4px 0 #7e22ce;
+    }
+
+    .rm-pad.is-playhead {
+      transform: translateY(-3px) scale(1.04);
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.35), 0 4px 0 #4338ca;
+    }
+
+    .rm-pad.is-correct {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25), 0 4px 0 #15803d;
+    }
+
+    .rm-pad.is-hint-mismatch {
+      border-color: #ea580c;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.32), 0 4px 0 #c2410c;
+      animation: rm-pulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes rm-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.32), 0 4px 0 #c2410c; }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.55), 0 4px 0 #c2410c; }
+    }
+
+    .rm-pad-beat {
+      font-size: 10.5px;
+      font-weight: 800;
+      opacity: 0.75;
+      line-height: 1;
+    }
+
+    .rm-pad-label {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .rm-pad-status {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .rm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .rm-actions .g-btn {
+      min-height: 48px;
+    }
+
+    @media (max-width: 420px) {
+      .rm-stage {
+        padding: 10px 8px 12px;
+      }
+      .rm-ribbon-grid,
+      .rm-pads-grid {
+        gap: 5px;
+      }
+      .rm-ribbon-cell {
+        min-height: 64px;
+        padding: 5px 2px;
+      }
+      .rm-pad {
+        min-height: 70px;
+        padding: 6px 2px;
+        border-radius: 13px;
+      }
+      .rm-note-svg {
+        width: 28px;
+        height: 26px;
+      }
+      .rm-pad-label {
+        font-size: 11px;
+      }
+      .rm-play-target-btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rm-pad.is-hint-mismatch {
+        animation: none;
+      }
+      .rm-ribbon-cell,
+      .rm-pad,
+      .rm-playhead-dot {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">&#129345; Rhythm Beat Maker Studio</h1>
+      <div class="g-hud">
+        <span class="g-pill" id="hud-round">Beat 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" hidden aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          &#128266; Sound
+        </button>
+      </div>
+    </header>
+
+    <div class="rm-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-aloud-btn" aria-label="Read instructions aloud">
+        &#128266; Read Aloud
+      </button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%;"></div>
+    </div>
+
+    <section class="g-card" id="game-card" aria-live="polite">
+      <div class="rm-mode-row">
+        <span class="rm-mode-badge" id="mode-badge">4-Beat Echo</span>
+      </div>
+      <h2 class="g-prompt" id="round-prompt">Listen to the beat and build the matching rhythm!</h2>
+      <p class="g-subprompt" id="round-subprompt">Tap each beat pad to switch between Shh (rest) and Ta (drum beat).</p>
+
+      <!-- Visual Notation Ribbon + Target Audio Console -->
+      <div class="rm-stage">
+        <div class="rm-stage-head">
+          <span class="rm-stage-label" id="stage-label">&#127925; Target Notation Ribbon</span>
+          <button type="button" class="rm-play-target-btn" id="play-target-btn">
+            &#9654; Play Target Beat
+          </button>
+        </div>
+        <div class="rm-ribbon-wrap" id="target-ribbon" aria-label="Target rhythm notation"></div>
+        <div class="rm-legend" id="studio-legend"></div>
+      </div>
+
+      <!-- Interactive Sequencer Pads -->
+      <div class="rm-pad-section-title">
+        <span>&#127929; Your Beat Pads</span>
+        <span class="rm-pad-hint" id="pad-cycle-hint">Tap pad to toggle</span>
+      </div>
+      <div id="pads-container"></div>
+
+      <div class="rm-actions">
+        <button type="button" class="g-btn" id="clear-btn">&#8634; Clear Pads</button>
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">&#9654; Play My Beat &amp; Check</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Beat &#8594;</button>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback" role="status" aria-live="polite">
+        Tap Play Target Beat to hear it, then tap your pads to match!
+      </div>
+    </section>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 class="g-prompt" id="summary-heading">Awesome Rhythm Studio Session!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p class="g-subprompt" id="summary-msg">You kept a steady beat and matched the patterns like a pro musician!</p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Quarter Notes (ta)</span>
+        <span class="g-skill-chip">Paired Eighths (ti-ti)</span>
+        <span class="g-skill-chip">Rests (shh)</span>
+        <span class="g-skill-chip">Steady Beat &amp; Patterns</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">&#127925; Play Again (New Round)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'music/rhythm-beat-maker-game';
+    const SKILLS = [
+      'Reading and echoing quarter notes (ta), paired eighth notes (ti-ti), and quarter rests (shh)',
+      'Keeping a steady beat across 4-beat and 8-step musical rhythm patterns',
+      'Translating heard percussion beats into visual step-sequencer patterns',
+      'Layering two-track drum and xylophone rhythm patterns in time',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // --- DOM References ---
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const muteBtn = document.getElementById('mute-btn');
+    const readAloudBtn = document.getElementById('read-aloud-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const modeBadge = document.getElementById('mode-badge');
+    const roundPrompt = document.getElementById('round-prompt');
+    const roundSubprompt = document.getElementById('round-subprompt');
+    const stageLabel = document.getElementById('stage-label');
+    const playTargetBtn = document.getElementById('play-target-btn');
+    const targetRibbon = document.getElementById('target-ribbon');
+    const studioLegend = document.getElementById('studio-legend');
+    const padCycleHint = document.getElementById('pad-cycle-hint');
+    const padsContainer = document.getElementById('pads-container');
+    const clearBtn = document.getElementById('clear-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackEl = document.getElementById('feedback');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // --- State ---
+    let difficulty = 'practice';
+    let seed = getInitialSeed();
+    let muted = false;
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let wrongAttempts = 0;
+    let lastWrongSignature = null;
+    let roundLocked = false;
+    let advancing = false;
+    let isPlaying = false;
+    let playbackTimers = [];
+    let activePlaySource = null; // 'target' | 'user' | null
+    let userTracks = []; // Array of track arrays (1 track for 4-beat/8-step, 2 tracks for dual-track)
+    let mismatchKeys = new Set();
+
+    // --- Dedicated Sandbox-Safe Web Audio Percussion & Xylophone Engine ---
+    let studioAudioCtx = null;
+
+    function getAudioCtx() {
+      try {
+        if (muted || typeof window === 'undefined') return null;
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return null;
+        if (!studioAudioCtx) studioAudioCtx = new Ctor();
+        if (studioAudioCtx.state === 'suspended') {
+          studioAudioCtx.resume().catch(() => {});
+        }
+        return studioAudioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function playDrumHit(accent = false) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(accent ? 210 : 175, now);
+        osc.frequency.exponentialRampToValueAtTime(62, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(accent ? 0.32 : 0.24, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+
+        // Soft wood-rim transient for crisp clarity on tiny mobile speakers
+        const clickOsc = ctx.createOscillator();
+        const clickGain = ctx.createGain();
+        clickOsc.type = 'triangle';
+        clickOsc.frequency.setValueAtTime(accent ? 480 : 390, now);
+        clickGain.gain.setValueAtTime(0.001, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.09, now + 0.005);
+        clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        clickOsc.connect(clickGain);
+        clickGain.connect(ctx.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.055);
+      } catch {
+        // Safe fallback when audio is blocked.
+      }
+    }
+
+    function playTiTiHit(beatMs = 340) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const halfSec = Math.max(0.11, (beatMs / 1000) * 0.48);
+        const freqs = [587.33, 659.25]; // D5 -> E5 snappy paired bounce
+        freqs.forEach((freq, idx) => {
+          const t0 = now + idx * halfSec;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.12);
+        });
+      } catch {
+        // Safe fallback.
+      }
+    }
+
+    const XYLOPHONE_SCALE = [523.25, 587.33, 659.25, 783.99]; // C5, D5, E5, G5
+
+    function playXylophoneHit(beatIndex = 0) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freq = XYLOPHONE_SCALE[beatIndex % XYLOPHONE_SCALE.length];
+
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const overGain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        overtone.type = 'sine';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.2, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+        overGain.gain.setValueAtTime(0.001, now);
+        overGain.gain.exponentialRampToValueAtTime(0.06, now + 0.006);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+
+        osc.connect(gain);
+        overtone.connect(overGain);
+        gain.connect(ctx.destination);
+        overGain.connect(ctx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + 0.3);
+        overtone.stop(now + 0.12);
+      } catch {
+        // Safe fallback.
+      }
+    }
+
+    function playStepSounds(valuesForBeat, beatIndex, beatMs) {
+      // valuesForBeat: array of note values at this beat across tracks
+      valuesForBeat.forEach((val, trackIdx) => {
+        if (val === 'ta') {
+          playDrumHit(beatIndex === 0);
+        } else if (val === 'titi') {
+          playTiTiHit(beatMs);
+        } else if (val === 'bell') {
+          playXylophoneHit(beatIndex);
+        }
+      });
+    }
+
+    // --- Crisp Inline SVG Musical Notation Symbols (Zero Font-Glyph Fallback Issues!) ---
+    function getNoteSVG(kind, darkSurface = true) {
+      if (kind === 'ta') {
+        const stroke = darkSurface ? '#fbbf24' : '#b45309';
+        const fill = darkSurface ? '#fde047' : '#d97706';
+        return `<svg class="rm-note-svg" viewBox="0 0 40 34" aria-hidden="true">
+          <ellipse cx="16" cy="25" rx="7.2" ry="5.2" transform="rotate(-18 16 25)" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+          <line x1="22.2" y1="23.5" x2="22.2" y2="5" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (kind === 'titi') {
+        const stroke = darkSurface ? '#2dd4bf' : '#0f766e';
+        const fill = darkSurface ? '#5eead4' : '#0d9488';
+        return `<svg class="rm-note-svg" viewBox="0 0 44 34" aria-hidden="true">
+          <ellipse cx="10.5" cy="25.5" rx="5.8" ry="4.3" transform="rotate(-18 10.5 25.5)" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>
+          <ellipse cx="28.5" cy="25.5" rx="5.8" ry="4.3" transform="rotate(-18 28.5 25.5)" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>
+          <line x1="15.5" y1="24" x2="15.5" y2="7" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="33.5" y1="24" x2="33.5" y2="7" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/>
+          <rect x="14.2" y="4.5" width="20.6" height="4.8" rx="1.6" fill="${stroke}"/>
+        </svg>`;
+      }
+      if (kind === 'bell') {
+        const stroke = darkSurface ? '#c084fc' : '#7e22ce';
+        const fill = darkSurface ? '#e9d5ff' : '#a855f7';
+        return `<svg class="rm-note-svg" viewBox="0 0 40 34" aria-hidden="true">
+          <rect x="7" y="13" width="26" height="12" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="13" cy="19" r="2.2" fill="${darkSurface ? '#581c87' : '#ffffff'}"/>
+          <circle cx="27" cy="19" r="2.2" fill="${darkSurface ? '#581c87' : '#ffffff'}"/>
+          <line x1="20" y1="4" x2="20" y2="10" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="12" y1="6" x2="15" y2="10" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
+          <line x1="28" y1="6" x2="25" y2="10" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      // Quarter rest (shh)
+      const stroke = darkSurface ? '#94a3b8' : '#64748b';
+      return `<svg class="rm-note-svg" viewBox="0 0 40 34" aria-hidden="true">
+        <path d="M17 5 L23 12 L16.5 18 L23.5 24 C20 24.5 17 26.5 19.5 29.5" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function noteLabel(kind, isDualDrum = false) {
+      if (kind === 'ta') return isDualDrum ? 'Drum' : 'ta';
+      if (kind === 'titi') return 'ti-ti';
+      if (kind === 'bell') return 'Bell';
+      return 'shh';
+    }
+
+    function noteSpoken(kind, isDualDrum = false) {
+      if (kind === 'ta') return isDualDrum ? 'drum' : 'ta';
+      if (kind === 'titi') return 'ti-ti';
+      if (kind === 'bell') return 'bell';
+      return 'shh';
+    }
+
+    // --- Seeded Round Generation ---
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && s.trim()) return s.trim();
+      } catch {
+        // Ignore query parsing errors.
+      }
+      return String(randomSeed());
+    }
+
+    const WARMUP_PATTERNS = [
+      { title: 'Marching Beat', tracks: [['ta', 'ta', 'ta', 'rest']] },
+      { title: 'Hop & Stop', tracks: [['ta', 'rest', 'ta', 'rest']] },
+      { title: 'Double Clap', tracks: [['ta', 'ta', 'rest', 'ta']] },
+      { title: 'Heartbeat Groove', tracks: [['ta', 'rest', 'ta', 'ta']] },
+      { title: 'Four Steady Steps', tracks: [['ta', 'ta', 'ta', 'ta']] },
+      { title: 'Echo Clap', tracks: [['rest', 'ta', 'rest', 'ta']] },
+      { title: 'Bounce Back', tracks: [['ta', 'rest', 'rest', 'ta']] },
+      { title: 'Big Finish', tracks: [['rest', 'ta', 'ta', 'ta']] },
+      { title: 'Middle Beat', tracks: [['rest', 'ta', 'ta', 'rest']] },
+      { title: 'Start & End', tracks: [['ta', 'ta', 'rest', 'rest']] },
+    ];
+
+    const PRACTICE_PATTERNS = [
+      { title: 'Skipping Rope', tracks: [['ta', 'titi', 'ta', 'rest']] },
+      { title: 'Raindrop Tap', tracks: [['titi', 'ta', 'titi', 'ta']] },
+      { title: 'Popcorn Pop', tracks: [['ta', 'ta', 'titi', 'ta']] },
+      { title: 'Gallop Groove', tracks: [['titi', 'titi', 'ta', 'rest']] },
+      { title: 'Sneaky Steps', tracks: [['ta', 'rest', 'titi', 'ta']] },
+      { title: 'Train Chug', tracks: [['titi', 'ta', 'rest', 'titi']] },
+      { title: 'Double Bounce', tracks: [['ta', 'titi', 'titi', 'ta']] },
+      { title: 'Quiet Spark', tracks: [['rest', 'titi', 'ta', 'ta']] },
+      { title: 'Sunny Samba', tracks: [['titi', 'rest', 'titi', 'ta']] },
+      { title: 'Drum Roll', tracks: [['ta', 'titi', 'ta', 'titi']] },
+    ];
+
+    const CHALLENGE_ECHO_8 = [
+      {
+        title: '8-Step Parade',
+        tracks: [['ta', 'titi', 'ta', 'rest', 'titi', 'ta', 'ta', 'rest']],
+      },
+      {
+        title: '8-Step Bounce',
+        tracks: [['titi', 'ta', 'titi', 'ta', 'ta', 'rest', 'titi', 'ta']],
+      },
+      {
+        title: '8-Step Dance',
+        tracks: [['ta', 'ta', 'titi', 'rest', 'ta', 'titi', 'titi', 'ta']],
+      },
+      {
+        title: '8-Step Echo Call',
+        tracks: [['titi', 'rest', 'ta', 'ta', 'titi', 'titi', 'ta', 'rest']],
+      },
+      {
+        title: '8-Step Jungle Hop',
+        tracks: [['ta', 'titi', 'rest', 'ta', 'titi', 'ta', 'titi', 'rest']],
+      },
+    ];
+
+    const CHALLENGE_DUAL_TRACK = [
+      {
+        title: 'Drum & Bell Groove',
+        tracks: [
+          ['ta', 'rest', 'ta', 'rest'],
+          ['rest', 'bell', 'rest', 'bell'],
+        ],
+      },
+      {
+        title: 'Studio Jam Layer',
+        tracks: [
+          ['ta', 'ta', 'rest', 'ta'],
+          ['bell', 'rest', 'bell', 'rest'],
+        ],
+      },
+      {
+        title: 'Call & Sparkle',
+        tracks: [
+          ['ta', 'rest', 'ta', 'ta'],
+          ['rest', 'bell', 'bell', 'rest'],
+        ],
+      },
+      {
+        title: 'Bandleader Mix',
+        tracks: [
+          ['ta', 'ta', 'ta', 'rest'],
+          ['bell', 'rest', 'bell', 'bell'],
+        ],
+      },
+      {
+        title: 'Syncopated Pop',
+        tracks: [
+          ['ta', 'rest', 'rest', 'ta'],
+          ['bell', 'bell', 'rest', 'bell'],
+        ],
+      },
+    ];
+
+    function buildRounds(level, currentSeed) {
+      const rng = createRng(`${ITEM_ID}:${level}:${currentSeed}`);
+      if (level === 'warmup') {
+        return shuffle(rng, WARMUP_PATTERNS).slice(0, TOTAL_ROUNDS).map((p) => ({
+          mode: 'warmup',
+          title: p.title,
+          steps: 4,
+          tracks: p.tracks.map((t) => [...t]),
+          trackMeta: [{ name: 'Drum Beat', cycle: ['rest', 'ta'], isDualDrum: false }],
+          beatMs: 420,
+        }));
+      }
+      if (level === 'practice') {
+        return shuffle(rng, PRACTICE_PATTERNS).slice(0, TOTAL_ROUNDS).map((p) => ({
+          mode: 'practice',
+          title: p.title,
+          steps: 4,
+          tracks: p.tracks.map((t) => [...t]),
+          trackMeta: [{ name: 'Rhythm Beat', cycle: ['rest', 'ta', 'titi'], isDualDrum: false }],
+          beatMs: 400,
+        }));
+      }
+      // Challenge: alternate 4x 8-Step Rhythm Echo and 4x 2-Track Drum + Xylophone patterns!
+      const echos = shuffle(rng, CHALLENGE_ECHO_8).slice(0, 4);
+      const duals = shuffle(rng, CHALLENGE_DUAL_TRACK).slice(0, 4);
+      const out = [];
+      for (let i = 0; i < 4; i++) {
+        out.push({
+          mode: 'echo8',
+          title: echos[i].title,
+          steps: 8,
+          tracks: echos[i].tracks.map((t) => [...t]),
+          trackMeta: [{ name: '8-Step Beat', cycle: ['rest', 'ta', 'titi'], isDualDrum: false }],
+          beatMs: 330,
+        });
+        out.push({
+          mode: 'dual',
+          title: duals[i].title,
+          steps: 4,
+          tracks: duals[i].tracks.map((t) => [...t]),
+          trackMeta: [
+            { name: '🥁 Drum Track', cycle: ['rest', 'ta'], isDualDrum: true },
+            { name: '🎹 Xylophone Track', cycle: ['rest', 'bell'], isDualDrum: false },
+          ],
+          beatMs: 400,
+        });
+      }
+      return out;
+    }
+
+    // --- Playback Control ---
+    function stopPlayback() {
+      playbackTimers.forEach((id) => clearTimeout(id));
+      playbackTimers = [];
+      isPlaying = false;
+      activePlaySource = null;
+      playTargetBtn.classList.remove('is-playing');
+      playTargetBtn.innerHTML = '&#9654; Play Target Beat';
+      clearPlayheadHighlights();
+    }
+
+    function clearPlayheadHighlights() {
+      targetRibbon.querySelectorAll('.is-playhead').forEach((el) => el.classList.remove('is-playhead'));
+      padsContainer.querySelectorAll('.is-playhead').forEach((el) => el.classList.remove('is-playhead'));
+    }
+
+    function highlightPlayheadStep(source, stepIndex) {
+      clearPlayheadHighlights();
+      const container = source === 'target' ? targetRibbon : padsContainer;
+      container.querySelectorAll(`[data-step="${stepIndex}"]`).forEach((el) => {
+        el.classList.add('is-playhead');
+      });
+    }
+
+    function playTracksSequence(tracks, beatMs, source, onComplete) {
+      stopPlayback();
+      isPlaying = true;
+      activePlaySource = source;
+      if (source === 'target') {
+        playTargetBtn.classList.add('is-playing');
+        playTargetBtn.innerHTML = '&#9632; Stop Beat';
+      }
+
+      const steps = tracks[0].length;
+      for (let s = 0; s < steps; s++) {
+        const timerId = setTimeout(() => {
+          highlightPlayheadStep(source, s);
+          const vals = tracks.map((t) => t[s]);
+          playStepSounds(vals, s, beatMs);
+        }, s * beatMs);
+        playbackTimers.push(timerId);
+      }
+
+      const endTimer = setTimeout(() => {
+        stopPlayback();
+        if (typeof onComplete === 'function') onComplete();
+      }, steps * beatMs + 80);
+      playbackTimers.push(endTimer);
+    }
+
+    // --- UI Rendering ---
+    function getPatternSignature() {
+      return userTracks.map((t) => t.join(',')).join('|');
+    }
+
+    function hasAnyActivePad() {
+      return userTracks.some((t) => t.some((v) => v !== 'rest'));
+    }
+
+    function syncActionButtons() {
+      const active = hasAnyActivePad();
+      const sameWrong =
+        lastWrongSignature !== null && getPatternSignature() === lastWrongSignature;
+      clearBtn.disabled = roundLocked || isPlaying || !active;
+      checkBtn.disabled = roundLocked || isPlaying || !active || sameWrong;
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Beat ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (streak >= 2) {
+        hudStreak.hidden = false;
+        hudStreak.classList.remove('is-empty');
+        hudStreak.textContent = `🔥 ${streak}x Streak`;
+      } else {
+        hudStreak.hidden = true;
+        hudStreak.classList.add('is-empty');
+        hudStreak.classList.remove('is-hot');
+      }
+    }
+
+    function setFeedback(kind, message) {
+      feedbackEl.className = `g-feedback is-${kind}`;
+      feedbackEl.textContent = message;
+    }
+
+    function renderLegend(round) {
+      if (round.mode === 'warmup') {
+        studioLegend.innerHTML = `
+          <span class="rm-legend-chip"><span class="rm-legend-dot" style="background:#fbbf24"></span>ta = 1 Drum Beat</span>
+          <span class="rm-legend-chip"><span class="rm-legend-dot" style="background:#94a3b8"></span>shh = Quiet Rest</span>
+        `;
+      } else if (round.mode === 'dual') {
+        studioLegend.innerHTML = `
+          <span class="rm-legend-chip"><span class="rm-legend-dot" style="background:#fbbf24"></span>Drum = Low Boom</span>
+          <span class="rm-legend-chip"><span class="rm-legend-dot" style="background:#c084fc"></span>Bell = Xylophone Note</span>
+          <span class="rm-legend-chip"><span class="rm-legend-dot" style="background:#94a3b8"></span>shh = Quiet Rest</span>
+        `;
+      } else {
+        studioLegend.innerHTML = `
+          <span class="rm-legend-chip"><span class="rm-legend-dot" style="background:#fbbf24"></span>ta = 1 Beat</span>
+          <span class="rm-legend-chip"><span class="rm-legend-dot" style="background:#2dd4bf"></span>ti-ti = 2 Quick Beats</span>
+          <span class="rm-legend-chip"><span class="rm-legend-dot" style="background:#94a3b8"></span>shh = Quiet Rest</span>
+        `;
+      }
+    }
+
+    function renderTargetRibbon(round) {
+      targetRibbon.innerHTML = '';
+
+      if (round.mode === 'dual') {
+        round.tracks.forEach((track, tIdx) => {
+          const meta = round.trackMeta[tIdx];
+          const wrap = document.createElement('div');
+          if (tIdx > 0) wrap.className = 'rm-measure-gap';
+
+          const title = document.createElement('div');
+          title.className = 'rm-ribbon-track-title';
+          title.textContent = meta.name;
+          wrap.appendChild(title);
+
+          const grid = document.createElement('div');
+          grid.className = 'rm-ribbon-grid';
+          track.forEach((note, stepIdx) => {
+            const cell = document.createElement('div');
+            cell.className = `rm-ribbon-cell is-${note}`;
+            cell.dataset.step = String(stepIdx);
+            cell.innerHTML = `
+              <span class="rm-playhead-dot" aria-hidden="true"></span>
+              <span class="rm-beat-num">Beat ${stepIdx + 1}</span>
+              ${getNoteSVG(note, true)}
+              <span class="rm-syllable">${noteLabel(note, meta.isDualDrum)}</span>
+            `;
+            grid.appendChild(cell);
+          });
+          wrap.appendChild(grid);
+          targetRibbon.appendChild(wrap);
+        });
+        return;
+      }
+
+      // Single-track 4-beat or 8-step (split into two 4-beat measures so mobile 360px has 0 overflow)
+      const track = round.tracks[0];
+      const measures = round.steps === 8 ? [0, 4] : [0];
+      measures.forEach((offset, mIdx) => {
+        const block = document.createElement('div');
+        if (mIdx > 0) block.className = 'rm-measure-gap';
+        if (round.steps === 8) {
+          const mTitle = document.createElement('div');
+          mTitle.className = 'rm-ribbon-track-title';
+          mTitle.textContent = mIdx === 0 ? 'Measure 1 (Beats 1–4)' : 'Measure 2 (Beats 5–8)';
+          block.appendChild(mTitle);
+        }
+        const grid = document.createElement('div');
+        grid.className = 'rm-ribbon-grid';
+        for (let i = 0; i < 4; i++) {
+          const stepIdx = offset + i;
+          const note = track[stepIdx];
+          const cell = document.createElement('div');
+          cell.className = `rm-ribbon-cell is-${note}`;
+          cell.dataset.step = String(stepIdx);
+          cell.innerHTML = `
+            <span class="rm-playhead-dot" aria-hidden="true"></span>
+            <span class="rm-beat-num">Beat ${stepIdx + 1}</span>
+            ${getNoteSVG(note, true)}
+            <span class="rm-syllable">${noteLabel(note, false)}</span>
+          `;
+          grid.appendChild(cell);
+        }
+        block.appendChild(grid);
+        targetRibbon.appendChild(block);
+      });
+    }
+
+    function renderPads(round) {
+      padsContainer.innerHTML = '';
+
+      if (round.mode === 'dual') {
+        round.tracks.forEach((_, tIdx) => {
+          const meta = round.trackMeta[tIdx];
+          const block = document.createElement('div');
+          block.className = 'rm-track-block';
+
+          const label = document.createElement('div');
+          label.className = 'rm-track-label';
+          label.textContent = meta.name;
+          block.appendChild(label);
+
+          const grid = document.createElement('div');
+          grid.className = 'rm-pads-grid';
+          for (let s = 0; s < round.steps; s++) {
+            grid.appendChild(createPadButton(round, tIdx, s));
+          }
+          block.appendChild(grid);
+          padsContainer.appendChild(block);
+        });
+        return;
+      }
+
+      const measures = round.steps === 8 ? [0, 4] : [0];
+      measures.forEach((offset, mIdx) => {
+        const block = document.createElement('div');
+        block.className = 'rm-track-block';
+        if (round.steps === 8) {
+          const label = document.createElement('div');
+          label.className = 'rm-track-label';
+          label.textContent = mIdx === 0 ? 'Beats 1–4' : 'Beats 5–8';
+          block.appendChild(label);
+        }
+        const grid = document.createElement('div');
+        grid.className = 'rm-pads-grid';
+        for (let i = 0; i < 4; i++) {
+          grid.appendChild(createPadButton(round, 0, offset + i));
+        }
+        block.appendChild(grid);
+        padsContainer.appendChild(block);
+      });
+    }
+
+    function createPadButton(round, trackIdx, stepIdx) {
+      const meta = round.trackMeta[trackIdx];
+      const val = userTracks[trackIdx][stepIdx];
+      const key = `${trackIdx}:${stepIdx}`;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `rm-pad is-${val}`;
+      btn.dataset.track = String(trackIdx);
+      btn.dataset.step = String(stepIdx);
+      btn.disabled = roundLocked;
+
+      if (mismatchKeys.has(key)) {
+        btn.classList.add('is-hint-mismatch');
+      } else if (roundLocked && val === round.tracks[trackIdx][stepIdx]) {
+        btn.classList.add('is-correct');
+      }
+
+      const labelText = noteLabel(val, meta.isDualDrum);
+      btn.setAttribute(
+        'aria-label',
+        `${meta.name}, Beat ${stepIdx + 1}, currently ${labelText}. Tap to change.`
+      );
+
+      let statusMark = '';
+      if (mismatchKeys.has(key)) {
+        statusMark = '<span class="rm-pad-status" aria-hidden="true" style="color:#ea580c">!</span>';
+      } else if (roundLocked) {
+        statusMark = '<span class="rm-pad-status" aria-hidden="true" style="color:#16a34a">&#10003;</span>';
+      }
+
+      btn.innerHTML = `
+        ${statusMark}
+        <span class="rm-pad-beat">Beat ${stepIdx + 1}</span>
+        ${getNoteSVG(val, false)}
+        <span class="rm-pad-label">${labelText}</span>
+      `;
+
+      btn.addEventListener('click', () => handlePadTap(trackIdx, stepIdx));
+      return btn;
+    }
+
+    function handlePadTap(trackIdx, stepIdx) {
+      if (roundLocked || isPlaying) return;
+      const round = rounds[roundIdx];
+      const cycle = round.trackMeta[trackIdx].cycle;
+      const curr = userTracks[trackIdx][stepIdx];
+      const next = cycle[(cycle.indexOf(curr) + 1) % cycle.length];
+      userTracks[trackIdx][stepIdx] = next;
+      mismatchKeys.delete(`${trackIdx}:${stepIdx}`);
+
+      // Immediate tactile sound preview for the tapped pad
+      if (next === 'ta') playDrumHit(stepIdx === 0);
+      else if (next === 'titi') playTiTiHit(round.beatMs);
+      else if (next === 'bell') playXylophoneHit(stepIdx);
+      else playTone('pop', muted);
+
+      renderPads(round);
+      syncActionButtons();
+      const padEl = padsContainer.querySelector(
+        `.rm-pad[data-track="${trackIdx}"][data-step="${stepIdx}"]`
+      );
+      if (padEl) popEl(padEl);
+    }
+
+    function describePattern(round) {
+      if (round.mode === 'dual') {
+        const drumStr = round.tracks[0].map((v) => noteSpoken(v, true)).join(' - ');
+        const bellStr = round.tracks[1].map((v) => noteSpoken(v, false)).join(' - ');
+        return `Drum: ${drumStr}. Xylophone: ${bellStr}`;
+      }
+      return round.tracks[0].map((v) => noteSpoken(v, false)).join(' - ');
+    }
+
+    function renderRound() {
+      stopPlayback();
+      stopSpeech();
+      advancing = false;
+      roundLocked = false;
+      wrongAttempts = 0;
+      lastWrongSignature = null;
+      mismatchKeys = new Set();
+
+      const round = rounds[roundIdx];
+      userTracks = round.tracks.map((t) => t.map(() => 'rest'));
+
+      updateHud();
+
+      if (round.mode === 'warmup') {
+        modeBadge.className = 'rm-mode-badge';
+        modeBadge.textContent = `Warm-up • ${round.title}`;
+        roundPrompt.textContent = 'Copy the 4-beat drum rhythm on your pads!';
+        roundSubprompt.textContent = 'Tap each pad to switch between shh (rest) and ta (1 drum beat).';
+        stageLabel.textContent = '🎵 Target 4-Beat Notation';
+        padCycleHint.textContent = 'Tap pad: shh ↔ ta';
+      } else if (round.mode === 'practice') {
+        modeBadge.className = 'rm-mode-badge is-practice';
+        modeBadge.textContent = `Practice • ${round.title}`;
+        roundPrompt.textContent = 'Build the rhythm with ta, ti-ti, and shh!';
+        roundSubprompt.textContent = 'Tap a pad once for ta (1 beat), twice for ti-ti (2 quick beats), or again for shh.';
+        stageLabel.textContent = '🎵 Target Rhythm Notation';
+        padCycleHint.textContent = 'Tap: shh → ta → ti-ti';
+      } else if (round.mode === 'echo8') {
+        modeBadge.className = 'rm-mode-badge is-challenge';
+        modeBadge.textContent = `Challenge • ${round.title}`;
+        roundPrompt.textContent = 'Echo the full 8-beat rhythm across both measures!';
+        roundSubprompt.textContent = 'Listen to all 8 beats, then program Beats 1–4 and Beats 5–8.';
+        stageLabel.textContent = '🎵 Target 8-Step Notation';
+        padCycleHint.textContent = 'Tap: shh → ta → ti-ti';
+      } else {
+        modeBadge.className = 'rm-mode-badge is-challenge';
+        modeBadge.textContent = `Challenge • ${round.title}`;
+        roundPrompt.textContent = 'Layer the Drum and Xylophone tracks together!';
+        roundSubprompt.textContent = 'Match both the Drum row and the Xylophone row on Beats 1–4.';
+        stageLabel.textContent = '🎵 Target 2-Track Studio Mix';
+        padCycleHint.textContent = 'Tap pads to toggle On/Off';
+      }
+
+      renderLegend(round);
+      renderTargetRibbon(round);
+      renderPads(round);
+
+      clearBtn.hidden = false;
+      checkBtn.hidden = false;
+      syncActionButtons();
+      nextBtn.hidden = true;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Beat →';
+
+      setFeedback('empty', 'Tap ▶ Play Target Beat to hear it, then tap your pads to match!');
+      bridge.reportHeight();
+    }
+
+    function findMismatches(round) {
+      const diffs = [];
+      for (let t = 0; t < round.tracks.length; t++) {
+        for (let s = 0; s < round.steps; s++) {
+          if (userTracks[t][s] !== round.tracks[t][s]) {
+            diffs.push({ trackIdx: t, stepIdx: s, expected: round.tracks[t][s] });
+          }
+        }
+      }
+      return diffs;
+    }
+
+    function handleCheckBeat() {
+      if (roundLocked || isPlaying) return;
+      if (!hasAnyActivePad()) return;
+      if (lastWrongSignature !== null && getPatternSignature() === lastWrongSignature) return;
+      const round = rounds[roundIdx];
+
+      // Prevent clicking while playing back user's beat
+      checkBtn.disabled = true;
+      clearBtn.disabled = true;
+      setFeedback('empty', 'Playing your beat… watch the glowing playhead!');
+
+      const previewBeatMs = Math.min(round.beatMs, round.steps === 8 ? 240 : 290);
+      playTracksSequence(userTracks, previewBeatMs, 'user', () => {
+        evaluateAttempt();
+      });
+    }
+
+    function evaluateAttempt() {
+      const round = rounds[roundIdx];
+      const diffs = findMismatches(round);
+
+      if (diffs.length === 0) {
+        roundLocked = true;
+        lastWrongSignature = null;
+        mismatchKeys = new Set();
+        score += 1;
+        streak += 1;
+        if (streak > bestStreak) bestStreak = streak;
+
+        renderPads(round);
+        updateHud();
+
+        const isHotStreak = streak >= 3;
+        playTone(isHotStreak ? 'streak' : 'correct', muted);
+        popEl(padsContainer);
+        showFloatingBadge(checkBtn, isHotStreak ? `🔥 ${streak}x Streak!` : '+1 Nice Beat!');
+        if (isHotStreak) {
+          hudStreak.classList.add('is-hot');
+          launchConfetti(32);
+        }
+
+        setFeedback(
+          'good',
+          `Spot on! You nailed "${round.title}" (${describePattern(round)})!`
+        );
+
+        bridge.feedback({
+          kind: isHotStreak ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.title,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        checkBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+        return;
+      }
+
+      // Wrong attempt -> 2-step visual scaffolding
+      wrongAttempts += 1;
+      streak = 0;
+      updateHud();
+      shakeEl(padsContainer);
+
+      if (wrongAttempts === 1) {
+        // Step 1: Keep round open, highlight exact mismatched pads and require changing a pad before re-checking
+        lastWrongSignature = getPatternSignature();
+        mismatchKeys = new Set(diffs.map((d) => `${d.trackIdx}:${d.stepIdx}`));
+        renderPads(round);
+
+        const first = diffs[0];
+        const meta = round.trackMeta[first.trackIdx];
+        const expectedLabel = noteLabel(first.expected, meta.isDualDrum);
+        const trackPrefix = round.mode === 'dual' ? `${meta.name}, ` : '';
+        const hintText =
+          diffs.length === 1
+            ? `So close! Check ${trackPrefix}Beat ${first.stepIdx + 1} — the target ribbon shows "${expectedLabel}".`
+            : `Almost there! ${diffs.length} glowing pad(s) need a tweak — start with ${trackPrefix}Beat ${first.stepIdx + 1} ("${expectedLabel}").`;
+
+        playTone('hint', muted);
+        setFeedback('hint', hintText);
+        syncActionButtons();
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.title,
+          hintText,
+        });
+      } else {
+        // Step 2: Reveal correct pattern clearly onto the pads and explain warmly
+        roundLocked = true;
+        lastWrongSignature = null;
+        mismatchKeys = new Set();
+        userTracks = round.tracks.map((t) => [...t]);
+        renderPads(round);
+
+        const revealMsg = `Here is the matching beat: ${describePattern(round)}. Tap ▶ Play Target Beat to hear it, then continue!`;
+        playTone('wrong', muted);
+        setFeedback('bad', revealMsg);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.title,
+          hintText: revealMsg,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        checkBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+      }
+    }
+
+    function advanceRound() {
+      if (!roundLocked || advancing) return;
+      advancing = true;
+      stopPlayback();
+      stopSpeech();
+
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx += 1;
+        renderRound();
+      }
+    }
+
+    function showSummary() {
+      stopPlayback();
+      progressFill.style.width = '100%';
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+
+      if (stars === 3) {
+        summaryHeading.textContent = 'Maestro Beat Maker!';
+        summaryMsg.textContent = `Incredible rhythm ear! You matched ${score} of ${TOTAL_ROUNDS} beats with a best streak of ${bestStreak}.`;
+      } else if (stars === 2) {
+        summaryHeading.textContent = 'Great Studio Groove!';
+        summaryMsg.textContent = `You matched ${score} of ${TOTAL_ROUNDS} beats! Try another round or level up to Challenge.`;
+      } else {
+        summaryHeading.textContent = 'Nice Rhythm Practice!';
+        summaryMsg.textContent = `You finished all ${TOTAL_ROUNDS} studio beats! Listening and tapping along builds steady timing.`;
+      }
+
+      playTone('complete', muted);
+      launchConfetti(stars === 3 ? 72 : 44);
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function startSession(newSeed = seed) {
+      stopPlayback();
+      stopSpeech();
+      seed = String(newSeed);
+      rounds = buildRounds(difficulty, seed);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      advancing = false;
+
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      renderRound();
+    }
+
+    // --- Event Listeners ---
+    playTargetBtn.addEventListener('click', () => {
+      if (isPlaying && activePlaySource === 'target') {
+        stopPlayback();
+        return;
+      }
+      if (isPlaying) return;
+      const round = rounds[roundIdx];
+      playTracksSequence(round.tracks, round.beatMs, 'target');
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (roundLocked || isPlaying) return;
+      const round = rounds[roundIdx];
+      userTracks = round.tracks.map((t) => t.map(() => 'rest'));
+      mismatchKeys = new Set();
+      playTone('pop', muted);
+      renderPads(round);
+      syncActionButtons();
+      setFeedback('empty', 'Pads cleared! Tap the pads to build your rhythm.');
+    });
+
+    checkBtn.addEventListener('click', handleCheckBeat);
+    nextBtn.addEventListener('click', advanceRound);
+
+    playAgainBtn.addEventListener('click', () => {
+      startSession(String(randomSeed()));
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.innerHTML = muted ? '&#128263; Muted' : '&#128266; Sound';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startSession(String(randomSeed()));
+      },
+    });
+
+    bindReadAloudButton(
+      readAloudBtn,
+      () => {
+        const round = rounds[roundIdx];
+        if (!round) return roundPrompt.textContent;
+        return `${roundPrompt.textContent} ${roundSubprompt.textContent}`;
+      },
+      () => muted
+    );
+
+    // --- Boot ---
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

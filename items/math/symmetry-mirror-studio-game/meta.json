@@ -1,0 +1,40 @@
+{
+  "id": "math/symmetry-mirror-studio-game",
+  "slug": "symmetry-mirror-studio-game",
+  "subject": "math",
+  "title": "Symmetry Mirror Studio",
+  "description": "Paint colorful reflection mosaics across vertical, horizontal, diagonal, and dual-axis mirror lines! Tap tiles on the reflection side to complete exact symmetrical artwork with visual distance hints.",
+  "type": "game",
+  "topics": [
+    "symmetry",
+    "geometry",
+    "reflections",
+    "spatial-reasoning"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [
+    7,
+    10
+  ],
+  "skills": [
+    "Identifying and completing line-symmetric figures across vertical and horizontal mirror lines",
+    "Reflecting colored mosaic tiles across diagonal and dual-axis lines of symmetry",
+    "Measuring equal perpendicular tile distances across a line of symmetry",
+    "Verifying reflection congruence using visual fold-line reasoning"
+  ],
+  "standards": [
+    "CCSS.MATH.4.G.A.3"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

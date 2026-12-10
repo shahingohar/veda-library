@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Symmetry Mirror Studio — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css" />
+  <style>
+    .sms-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sms-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      margin: 0 auto 10px;
+    }
+
+    .sms-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .sms-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--g-primary-soft);
+      border: 1.5px solid #c7d2fe;
+      color: var(--g-primary);
+    }
+
+    .sms-studio-wrap {
+      width: 100%;
+      max-width: 348px;
+      margin: 0 auto 12px;
+      position: relative;
+    }
+
+    .sms-studio-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .sms-cell {
+      cursor: pointer;
+      transition: opacity 120ms ease, stroke 120ms ease;
+    }
+
+    .sms-cell:hover {
+      opacity: 0.9;
+    }
+
+    .sms-cell-locked {
+      cursor: default;
+    }
+
+    .sms-cell:focus-visible {
+      outline: none;
+      stroke: #f59e0b;
+      stroke-width: 4;
+    }
+
+    .sms-palette {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 12px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .sms-swatch {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 52px;
+      min-height: 48px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .sms-swatch:active {
+      transform: scale(0.96);
+    }
+
+    .sms-swatch.is-active {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .sms-swatch:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .sms-swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(15, 23, 42, 0.18);
+      flex-shrink: 0;
+    }
+
+    @keyframes sms-mirror-glow {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+
+    .sms-mirror-line {
+      animation: sms-mirror-glow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes sms-pulse-warn {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.35; }
+    }
+
+    .sms-warn-ring {
+      animation: sms-pulse-warn 1.1s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sms-mirror-line,
+      .sms-warn-ring {
+        animation: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sms-controls-bar {
+        justify-content: center;
+      }
+      .sms-swatch {
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html" aria-label="Back to Veda Library">&larr; Back to Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Symmetry Mirror Studio</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Round 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          <span id="mute-icon" aria-hidden="true">&#x1F50A;</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <div class="sms-controls-bar">
+      <div id="diff-container"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">
+        <span aria-hidden="true">&#x1F5E3;&#xFE0F;</span> Read Aloud
+      </button>
+    </div>
+
+    <main class="g-card" id="play-card">
+      <div class="sms-badge-row">
+        <span class="sms-mode-badge" id="mode-badge">Vertical Mirror</span>
+        <span class="sms-count-pill" id="painted-pill">Painted: 0 / 5</span>
+      </div>
+
+      <p class="g-prompt" id="prompt-text">Reflect the mosaic across the dashed mirror line!</p>
+      <p class="g-subprompt" id="subprompt-text">Tap squares on the blank side to paint the exact mirror image.</p>
+
+      <div class="sms-palette" id="palette-bar" role="group" aria-label="Paint colors"></div>
+
+      <div class="sms-studio-wrap" id="grid-wrap"></div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Tap a square on the reflection side to begin painting.
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn" id="clear-btn">Clear My Side</button>
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Mirror</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Pattern &rarr;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden aria-live="polite">
+      <div class="g-summary-stars" id="summary-stars" aria-label="Star rating"></div>
+      <h2 style="margin: 4px 0 6px; font-size: 22px;">Mirror Studio Complete!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p style="margin: 0 0 12px; color: var(--g-muted); font-size: 14.5px;" id="summary-msg"></p>
+      <div class="g-skill-chips" id="summary-skills"></div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="replay-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/symmetry-mirror-studio-game';
+    const SKILLS = [
+      'Identifying and completing line-symmetric figures across vertical and horizontal mirror lines',
+      'Reflecting colored mosaic tiles across diagonal and dual-axis lines of symmetry',
+      'Measuring equal perpendicular tile distances across a line of symmetry',
+      'Verifying reflection congruence using visual fold-line reasoning',
+    ];
+    const TOTAL_ROUNDS = 8;
+    const GRID_N = 6;
+
+    const COLORS = {
+      indigo: { id: 'indigo', label: 'Indigo', fill: '#4f46e5', stroke: '#3730a3' },
+      teal: { id: 'teal', label: 'Teal', fill: '#0d9488', stroke: '#115e59' },
+      coral: { id: 'coral', label: 'Coral', fill: '#f43f5e', stroke: '#be123c' },
+      amber: { id: 'amber', label: 'Amber', fill: '#f59e0b', stroke: '#b45309' },
+    };
+    const COLOR_KEYS = Object.keys(COLORS);
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM references
+    const playCard = document.getElementById('play-card');
+    const summaryCard = document.getElementById('summary-card');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const progressFill = document.getElementById('progress-fill');
+    const modeBadge = document.getElementById('mode-badge');
+    const paintedPill = document.getElementById('painted-pill');
+    const promptText = document.getElementById('prompt-text');
+    const subpromptText = document.getElementById('subprompt-text');
+    const paletteBar = document.getElementById('palette-bar');
+    const gridWrap = document.getElementById('grid-wrap');
+    const feedbackBox = document.getElementById('feedback-box');
+    const clearBtn = document.getElementById('clear-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const muteBtn = document.getElementById('mute-btn');
+    const muteIcon = document.getElementById('mute-icon');
+    const readBtn = document.getElementById('read-btn');
+    const diffContainer = document.getElementById('diff-container');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const summarySkills = document.getElementById('summary-skills');
+    const replayBtn = document.getElementById('replay-btn');
+
+    let state = {
+      difficulty: 'warmup',
+      seed: 0,
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      muted: false,
+      activeColor: 'indigo',
+      userGrid: {}, // key "r,c" -> colorId
+      attempts: 0,
+      roundDone: false,
+      advancing: false,
+      warnKeys: new Set(),
+      ghostKeys: new Map(), // key -> colorId (shown on reveal)
+    };
+
+    function getSeedFromQuery() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const s = Number(sp.get('seed'));
+        if (Number.isInteger(s) && s > 0) return s;
+      } catch {
+        // Sandboxed iframe fallback
+      }
+      return randomSeed();
+    }
+
+    function cellKey(r, c) {
+      return `${r},${c}`;
+    }
+
+    function isSourceCell(mode, r, c) {
+      if (mode === 'vertical') return c < GRID_N / 2;
+      if (mode === 'horizontal') return r < GRID_N / 2;
+      if (mode === 'diagonal') return c <= r; // lower-left + diagonal axis locked
+      if (mode === 'dual') return r < GRID_N / 2 && c < GRID_N / 2;
+      return false;
+    }
+
+    function isEditableCell(mode, r, c) {
+      return !isSourceCell(mode, r, c);
+    }
+
+    function getMirroredCoords(mode, r, c) {
+      const maxIdx = GRID_N - 1;
+      if (mode === 'vertical') return [[r, maxIdx - c]];
+      if (mode === 'horizontal') return [[maxIdx - r, c]];
+      if (mode === 'diagonal') return r === c ? [] : [[c, r]];
+      if (mode === 'dual') {
+        return [
+          [r, maxIdx - c],
+          [maxIdx - r, c],
+          [maxIdx - r, maxIdx - c],
+        ];
+      }
+      return [];
+    }
+
+    // Curated, kid-friendly base half-patterns so mosaics look charming and intentional!
+    const VERTICAL_TEMPLATES = [
+      { name: 'Butterfly Wing', cells: [[1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 1], [4, 2]] },
+      { name: 'Pixel Heart', cells: [[1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 1], [3, 2], [4, 2]] },
+      { name: 'Pine Tree', cells: [[0, 2], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 2], [4, 2]] },
+      { name: 'Castle Tower', cells: [[1, 0], [1, 2], [2, 0], [2, 1], [2, 2], [3, 1], [4, 1], [4, 2]] },
+      { name: 'Star Crown', cells: [[1, 0], [1, 2], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2]] },
+      { name: 'Rocket Ship', cells: [[0, 2], [1, 1], [1, 2], [2, 1], [2, 2], [3, 0], [3, 2], [4, 1]] },
+      { name: 'Gemstone', cells: [[0, 2], [1, 1], [1, 2], [2, 0], [2, 1], [3, 1], [4, 2]] },
+      { name: 'Owl Face', cells: [[0, 1], [1, 0], [1, 2], [2, 1], [3, 2], [4, 1], [4, 2]] },
+    ];
+
+    const HORIZONTAL_TEMPLATES = [
+      { name: 'Mountain Lake', cells: [[0, 2], [1, 1], [1, 2], [1, 3], [2, 0], [2, 2], [2, 4]] },
+      { name: 'Bridge Arch', cells: [[0, 1], [0, 4], [1, 1], [1, 2], [1, 3], [1, 4], [2, 0], [2, 5]] },
+      { name: 'Twin Waves', cells: [[0, 1], [1, 0], [1, 2], [1, 4], [2, 1], [2, 3], [2, 5]] },
+      { name: 'Sailboat', cells: [[0, 2], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [2, 4]] },
+      { name: 'Ribbon Bow', cells: [[0, 0], [0, 5], [1, 1], [1, 4], [2, 2], [2, 3]] },
+      { name: 'Lantern Glow', cells: [[0, 2], [0, 3], [1, 1], [1, 4], [2, 1], [2, 2], [2, 3], [2, 4]] },
+    ];
+
+    const DIAGONAL_TEMPLATES = [
+      { name: 'Kite Wing', cells: [[2, 0], [3, 1], [4, 1], [4, 2], [5, 2], [5, 3]], axis: [[1, 1], [2, 2], [3, 3], [4, 4]] },
+      { name: 'Arrowhead', cells: [[1, 0], [2, 0], [3, 1], [4, 2], [5, 3]], axis: [[0, 0], [2, 2], [4, 4]] },
+      { name: 'Stair Steps', cells: [[2, 1], [3, 1], [3, 2], [4, 2], [4, 3], [5, 3]], axis: [[1, 1], [3, 3], [5, 5]] },
+      { name: 'Leaf Mosaic', cells: [[2, 0], [3, 0], [3, 1], [4, 1], [5, 2], [5, 4]], axis: [[2, 2], [3, 3], [4, 4]] },
+      { name: 'Corner Shield', cells: [[1, 0], [3, 0], [3, 2], [4, 1], [5, 3], [5, 4]], axis: [[1, 1], [4, 4]] },
+    ];
+
+    const DUAL_TEMPLATES = [
+      { name: 'Four-Way Flower', cells: [[0, 2], [1, 1], [2, 0], [2, 2]] },
+      { name: 'Quilt Star', cells: [[0, 0], [1, 1], [1, 2], [2, 1]] },
+      { name: 'Diamond Tile', cells: [[0, 1], [1, 0], [1, 2], [2, 2]] },
+      { name: 'Compass Rose', cells: [[0, 2], [1, 2], [2, 0], [2, 1]] },
+      { name: 'Medallion', cells: [[0, 0], [0, 2], [2, 0], [1, 1]] },
+    ];
+
+    function buildRound(mode, colorCount, rng, template) {
+      const palette = shuffle(rng, COLOR_KEYS).slice(0, colorCount);
+      const sourceMap = {};
+      const targetMap = {};
+
+      // Pick a clean subset or use full template
+      let chosenCells = template.cells.slice();
+      if (mode === 'vertical' && colorCount === 1 && chosenCells.length > 6) {
+        chosenCells = chosenCells.slice(0, randInt(rng, 5, 6));
+      }
+
+      chosenCells.forEach(([r, c], idx) => {
+        const col = colorCount === 1 ? palette[0] : palette[idx % colorCount];
+        sourceMap[cellKey(r, c)] = col;
+        for (const [mr, mc] of getMirroredCoords(mode, r, c)) {
+          targetMap[cellKey(mr, mc)] = col;
+        }
+      });
+
+      // Decorative axis tiles for diagonal mode (lie on mirror line, locked)
+      if (mode === 'diagonal' && Array.isArray(template.axis)) {
+        const axisCol = palette[palette.length - 1];
+        template.axis.forEach(([r, c]) => {
+          sourceMap[cellKey(r, c)] = axisCol;
+        });
+      }
+
+      const modeInfo = {
+        vertical: {
+          badge: 'Vertical Mirror Line',
+          prompt: `Complete the ${template.name} across the vertical mirror line!`,
+          sub: 'Mirror every tile from the left side onto the right side.',
+          speech: `Complete the ${template.name} across the vertical mirror line! Tap squares on the right side so they match the left side.`,
+        },
+        horizontal: {
+          badge: 'Horizontal Mirror Line',
+          prompt: `Reflect the ${template.name} across the horizontal mirror line!`,
+          sub: 'Mirror every tile from the top half onto the bottom half.',
+          speech: `Reflect the ${template.name} across the horizontal mirror line! Tap squares on the bottom half to match the top half.`,
+        },
+        diagonal: {
+          badge: 'Diagonal Mirror Line',
+          prompt: `Reflect the ${template.name} across the diagonal mirror line!`,
+          sub: 'Watch the diagonal line carefully — swap row and column across the fold!',
+          speech: `Reflect the ${template.name} across the diagonal mirror line! Match each colored square across the slanted mirror.`,
+        },
+        dual: {
+          badge: 'Dual-Axis Mirror (4-Way!)',
+          prompt: `Reflect the ${template.name} across BOTH mirror lines!`,
+          sub: 'Copy the top-left corner across both the vertical and horizontal mirrors.',
+          speech: `Reflect the ${template.name} across both mirror lines! Complete all three open corners to make a four-way symmetrical mosaic.`,
+        },
+      }[mode];
+
+      return {
+        mode,
+        name: template.name,
+        palette,
+        sourceMap,
+        targetMap,
+        targetCount: Object.keys(targetMap).length,
+        ...modeInfo,
+      };
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rng = createRng(seed);
+      const rounds = [];
+
+      if (difficulty === 'warmup') {
+        const temps = shuffle(rng, VERTICAL_TEMPLATES);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const t = temps[i % temps.length];
+          rounds.push(buildRound('vertical', i < 5 ? 1 : 2, rng, t));
+        }
+      } else if (difficulty === 'practice') {
+        const vTemps = shuffle(rng, VERTICAL_TEMPLATES);
+        const hTemps = shuffle(rng, HORIZONTAL_TEMPLATES);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const isHoriz = i % 2 === 1;
+          const t = isHoriz ? hTemps[Math.floor(i / 2) % hTemps.length] : vTemps[Math.floor(i / 2) % vTemps.length];
+          rounds.push(buildRound(isHoriz ? 'horizontal' : 'vertical', 2, rng, t));
+        }
+      } else {
+        const dTemps = shuffle(rng, DIAGONAL_TEMPLATES);
+        const qTemps = shuffle(rng, DUAL_TEMPLATES);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const isDual = i % 2 === 1;
+          const t = isDual ? qTemps[Math.floor(i / 2) % qTemps.length] : dTemps[Math.floor(i / 2) % dTemps.length];
+          rounds.push(buildRound(isDual ? 'dual' : 'diagonal', isDual ? 2 : (i < 2 ? 1 : 2), rng, t));
+        }
+      }
+      return rounds;
+    }
+
+    function setFeedback(kind, message) {
+      feedbackBox.className = `g-feedback ${kind}`;
+      feedbackBox.textContent = message;
+    }
+
+    function updateHud() {
+      const rNum = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+      roundPill.textContent = `Round ${rNum} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${state.score}`;
+      const pct = Math.round((state.roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        streakPill.textContent = `🔥 ${state.streak}x Streak`;
+        streakPill.classList.remove('is-empty');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function updatePaintedCounter() {
+      const round = state.rounds[state.roundIdx];
+      if (!round) return;
+      const painted = Object.keys(state.userGrid).length;
+      paintedPill.textContent = `Painted: ${painted} / ${round.targetCount}`;
+    }
+
+    function renderPalette() {
+      const round = state.rounds[state.roundIdx];
+      paletteBar.innerHTML = '';
+
+      if (!round.palette.includes(state.activeColor) && state.activeColor !== 'eraser') {
+        state.activeColor = round.palette[0];
+      }
+
+      round.palette.forEach((cid) => {
+        const c = COLORS[cid];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `sms-swatch${state.activeColor === cid ? ' is-active' : ''}`;
+        btn.setAttribute('aria-pressed', state.activeColor === cid ? 'true' : 'false');
+        btn.dataset.color = cid;
+        btn.innerHTML = `<span class="sms-swatch-dot" style="background:${c.fill}"></span><span>${c.label}</span>`;
+        btn.addEventListener('click', () => {
+          state.activeColor = cid;
+          playTone('tap', state.muted);
+          renderPalette();
+        });
+        paletteBar.appendChild(btn);
+      });
+
+      const eraseBtn = document.createElement('button');
+      eraseBtn.type = 'button';
+      eraseBtn.className = `sms-swatch${state.activeColor === 'eraser' ? ' is-active' : ''}`;
+      eraseBtn.setAttribute('aria-pressed', state.activeColor === 'eraser' ? 'true' : 'false');
+      eraseBtn.innerHTML = `<span aria-hidden="true">&#x1F9FD;</span><span>Erase</span>`;
+      eraseBtn.addEventListener('click', () => {
+        state.activeColor = 'eraser';
+        playTone('tap', state.muted);
+        renderPalette();
+      });
+      paletteBar.appendChild(eraseBtn);
+    }
+
+    function renderGrid() {
+      const round = state.rounds[state.roundIdx];
+      const cellSize = 52;
+      const pad = 12;
+      const boardSize = GRID_N * cellSize;
+      const vb = boardSize + pad * 2;
+
+      const cellsHtml = [];
+      for (let r = 0; r < GRID_N; r++) {
+        for (let c = 0; c < GRID_N; c++) {
+          const k = cellKey(r, c);
+          const x = pad + c * cellSize;
+          const y = pad + r * cellSize;
+          const locked = isSourceCell(round.mode, r, c);
+          const srcColor = round.sourceMap[k];
+          const userColor = state.userGrid[k];
+          const ghostColor = state.ghostKeys.get(k);
+          const isWarn = state.warnKeys.has(k);
+
+          let fill = locked ? '#eef2ff' : '#ffffff';
+          let stroke = locked ? '#cbd5e1' : '#94a3b8';
+          let strokeW = 1.5;
+
+          if (locked && srcColor) {
+            fill = COLORS[srcColor].fill;
+            stroke = COLORS[srcColor].stroke;
+            strokeW = 2;
+          } else if (!locked && userColor) {
+            fill = COLORS[userColor].fill;
+            stroke = COLORS[userColor].stroke;
+            strokeW = 2;
+          }
+
+          const ariaColor = locked
+            ? srcColor ? COLORS[srcColor].label : 'empty locked'
+            : userColor ? COLORS[userColor].label : 'empty';
+          const roleAttrs = locked
+            ? ''
+            : `role="button" tabindex="0" aria-label="Row ${r + 1} Column ${c + 1}, ${ariaColor}"`;
+
+          cellsHtml.push(
+            `<rect class="sms-cell ${locked ? 'sms-cell-locked' : 'sms-cell-edit'}" data-r="${r}" data-c="${c}" ${roleAttrs} x="${x + 2}" y="${y + 2}" width="${cellSize - 4}" height="${cellSize - 4}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />`
+          );
+
+          // Tiny lock dot on painted source tiles to show they are the template side
+          if (locked && srcColor) {
+            cellsHtml.push(
+              `<circle cx="${x + cellSize / 2}" cy="${y + cellSize / 2}" r="4" fill="rgba(255,255,255,0.45)" pointer-events="none" />`
+            );
+          }
+
+          // Ghost target guide on 2nd miss reveal
+          if (ghostColor && !locked) {
+            const gc = COLORS[ghostColor];
+            cellsHtml.push(
+              `<rect x="${x + 7}" y="${y + 7}" width="${cellSize - 14}" height="${cellSize - 14}" rx="6" fill="${gc.fill}" fill-opacity="0.28" stroke="${gc.stroke}" stroke-width="2.5" stroke-dasharray="5 3" pointer-events="none" />`
+            );
+          }
+
+          // Gentle warning highlight on Attempt 1
+          if (isWarn && !locked) {
+            cellsHtml.push(
+              `<rect class="sms-warn-ring" x="${x + 3}" y="${y + 3}" width="${cellSize - 6}" height="${cellSize - 6}" rx="8" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6 4" pointer-events="none" />`
+            );
+          }
+        }
+      }
+
+      // Mirror line overlays
+      const mid = pad + boardSize / 2;
+      const end = pad + boardSize;
+      const mirrors = [];
+      if (round.mode === 'vertical' || round.mode === 'dual') {
+        mirrors.push(
+          `<line class="sms-mirror-line" x1="${mid}" y1="${pad - 6}" x2="${mid}" y2="${end + 6}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 7" pointer-events="none" />`
+        );
+      }
+      if (round.mode === 'horizontal' || round.mode === 'dual') {
+        mirrors.push(
+          `<line class="sms-mirror-line" x1="${pad - 6}" y1="${mid}" x2="${end + 6}" y2="${mid}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 7" pointer-events="none" />`
+        );
+      }
+      if (round.mode === 'diagonal') {
+        mirrors.push(
+          `<line class="sms-mirror-line" x1="${pad - 4}" y1="${pad - 4}" x2="${end + 4}" y2="${end + 4}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 7" pointer-events="none" />`
+        );
+      }
+
+      // Subtle labels for Template vs Mirror sides
+      const labels = [];
+      if (round.mode === 'vertical') {
+        labels.push(`<text x="${pad + boardSize * 0.25}" y="${pad - 2}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748b">PATTERN</text>`);
+        labels.push(`<text x="${pad + boardSize * 0.75}" y="${pad - 2}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#4f46e5">MIRROR SIDE</text>`);
+      } else if (round.mode === 'horizontal') {
+        labels.push(`<text x="${pad + boardSize * 0.5}" y="${pad - 2}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748b">TOP PATTERN &rarr; PAINT BOTTOM</text>`);
+      }
+
+      gridWrap.innerHTML = `<svg viewBox="0 0 ${vb} ${vb}" width="100%" role="group" aria-label="6 by 6 symmetry mosaic grid">
+        <rect x="0" y="0" width="${vb}" height="${vb}" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2" />
+        ${cellsHtml.join('')}
+        ${mirrors.join('')}
+        ${labels.join('')}
+      </svg>`;
+
+      // Attach click + keyboard handlers to editable cells
+      gridWrap.querySelectorAll('.sms-cell-edit').forEach((rect) => {
+        const handleToggle = () => {
+          if (state.roundDone) return;
+          const r = Number(rect.dataset.r);
+          const c = Number(rect.dataset.c);
+          toggleCell(r, c);
+        };
+        rect.addEventListener('click', handleToggle);
+        rect.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleToggle();
+          }
+        });
+      });
+
+      updatePaintedCounter();
+    }
+
+    function toggleCell(r, c) {
+      const round = state.rounds[state.roundIdx];
+      if (!isEditableCell(round.mode, r, c)) return;
+      const k = cellKey(r, c);
+      state.warnKeys.delete(k);
+
+      if (state.activeColor === 'eraser') {
+        delete state.userGrid[k];
+      } else if (state.userGrid[k] === state.activeColor) {
+        delete state.userGrid[k];
+      } else {
+        state.userGrid[k] = state.activeColor;
+      }
+
+      playTone('pop', state.muted);
+      renderGrid();
+    }
+
+    function evaluateMirror() {
+      const round = state.rounds[state.roundIdx];
+      const mismatched = [];
+      let missingCount = 0;
+      let extraCount = 0;
+      let wrongColorCount = 0;
+
+      for (let r = 0; r < GRID_N; r++) {
+        for (let c = 0; c < GRID_N; c++) {
+          if (!isEditableCell(round.mode, r, c)) continue;
+          const k = cellKey(r, c);
+          const expected = round.targetMap[k] || null;
+          const actual = state.userGrid[k] || null;
+          if (expected !== actual) {
+            mismatched.push(k);
+            if (expected && !actual) missingCount++;
+            else if (!expected && actual) extraCount++;
+            else wrongColorCount++;
+          }
+        }
+      }
+
+      return {
+        isPerfect: mismatched.length === 0,
+        mismatched,
+        missingCount,
+        extraCount,
+        wrongColorCount,
+      };
+    }
+
+    let lastCheckTs = 0;
+    let lastWrongSig = null;
+
+    function getUserGridSig() {
+      return Object.entries(state.userGrid)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => `${k}=${v}`)
+        .join('|');
+    }
+
+    function handleCheck() {
+      if (state.roundDone) return;
+      const now = Date.now();
+      if (now - lastCheckTs < 450) return;
+      lastCheckTs = now;
+      const round = state.rounds[state.roundIdx];
+      const sig = getUserGridSig();
+      if (state.attempts === 1 && lastWrongSig !== null && sig === lastWrongSig) {
+        shakeEl(gridWrap);
+        playTone('tap', state.muted);
+        setFeedback('is-hint', 'Adjust at least one tile on the mirror side first, then tap Check Mirror!');
+        return;
+      }
+      const result = evaluateMirror();
+
+      if (result.isPerfect) {
+        state.roundDone = true;
+        state.score += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.warnKeys.clear();
+        state.ghostKeys.clear();
+        lastWrongSig = null;
+
+        const isHot = state.streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', state.muted);
+        popEl(gridWrap);
+        showFloatingBadge(checkBtn, isHot ? `🔥 ${state.streak}x Streak!` : '+1 Perfect Mirror!');
+        if (isHot) launchConfetti(42);
+
+        setFeedback('is-good', `Spot on! Every tile is an exact mirror reflection across the ${round.mode} line.`);
+        updateHud();
+        checkBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Pattern →';
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.prompt,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        return;
+      }
+
+      state.attempts += 1;
+      state.streak = 0;
+      updateHud();
+
+      if (state.attempts === 1) {
+        // Attempt 1: Gentle visual hint highlighting mismatched tiles + distance cue
+        lastWrongSig = sig;
+        state.warnKeys = new Set(result.mismatched);
+        renderGrid();
+        shakeEl(gridWrap);
+        playTone('hint', state.muted);
+
+        let hintMsg = 'Check the amber glowing squares! ';
+        if (result.wrongColorCount > 0) {
+          hintMsg += 'Make sure each reflected tile uses the matching paint color.';
+        } else if (result.extraCount > 0 && result.missingCount === 0) {
+          hintMsg += 'You have an extra tile — tap it to erase it!';
+        } else if (round.mode === 'diagonal') {
+          hintMsg += 'Count squares straight to the diagonal mirror, then go the exact same distance across.';
+        } else {
+          hintMsg += `You have ${result.missingCount} square(s) left to reflect — count the distance from the dashed mirror line!`;
+        }
+
+        setFeedback('is-hint', hintMsg);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.prompt,
+          hintText: hintMsg,
+        });
+      } else {
+        // Attempt 2: Reveal exact reflection clearly with ghost outlines + auto-completed mirror
+        state.roundDone = true;
+        lastWrongSig = null;
+        state.warnKeys.clear();
+        state.ghostKeys = new Map(Object.entries(round.targetMap));
+        state.userGrid = { ...round.targetMap };
+        renderGrid();
+        playTone('wrong', state.muted);
+
+        const explain =
+          round.mode === 'diagonal'
+            ? 'Here is the reflection! Across a diagonal mirror, each tile swaps its row and column position.'
+            : round.mode === 'dual'
+            ? 'Here is the 4-way mirror! Each top-left tile reflects right, down, and diagonally across both axes.'
+            : `Here is the exact mirror image! Every painted tile sits the exact same number of squares across the ${round.mode} mirror line.`;
+
+        setFeedback('is-bad', explain);
+        checkBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Pattern →';
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.prompt,
+          hintText: explain,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+      }
+    }
+
+    function loadRound(idx) {
+      stopSpeech();
+      state.roundIdx = idx;
+      state.userGrid = {};
+      state.attempts = 0;
+      state.roundDone = false;
+      state.advancing = false;
+      lastWrongSig = null;
+      state.warnKeys.clear();
+      state.ghostKeys.clear();
+
+      const round = state.rounds[idx];
+      state.activeColor = round.palette[0];
+
+      modeBadge.textContent = round.badge;
+      promptText.textContent = round.prompt;
+      subpromptText.textContent = round.sub;
+
+      checkBtn.hidden = false;
+      clearBtn.hidden = false;
+      nextBtn.hidden = true;
+
+      setFeedback('is-empty', 'Tap squares on the reflection side, then tap Check Mirror.');
+      updateHud();
+      renderPalette();
+      renderGrid();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      playCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryScore.textContent = `${state.score} / ${TOTAL_ROUNDS}`;
+      summaryMsg.textContent =
+        stars === 3
+          ? 'Master symmetry artist! Your mirror reflections were razor sharp.'
+          : stars === 2
+          ? 'Awesome geometric eye! Try Challenge mode for diagonal & 4-way mirrors.'
+          : 'Great studio practice! Counting squares from the mirror line makes every reflection click.';
+
+      summarySkills.innerHTML = '';
+      SKILLS.forEach((sk) => {
+        const chip = document.createElement('span');
+        chip.className = 'g-skill-chip';
+        chip.textContent = sk;
+        summarySkills.appendChild(chip);
+      });
+
+      playTone('complete', state.muted);
+      launchConfetti(64);
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed: state.seed,
+        details: { difficulty: state.difficulty, bestStreak: state.bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (state.advancing) return;
+      state.advancing = true;
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound(state.roundIdx + 1);
+      }
+    }
+
+    function startSession(difficulty, customSeed) {
+      stopSpeech();
+      state.difficulty = difficulty;
+      state.seed = customSeed ?? randomSeed();
+      state.rounds = generateRounds(difficulty, state.seed);
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+
+      summaryCard.hidden = true;
+      playCard.hidden = false;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: state.seed });
+      loadRound(0);
+    }
+
+    // Bind controls
+    clearBtn.addEventListener('click', () => {
+      if (state.roundDone) return;
+      state.userGrid = {};
+      state.warnKeys.clear();
+      playTone('tap', state.muted);
+      renderGrid();
+      setFeedback('is-empty', 'Mirror side cleared! Ready to paint again.');
+    });
+
+    checkBtn.addEventListener('click', handleCheck);
+    nextBtn.addEventListener('click', advanceRound);
+    replayBtn.addEventListener('click', () => startSession(state.difficulty, randomSeed()));
+
+    muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      muteIcon.textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) stopSpeech();
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const round = state.rounds[state.roundIdx];
+        return round ? round.speech : '';
+      },
+      () => state.muted
+    );
+
+    createDifficultyBar({
+      container: diffContainer,
+      current: 'warmup',
+      onChange: (lvl) => startSession(lvl, randomSeed()),
+    });
+
+    bridge.ready();
+    startSession('warmup', getSeedFromQuery());
+  </script>
+</body>
+</html>

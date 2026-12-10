@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "subject": "music",
+  "totalItems": 1,
+  "items": [
+    {
+      "id": "music/rhythm-beat-maker-game",
+      "slug": "rhythm-beat-maker-game",
+      "subject": "music",
+      "title": "Rhythm Beat Maker Studio",
+      "description": "Step into a glowing beat studio! Listen to and read visual music notation (ta quarter notes, ti-ti paired eighths, and shh rests), tap drum and xylophone pads to echo 4-beat and 8-step rhythms, and watch the live bouncing playhead sweep across your beat.",
+      "type": "game",
+      "topics": [
+        "rhythm",
+        "music",
+        "beats",
+        "patterns",
+        "listening"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        4,
+        11
+      ],
+      "skills": [
+        "Reading and echoing quarter notes (ta), paired eighth notes (ti-ti), and quarter rests (shh)",
+        "Keeping a steady beat across 4-beat and 8-step musical rhythm patterns",
+        "Translating heard percussion beats into visual step-sequencer patterns",
+        "Layering two-track drum and xylophone rhythm patterns in time"
+      ],
+      "standards": [
+        "NCAS.MU.Cr1.1",
+        "NCAS.MU.Pr4.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-10",
+      "url": "items/music/rhythm-beat-maker-game/index.html"
+    }
+  ]
+}

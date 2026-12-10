@@ -1,0 +1,41 @@
+{
+  "id": "literacy/vowel-team-sailboats-game",
+  "slug": "vowel-team-sailboats-game",
+  "subject": "literacy",
+  "title": "Vowel Team Sailboat Bay",
+  "description": "Hoist the matching vowel-team sail onto an animated wooden sailboat to spell illustrated long-vowel words (ai/ay, ee/ea, oa/ow, oo/ou) and sail across the bay.",
+  "type": "game",
+  "topics": [
+    "phonics",
+    "vowel-teams",
+    "long-vowels",
+    "reading",
+    "spelling"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    6,
+    8
+  ],
+  "skills": [
+    "Decoding and spelling ai/ay and ee/ea long-vowel teams",
+    "Decoding and spelling oa/ow and oo/ou vowel teams",
+    "Choosing vowel-team spellings by word position (middle vs. end)",
+    "Blending long-vowel teams with consonants to read and spell words"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.RF.1.3.C",
+    "CCSS.ELA-LITERACY.RF.2.3.B"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

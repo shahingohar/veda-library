@@ -1,0 +1,41 @@
+{
+  "id": "math/skip-counting-rocket-game",
+  "slug": "skip-counting-rocket-game",
+  "subject": "math",
+  "title": "Skip-Counting Rocket Launch",
+  "description": "Fuel up an animated space rocket by tapping the next stars in skip-counting sequences! Practice +2, +5, and +10 patterns on a starry number path, then tackle +3, +4, and backward launch countdowns to blast off!",
+  "type": "game",
+  "topics": [
+    "skip-counting",
+    "patterns",
+    "number-sense",
+    "multiplication"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    5,
+    8
+  ],
+  "skills": [
+    "Skip-counting forward by 2s, 5s, and 10s up to 100",
+    "Extending equal-step additive number patterns (+3, +4)",
+    "Skip-counting backward by 5s and 10s for launch countdowns",
+    "Connecting repeated equal jumps to early multiplication readiness"
+  ],
+  "standards": [
+    "CCSS.MATH.K.CC.A.1",
+    "CCSS.MATH.2.NBT.A.2"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-10"
+}

@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Elapsed Time Day Planner — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css" />
+  <style>
+    .etp-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .etp-schedule-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 1.5px solid #c7d2fe;
+    }
+
+    .etp-activity-icon {
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .etp-schedule-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .etp-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .etp-tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1px solid #a5b4fc;
+      color: var(--g-primary);
+    }
+
+    .etp-tag-accent {
+      border-color: #5eead4;
+      color: #0f766e;
+    }
+
+    .etp-story-text {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--g-ink);
+    }
+
+    .etp-clocks-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .etp-clock-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .etp-clock-panel.is-goal {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .etp-clock-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--g-muted);
+    }
+
+    .etp-clock-svg {
+      width: 164px;
+      max-width: 100%;
+    }
+
+    .etp-clock-svg svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .etp-digital-readout {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #38bdf8;
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .etp-clock-panel.is-goal .etp-digital-readout {
+      color: #fde047;
+    }
+
+    .etp-stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .etp-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: var(--g-ink);
+    }
+
+    .etp-stat-pill.is-teal {
+      background: var(--g-accent-soft);
+      border-color: #5eead4;
+      color: #0f766e;
+    }
+
+    .etp-timeline-wrap {
+      width: 100%;
+      margin: 0 auto 12px;
+      padding: 8px 6px 4px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .etp-timeline-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .etp-jump-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .etp-jump-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 13px;
+      border: 2px solid var(--g-primary);
+      background: #ffffff;
+      color: var(--g-primary);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 rgba(79, 70, 229, 0.22);
+      transition: transform 90ms ease, background 120ms ease;
+    }
+
+    .etp-jump-btn:hover:not(:disabled) {
+      background: var(--g-primary-soft);
+    }
+
+    .etp-jump-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .etp-jump-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .etp-jump-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .etp-jump-btn.is-hr {
+      border-color: #4f46e5;
+      color: #4f46e5;
+    }
+
+    .etp-jump-btn.is-qtr {
+      border-color: #0d9488;
+      color: #0f766e;
+    }
+
+    .etp-jump-btn.is-five {
+      border-color: #d97706;
+      color: #b45309;
+    }
+
+    .etp-jump-btn.is-adjust {
+      border-color: #64748b;
+      color: #334155;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 480px) {
+      .etp-controls-bar {
+        justify-content: center;
+      }
+      .etp-clock-svg {
+        width: 142px;
+      }
+      .etp-jump-btn {
+        min-width: 68px;
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html" aria-label="Back to Veda Library">&larr; Back to Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Elapsed Time Day Planner</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Plan 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          <span id="mute-icon" aria-hidden="true">&#x1F50A;</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <div class="etp-controls-bar">
+      <div id="diff-container"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read schedule aloud">
+        <span aria-hidden="true">&#x1F5E3;&#xFE0F;</span> Read Aloud
+      </button>
+    </div>
+
+    <main class="g-card" id="play-card">
+      <div class="etp-schedule-card">
+        <div class="etp-activity-icon" id="activity-icon" aria-hidden="true">&#x26BD;</div>
+        <div class="etp-schedule-body">
+          <div class="etp-tag-row">
+            <span class="etp-tag" id="mode-tag">Find End Time</span>
+            <span class="etp-tag etp-tag-accent" id="activity-tag">Soccer Practice</span>
+          </div>
+          <p class="etp-story-text" id="story-text"></p>
+        </div>
+      </div>
+
+      <div class="etp-clocks-row">
+        <div class="etp-clock-panel" id="live-clock-panel">
+          <span class="etp-clock-label" id="live-clock-label">Your Clock</span>
+          <div class="etp-clock-svg" id="live-clock-svg"></div>
+          <div class="etp-digital-readout" id="live-digital">3:15</div>
+        </div>
+
+        <div class="etp-clock-panel is-goal" id="goal-clock-panel" hidden>
+          <span class="etp-clock-label">End Time Goal</span>
+          <div class="etp-clock-svg" id="goal-clock-svg"></div>
+          <div class="etp-digital-readout" id="goal-digital">4:00</div>
+        </div>
+      </div>
+
+      <div class="etp-stats-bar">
+        <span class="etp-stat-pill" id="anchor-pill">Start: 3:15</span>
+        <span class="etp-stat-pill is-teal" id="jumped-pill">Total Jumped: 0 min</span>
+      </div>
+
+      <div class="etp-timeline-wrap" id="timeline-wrap"></div>
+
+      <div class="etp-jump-grid" id="jump-controls" role="group" aria-label="Time jump buttons"></div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Tap the time-jump buttons to hop along the timeline!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn" id="undo-btn">Undo Hop</button>
+        <button type="button" class="g-btn" id="reset-btn">Reset</button>
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Schedule</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Activity &rarr;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden aria-live="polite">
+      <div class="g-summary-stars" id="summary-stars" aria-label="Star rating"></div>
+      <h2 style="margin: 4px 0 6px; font-size: 22px;">Day Plan Complete!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p style="margin: 0 0 12px; color: var(--g-muted); font-size: 14.5px;" id="summary-msg"></p>
+      <div class="g-skill-chips" id="summary-skills"></div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="replay-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createAnalogClockSVG, createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/elapsed-time-planner-game';
+    const SKILLS = [
+      'Adding and subtracting elapsed time intervals in hours and minutes',
+      'Solving elapsed time problems that cross the hour on an analog clock',
+      'Modeling time jumps (+1 hr, +15 min, +5 min) on an open time number line',
+      'Finding missing end times, start times, and elapsed durations',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const ACTIVITIES = [
+      { name: 'Soccer Practice', icon: '⚽' },
+      { name: 'Art Studio', icon: '🎨' },
+      { name: 'Library Reading', icon: '📚' },
+      { name: 'Piano Lesson', icon: '🎹' },
+      { name: 'Cupcake Baking', icon: '🧁' },
+      { name: 'Science Lab', icon: '🔬' },
+      { name: 'Bike Ride', icon: '🚲' },
+      { name: 'Park Picnic', icon: '🧺' },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const playCard = document.getElementById('play-card');
+    const summaryCard = document.getElementById('summary-card');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const progressFill = document.getElementById('progress-fill');
+    const activityIcon = document.getElementById('activity-icon');
+    const modeTag = document.getElementById('mode-tag');
+    const activityTag = document.getElementById('activity-tag');
+    const storyText = document.getElementById('story-text');
+    const liveClockPanel = document.getElementById('live-clock-panel');
+    const liveClockLabel = document.getElementById('live-clock-label');
+    const liveClockSvg = document.getElementById('live-clock-svg');
+    const liveDigital = document.getElementById('live-digital');
+    const goalClockPanel = document.getElementById('goal-clock-panel');
+    const goalClockSvg = document.getElementById('goal-clock-svg');
+    const goalDigital = document.getElementById('goal-digital');
+    const anchorPill = document.getElementById('anchor-pill');
+    const jumpedPill = document.getElementById('jumped-pill');
+    const timelineWrap = document.getElementById('timeline-wrap');
+    const jumpControls = document.getElementById('jump-controls');
+    const feedbackBox = document.getElementById('feedback-box');
+    const undoBtn = document.getElementById('undo-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const muteBtn = document.getElementById('mute-btn');
+    const muteIcon = document.getElementById('mute-icon');
+    const readBtn = document.getElementById('read-btn');
+    const diffContainer = document.getElementById('diff-container');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const summarySkills = document.getElementById('summary-skills');
+    const replayBtn = document.getElementById('replay-btn');
+
+    let state = {
+      difficulty: 'warmup',
+      seed: 0,
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      muted: false,
+      hops: [], // array of delta minutes (+60, +15, +5, -5, etc.)
+      attempts: 0,
+      showHintArc: false,
+      roundDone: false,
+      advancing: false,
+    };
+
+    function getSeedFromQuery() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const s = Number(sp.get('seed'));
+        if (Number.isInteger(s) && s > 0) return s;
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function toHoursMinutes(totalMin) {
+      const norm = ((totalMin % 720) + 720) % 720;
+      let hours = Math.floor(norm / 60);
+      if (hours === 0) hours = 12;
+      const minutes = norm % 60;
+      return { hours, minutes };
+    }
+
+    function formatTime(totalMin) {
+      const { hours, minutes } = toHoursMinutes(totalMin);
+      return `${hours}:${String(minutes).padStart(2, '0')}`;
+    }
+
+    function formatDuration(mins) {
+      const abs = Math.abs(mins);
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      if (h > 0 && m > 0) return `${h} hr ${m} min`;
+      if (h > 0) return `${h} ${h === 1 ? 'hr' : 'hrs'}`;
+      return `${m} min`;
+    }
+
+    function formatHopLabel(delta) {
+      const sign = delta >= 0 ? '+' : '−';
+      const abs = Math.abs(delta);
+      if (abs === 60) return `${sign}1 hr`;
+      return `${sign}${abs}m`;
+    }
+
+    function currentTotalMin() {
+      const round = state.rounds[state.roundIdx];
+      return round.anchorMin + state.hops.reduce((sum, d) => sum + d, 0);
+    }
+
+    function makeRound(kind, startMin, durationMin, act) {
+      const endMin = startMin + durationMin;
+      const startStr = formatTime(startMin);
+      const endStr = formatTime(endMin);
+      const durStr = formatDuration(durationMin);
+
+      if (kind === 'find-end') {
+        const story = `${act.name} starts at ${startStr} and lasts ${durStr}. Hop the timeline to find when it ends!`;
+        return {
+          kind,
+          activity: act,
+          direction: 1,
+          startMin,
+          endMin,
+          durationMin,
+          anchorMin: startMin,
+          targetMin: endMin,
+          modeLabel: 'Find End Time',
+          story,
+          speech: story,
+        };
+      }
+
+      if (kind === 'find-duration') {
+        const story = `${act.name} starts at ${startStr} and ends at ${endStr}. Hop from ${startStr} to ${endStr} to measure the elapsed time!`;
+        return {
+          kind,
+          activity: act,
+          direction: 1,
+          startMin,
+          endMin,
+          durationMin,
+          anchorMin: startMin,
+          targetMin: endMin,
+          modeLabel: 'Find Elapsed Time',
+          story,
+          speech: story,
+        };
+      }
+
+      // kind === 'find-start' (hop backward from end time)
+      const story = `${act.name} ends at ${endStr} after lasting ${durStr}. Hop backward from ${endStr} to find when it started!`;
+      return {
+        kind,
+        activity: act,
+        direction: -1,
+        startMin,
+        endMin,
+        durationMin,
+        anchorMin: endMin,
+        targetMin: startMin,
+        modeLabel: 'Find Start Time',
+        story,
+        speech: story,
+      };
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rng = createRng(seed);
+      const acts = shuffle(rng, ACTIVITIES);
+      const rounds = [];
+
+      if (difficulty === 'warmup') {
+        const templates = [
+          { h: 2, m: 0, dur: 30 },
+          { h: 4, m: 0, dur: 60 },
+          { h: 1, m: 30, dur: 30 },
+          { h: 6, m: 0, dur: 90 },
+          { h: 3, m: 15, dur: 30 },
+          { h: 5, m: 30, dur: 60 },
+          { h: 8, m: 0, dur: 45 },
+          { h: 10, m: 30, dur: 30 },
+        ];
+        const ordered = shuffle(rng, templates);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const t = ordered[i];
+          rounds.push(makeRound('find-end', t.h * 60 + t.m, t.dur, acts[i % acts.length]));
+        }
+      } else if (difficulty === 'practice') {
+        // Crossing the hour with 15/30/45/35/50/75 min intervals!
+        const templates = [
+          { h: 3, m: 45, dur: 30 },
+          { h: 2, m: 30, dur: 45 },
+          { h: 5, m: 50, dur: 25 },
+          { h: 7, m: 40, dur: 35 },
+          { h: 11, m: 45, dur: 45 }, // Crosses 12:00!
+          { h: 4, m: 25, dur: 50 },
+          { h: 1, m: 50, dur: 75 },
+          { h: 8, m: 35, dur: 45 },
+        ];
+        const ordered = shuffle(rng, templates);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const t = ordered[i];
+          rounds.push(makeRound('find-end', t.h * 60 + t.m, t.dur, acts[i % acts.length]));
+        }
+      } else {
+        // Challenge: Find Duration, Find Start Time, and Multi-jump Crossing Hour!
+        const specs = [
+          { kind: 'find-duration', h: 2, m: 20, dur: 45 },
+          { kind: 'find-start', h: 3, m: 45, dur: 35 }, // ends 4:20, start 3:45
+          { kind: 'find-duration', h: 6, m: 45, dur: 75 },
+          { kind: 'find-start', h: 1, m: 50, dur: 45 }, // ends 2:35, start 1:50
+          { kind: 'find-end', h: 11, m: 35, dur: 95 }, // crosses 12 and 1!
+          { kind: 'find-duration', h: 4, m: 50, dur: 55 },
+          { kind: 'find-start', h: 9, m: 30, dur: 80 }, // ends 10:50, start 9:30
+          { kind: 'find-end', h: 5, m: 45, dur: 105 },
+        ];
+        const ordered = shuffle(rng, specs);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const sp = ordered[i];
+          rounds.push(makeRound(sp.kind, sp.h * 60 + sp.m, sp.dur, acts[i % acts.length]));
+        }
+      }
+      return rounds;
+    }
+
+    function computeIdealHops(round) {
+      // Clean pedagogical benchmark-hour decomposition
+      const hops = [];
+      let cur = round.anchorMin;
+      const target = round.targetMin;
+      const dir = round.direction;
+
+      let rem = Math.abs(target - cur);
+      while (rem >= 60) {
+        hops.push(dir * 60);
+        cur += dir * 60;
+        rem -= 60;
+      }
+
+      // Bridge cleanly to the next/prev whole hour if crossing an hour boundary
+      if (rem > 0) {
+        const mod = ((cur % 60) + 60) % 60;
+        const toHour = dir > 0 ? (mod === 0 ? 0 : 60 - mod) : mod;
+        if (toHour > 0 && toHour < rem) {
+          hops.push(dir * toHour);
+          cur += dir * toHour;
+          rem -= toHour;
+        }
+      }
+      if (rem > 0) {
+        hops.push(dir * rem);
+      }
+      return hops;
+    }
+
+    function renderClocks() {
+      const round = state.rounds[state.roundIdx];
+      const curMin = currentTotalMin();
+      const curHM = toHoursMinutes(curMin);
+
+      liveClockLabel.textContent =
+        round.kind === 'find-start'
+          ? 'Your Start Clock'
+          : round.kind === 'find-duration'
+          ? 'Hopping Clock'
+          : 'Your End Clock';
+
+      liveClockSvg.innerHTML = createAnalogClockSVG({
+        hours: curHM.hours,
+        minutes: curHM.minutes,
+        showMinuteTicks: true,
+        showMinuteNumbers: true,
+        highlightHands: true,
+        size: 180,
+      });
+      liveDigital.textContent = formatTime(curMin);
+
+      if (round.kind === 'find-duration') {
+        goalClockPanel.hidden = false;
+        const endHM = toHoursMinutes(round.endMin);
+        goalClockSvg.innerHTML = createAnalogClockSVG({
+          hours: endHM.hours,
+          minutes: endHM.minutes,
+          showMinuteTicks: true,
+          showMinuteNumbers: true,
+          highlightHands: true,
+          size: 180,
+        });
+        goalDigital.textContent = formatTime(round.endMin);
+      } else {
+        goalClockPanel.hidden = true;
+      }
+
+      const deltaTotal = curMin - round.anchorMin;
+      anchorPill.textContent =
+        round.kind === 'find-start'
+          ? `Ends at: ${formatTime(round.endMin)}`
+          : `Starts at: ${formatTime(round.startMin)}`;
+
+      if (deltaTotal === 0) {
+        jumpedPill.textContent = 'Total Jumped: 0 min';
+      } else {
+        const signStr = deltaTotal > 0 ? '+' : '−';
+        jumpedPill.textContent = `Total Jumped: ${signStr}${formatDuration(deltaTotal)}`;
+      }
+    }
+
+    function renderTimelineSVG() {
+      const round = state.rounds[state.roundIdx];
+      const width = 460;
+      const height = 114;
+      const padX = 36;
+      const lineY = 74;
+
+      // Build sequence of timeline nodes from anchor through each hop
+      const points = [round.anchorMin];
+      let acc = round.anchorMin;
+      for (const h of state.hops) {
+        acc += h;
+        points.push(acc);
+      }
+
+      // Determine evenly spaced visual slots (clean open number line — like classroom math!)
+      const slotCount = Math.max(points.length, state.showHintArc ? points.length + 1 : 2);
+      const usableW = width - padX * 2;
+      const xForIdx = (i) =>
+        slotCount <= 1 ? padX : padX + (i / (slotCount - 1)) * usableW;
+
+      const els = [];
+      // Base open timeline rail
+      els.push(
+        `<line x1="${padX - 14}" y1="${lineY}" x2="${width - padX + 14}" y2="${lineY}" stroke="#475569" stroke-width="3" stroke-linecap="round"/>`
+      );
+      els.push(
+        `<polygon points="${width - padX + 20},${lineY} ${width - padX + 11},${lineY - 5} ${width - padX + 11},${lineY + 5}" fill="#475569"/>`
+      );
+      els.push(
+        `<polygon points="${padX - 20},${lineY} ${padX - 11},${lineY - 5} ${padX - 11},${lineY + 5}" fill="#475569"/>`
+      );
+
+      // Draw arcs between consecutive hop nodes
+      for (let i = 0; i < state.hops.length; i++) {
+        const x1 = xForIdx(i);
+        const x2 = xForIdx(i + 1);
+        const midX = (x1 + x2) / 2;
+        const delta = state.hops[i];
+        const color = Math.abs(delta) === 60 ? '#4f46e5' : Math.abs(delta) >= 15 ? '#0d9488' : '#d97706';
+        const arcY = Math.max(20, lineY - Math.min(44, Math.max(26, Math.abs(x2 - x1) * 0.35)));
+
+        els.push(
+          `<path d="M ${x1.toFixed(1)} ${lineY - 6} Q ${midX.toFixed(1)} ${arcY.toFixed(1)} ${x2.toFixed(1)} ${lineY - 6}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round"/>`
+        );
+        els.push(
+          `<text x="${midX.toFixed(1)}" y="${Math.max(14, arcY - 2).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${color}" font-family="system-ui, sans-serif">${formatHopLabel(delta)}</text>`
+        );
+      }
+
+      // Optional dashed benchmark-hour hint arc on Attempt 1
+      if (state.showHintArc && !state.roundDone) {
+        const lastIdx = points.length - 1;
+        const lastMin = points[lastIdx];
+        const mod = ((lastMin % 60) + 60) % 60;
+        const dir = round.targetMin >= lastMin ? 1 : -1;
+        const toBench = dir > 0 ? (mod === 0 ? 15 : 60 - mod) : (mod === 0 ? 15 : mod);
+        const hintDelta = dir * Math.min(toBench, Math.abs(round.targetMin - lastMin));
+        if (hintDelta !== 0) {
+          const x1 = xForIdx(lastIdx);
+          const x2 = xForIdx(lastIdx + 1);
+          const midX = (x1 + x2) / 2;
+          els.push(
+            `<path d="M ${x1.toFixed(1)} ${lineY - 6} Q ${midX.toFixed(1)} 28 ${x2.toFixed(1)} ${lineY - 6}" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="5 4"/>`
+          );
+          els.push(
+            `<text x="${midX.toFixed(1)}" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309" font-family="system-ui, sans-serif">Try ${formatHopLabel(hintDelta)}?</text>`
+          );
+          els.push(
+            `<circle cx="${x2.toFixed(1)}" cy="${lineY}" r="5.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>`
+          );
+          els.push(
+            `<text x="${x2.toFixed(1)}" y="${lineY + 24}" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309" font-family="system-ui, sans-serif">${formatTime(lastMin + hintDelta)}</text>`
+          );
+        }
+      }
+
+      // Draw time nodes & labels
+      points.forEach((m, i) => {
+        const x = xForIdx(i);
+        const isFirst = i === 0;
+        const isLast = i === points.length - 1;
+        const r = isLast ? 8 : 6;
+        const fill = isLast ? '#4f46e5' : isFirst ? '#0f172a' : '#0d9488';
+        els.push(
+          `<circle cx="${x.toFixed(1)}" cy="${lineY}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="2.5"/>`
+        );
+        // Keep labels crisp even if many hops
+        const showLabel = points.length <= 7 || isFirst || isLast || i % 2 === 0;
+        if (showLabel) {
+          els.push(
+            `<text x="${x.toFixed(1)}" y="${lineY + 24}" text-anchor="middle" font-size="${
+              isLast || isFirst ? '13' : '11.5'
+            }" font-weight="800" fill="${isLast ? '#4f46e5' : '#0f172a'}" font-family="system-ui, sans-serif">${formatTime(m)}</text>`
+          );
+        }
+      });
+
+      // Empty state prompt on rail
+      if (state.hops.length === 0 && !state.showHintArc) {
+        els.push(
+          `<text x="${width / 2}" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b" font-family="system-ui, sans-serif">Tap a jump button below to hop ${
+            round.direction > 0 ? 'forward' : 'backward'
+          }!</text>`
+        );
+      }
+
+      timelineWrap.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Time jump number line currently at ${formatTime(
+        points[points.length - 1]
+      )}">${els.join('')}</svg>`;
+    }
+
+    function renderJumpButtons() {
+      const round = state.rounds[state.roundIdx];
+      const buttons =
+        round.direction > 0
+          ? [
+              { delta: 60, label: '+1 hr', cls: 'is-hr' },
+              { delta: 15, label: '+15 min', cls: 'is-qtr' },
+              { delta: 5, label: '+5 min', cls: 'is-five' },
+              { delta: -5, label: '−5 min', cls: 'is-adjust' },
+            ]
+          : [
+              { delta: -60, label: '−1 hr', cls: 'is-hr' },
+              { delta: -15, label: '−15 min', cls: 'is-qtr' },
+              { delta: -5, label: '−5 min', cls: 'is-five' },
+              { delta: 5, label: '+5 min', cls: 'is-adjust' },
+            ];
+
+      jumpControls.innerHTML = '';
+      buttons.forEach((b) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `etp-jump-btn ${b.cls}`;
+        btn.textContent = b.label;
+        btn.disabled = state.roundDone;
+        btn.addEventListener('click', () => addHop(b.delta));
+        jumpControls.appendChild(btn);
+      });
+    }
+
+    function addHop(delta) {
+      if (state.roundDone) return;
+      const round = state.rounds[state.roundIdx];
+      const nextMin = currentTotalMin() + delta;
+      // Keep within a sensible ±4 hour band and <= 10 visible hops
+      if (Math.abs(nextMin - round.anchorMin) > 240) {
+        shakeEl(timelineWrap);
+        return;
+      }
+      if (state.hops.length >= 10) {
+        setFeedback('is-hint', 'Your timeline has 10 hops! Try Reset or use bigger jumps like +1 hr or +15 min.');
+        shakeEl(timelineWrap);
+        return;
+      }
+
+      state.hops.push(delta);
+      state.showHintArc = false;
+      playTone('pop', state.muted);
+      renderClocks();
+      renderTimelineSVG();
+      popEl(liveDigital);
+    }
+
+    let lastCheckTs = 0;
+    let lastWrongMin = null;
+
+    function handleCheck() {
+      if (state.roundDone) return;
+      const now = Date.now();
+      if (now - lastCheckTs < 450) return;
+      lastCheckTs = now;
+      const round = state.rounds[state.roundIdx];
+      const curMin = currentTotalMin();
+
+      if (state.attempts === 1 && lastWrongMin !== null && curMin === lastWrongMin) {
+        shakeEl(liveClockPanel);
+        playTone('tap', state.muted);
+        setFeedback('is-hint', 'Tap a jump button to change the clock time first, then tap Check Schedule!');
+        return;
+      }
+
+      if (curMin === round.targetMin) {
+        state.roundDone = true;
+        lastWrongMin = null;
+        state.score += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.showHintArc = false;
+
+        const isHot = state.streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', state.muted);
+        popEl(liveClockPanel);
+        showFloatingBadge(checkBtn, isHot ? `🔥 ${state.streak}x On Time!` : '⏰ Right on Time! +1');
+        if (isHot) launchConfetti(45);
+
+        const winMsg =
+          round.kind === 'find-duration'
+            ? `Exact match! From ${formatTime(round.startMin)} to ${formatTime(round.endMin)} is ${formatDuration(round.durationMin)}.`
+            : round.kind === 'find-start'
+            ? `Spot on! Hopping back ${formatDuration(round.durationMin)} from ${formatTime(round.endMin)} lands at ${formatTime(round.startMin)}.`
+            : `Right on schedule! ${formatTime(round.startMin)} + ${formatDuration(round.durationMin)} = ${formatTime(round.endMin)}.`;
+
+        setFeedback('is-good', winMsg);
+        updateHud();
+        renderJumpButtons();
+        undoBtn.hidden = true;
+        resetBtn.hidden = true;
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Activity →';
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.story,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        return;
+      }
+
+      // Wrong attempt — 2-step scaffold!
+      state.attempts += 1;
+      state.streak = 0;
+      updateHud();
+
+      if (state.attempts === 1) {
+        lastWrongMin = curMin;
+        state.showHintArc = true;
+        renderTimelineSVG();
+        shakeEl(liveClockPanel);
+        playTone('hint', state.muted);
+
+        const diff = round.targetMin - curMin;
+        let hintMsg;
+        if (round.direction < 0) {
+          hintMsg =
+            diff < 0
+              ? `You are at ${formatTime(curMin)} — not far enough back yet! Keep hopping backward (try −15 min or −5 min).`
+              : `You are at ${formatTime(curMin)} — a little too far back! Tap +5 min or Undo Hop to adjust.`;
+        } else {
+          hintMsg =
+            diff > 0
+              ? `You are at ${formatTime(curMin)} — a little early! Keep hopping forward; try landing on the next whole hour first.`
+              : `You are at ${formatTime(curMin)} — a little past the mark! Tap −5 min or Undo Hop to adjust.`;
+        }
+
+        setFeedback('is-hint', hintMsg);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.story,
+          hintText: hintMsg,
+        });
+      } else {
+        // Attempt 2: Show ideal benchmark-hour hop sequence & move clock to exact answer
+        state.roundDone = true;
+        lastWrongMin = null;
+        state.showHintArc = false;
+        state.hops = computeIdealHops(round);
+        renderClocks();
+        renderTimelineSVG();
+        renderJumpButtons();
+        playTone('wrong', state.muted);
+
+        const hopSummary = state.hops.map(formatHopLabel).join(', ');
+        const explain =
+          round.kind === 'find-duration'
+            ? `From ${formatTime(round.startMin)} to ${formatTime(round.endMin)} takes ${formatDuration(round.durationMin)} (jumps: ${hopSummary}).`
+            : round.kind === 'find-start'
+            ? `Starting ${formatDuration(round.durationMin)} before ${formatTime(round.endMin)} gives ${formatTime(round.startMin)} (jumps: ${hopSummary}).`
+            : `${formatTime(round.startMin)} plus ${formatDuration(round.durationMin)} ends at ${formatTime(round.endMin)} (jumps: ${hopSummary}).`;
+
+        setFeedback('is-bad', explain);
+        undoBtn.hidden = true;
+        resetBtn.hidden = true;
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Activity →';
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.story,
+          hintText: explain,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+      }
+    }
+
+    function setFeedback(kind, msg) {
+      feedbackBox.className = `g-feedback ${kind}`;
+      feedbackBox.textContent = msg;
+    }
+
+    function updateHud() {
+      const rNum = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+      roundPill.textContent = `Plan ${rNum} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${state.score}`;
+      progressFill.style.width = `${Math.round((state.roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (state.streak >= 2) {
+        streakPill.textContent = `🔥 ${state.streak}x Streak`;
+        streakPill.classList.remove('is-empty');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function loadRound(idx) {
+      stopSpeech();
+      state.roundIdx = idx;
+      state.hops = [];
+      state.attempts = 0;
+      state.showHintArc = false;
+      state.roundDone = false;
+      state.advancing = false;
+      lastWrongMin = null;
+
+      const round = state.rounds[idx];
+      activityIcon.textContent = round.activity.icon;
+      modeTag.textContent = round.modeLabel;
+      activityTag.textContent = round.activity.name;
+      storyText.textContent = round.story;
+
+      undoBtn.hidden = false;
+      resetBtn.hidden = false;
+      checkBtn.hidden = false;
+      nextBtn.hidden = true;
+
+      setFeedback('is-empty', 'Tap jump buttons to move the clock, then tap Check Schedule.');
+      updateHud();
+      renderClocks();
+      renderTimelineSVG();
+      renderJumpButtons();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      playCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryScore.textContent = `${state.score} / ${TOTAL_ROUNDS}`;
+      summaryMsg.textContent =
+        stars === 3
+          ? 'Time-travel pro! Your whole daily schedule ran like clockwork.'
+          : stars === 2
+          ? 'Great clock hopping! Try Challenge mode to solve start times and durations.'
+          : 'Nice work! Hopping to the next whole hour first makes crossing the hour super smooth.';
+
+      summarySkills.innerHTML = '';
+      SKILLS.forEach((sk) => {
+        const chip = document.createElement('span');
+        chip.className = 'g-skill-chip';
+        chip.textContent = sk;
+        summarySkills.appendChild(chip);
+      });
+
+      playTone('complete', state.muted);
+      launchConfetti(64);
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed: state.seed,
+        details: { difficulty: state.difficulty, bestStreak: state.bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (state.advancing) return;
+      state.advancing = true;
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound(state.roundIdx + 1);
+      }
+    }
+
+    function startSession(difficulty, customSeed) {
+      stopSpeech();
+      state.difficulty = difficulty;
+      state.seed = customSeed ?? randomSeed();
+      state.rounds = generateRounds(difficulty, state.seed);
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+
+      summaryCard.hidden = true;
+      playCard.hidden = false;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: state.seed });
+      loadRound(0);
+    }
+
+    undoBtn.addEventListener('click', () => {
+      if (state.roundDone || state.hops.length === 0) return;
+      state.hops.pop();
+      playTone('tap', state.muted);
+      renderClocks();
+      renderTimelineSVG();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (state.roundDone) return;
+      state.hops = [];
+      state.showHintArc = false;
+      playTone('tap', state.muted);
+      renderClocks();
+      renderTimelineSVG();
+      setFeedback('is-empty', 'Timeline reset! Ready for fresh jumps.');
+    });
+
+    checkBtn.addEventListener('click', handleCheck);
+    nextBtn.addEventListener('click', advanceRound);
+    replayBtn.addEventListener('click', () => startSession(state.difficulty, randomSeed()));
+
+    muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      muteIcon.textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) stopSpeech();
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const round = state.rounds[state.roundIdx];
+        return round ? round.speech : '';
+      },
+      () => state.muted
+    );
+
+    createDifficultyBar({
+      container: diffContainer,
+      current: 'warmup',
+      onChange: (lvl) => startSession(lvl, randomSeed()),
+    });
+
+    bridge.ready();
+    startSession('warmup', getSeedFromQuery());
+  </script>
+</body>
+</html>

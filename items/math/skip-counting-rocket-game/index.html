@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skip-Counting Rocket Launch — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css" />
+  <style>
+    .scr-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .scr-stage {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 68%, #312e81 100%);
+      border: 2px solid #312e81;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+    }
+
+    .scr-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    @keyframes scr-liftoff {
+      0% { transform: translateY(0); }
+      18% { transform: translateY(3px); }
+      100% { transform: translateY(-135px); }
+    }
+
+    @keyframes scr-flame-flicker {
+      0%, 100% { transform: scaleY(1); opacity: 0.95; }
+      50% { transform: scaleY(1.22); opacity: 1; }
+    }
+
+    .scr-rocket-group {
+      transition: transform 300ms ease;
+    }
+
+    .scr-rocket-group.is-launching {
+      animation: scr-liftoff 1150ms cubic-bezier(0.25, 0.05, 0.45, 1) forwards;
+    }
+
+    .scr-flame {
+      transform-origin: 240px 146px;
+      animation: scr-flame-flicker 160ms ease-in-out infinite;
+    }
+
+    .scr-rule-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .scr-rule-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .scr-hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #e0f2fe;
+      border: 1.5px solid #38bdf8;
+      color: #075985;
+    }
+
+    .scr-track {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .scr-seq-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .scr-seq-given {
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      color: var(--g-ink);
+    }
+
+    .scr-seq-filled {
+      background: var(--g-good-soft);
+      border: 2px solid var(--g-good);
+      color: #166534;
+    }
+
+    .scr-seq-revealed {
+      background: var(--g-warn-soft);
+      border: 2px solid var(--g-warn);
+      color: #92400e;
+    }
+
+    .scr-seq-active {
+      background: var(--g-primary-soft);
+      border: 2.5px dashed var(--g-primary);
+      color: var(--g-primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+    }
+
+    .scr-seq-pending {
+      background: #e2e8f0;
+      border: 2px dashed #94a3b8;
+      color: #64748b;
+    }
+
+    .scr-seq-arrow {
+      font-size: 13px;
+      font-weight: 800;
+      color: #64748b;
+      user-select: none;
+    }
+
+    .scr-star-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 auto 12px;
+      max-width: 560px;
+    }
+
+    @media (min-width: 600px) {
+      .scr-star-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .scr-star-btn {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 48px;
+      min-height: 54px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      border: 2px solid #c7d2fe;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+      color: #1e1b4b;
+      font: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 #c7d2fe;
+      transition: transform 90ms ease, background 120ms ease, border-color 120ms ease, opacity 160ms ease;
+    }
+
+    .scr-star-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: #e0e7ff;
+    }
+
+    .scr-star-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .scr-star-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .scr-star-btn .scr-star-icon {
+      font-size: 12px;
+      line-height: 1;
+      color: #f59e0b;
+    }
+
+    .scr-star-btn.is-collected {
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      border-color: #16a34a;
+      color: #14532d;
+      box-shadow: 0 2px 0 #86efac;
+      cursor: default;
+    }
+
+    .scr-star-btn.is-dimmed {
+      opacity: 0.35;
+    }
+
+    .scr-star-btn.is-guided {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.32);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scr-rocket-group.is-launching,
+      .scr-flame {
+        animation: none;
+      }
+      .scr-rocket-group.is-launching {
+        transform: translateY(-48px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .scr-controls-bar {
+        justify-content: center;
+      }
+      .scr-seq-item {
+        min-width: 38px;
+        min-height: 38px;
+        padding: 3px 7px;
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html" aria-label="Back to Veda Library">&larr; Back to Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Skip-Counting Rocket Launch</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Launch 1 / 8</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          <span id="mute-icon" aria-hidden="true">&#x1F50A;</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <div class="scr-controls-bar">
+      <div id="diff-container"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">
+        <span aria-hidden="true">&#x1F5E3;&#xFE0F;</span> Read Aloud
+      </button>
+    </div>
+
+    <main class="g-card" id="play-card">
+      <p class="g-prompt" id="prompt-text">Tap the next fuel stars to launch the rocket!</p>
+
+      <div class="scr-stage" id="rocket-stage"></div>
+
+      <div class="scr-rule-row">
+        <span class="scr-rule-pill" id="rule-pill">Skip by +5</span>
+        <span class="scr-hint-pill" id="hop-hint-pill" hidden></span>
+      </div>
+
+      <div class="scr-track" id="sequence-track" aria-label="Skip counting sequence"></div>
+
+      <div class="scr-star-grid" id="star-grid" role="group" aria-label="Fuel star number path"></div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Tap the next fuel star in order!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Launch &rarr;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden aria-live="polite">
+      <div class="g-summary-stars" id="summary-stars" aria-label="Star rating"></div>
+      <h2 style="margin: 4px 0 6px; font-size: 22px;">Mission Accomplished!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 8</div>
+      <p style="margin: 0 0 12px; color: var(--g-muted); font-size: 14.5px;" id="summary-msg"></p>
+      <div class="g-skill-chips" id="summary-skills"></div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="replay-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      randInt,
+      pick,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/skip-counting-rocket-game';
+    const SKILLS = [
+      'Skip-counting forward by 2s, 5s, and 10s up to 100',
+      'Extending equal-step additive number patterns (+3, +4)',
+      'Skip-counting backward by 5s and 10s for launch countdowns',
+      'Connecting repeated equal jumps to early multiplication readiness',
+    ];
+    const TOTAL_ROUNDS = 8;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const playCard = document.getElementById('play-card');
+    const summaryCard = document.getElementById('summary-card');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const streakPill = document.getElementById('streak-pill');
+    const progressFill = document.getElementById('progress-fill');
+    const promptText = document.getElementById('prompt-text');
+    const rocketStage = document.getElementById('rocket-stage');
+    const rulePill = document.getElementById('rule-pill');
+    const hopHintPill = document.getElementById('hop-hint-pill');
+    const sequenceTrack = document.getElementById('sequence-track');
+    const starGrid = document.getElementById('star-grid');
+    const feedbackBox = document.getElementById('feedback-box');
+    const nextBtn = document.getElementById('next-btn');
+    const muteBtn = document.getElementById('mute-btn');
+    const muteIcon = document.getElementById('mute-icon');
+    const readBtn = document.getElementById('read-btn');
+    const diffContainer = document.getElementById('diff-container');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const summarySkills = document.getElementById('summary-skills');
+    const replayBtn = document.getElementById('replay-btn');
+
+    let state = {
+      difficulty: 'warmup',
+      seed: 0,
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      muted: false,
+      stepIdx: 0, // how many targets collected so far in current round
+      attempts: 0,
+      roundDone: false,
+      revealed: false,
+      launched: false,
+      advancing: false,
+      dimmedValues: new Set(),
+      wrongTriedThisStep: new Set(),
+    };
+
+    function getSeedFromQuery() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const s = Number(sp.get('seed'));
+        if (Number.isInteger(s) && s > 0) return s;
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function buildStarOptions(targets, step, rng) {
+      const set = new Set(targets);
+      const absStep = Math.abs(step);
+      const minT = Math.min(...targets);
+      const maxT = Math.max(...targets);
+
+      // Build plausible near-by distractors within 0..100
+      const candidates = [];
+      const offsets = [-absStep, -2, -1, 1, 2, absStep, Math.ceil(absStep / 2), -Math.ceil(absStep / 2), 3, -3, 4, -4, 5, -5];
+      targets.forEach((t) => {
+        offsets.forEach((off) => {
+          const v = t + off;
+          if (v >= 0 && v <= 100 && !set.has(v)) candidates.push(v);
+        });
+      });
+
+      const uniqueCands = shuffle(rng, [...new Set(candidates)]);
+      for (const c of uniqueCands) {
+        if (set.size >= 12) break;
+        set.add(c);
+      }
+
+      // Safety fill if range was tight near 0 or 100
+      let fallback = Math.max(0, minT - 1);
+      while (set.size < 12) {
+        if (fallback >= 0 && fallback <= 100 && !set.has(fallback)) set.add(fallback);
+        fallback = (fallback + 1) % 101;
+      }
+
+      const arr = [...set];
+      // Sort left-to-right in direction of counting so it reads as a true starry number path!
+      arr.sort((a, b) => (step > 0 ? a - b : b - a));
+      return arr;
+    }
+
+    function makeSequenceRound(step, start, givenCount, missingCount, rng) {
+      const given = [];
+      for (let i = 0; i < givenCount; i++) {
+        given.push(start + i * step);
+      }
+      const targets = [];
+      for (let i = 0; i < missingCount; i++) {
+        targets.push(start + (givenCount + i) * step);
+      }
+      const options = buildStarOptions(targets, step, rng);
+      const dirWord = step > 0 ? `Skip-count forward by +${step}` : `Rocket countdown by ${step}`;
+      const signStep = step > 0 ? `+${step}` : `${step}`;
+      const prompt =
+        step > 0
+          ? `Fuel the rocket! Tap the next ${missingCount} stars counting by ${signStep}.`
+          : `Countdown launch! Tap the next ${missingCount} stars counting back by ${Math.abs(step)}.`;
+      const speech = `${prompt} Start with ${given.join(', ')}.`;
+
+      return {
+        step,
+        signStep,
+        dirWord,
+        given,
+        targets,
+        options,
+        prompt,
+        speech,
+      };
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rng = createRng(seed);
+      const rounds = [];
+
+      if (difficulty === 'warmup') {
+        const specs = [
+          { step: 2, starts: [2, 4, 6, 8, 10] },
+          { step: 5, starts: [5, 10, 15, 20, 25] },
+          { step: 10, starts: [10, 20, 30, 40] },
+          { step: 2, starts: [10, 12, 14, 16] },
+          { step: 5, starts: [20, 25, 30, 35] },
+          { step: 10, starts: [20, 30, 40] },
+          { step: 2, starts: [4, 8, 12, 18] },
+          { step: 5, starts: [15, 30, 40, 45] },
+        ];
+        const ordered = shuffle(rng, specs);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const sp = ordered[i];
+          const start = pick(rng, sp.starts);
+          rounds.push(makeSequenceRound(sp.step, start, 3, 3, rng));
+        }
+      } else if (difficulty === 'practice') {
+        const specs = [
+          { step: 2, starts: [14, 22, 36, 44], miss: 3 },
+          { step: 5, starts: [25, 35, 45, 55], miss: 4 },
+          { step: 10, starts: [14, 23, 37, 18], miss: 4 }, // Off-decade +10!
+          { step: 2, starts: [17, 25, 31, 43], miss: 4 }, // Odd starts +2!
+          { step: 5, starts: [15, 30, 50, 60], miss: 4 },
+          { step: 10, starts: [12, 26, 35, 29], miss: 4 },
+          { step: 2, starts: [28, 42, 54, 66], miss: 4 },
+          { step: 5, starts: [40, 45, 55, 65], miss: 4 },
+        ];
+        const ordered = shuffle(rng, specs);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const sp = ordered[i];
+          const start = pick(rng, sp.starts);
+          rounds.push(makeSequenceRound(sp.step, start, 3, sp.miss, rng));
+        }
+      } else {
+        const specs = [
+          { step: 3, starts: [3, 6, 9, 12, 15] },
+          { step: 4, starts: [4, 8, 12, 16, 20] },
+          { step: -10, starts: [90, 100, 80, 75, 85] },
+          { step: -5, starts: [60, 75, 80, 90, 95] },
+          { step: 3, starts: [18, 21, 24, 27, 30] },
+          { step: 4, starts: [16, 24, 28, 32, 36] },
+          { step: -5, starts: [55, 65, 70, 85] },
+          { step: -10, starts: [94, 88, 76, 82] },
+        ];
+        const ordered = shuffle(rng, specs);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const sp = ordered[i];
+          const start = pick(rng, sp.starts);
+          rounds.push(makeSequenceRound(sp.step, start, 3, 4, rng));
+        }
+      }
+
+      return rounds;
+    }
+
+    function renderRocketSVG() {
+      const round = state.rounds[state.roundIdx];
+      const totalCells = round.targets.length;
+      const filledCells = state.revealed ? totalCells : state.stepIdx;
+      const fuelPct = Math.round((filledCells / totalCells) * 100);
+
+      // Build fuel bar segments inside rocket fuselage
+      const cellH = 44 / totalCells;
+      const cellsSvg = [];
+      for (let i = 0; i < totalCells; i++) {
+        // Fill bottom to top
+        const y = 114 - (i + 1) * cellH + 2;
+        const isLit = i < filledCells;
+        cellsSvg.push(
+          `<rect x="229" y="${y.toFixed(1)}" width="22" height="${(cellH - 3.5).toFixed(1)}" rx="3" fill="${
+            isLit ? '#22c55e' : '#cbd5e1'
+          }" stroke="#0f172a" stroke-width="1.2" />`
+        );
+      }
+
+      const flameVisible = state.launched || filledCells === totalCells;
+      const statusLabel = state.launched
+        ? 'BLAST OFF!'
+        : `FUEL: ${filledCells} / ${totalCells} (${fuelPct}%)`;
+
+      rocketStage.innerHTML = `<svg viewBox="0 0 480 176" width="100%" role="img" aria-label="Space rocket launchpad, ${statusLabel}">
+        <!-- Starry sky -->
+        <circle cx="44" cy="28" r="2.2" fill="#fde68a" opacity="0.85"/>
+        <circle cx="96" cy="52" r="1.6" fill="#ffffff" opacity="0.7"/>
+        <circle cx="145" cy="24" r="2.4" fill="#bae6fd" opacity="0.9"/>
+        <circle cx="348" cy="30" r="2.1" fill="#fde68a" opacity="0.9"/>
+        <circle cx="404" cy="56" r="1.8" fill="#ffffff" opacity="0.8"/>
+        <circle cx="442" cy="26" r="2.6" fill="#c4b5fd" opacity="0.85"/>
+        <circle cx="72" cy="108" r="1.5" fill="#ffffff" opacity="0.6"/>
+        <circle cx="388" cy="104" r="2.0" fill="#fde68a" opacity="0.7"/>
+
+        <!-- Planet & Moon -->
+        <circle cx="84" cy="48" r="16" fill="#f59e0b" opacity="0.9"/>
+        <ellipse cx="84" cy="48" rx="26" ry="6" fill="none" stroke="#fde68a" stroke-width="2.2" transform="rotate(-14 84 48)"/>
+        <circle cx="412" cy="44" r="11" fill="#e2e8f0" opacity="0.9"/>
+        <circle cx="416" cy="41" r="9" fill="#1e1b4b"/>
+
+        <!-- Launchpad ground & gantry -->
+        <rect x="0" y="148" width="480" height="28" fill="#334155"/>
+        <rect x="165" y="140" width="150" height="12" rx="4" fill="#64748b"/>
+        <line x1="186" y1="74" x2="186" y2="142" stroke="#94a3b8" stroke-width="4"/>
+        <line x1="186" y1="90" x2="212" y2="90" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="186" y1="116" x2="212" y2="116" stroke="#94a3b8" stroke-width="3"/>
+
+        <!-- Fuel HUD badge on sky -->
+        <rect x="14" y="12" width="142" height="26" rx="13" fill="rgba(15,23,42,0.75)" stroke="#6366f1" stroke-width="1.5"/>
+        <text x="85" y="29" text-anchor="middle" font-size="11.5" font-weight="800" fill="${
+          state.launched ? '#4ade80' : '#f8fafc'
+        }" font-family="system-ui, sans-serif">${statusLabel}</text>
+
+        <!-- Rocket -->
+        <g class="scr-rocket-group${state.launched ? ' is-launching' : ''}">
+          ${
+            flameVisible
+              ? `<g class="scr-flame">
+                   <polygon points="227,134 253,134 240,170" fill="#f97316"/>
+                   <polygon points="232,134 248,134 240,158" fill="#fde047"/>
+                 </g>`
+              : ''
+          }
+          <!-- Fins -->
+          <polygon points="220,104 204,132 220,128" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+          <polygon points="260,104 276,132 260,128" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+          <!-- Body -->
+          <path d="M220,126 L220,66 Q240,34 260,66 L260,126 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+          <!-- Nose cone -->
+          <path d="M225,60 Q240,34 255,60 Z" fill="#4f46e5"/>
+          <!-- Window -->
+          <circle cx="240" cy="64" r="7" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+          <!-- Fuel cells -->
+          ${cellsSvg.join('')}
+          <!-- Thruster nozzle -->
+          <rect x="229" y="126" width="22" height="8" rx="2" fill="#475569"/>
+        </g>
+      </svg>`;
+    }
+
+    function renderSequenceTrack() {
+      const round = state.rounds[state.roundIdx];
+      sequenceTrack.innerHTML = '';
+
+      const items = [
+        ...round.given.map((v) => ({ val: v, kind: 'given' })),
+        ...round.targets.map((v, i) => {
+          if (state.revealed) return { val: v, kind: 'revealed' };
+          if (i < state.stepIdx) return { val: v, kind: 'filled' };
+          if (i === state.stepIdx && !state.roundDone) return { val: '?', kind: 'active' };
+          return { val: '?', kind: 'pending' };
+        }),
+      ];
+
+      items.forEach((item, idx) => {
+        if (idx > 0) {
+          const arrow = document.createElement('span');
+          arrow.className = 'scr-seq-arrow';
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.textContent = '→';
+          sequenceTrack.appendChild(arrow);
+        }
+        const chip = document.createElement('span');
+        chip.className = `scr-seq-item scr-seq-${item.kind}`;
+        chip.textContent = String(item.val);
+        sequenceTrack.appendChild(chip);
+      });
+    }
+
+    function renderStarGrid() {
+      const round = state.rounds[state.roundIdx];
+      const collectedSet = new Set(round.targets.slice(0, state.stepIdx));
+      const allTargetSet = new Set(round.targets);
+      starGrid.innerHTML = '';
+
+      round.options.forEach((val) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scr-star-btn';
+        btn.dataset.val = String(val);
+
+        const isCollected = collectedSet.has(val) || (state.revealed && allTargetSet.has(val));
+        const isWrongTried = state.wrongTriedThisStep.has(val);
+        if (isCollected) {
+          btn.classList.add('is-collected');
+          btn.disabled = true;
+        } else if (state.roundDone || isWrongTried) {
+          btn.disabled = true;
+          if (isWrongTried) btn.classList.add('is-dimmed');
+        }
+
+        if (!isCollected && state.dimmedValues.has(val)) {
+          btn.classList.add('is-dimmed');
+        }
+
+        if (state.revealed && allTargetSet.has(val)) {
+          btn.classList.add('is-guided');
+        }
+
+        btn.innerHTML = `<span class="scr-star-icon" aria-hidden="true">${isCollected ? '★' : '✦'}</span><span>${val}</span>`;
+        btn.setAttribute('aria-label', `Fuel star ${val}`);
+
+        btn.addEventListener('click', () => handleStarTap(val, btn));
+        starGrid.appendChild(btn);
+      });
+    }
+
+    function getCurrentPrevNumber() {
+      const round = state.rounds[state.roundIdx];
+      if (state.stepIdx === 0) return round.given[round.given.length - 1];
+      return round.targets[state.stepIdx - 1];
+    }
+
+    function handleStarTap(val, btnEl) {
+      if (state.roundDone || state.wrongTriedThisStep.has(val)) return;
+      const round = state.rounds[state.roundIdx];
+      const expected = round.targets[state.stepIdx];
+
+      if (val === expected) {
+        state.stepIdx += 1;
+        state.dimmedValues.clear();
+        state.wrongTriedThisStep.clear();
+        hopHintPill.hidden = true;
+        playTone('pop', state.muted);
+        popEl(btnEl);
+
+        if (state.stepIdx >= round.targets.length) {
+          // Round complete — LAUNCH!
+          state.roundDone = true;
+          state.launched = true;
+          state.score += 1;
+          state.streak += 1;
+          state.bestStreak = Math.max(state.bestStreak, state.streak);
+
+          const isHot = state.streak >= 3;
+          playTone(isHot ? 'streak' : 'correct', state.muted);
+          showFloatingBadge(rocketStage, isHot ? `🚀 ${state.streak}x Blast Off!` : '🚀 Blast Off! +1');
+          launchConfetti(isHot ? 56 : 34);
+
+          const fullSeq = [...round.given, ...round.targets].join(' → ');
+          setFeedback('is-good', `Liftoff! You nailed the ${round.signStep} pattern: ${fullSeq}!`);
+          updateHud();
+          renderRocketSVG();
+          renderSequenceTrack();
+          renderStarGrid();
+
+          nextBtn.hidden = false;
+          nextBtn.textContent = state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Launch →';
+
+          bridge.feedback({
+            kind: isHot ? 'streak' : 'correct',
+            streak: state.streak,
+            round: state.roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: round.prompt,
+          });
+          bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        } else {
+          const remaining = round.targets.length - state.stepIdx;
+          setFeedback('is-good', `Fuel cell loaded! ${remaining} more star${remaining === 1 ? '' : 's'} to liftoff!`);
+          renderRocketSVG();
+          renderSequenceTrack();
+          renderStarGrid();
+        }
+        return;
+      }
+
+      // Wrong star tapped — 2-step scaffolding!
+      state.wrongTriedThisStep.add(val);
+      state.attempts += 1;
+      state.streak = 0;
+      updateHud();
+
+      const prevNum = getCurrentPrevNumber();
+      if (state.attempts === 1) {
+        shakeEl(btnEl);
+        playTone('hint', state.muted);
+
+        // Dim 4 farthest non-target decoys to focus the child's eye on the neighborhood
+        const targetSet = new Set(round.targets);
+        const decoys = round.options
+          .filter((n) => !targetSet.has(n))
+          .sort((a, b) => Math.abs(b - expected) - Math.abs(a - expected));
+        decoys.slice(0, 4).forEach((d) => state.dimmedValues.add(d));
+
+        const opExpr = round.step > 0 ? `${prevNum} + ${round.step} = ?` : `${prevNum} − ${Math.abs(round.step)} = ?`;
+        hopHintPill.textContent = `Hint: ${opExpr}`;
+        hopHintPill.hidden = false;
+
+        const hintMsg = `Not ${val} yet! Start at ${prevNum} and jump ${round.signStep}: what is ${opExpr}`;
+        setFeedback('is-hint', hintMsg);
+        renderStarGrid();
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.prompt,
+          hintText: hintMsg,
+        });
+      } else {
+        // Attempt 2: Reveal completed sequence & guide the learner warmly
+        state.roundDone = true;
+        state.revealed = true;
+        state.launched = false;
+        state.dimmedValues.clear();
+        state.wrongTriedThisStep.clear();
+        hopHintPill.hidden = true;
+
+        playTone('wrong', state.muted);
+        const explain = `Each jump is ${round.signStep}: ${[...round.given, ...round.targets].join(' → ')}. The gold stars show the exact fuel path!`;
+        setFeedback('is-bad', explain);
+
+        renderRocketSVG();
+        renderSequenceTrack();
+        renderStarGrid();
+
+        nextBtn.hidden = false;
+        nextBtn.textContent = state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results →' : 'Next Launch →';
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: round.prompt,
+          hintText: explain,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+      }
+    }
+
+    function setFeedback(kind, msg) {
+      feedbackBox.className = `g-feedback ${kind}`;
+      feedbackBox.textContent = msg;
+    }
+
+    function updateHud() {
+      const rNum = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+      roundPill.textContent = `Launch ${rNum} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${state.score}`;
+      progressFill.style.width = `${Math.round((state.roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (state.streak >= 2) {
+        streakPill.textContent = `🔥 ${state.streak}x Streak`;
+        streakPill.classList.remove('is-empty');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function loadRound(idx) {
+      stopSpeech();
+      state.roundIdx = idx;
+      state.stepIdx = 0;
+      state.attempts = 0;
+      state.roundDone = false;
+      state.revealed = false;
+      state.launched = false;
+      state.advancing = false;
+      state.dimmedValues.clear();
+      state.wrongTriedThisStep.clear();
+
+      const round = state.rounds[idx];
+      promptText.textContent = round.prompt;
+      rulePill.textContent = `${round.dirWord}`;
+      hopHintPill.hidden = true;
+      nextBtn.hidden = true;
+
+      setFeedback('is-empty', 'Tap the next fuel star in the sequence!');
+      updateHud();
+      renderRocketSVG();
+      renderSequenceTrack();
+      renderStarGrid();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      playCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryScore.textContent = `${state.score} / ${TOTAL_ROUNDS}`;
+      summaryMsg.textContent =
+        stars === 3
+          ? 'Stellar astronaut! Every rocket launched right on schedule.'
+          : stars === 2
+          ? 'Awesome skip-counting! Try Challenge mode for +3, +4, and countdown launches.'
+          : 'Great mission training! Watching the jump rule makes each next star easier to spot.';
+
+      summarySkills.innerHTML = '';
+      SKILLS.forEach((sk) => {
+        const chip = document.createElement('span');
+        chip.className = 'g-skill-chip';
+        chip.textContent = sk;
+        summarySkills.appendChild(chip);
+      });
+
+      playTone('complete', state.muted);
+      launchConfetti(64);
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed: state.seed,
+        details: { difficulty: state.difficulty, bestStreak: state.bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (state.advancing) return;
+      state.advancing = true;
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound(state.roundIdx + 1);
+      }
+    }
+
+    function startSession(difficulty, customSeed) {
+      stopSpeech();
+      state.difficulty = difficulty;
+      state.seed = customSeed ?? randomSeed();
+      state.rounds = generateRounds(difficulty, state.seed);
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+
+      summaryCard.hidden = true;
+      playCard.hidden = false;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed: state.seed });
+      loadRound(0);
+    }
+
+    nextBtn.addEventListener('click', advanceRound);
+    replayBtn.addEventListener('click', () => startSession(state.difficulty, randomSeed()));
+
+    muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      muteIcon.textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) stopSpeech();
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const round = state.rounds[state.roundIdx];
+        return round ? round.speech : '';
+      },
+      () => state.muted
+    );
+
+    createDifficultyBar({
+      container: diffContainer,
+      current: 'warmup',
+      onChange: (lvl) => startSession(lvl, randomSeed()),
+    });
+
+    bridge.ready();
+    startSession('warmup', getSeedFromQuery());
+  </script>
+</body>
+</html>

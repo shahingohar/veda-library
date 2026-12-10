@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Syllable Splitter Dojo — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .sd-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sd-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .sd-belt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .sd-hear-btn {
+      min-height: 48px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 14.5px;
+    }
+
+    .sd-hear-btn:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    /* Dojo Arena Stage */
+    .sd-dojo-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 2.5px solid #d97706;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 58%, #fde68a 100%);
+      padding: 16px 10px 16px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 2px 12px rgba(180, 83, 9, 0.08);
+    }
+
+    .sd-shoji-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.35;
+      z-index: 0;
+    }
+
+    .sd-dojo-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sd-clue-line {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #78350f;
+      text-align: center;
+    }
+
+    /* Connected Wood Plank + Staggered 48px Chop Handles */
+    .sd-board-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      padding: 58px 0;
+      margin: 4px auto;
+    }
+
+    .sd-plank {
+      position: relative;
+      display: grid;
+      align-items: center;
+      height: 66px;
+      border-radius: 14px;
+      border: 3px solid #92400e;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(146, 64, 14, 0.07) 0px,
+          rgba(146, 64, 14, 0.07) 3px,
+          transparent 3px,
+          transparent 9px
+        ),
+        linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+      box-shadow: 0 6px 0 #78350f, 0 8px 16px rgba(120, 53, 15, 0.22);
+      z-index: 1;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .sd-letter-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      font-size: 28px;
+      font-weight: 900;
+      color: #451a03;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      border-right: 1.5px dashed rgba(146, 64, 14, 0.28);
+      pointer-events: none;
+    }
+
+    .sd-letter-cell:last-child {
+      border-right: none;
+    }
+
+    .sd-letter-cell.is-vowel {
+      color: #991b1b;
+    }
+
+    /* Single accessible chop button per seam:
+       Even gaps sit above plank; odd gaps sit below plank, each with a 48x48 handle
+       and a vertical blade slicing directly across the seam between letters! */
+    .sd-chop-btn {
+      position: absolute;
+      transform: translateX(-50%);
+      width: 48px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      touch-action: manipulation;
+      z-index: 3;
+      outline: none;
+    }
+
+    .sd-chop-btn.is-top {
+      top: 0;
+      height: 122px;
+      justify-content: flex-start;
+    }
+
+    .sd-chop-btn.is-bot {
+      bottom: 0;
+      height: 122px;
+      justify-content: flex-end;
+    }
+
+    .sd-chop-handle {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #b45309;
+      background: #ffffff;
+      color: #92400e;
+      font-size: 16px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(120, 53, 15, 0.18);
+      transition: transform 110ms ease, background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+      flex-shrink: 0;
+    }
+
+    .sd-chop-btn:hover .sd-chop-handle {
+      border-color: #dc2626;
+      background: #fef2f2;
+      transform: scale(1.06);
+    }
+
+    .sd-chop-btn:active .sd-chop-handle {
+      transform: scale(0.94);
+    }
+
+    .sd-chop-btn:focus-visible .sd-chop-handle {
+      outline: 3px solid #4f46e5;
+      outline-offset: 2px;
+    }
+
+    .sd-chop-stem {
+      width: 4px;
+      flex: 1 1 auto;
+      border-radius: 999px;
+      background: rgba(180, 83, 9, 0.24);
+      transition: background 120ms ease, width 120ms ease, box-shadow 120ms ease;
+    }
+
+    /* Active (selected chop divider) */
+    .sd-chop-btn.is-active {
+      z-index: 5;
+    }
+
+    .sd-chop-btn.is-active .sd-chop-handle {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      border-color: #991b1b;
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25), 0 3px 8px rgba(153, 27, 27, 0.35);
+    }
+
+    .sd-chop-btn.is-active .sd-chop-stem {
+      width: 6px;
+      background: linear-gradient(180deg, #facc15 0%, #ef4444 50%, #facc15 100%);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.65);
+    }
+
+    /* Hint / validation states */
+    .sd-chop-btn.is-right .sd-chop-handle {
+      background: #16a34a;
+      border-color: #14532d;
+      color: #ffffff;
+    }
+
+    .sd-chop-btn.is-right .sd-chop-stem {
+      width: 6px;
+      background: #16a34a;
+    }
+
+    .sd-chop-btn.is-wrong .sd-chop-handle {
+      background: #dc2626;
+      border-color: #7f1d1d;
+      color: #ffffff;
+    }
+
+    @keyframes sd-hint-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.15); }
+    }
+
+    .sd-chop-btn.is-hint-target:not(.is-active) .sd-chop-handle {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #b45309;
+      animation: sd-hint-pulse 1.15s ease-in-out infinite;
+    }
+
+    .sd-chop-btn.is-hint-target:not(.is-active) .sd-chop-stem {
+      width: 5px;
+      background: #f59e0b;
+    }
+
+    /* Solved Split Syllable Planks Showcase */
+    @keyframes sd-plank-split {
+      0% { transform: scale(0.88) translateY(-6px); opacity: 0.4; }
+      60% { transform: scale(1.06) translateY(0); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .sd-split-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 4px 6px;
+    }
+
+    .sd-split-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: 100%;
+    }
+
+    .sd-syllable-plank {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      min-height: 62px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 3px solid #15803d;
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #14532d;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 5px 0 #166534, 0 6px 14px rgba(22, 101, 52, 0.22);
+      animation: sd-plank-split 360ms ease both;
+    }
+
+    .sd-syllable-num {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #166534;
+      margin-top: 2px;
+    }
+
+    .sd-beat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #166534;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(22, 101, 52, 0.28);
+    }
+
+    .sd-beat-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .sd-beat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fde047;
+      display: inline-block;
+    }
+
+    .sd-sensei-hint {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      max-width: 96%;
+    }
+
+    .sd-preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid var(--g-border);
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--g-muted);
+    }
+
+    .sd-preview-word {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--g-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .sd-part-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--g-primary-soft);
+      color: var(--g-primary);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 480px) {
+      .sd-plank {
+        height: 58px;
+      }
+      .sd-letter-cell {
+        font-size: 21px;
+      }
+      .sd-board-wrap {
+        padding: 54px 0;
+      }
+      .sd-chop-btn.is-top,
+      .sd-chop-btn.is-bot {
+        height: 112px;
+      }
+      .sd-syllable-plank {
+        font-size: 22px;
+        min-width: 50px;
+        min-height: 54px;
+        padding: 6px 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sd-chop-btn.is-hint-target .sd-chop-handle,
+      .sd-syllable-plank {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">🥋 Syllable Splitter Dojo</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1/8</span>
+        <span class="g-pill" id="hud-score">Score 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite" hidden>🔥 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">🔊</button>
+      </div>
+    </header>
+
+    <div class="sd-toolbar">
+      <div id="diff-bar-slot"></div>
+      <button type="button" class="g-read-btn" id="read-aloud-btn" hidden>🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <section class="g-card" id="game-card" aria-live="polite"></section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      speakText,
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/syllable-splitter-dojo-game';
+    const SKILLS = [
+      'Dividing compound and VC/CV two-syllable words into syllables',
+      'Dividing open-syllable V/CV and closed VC/V two-syllable words',
+      'Breaking 3- and 4-syllable words into accurate spoken beats',
+      'Counting syllables and identifying vowel patterns in multi-syllable words',
+    ];
+    const TOTAL_ROUNDS = 8;
+    const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+
+    // Dictionary-verified syllable divisions across 3 progressive dojo belts!
+    const WORD_BANK = {
+      warmup: [
+        {
+          syllables: ['sun', 'set'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Two smaller words joined together!',
+          hint: 'Split right between the two little words: sun and set (2 beats)!',
+          rule: 'Compound words split between the two smaller words.',
+        },
+        {
+          syllables: ['rab', 'bit'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Look for twin consonants in the middle!',
+          hint: 'Clap 2 beats — chop right between the twin b letters!',
+          rule: 'Twin consonants in VC/CV words split right down the middle.',
+        },
+        {
+          syllables: ['nap', 'kin'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Spot two consonants standing side by side!',
+          hint: 'Clap 2 beats — split between the p and the k!',
+          rule: 'VC/CV words split between the two middle consonants.',
+        },
+        {
+          syllables: ['bas', 'ket'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Find the two consonants in the middle!',
+          hint: 'Clap 2 beats — split right between s and k!',
+          rule: 'VC/CV words split between the two middle consonants.',
+        },
+        {
+          syllables: ['pic', 'nic'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Two matching-rhythm closed syllables!',
+          hint: 'Clap 2 beats — chop right between c and n!',
+          rule: 'Each closed syllable ends with a consonant.',
+        },
+        {
+          syllables: ['pump', 'kin'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Listen to the first beat before "-kin"!',
+          hint: 'Clap 2 beats — keep "pump" together and split before k!',
+          rule: 'Keep the final blend "mp" with the first syllable: pump · kin.',
+        },
+        {
+          syllables: ['cup', 'cake'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Two smaller words joined into a treat!',
+          hint: 'Clap 2 beats — split right between the two words!',
+          rule: 'Compound words split between the two base words.',
+        },
+        {
+          syllables: ['rain', 'bow'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Two weather words joined together!',
+          hint: 'Clap 2 beats — split between n and b!',
+          rule: 'Compound words split cleanly between the two base words.',
+        },
+        {
+          syllables: ['muf', 'fin'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Look for twin consonants in the middle!',
+          hint: 'Clap 2 beats — chop right between the twin f letters!',
+          rule: 'Twin consonants split right between the two letters.',
+        },
+        {
+          syllables: ['pen', 'cil'],
+          belt: 'White Belt • Compound / VC-CV',
+          clue: 'Spot two consonants between the vowels!',
+          hint: 'Clap 2 beats — split right between n and c!',
+          rule: 'VC/CV words split between the two middle consonants.',
+        },
+      ],
+      practice: [
+        {
+          syllables: ['ro', 'bot'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen — is the first vowel saying its long name?',
+          hint: 'Long O is open! Clap 2 beats and chop right after the first o!',
+          rule: 'An open first syllable ends in a long vowel (V/CV): ro · bot.',
+        },
+        {
+          syllables: ['ti', 'ger'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen — the first vowel says its long name!',
+          hint: 'Long I is open! Clap 2 beats and chop right after i!',
+          rule: 'An open first syllable ends in a long vowel (V/CV): ti · ger.',
+        },
+        {
+          syllables: ['pa', 'per'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen — the first vowel says long A!',
+          hint: 'Long A is open! Clap 2 beats and chop right after a!',
+          rule: 'An open first syllable ends in a long vowel (V/CV): pa · per.',
+        },
+        {
+          syllables: ['mu', 'sic'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen — the first vowel says long U!',
+          hint: 'Long U is open! Clap 2 beats and chop right after u!',
+          rule: 'An open first syllable ends in a long vowel (V/CV): mu · sic.',
+        },
+        {
+          syllables: ['spi', 'der'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen — the vowel after "sp" says long I!',
+          hint: 'Clap 2 beats — keep "spi" open and chop right after i!',
+          rule: 'The open syllable ends in long I: spi · der.',
+        },
+        {
+          syllables: ['ze', 'bra'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen — the first vowel says long E!',
+          hint: 'Long E is open! Clap 2 beats and chop right after e!',
+          rule: 'Keep the blend "br" together in the second syllable: ze · bra.',
+        },
+        {
+          syllables: ['pi', 'lot'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen — the first vowel says long I!',
+          hint: 'Long I is open! Clap 2 beats and chop right after i!',
+          rule: 'An open first syllable ends in a long vowel (V/CV): pi · lot.',
+        },
+        {
+          syllables: ['tu', 'lip'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen — the first vowel says long U!',
+          hint: 'Long U is open! Clap 2 beats and chop right after u!',
+          rule: 'An open first syllable ends in a long vowel (V/CV): tu · lip.',
+        },
+        {
+          syllables: ['lem', 'on'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen carefully — is the first vowel short?',
+          hint: 'Short E needs a closing consonant! Clap 2 beats and chop after m!',
+          rule: 'A closed first syllable keeps the consonant to make the vowel short: lem · on.',
+        },
+        {
+          syllables: ['cam', 'el'],
+          belt: 'Blue Belt • Open & Closed Syllables',
+          clue: 'Listen carefully — the first A is short!',
+          hint: 'Short A needs a closing consonant! Clap 2 beats and chop after m!',
+          rule: 'A closed first syllable keeps the consonant to make the vowel short: cam · el.',
+        },
+      ],
+      challenge: [
+        {
+          syllables: ['ba', 'na', 'na'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Clap each rhythmic beat from start to finish!',
+          hint: 'Clap 3 beats! Each syllable has one consonant + a: ba · na · na!',
+          rule: 'Three open syllables, each ending in a vowel.',
+        },
+        {
+          syllables: ['el', 'e', 'phant'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Listen closely to the middle vowel beat!',
+          hint: 'Clap 3 beats! Split after l and after the second e!',
+          rule: 'Three syllables with "ph" staying together: el · e · phant.',
+        },
+        {
+          syllables: ['but', 'ter', 'fly'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Spot twin letters AND a little word at the end!',
+          hint: 'Clap 3 beats! Chop between the twin t letters and before "fly"!',
+          rule: 'Split twin consonants and the compound ending: but · ter · fly.',
+        },
+        {
+          syllables: ['um', 'brel', 'la'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Listen for 3 beats and spot twin letters!',
+          hint: 'Clap 3 beats! Split after m and between the twin l letters!',
+          rule: 'Keep "br" together and split the twin l letters: um · brel · la.',
+        },
+        {
+          syllables: ['di', 'no', 'saur'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Listen for long I, long O, and the ending chunk!',
+          hint: 'Clap 3 beats! Split after i and after o!',
+          rule: 'Two open syllables plus the vowel-team ending: di · no · saur.',
+        },
+        {
+          syllables: ['oc', 'to', 'pus'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Say this ocean creature slowly and count the beats!',
+          hint: 'Clap 3 beats! Split between c and t, and after the second o!',
+          rule: 'Three clean beats: oc · to · pus.',
+        },
+        {
+          syllables: ['kan', 'ga', 'roo'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Hop along with each spoken beat!',
+          hint: 'Clap 3 beats! Split after n and after the second a!',
+          rule: 'Three syllables ending with the "oo" vowel team: kan · ga · roo.',
+        },
+        {
+          syllables: ['wa', 'ter', 'mel', 'on'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Big juicy fruit — count every single beat!',
+          hint: 'Clap 4 beats! Split "wa · ter" and "mel · on"!',
+          rule: 'Two 2-syllable words joined into 4 beats: wa · ter · mel · on.',
+        },
+        {
+          syllables: ['al', 'li', 'ga', 'tor'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Chomp along with every beat — watch for twin letters!',
+          hint: 'Clap 4 beats! Split between twin l letters, after i, and after a!',
+          rule: 'Four distinct beats: al · li · ga · tor.',
+        },
+        {
+          syllables: ['cat', 'er', 'pil', 'lar'],
+          belt: 'Black Belt • 3 & 4 Syllables',
+          clue: 'Long garden crawler — clap slowly and spot the twin letters!',
+          hint: 'Clap 4 beats! Split after t, after r, and between the twin l letters!',
+          rule: 'Four syllables with twin l letters split apart: cat · er · pil · lar.',
+        },
+      ],
+    };
+
+    function getTargetGaps(syllables) {
+      const gaps = [];
+      let pos = 0;
+      for (let i = 0; i < syllables.length - 1; i++) {
+        pos += syllables[i].length;
+        gaps.push(pos - 1);
+      }
+      return gaps;
+    }
+
+    function sliceWordByGaps(word, gapSet) {
+      const sorted = Array.from(gapSet).sort((a, b) => a - b);
+      const parts = [];
+      let start = 0;
+      for (const g of sorted) {
+        parts.push(word.slice(start, g + 1));
+        start = g + 1;
+      }
+      parts.push(word.slice(start));
+      return parts;
+    }
+
+    function buildShojiSvg() {
+      return `
+        <svg class="sd-shoji-bg" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#d97706" stroke-width="1.5" opacity="0.5">
+            <line x1="0" y1="55" x2="600" y2="55"/>
+            <line x1="0" y1="110" x2="600" y2="110"/>
+            <line x1="0" y1="165" x2="600" y2="165"/>
+            <line x1="100" y1="0" x2="100" y2="220"/>
+            <line x1="200" y1="0" x2="200" y2="220"/>
+            <line x1="300" y1="0" x2="300" y2="220"/>
+            <line x1="400" y1="0" x2="400" y2="220"/>
+            <line x1="500" y1="0" x2="500" y2="220"/>
+          </g>
+          <circle cx="540" cy="36" r="18" fill="#ef4444" opacity="0.35"/>
+          <circle cx="60" cy="36" r="18" fill="#ef4444" opacity="0.35"/>
+        </svg>
+      `;
+    }
+
+    const urlSeed = new URLSearchParams(window.location.search).get('seed');
+    let seed = urlSeed && urlSeed.trim() ? urlSeed.trim() : randomSeed();
+    let difficulty = 'warmup';
+    let muted = false;
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let selectedGaps = new Set();
+    let lastWrongGapsKey = null;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let advancing = false;
+    let showHint = false;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const muteBtn = document.getElementById('mute-btn');
+    const readAloudBtn = document.getElementById('read-aloud-btn');
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    bindReadAloudButton(
+      readAloudBtn,
+      () => {
+        const r = rounds[roundIdx];
+        if (!r) return 'Syllable Splitter Dojo! Tap the chop dividers to split each word into syllables.';
+        return `${r.word}. Tap where the syllables split in ${r.word}.`;
+      },
+      () => muted,
+      { rate: 0.86 }
+    );
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar-slot'),
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startNewSession(randomSeed());
+      },
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    });
+
+    function generateRounds(level, currentSeed) {
+      const rng = createRng(currentSeed);
+      const pool = WORD_BANK[level] || WORD_BANK.warmup;
+      return shuffle(rng, pool)
+        .slice(0, TOTAL_ROUNDS)
+        .map((entry) => {
+          const word = entry.syllables.join('');
+          return {
+            ...entry,
+            word,
+            targetGaps: getTargetGaps(entry.syllables),
+          };
+        });
+    }
+
+    function updateHud() {
+      const clampedRound = Math.min(roundIdx + 1, TOTAL_ROUNDS);
+      hudRound.textContent = `Round ${clampedRound}/${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (streak >= 2) {
+        hudStreak.hidden = false;
+        hudStreak.classList.remove('is-empty');
+        hudStreak.textContent = `🔥 ${streak}`;
+      } else {
+        hudStreak.hidden = true;
+        hudStreak.classList.add('is-empty');
+        hudStreak.classList.remove('is-hot');
+      }
+    }
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      seed = newSeed;
+      rounds = generateRounds(difficulty, seed);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      advancing = false;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      selectedGaps = new Set();
+      lastWrongGapsKey = null;
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      advancing = false;
+      showHint = false;
+      updateHud();
+      renderRound();
+      bridge.reportHeight();
+    }
+
+    function renderRound() {
+      const r = rounds[roundIdx];
+      const letters = r.word.split('');
+      const n = letters.length;
+
+      const lettersHtml = letters
+        .map((ch) => {
+          const vCls = VOWELS.has(ch) ? ' is-vowel' : '';
+          return `<span class="sd-letter-cell${vCls}">${ch}</span>`;
+        })
+        .join('');
+
+      const chopBtnsHtml = [];
+      for (let g = 0; g < n - 1; g++) {
+        const leftPct = (((g + 1) / n) * 100).toFixed(4);
+        const posCls = g % 2 === 0 ? 'is-top' : 'is-bot';
+        const isActive = selectedGaps.has(g);
+        const activeCls = isActive ? ' is-active' : '';
+        const stemHtml = '<span class="sd-chop-stem" aria-hidden="true"></span>';
+        const handleHtml = `<span class="sd-chop-handle" aria-hidden="true">${isActive ? '⚡' : '|'}</span>`;
+        const inner = g % 2 === 0 ? `${handleHtml}${stemHtml}` : `${stemHtml}${handleHtml}`;
+        chopBtnsHtml.push(`
+          <button
+            type="button"
+            class="sd-chop-btn ${posCls}${activeCls}"
+            data-gap="${g}"
+            style="left: ${leftPct}%"
+            aria-pressed="${isActive ? 'true' : 'false'}"
+            aria-label="Chop between ${letters[g]} and ${letters[g + 1]} in ${r.word}"
+          >${inner}</button>
+        `);
+      }
+
+      gameCard.innerHTML = `
+        <p class="g-prompt">Tap the chop dividers to split the word into syllables!</p>
+
+        <div class="sd-header-bar">
+          <span class="sd-belt-badge">${r.belt}</span>
+          <button type="button" class="g-btn sd-hear-btn" id="hear-word-btn">🔊 Hear Word</button>
+        </div>
+
+        <div class="sd-dojo-stage" id="dojo-stage">
+          ${buildShojiSvg()}
+          <div class="sd-dojo-inner" id="dojo-inner">
+            <p class="sd-clue-line">Sensei Tip: ${r.clue}</p>
+
+            <div class="sd-board-wrap" id="board-wrap">
+              <div class="sd-plank" id="word-plank" style="grid-template-columns: repeat(${n}, 1fr);" aria-label="Word plank: ${r.word}">
+                ${lettersHtml}
+              </div>
+              ${chopBtnsHtml.join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="sd-preview-bar" aria-live="polite">
+          <span>Your split:</span>
+          <span class="sd-preview-word" id="split-preview">${r.word}</span>
+          <span class="sd-part-pill" id="part-count">1 piece</span>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Tap one or more chop circles above or below the plank, then press Chop Word!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn" id="clear-btn" disabled>Clear Chops</button>
+          <button type="button" class="g-btn g-btn-primary" id="check-btn" disabled>🥋 Chop Word!</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Plank &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById('hear-word-btn').addEventListener('click', () => {
+        speakText(r.word, { muted, rate: 0.82 });
+      });
+
+      gameCard.querySelectorAll('.sd-chop-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (solvedThisRound) return;
+          const gap = Number(btn.dataset.gap);
+          if (selectedGaps.has(gap)) {
+            selectedGaps.delete(gap);
+            playTone('tap', muted);
+          } else {
+            selectedGaps.add(gap);
+            playTone('pop', muted);
+          }
+          syncChopsUI();
+        });
+      });
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        if (solvedThisRound || selectedGaps.size === 0) return;
+        selectedGaps.clear();
+        playTone('tap', muted);
+        syncChopsUI();
+      });
+
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+      document.getElementById('next-btn').addEventListener('click', advanceRound);
+    }
+
+    function syncChopsUI() {
+      const r = rounds[roundIdx];
+      gameCard.querySelectorAll('.sd-chop-btn').forEach((btn) => {
+        const gap = Number(btn.dataset.gap);
+        const active = selectedGaps.has(gap);
+        btn.classList.toggle('is-active', active);
+        btn.classList.remove('is-wrong', 'is-right');
+        if (active) btn.classList.remove('is-hint-target');
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        const handle = btn.querySelector('.sd-chop-handle');
+        if (handle) handle.textContent = active ? '⚡' : '|';
+      });
+
+      const currentKey = Array.from(selectedGaps).sort((a, b) => a - b).join(',');
+      const parts = sliceWordByGaps(r.word, selectedGaps);
+      const previewEl = document.getElementById('split-preview');
+      const countEl = document.getElementById('part-count');
+      const clearBtn = document.getElementById('clear-btn');
+      const checkBtn = document.getElementById('check-btn');
+
+      if (previewEl) previewEl.textContent = parts.join(' · ');
+      if (countEl) {
+        countEl.textContent = parts.length === 1 ? '1 piece' : `${parts.length} syllables`;
+      }
+      if (clearBtn) clearBtn.disabled = selectedGaps.size === 0 || solvedThisRound;
+      if (checkBtn) {
+        checkBtn.disabled =
+          selectedGaps.size === 0 ||
+          solvedThisRound ||
+          (lastWrongGapsKey !== null && currentKey === lastWrongGapsKey);
+      }
+    }
+
+    function renderSplitShowcase(r) {
+      const dojoInner = document.getElementById('dojo-inner');
+      if (!dojoInner) return;
+      const count = r.syllables.length;
+      const planksHtml = r.syllables
+        .map(
+          (syl, idx) => `
+            <div class="sd-syllable-plank" style="animation-delay: ${idx * 90}ms">
+              <span>${syl}</span>
+              <span class="sd-syllable-num">beat ${idx + 1}</span>
+            </div>
+          `
+        )
+        .join('');
+      const dotsHtml = Array.from({ length: count }, () => '<span class="sd-beat-dot"></span>').join('');
+
+      dojoInner.innerHTML = `
+        <div class="sd-split-showcase" id="split-showcase">
+          <div class="sd-split-row" role="list" aria-label="${r.word} split into ${count} syllables">
+            ${planksHtml}
+          </div>
+          <div class="sd-beat-badge">
+            <span class="sd-beat-dots" aria-hidden="true">${dotsHtml}</span>
+            <span>${count} syllables</span>
+          </div>
+        </div>
+      `;
+
+      const previewEl = document.getElementById('split-preview');
+      const countEl = document.getElementById('part-count');
+      if (previewEl) previewEl.textContent = r.syllables.join(' · ');
+      if (countEl) countEl.textContent = `${count} syllables`;
+    }
+
+    function handleCheck() {
+      if (solvedThisRound || selectedGaps.size === 0) return;
+      const r = rounds[roundIdx];
+      const chosenSorted = Array.from(selectedGaps).sort((a, b) => a - b);
+      const currentKey = chosenSorted.join(',');
+      if (lastWrongGapsKey !== null && currentKey === lastWrongGapsKey) return;
+      const isCorrect =
+        chosenSorted.length === r.targetGaps.length &&
+        chosenSorted.every((g, i) => g === r.targetGaps[i]);
+
+      const feedbackEl = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      const clearBtn = document.getElementById('clear-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const dojoStage = document.getElementById('dojo-stage');
+
+      if (isCorrect) {
+        solvedThisRound = true;
+        score += 1;
+        if (attemptsThisRound === 0) {
+          streak += 1;
+        } else {
+          streak = 1;
+        }
+        if (streak > bestStreak) bestStreak = streak;
+
+        renderSplitShowcase(r);
+        const showcase = document.getElementById('split-showcase');
+        if (showcase) popEl(showcase);
+
+        checkBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.disabled = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Plank →';
+
+        feedbackEl.className = 'g-feedback is-good';
+        feedbackEl.textContent = `Hi-yah! ${r.word.toUpperCase()} splits into ${r.syllables.length} syllables: ${r.syllables.join(' · ')}!`;
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(dojoStage, `🥋 ${streak}x Streak!`);
+          launchConfetti(34);
+          bridge.feedback({
+            kind: 'streak',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.word,
+          });
+        } else {
+          playTone('correct', muted);
+          showFloatingBadge(dojoStage, `✓ ${r.syllables.length} syllables!`);
+          bridge.feedback({
+            kind: 'correct',
+            streak,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: r.word,
+          });
+        }
+
+        speakText(r.word, { muted, rate: 0.85 });
+        updateHud();
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        bridge.reportHeight();
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      const targetSet = new Set(r.targetGaps);
+      const plankEl = document.getElementById('word-plank');
+
+      if (attemptsThisRound === 1) {
+        showHint = true;
+        lastWrongGapsKey = currentKey;
+        if (checkBtn) checkBtn.disabled = true;
+        playTone('hint', muted);
+        shakeEl(plankEl || dojoStage);
+
+        gameCard.querySelectorAll('.sd-chop-btn').forEach((btn) => {
+          const gap = Number(btn.dataset.gap);
+          const isChosen = selectedGaps.has(gap);
+          const isTarget = targetSet.has(gap);
+          if (isChosen && isTarget) {
+            btn.classList.add('is-right');
+          } else if (isChosen && !isTarget) {
+            btn.classList.add('is-wrong');
+          } else if (!isChosen && isTarget) {
+            btn.classList.add('is-hint-target');
+          }
+        });
+
+        const dojoInner = document.getElementById('dojo-inner');
+        if (dojoInner && !dojoInner.querySelector('.sd-sensei-hint')) {
+          const hintBox = document.createElement('div');
+          hintBox.className = 'sd-sensei-hint';
+          hintBox.setAttribute('role', 'note');
+          hintBox.textContent = `💡 Sensei Clue: ${r.hint}`;
+          dojoInner.appendChild(hintBox);
+        }
+
+        const attemptParts = sliceWordByGaps(r.word, selectedGaps).join(' · ');
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = `Close! "${attemptParts}" isn't quite right. Adjust your chop dividers using the glowing golden circles and try again!`;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.word,
+          hintText: r.hint,
+        });
+        bridge.reportHeight();
+      } else {
+        solvedThisRound = true;
+        renderSplitShowcase(r);
+        playTone('wrong', muted);
+
+        checkBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.disabled = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Plank →';
+
+        feedbackEl.className = 'g-feedback is-bad';
+        feedbackEl.textContent = `Good effort! ${r.word.toUpperCase()} has ${r.syllables.length} syllables: ${r.syllables.join(' · ')}. ${r.rule}`;
+
+        speakText(r.word, { muted, rate: 0.85 });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.word,
+          hintText: r.rule,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        bridge.reportHeight();
+      }
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound || advancing) return;
+      advancing = true;
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.disabled = true;
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) {
+        renderSummary();
+      } else {
+        loadRound();
+      }
+    }
+
+    function renderSummary() {
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      const levelLabel = difficulty === 'warmup' ? 'Warm-up' : difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Dojo Training Complete!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${levelLabel}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">🥋 Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

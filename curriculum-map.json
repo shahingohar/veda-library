@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "updatedAt": "2026-12-10",
-  "description": "Elementary TK-Grade 5 curriculum blueprint & standards map for veda-library: tracks 38 core topics targeting 2+ items per topic (interactive games + printable worksheets) across 5 subjects.",
+  "description": "Elementary TK-Grade 5 curriculum blueprint & standards map for veda-library: tracks 40 core & enrichment topics across 7 subjects (math, literacy, science, logic, social-studies, art, music).",
   "topics": [
     {
       "id": "math-counting-subitizing",
@@ -51,7 +51,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/number-line-hopper-game",
-        "math/number-line-hopper-worksheet"
+        "math/number-line-hopper-worksheet",
+        "math/skip-counting-rocket-game"
       ],
       "plannedWave": "done"
     },
@@ -103,7 +104,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/clock-lab-time-game",
-        "math/clock-lab-time-worksheet"
+        "math/clock-lab-time-worksheet",
+        "math/elapsed-time-planner-game"
       ],
       "plannedWave": "done"
     },
@@ -155,7 +157,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/division-fair-share-game",
-        "math/division-fair-share-worksheet"
+        "math/division-fair-share-worksheet",
+        "math/word-problem-tape-diagram-game"
       ],
       "plannedWave": "done"
     },
@@ -183,7 +186,8 @@
       "matchItemIds": [
         "math/area-perimeter-architect-game",
         "math/protractor-angle-lab-game",
-        "math/area-perimeter-angles-worksheet"
+        "math/area-perimeter-angles-worksheet",
+        "math/symmetry-mirror-studio-game"
       ],
       "plannedWave": "done"
     },
@@ -235,7 +239,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/rhyming-bubble-pop-game",
-        "literacy/rhyming-bubble-pop-worksheet"
+        "literacy/rhyming-bubble-pop-worksheet",
+        "literacy/syllable-splitter-dojo-game"
       ],
       "plannedWave": "done"
     },
@@ -287,7 +292,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/magic-e-word-transformer-game",
-        "literacy/magic-e-word-transformer-worksheet"
+        "literacy/magic-e-word-transformer-worksheet",
+        "literacy/vowel-team-sailboats-game"
       ],
       "plannedWave": "done"
     },
@@ -405,7 +411,8 @@
       "matchItemIds": [
         "science/snap-circuit-lab-game",
         "science/simple-machines-ramp-lab-game",
-        "science/simple-machines-circuits-worksheet"
+        "science/simple-machines-circuits-worksheet",
+        "science/magnet-polarity-lab-game"
       ],
       "plannedWave": "done"
     },
@@ -418,7 +425,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "science/earth-moon-solar-lab-game",
-        "science/earth-moon-solar-lab-worksheet"
+        "science/earth-moon-solar-lab-worksheet",
+        "science/rock-cycle-landforms-game"
       ],
       "plannedWave": "done"
     },
@@ -497,6 +505,30 @@
       "matchItemIds": [
         "social-studies/timeline-world-explorer-game",
         "social-studies/timeline-world-explorer-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "art-color-mixing",
+      "subject": "art",
+      "title": "Color Mixing, Primary/Secondary Colors & Tints/Shades",
+      "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "art/color-mixing-studio-game"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "music-rhythm-beats",
+      "subject": "music",
+      "title": "Rhythm, Beat Patterns & Musical Notation",
+      "grades": ["kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "music/rhythm-beat-maker-game"
       ],
       "plannedWave": "done"
     }
@@ -877,6 +909,44 @@
           ]
         }
       ]
+    },
+    "art": {
+      "label": "Visual Arts",
+      "strands": [
+        {
+          "strand": "Color Theory, Mixing & Visual Composition (TK-4)",
+          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4"],
+          "standards": [
+            "NCAS.VA.Cr1.1",
+            "NCAS.VA.Cr2.1"
+          ],
+          "existingItems": [
+            "art/color-mixing-studio-game"
+          ],
+          "wave1Items": [],
+          "wave2Items": [],
+          "plannedGaps": []
+        }
+      ]
+    },
+    "music": {
+      "label": "Music & Rhythm",
+      "strands": [
+        {
+          "strand": "Rhythm, Beats, Notation & Listening (K-5)",
+          "grades": ["kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "standards": [
+            "NCAS.MU.Cr1.1",
+            "NCAS.MU.Pr4.2"
+          ],
+          "existingItems": [
+            "music/rhythm-beat-maker-game"
+          ],
+          "wave1Items": [],
+          "wave2Items": [],
+          "plannedGaps": []
+        }
+      ]
     }
   },
   "waves": {
@@ -1013,9 +1083,21 @@
       ]
     },
     "wave-8": {
-      "status": "planned",
-      "focus": "Logic & Social Studies Companion Worksheets & Full TK-5 Polish",
-      "items": []
+      "status": "shipped",
+      "count": 10,
+      "focus": "2nd-Depth Math/Literacy/Science Games & Creative Enrichment (Art & Music) Games (51 Games across 7 Subjects)",
+      "items": [
+        "math/symmetry-mirror-studio-game",
+        "math/skip-counting-rocket-game",
+        "math/elapsed-time-planner-game",
+        "math/word-problem-tape-diagram-game",
+        "literacy/vowel-team-sailboats-game",
+        "literacy/syllable-splitter-dojo-game",
+        "science/magnet-polarity-lab-game",
+        "science/rock-cycle-landforms-game",
+        "art/color-mixing-studio-game",
+        "music/rhythm-beat-maker-game"
+      ]
     }
   }
 }
