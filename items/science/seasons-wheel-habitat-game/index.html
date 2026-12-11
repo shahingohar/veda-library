@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seasons Wheel &amp; Habitat Explorer — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .sw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sw-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+
+    .sw-stage {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 12px;
+    }
+
+    .sw-window-box {
+      border-radius: 18px;
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .sw-window-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    .sw-window-box svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .sw-season-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1.5px solid #7dd3fc;
+    }
+
+    .sw-clue-box {
+      border-radius: 18px;
+      border: 2.5px solid #fde68a;
+      background: linear-gradient(180deg, #fffbeb 0%, #fefce8 100%);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .sw-clue-box svg {
+      width: 100%;
+      max-width: 150px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .sw-clue-caption {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .sw-hint-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fef08a;
+      border: 1.5px solid #eab308;
+      color: #854d0e;
+    }
+
+    /* Interactive 4-Segment Season Wheel */
+    .sw-dial-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 10px;
+    }
+
+    .sw-dial-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .sw-wheel-svg {
+      width: 168px;
+      height: 168px;
+      flex-shrink: 0;
+      display: block;
+      user-select: none;
+    }
+
+    .sw-wedge {
+      cursor: pointer;
+      transition: filter 120ms ease, opacity 120ms ease;
+    }
+
+    .sw-wedge:hover {
+      filter: brightness(1.06);
+    }
+
+    .sw-wedge:focus-visible {
+      outline: 3px solid #f59e0b;
+    }
+
+    .sw-season-btns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      flex: 1;
+      min-width: 190px;
+      max-width: 310px;
+    }
+
+    .sw-season-btn {
+      appearance: none;
+      min-height: 52px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .sw-season-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .sw-season-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .sw-season-btn.is-selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22);
+    }
+
+    .sw-season-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .sw-season-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sw-season-btn.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.32);
+    }
+
+    .sw-spin-btn {
+      appearance: none;
+      min-height: 48px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid #6366f1;
+      background: #eef2ff;
+      color: #3730a3;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sw-spin-btn:hover:not(:disabled) {
+      background: #e0e7ff;
+    }
+
+    .sw-spin-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Living vs Nonliving bonus grid */
+    .sw-living-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0 4px;
+    }
+
+    .sw-living-btn {
+      appearance: none;
+      min-height: 64px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 15.5px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+    }
+
+    .sw-living-btn small {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .sw-living-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .sw-living-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sw-living-btn.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+    }
+
+    @media (max-width: 520px) {
+      .sw-stage {
+        grid-template-columns: 1fr;
+      }
+      .sw-clue-box {
+        flex-direction: row;
+        text-align: left;
+        gap: 10px;
+      }
+      .sw-clue-box svg {
+        width: 92px;
+        flex-shrink: 0;
+      }
+      .sw-wheel-svg {
+        width: 148px;
+        height: 148px;
+      }
+      .sw-season-btns {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Seasons Wheel &amp; Habitat Explorer</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Round 1 / 6</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">&#128266; Sound</button>
+      </div>
+    </header>
+
+    <div class="sw-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read clue aloud">&#128264; Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <main class="g-card" id="game-card">
+      <div style="text-align:center;">
+        <span class="sw-badge" id="mode-badge">Weather &amp; Clothing</span>
+      </div>
+      <p class="g-prompt" id="prompt-text">Spin the Seasons Wheel to match the clue!</p>
+      <p class="g-subprompt" id="subprompt-text">Turn the wheel until the sky and tree match the scene, then lock it in.</p>
+
+      <div class="sw-stage">
+        <div class="sw-window-box" id="window-box">
+          <span class="sw-window-label">Nature Window</span>
+          <div id="window-svg" style="width:100%;display:flex;justify-content:center;"></div>
+          <span class="sw-season-tag" id="season-tag">Spring</span>
+        </div>
+
+        <div class="sw-clue-box" id="clue-box">
+          <div id="clue-svg"></div>
+          <div>
+            <p class="sw-clue-caption" id="clue-caption"></p>
+            <div id="hint-ribbon-wrap" style="margin-top:6px;" hidden>
+              <span class="sw-hint-ribbon" id="hint-ribbon"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Season Wheel Controls -->
+      <div class="sw-dial-wrap" id="dial-wrap">
+        <div class="sw-dial-row">
+          <div id="wheel-svg-wrap"></div>
+          <div class="sw-season-btns" id="season-btns" role="group" aria-label="Choose a season"></div>
+        </div>
+        <button type="button" class="sw-spin-btn" id="spin-btn">&#8635; Spin Wheel to Next Season</button>
+      </div>
+
+      <!-- Living vs Nonliving Controls (Challenge Bonus) -->
+      <div class="sw-living-grid" id="living-grid" hidden></div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Spin or tap a season on the wheel, then tap Lock In Season!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">Lock In Season!</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Round &#8594;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 style="margin:0 0 4px;font-size:22px;font-weight:900;" id="summary-heading">Seasons Explorer!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 6</div>
+      <p style="margin:0;color:var(--g-muted);font-size:14.5px;" id="summary-sub"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Four Seasons</span>
+        <span class="g-skill-chip">Plant &amp; Tree Changes</span>
+        <span class="g-skill-chip">Animal Behaviors</span>
+        <span class="g-skill-chip">Living vs. Nonliving</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/seasons-wheel-habitat-game';
+    const SKILLS = [
+      'Identifying the four seasons and their weather patterns',
+      'Observing how plants and trees change across seasons',
+      'Matching animal behaviors like hibernation and migration to seasons',
+      'Distinguishing living things from nonliving things in nature',
+    ];
+    const TOTAL_ROUNDS = 6;
+    const SEASONS = [
+      { id: 'spring', label: 'Spring', icon: '🌸', temp: 'Mild & Rainy', color: '#ec4899', bg: '#fce7f3', tagBg: '#fce7f3', tagColor: '#9d174d', angle: 315 },
+      { id: 'summer', label: 'Summer', icon: '☀️', temp: 'Hot & Sunny', color: '#eab308', bg: '#fef9c3', tagBg: '#fef9c3', tagColor: '#854d0e', angle: 45 },
+      { id: 'autumn', label: 'Autumn', icon: '🍂', temp: 'Cool & Breezy', color: '#ea580c', bg: '#ffedd5', tagBg: '#ffedd5', tagColor: '#9a3412', angle: 135 },
+      { id: 'winter', label: 'Winter', icon: '❄️', temp: 'Cold & Snowy', color: '#0284c7', bg: '#e0f2fe', tagBg: '#e0f2fe', tagColor: '#075985', angle: 225 },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM refs
+    const streakPill = document.getElementById('streak-pill');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const modeBadge = document.getElementById('mode-badge');
+    const promptText = document.getElementById('prompt-text');
+    const subpromptText = document.getElementById('subprompt-text');
+    const windowBox = document.getElementById('window-box');
+    const windowSvgEl = document.getElementById('window-svg');
+    const seasonTag = document.getElementById('season-tag');
+    const clueSvgEl = document.getElementById('clue-svg');
+    const clueCaption = document.getElementById('clue-caption');
+    const hintRibbonWrap = document.getElementById('hint-ribbon-wrap');
+    const hintRibbon = document.getElementById('hint-ribbon');
+    const dialWrap = document.getElementById('dial-wrap');
+    const wheelSvgWrap = document.getElementById('wheel-svg-wrap');
+    const seasonBtnsEl = document.getElementById('season-btns');
+    const spinBtn = document.getElementById('spin-btn');
+    const livingGrid = document.getElementById('living-grid');
+    const feedbackBox = document.getElementById('feedback-box');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summarySub = document.getElementById('summary-sub');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // State
+    let difficulty = 'practice';
+    let seed = getInitialSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let selectedSeasonIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attempts = 0;
+    let solvedThisRound = false;
+    let showHint = false;
+    let triedWrong = new Set();
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && s.trim()) return Number(s) || s.trim();
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    // Crisp 4-Season Nature Window SVG
+    function natureWindowSVG(seasonId) {
+      if (seasonId === 'spring') {
+        return `<svg viewBox="0 0 260 176" role="img" aria-label="Spring nature window with pink blossoms, soft rain, and green hills" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="252" height="168" rx="16" fill="#bae6fd" stroke="#7dd3fc" stroke-width="2.5"/>
+          <!-- Rainbow arc -->
+          <path d="M28 118 A82 82 0 0 1 186 118" fill="none" stroke="#f472b6" stroke-width="5" opacity="0.55"/>
+          <path d="M34 118 A76 76 0 0 1 180 118" fill="none" stroke="#facc15" stroke-width="5" opacity="0.55"/>
+          <path d="M40 118 A70 70 0 0 1 174 118" fill="none" stroke="#4ade80" stroke-width="5" opacity="0.55"/>
+          <!-- Sun & fluffy cloud -->
+          <circle cx="212" cy="38" r="18" fill="#fde047"/>
+          <path d="M36 48 H94 A12 12 0 0 0 94 26 A16 16 0 0 0 62 24 A12 12 0 0 0 36 48 Z" fill="#ffffff"/>
+          <g stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round">
+            <line x1="48" y1="56" x2="44" y2="66"/><line x1="66" y1="56" x2="62" y2="66"/><line x1="84" y1="56" x2="80" y2="66"/>
+          </g>
+          <!-- Rolling spring hill -->
+          <path d="M4 134 Q78 114 148 130 Q206 142 256 126 V172 H4 Z" fill="#4ade80"/>
+          <!-- Blooming blossom tree -->
+          <rect x="122" y="96" width="16" height="46" rx="4" fill="#92400e"/>
+          <circle cx="130" cy="78" r="30" fill="#86efac"/>
+          <circle cx="108" cy="84" r="20" fill="#4ade80"/>
+          <circle cx="152" cy="84" r="20" fill="#4ade80"/>
+          <!-- Pink blossoms -->
+          <circle cx="116" cy="72" r="5.5" fill="#f9a8d4"/><circle cx="136" cy="64" r="6" fill="#f472b6"/>
+          <circle cx="148" cy="80" r="5" fill="#fbcfe8"/><circle cx="106" cy="88" r="5" fill="#f472b6"/>
+          <circle cx="128" cy="86" r="5.5" fill="#fbcfe8"/>
+          <!-- Sprouting tulips -->
+          <g>
+            <line x1="48" y1="154" x2="48" y2="140" stroke="#15803d" stroke-width="2.5"/>
+            <circle cx="48" cy="138" r="5" fill="#f43f5e"/>
+            <line x1="204" y1="154" x2="204" y2="140" stroke="#15803d" stroke-width="2.5"/>
+            <circle cx="204" cy="138" r="5" fill="#facc15"/>
+          </g>
+        </svg>`;
+      }
+      if (seasonId === 'summer') {
+        return `<svg viewBox="0 0 260 176" role="img" aria-label="Summer nature window with bright golden sun and lush green tree" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="252" height="168" rx="16" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5"/>
+          <!-- Bright sun with rays -->
+          <circle cx="206" cy="42" r="22" fill="#facc15" stroke="#f59e0b" stroke-width="2.5"/>
+          <g stroke="#fde047" stroke-width="3" stroke-linecap="round">
+            <line x1="206" y1="10" x2="206" y2="16"/><line x1="206" y1="68" x2="206" y2="74"/>
+            <line x1="174" y1="42" x2="180" y2="42"/><line x1="232" y1="42" x2="238" y2="42"/>
+            <line x1="184" y1="20" x2="188" y2="24"/><line x1="224" y1="60" x2="228" y2="64"/>
+            <line x1="228" y1="20" x2="224" y2="24"/><line x1="188" y1="60" x2="184" y2="64"/>
+          </g>
+          <!-- Warm grass -->
+          <path d="M4 134 Q90 120 170 132 Q216 138 256 128 V172 H4 Z" fill="#22c55e"/>
+          <!-- Lush dark-green summer tree with red apples -->
+          <rect x="118" y="94" width="18" height="48" rx="4" fill="#78350f"/>
+          <circle cx="127" cy="72" r="34" fill="#16a34a"/>
+          <circle cx="100" cy="80" r="23" fill="#15803d"/>
+          <circle cx="154" cy="80" r="23" fill="#15803d"/>
+          <circle cx="112" cy="70" r="4.5" fill="#ef4444"/><circle cx="142" cy="76" r="4.5" fill="#ef4444"/>
+          <circle cx="127" cy="56" r="4.5" fill="#ef4444"/>
+          <!-- Sunlit daisies -->
+          <circle cx="52" cy="148" r="5" fill="#ffffff"/><circle cx="52" cy="148" r="2.2" fill="#facc15"/>
+          <circle cx="212" cy="150" r="5" fill="#ffffff"/><circle cx="212" cy="150" r="2.2" fill="#facc15"/>
+        </svg>`;
+      }
+      if (seasonId === 'autumn') {
+        return `<svg viewBox="0 0 260 176" role="img" aria-label="Autumn nature window with orange and red falling leaves" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="252" height="168" rx="16" fill="#fed7aa" stroke="#fb923c" stroke-width="2.5"/>
+          <!-- Golden low sun & breeze -->
+          <circle cx="54" cy="40" r="18" fill="#fbbf24"/>
+          <path d="M168 38 H222 A7 7 0 1 0 222 24" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+          <!-- Amber hill -->
+          <path d="M4 134 Q96 120 172 134 Q216 140 256 128 V172 H4 Z" fill="#d97706"/>
+          <!-- Orange/red autumn tree -->
+          <rect x="120" y="96" width="16" height="46" rx="4" fill="#78350f"/>
+          <circle cx="128" cy="74" r="32" fill="#ea580c"/>
+          <circle cx="104" cy="82" r="21" fill="#f97316"/>
+          <circle cx="152" cy="82" r="21" fill="#dc2626"/>
+          <circle cx="124" cy="60" r="16" fill="#f59e0b"/>
+          <!-- Falling leaves -->
+          <ellipse cx="78" cy="108" rx="6" ry="3.5" transform="rotate(-24 78 108)" fill="#ea580c"/>
+          <ellipse cx="182" cy="102" rx="6" ry="3.5" transform="rotate(28 182 102)" fill="#dc2626"/>
+          <ellipse cx="164" cy="122" rx="5.5" ry="3" transform="rotate(-14 164 122)" fill="#f59e0b"/>
+          <ellipse cx="92" cy="146" rx="6" ry="3.5" fill="#dc2626"/>
+          <ellipse cx="188" cy="148" rx="6" ry="3.5" fill="#ea580c"/>
+        </svg>`;
+      }
+      // winter
+      return `<svg viewBox="0 0 260 176" role="img" aria-label="Winter nature window with falling snowflakes and snow-covered tree" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="252" height="168" rx="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/>
+        <!-- Pale winter sky cloud -->
+        <path d="M36 42 H102 A12 12 0 0 0 102 20 A16 16 0 0 0 68 18 A12 12 0 0 0 36 42 Z" fill="#f8fafc"/>
+        <!-- Snowflakes -->
+        <g fill="#ffffff">
+          <circle cx="46" cy="68" r="3.2"/><circle cx="78" cy="88" r="2.8"/><circle cx="184" cy="54" r="3.4"/>
+          <circle cx="216" cy="78" r="3"/><circle cx="162" cy="86" r="2.6"/><circle cx="228" cy="112" r="3.2"/>
+          <circle cx="38" cy="108" r="3"/>
+        </g>
+        <!-- Snow hills -->
+        <path d="M4 134 Q82 118 158 132 Q212 140 256 126 V172 H4 Z" fill="#f8fafc"/>
+        <!-- Bare winter tree with snow caps -->
+        <path d="M128 142 V88 M128 106 L102 82 M128 100 L154 78 M128 88 L112 64 M128 88 L144 64" fill="none" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+        <path d="M98 81 Q108 75 116 83 M142 77 Q150 71 158 78 M112 63 Q128 56 144 63" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    // Illustrated Clue SVGs (140x110 viewBox)
+    function clueIllustrationSVG(clueId) {
+      const svgs = {
+        snowman: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#e0f2fe"/>
+          <circle cx="70" cy="80" r="20" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="70" cy="52" r="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="65" cy="49" r="2" fill="#0f172a"/><circle cx="75" cy="49" r="2" fill="#0f172a"/>
+          <polygon points="70,53 84,56 70,58" fill="#f97316"/>
+          <rect x="54" y="34" width="32" height="5" rx="2" fill="#1e293b"/>
+          <rect x="60" y="20" width="20" height="15" rx="2" fill="#1e293b"/>
+          <path d="M58 63 H82" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>`,
+        beach: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#bae6fd"/>
+          <rect x="4" y="72" width="132" height="34" rx="8" fill="#fde68a"/>
+          <circle cx="108" cy="26" r="14" fill="#facc15"/>
+          <!-- Beach umbrella -->
+          <line x1="60" y1="84" x2="60" y2="38" stroke="#78350f" stroke-width="3.5"/>
+          <path d="M28 46 Q60 18 92 46 Z" fill="#ef4444"/>
+          <path d="M44 46 Q60 22 76 46 Z" fill="#ffffff"/>
+          <!-- Sunglasses -->
+          <rect x="74" y="78" width="16" height="10" rx="4" fill="#0f172a"/>
+          <rect x="94" y="78" width="16" height="10" rx="4" fill="#0f172a"/>
+          <line x1="90" y1="82" x2="94" y2="82" stroke="#0f172a" stroke-width="2.5"/>`,
+        rainboots: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#e0f2fe"/>
+          <ellipse cx="70" cy="88" rx="42" ry="10" fill="#38bdf8"/>
+          <path d="M44 42 H60 V76 H36 V66 H44 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M80 42 H96 V66 H104 V76 H80 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
+          <g fill="#0284c7">
+            <circle cx="48" cy="22" r="3"/><circle cx="70" cy="18" r="3"/><circle cx="92" cy="24" r="3"/>
+          </g>`,
+        sweater: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#ffedd5"/>
+          <path d="M44 30 L58 22 H82 L96 30 L110 52 L96 60 L88 46 V86 H52 V46 L44 60 L30 52 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="52" y1="54" x2="88" y2="54" stroke="#fed7aa" stroke-width="4"/>
+          <line x1="52" y1="68" x2="88" y2="68" stroke="#fde047" stroke-width="4"/>`,
+        mittens: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#e2e8f0"/>
+          <rect x="34" y="34" width="26" height="44" rx="13" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="54" y="52" width="14" height="14" rx="7" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="32" y="72" width="30" height="10" rx="4" fill="#ffffff"/>
+          <rect x="80" y="34" width="26" height="44" rx="13" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="72" y="52" width="14" height="14" rx="7" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="78" y="72" width="30" height="10" rx="4" fill="#ffffff"/>`,
+        swimming: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#7dd3fc"/>
+          <path d="M4 68 Q28 58 52 68 Q76 78 100 68 Q120 60 136 68 V106 H4 Z" fill="#0284c7"/>
+          <circle cx="70" cy="54" r="13" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+          <rect x="59" y="50" width="9" height="6" rx="2" fill="#0ea5e9" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="72" y="50" width="9" height="6" rx="2" fill="#0ea5e9" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="28" cy="24" r="11" fill="#facc15"/>`,
+        sprouts: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#dcfce7"/>
+          <rect x="4" y="76" width="132" height="30" rx="8" fill="#92400e"/>
+          <line x1="48" y1="78" x2="48" y2="48" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="38" cy="54" rx="10" ry="5" transform="rotate(-24 38 54)" fill="#22c55e"/>
+          <ellipse cx="58" cy="54" rx="10" ry="5" transform="rotate(24 58 54)" fill="#22c55e"/>
+          <circle cx="48" cy="40" r="8" fill="#f472b6"/>
+          <line x1="92" y1="78" x2="92" y2="52" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="92" cy="44" r="8" fill="#facc15"/>`,
+        pumpkins: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#fef3c7"/>
+          <rect x="4" y="78" width="132" height="28" rx="8" fill="#b45309"/>
+          <ellipse cx="54" cy="68" rx="22" ry="18" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+          <ellipse cx="54" cy="68" rx="11" ry="18" fill="#f97316" stroke="#9a3412" stroke-width="1.6"/>
+          <rect x="51" y="42" width="6" height="10" rx="2" fill="#15803d"/>
+          <ellipse cx="94" cy="72" rx="16" ry="13" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+          <rect x="92" y="54" width="5" height="7" rx="2" fill="#15803d"/>`,
+        fallingLeaves: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#ffedd5"/>
+          <ellipse cx="42" cy="36" rx="14" ry="8" transform="rotate(-28 42 36)" fill="#ea580c"/>
+          <ellipse cx="92" cy="34" rx="14" ry="8" transform="rotate(26 92 34)" fill="#dc2626"/>
+          <ellipse cx="68" cy="64" rx="15" ry="8.5" transform="rotate(-12 68 64)" fill="#f59e0b"/>
+          <ellipse cx="46" cy="84" rx="13" ry="7" transform="rotate(14 46 84)" fill="#dc2626"/>
+          <ellipse cx="98" cy="80" rx="13" ry="7" transform="rotate(-20 98 80)" fill="#ea580c"/>`,
+        bareBranches: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#e2e8f0"/>
+          <path d="M70 98 V46 M70 64 L36 38 M70 58 L104 34 M70 46 L52 24 M70 46 L88 22" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="32" cy="24" r="3.5" fill="#ffffff"/><circle cx="108" cy="22" r="3.5" fill="#ffffff"/>
+          <circle cx="106" cy="64" r="3.5" fill="#ffffff"/><circle cx="34" cy="72" r="3.5" fill="#ffffff"/>`,
+        sunflowerFull: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#bae6fd"/>
+          <line x1="70" y1="100" x2="70" y2="54" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="52" cy="76" rx="14" ry="7" transform="rotate(-20 52 76)" fill="#22c55e"/>
+          <ellipse cx="88" cy="72" rx="14" ry="7" transform="rotate(20 88 72)" fill="#22c55e"/>
+          <circle cx="70" cy="26" r="9" fill="#facc15"/><circle cx="88" cy="36" r="9" fill="#facc15"/>
+          <circle cx="84" cy="54" r="9" fill="#facc15"/><circle cx="56" cy="54" r="9" fill="#facc15"/>
+          <circle cx="52" cy="36" r="9" fill="#facc15"/><circle cx="70" cy="42" r="13" fill="#78350f"/>`,
+        blossomBuds: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#fce7f3"/>
+          <path d="M18 82 Q68 58 122 44" fill="none" stroke="#78350f" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="48" cy="64" r="10" fill="#f472b6"/><circle cx="48" cy="64" r="4" fill="#fef08a"/>
+          <circle cx="82" cy="52" r="11" fill="#f9a8d4"/><circle cx="82" cy="52" r="4.5" fill="#fef08a"/>
+          <circle cx="108" cy="42" r="9" fill="#f472b6"/><circle cx="108" cy="42" r="3.5" fill="#fef08a"/>`,
+        hibernatingBear: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#cbd5e1"/>
+          <path d="M18 98 A52 52 0 0 1 122 98 Z" fill="#475569"/>
+          <ellipse cx="72" cy="84" rx="28" ry="16" fill="#78350f"/>
+          <circle cx="50" cy="78" r="12" fill="#78350f"/>
+          <circle cx="44" cy="68" r="4.5" fill="#78350f"/><circle cx="56" cy="68" r="4.5" fill="#78350f"/>
+          <text x="86" y="42" font-size="16" font-weight="900" fill="#1e293b">Z</text>
+          <text x="100" y="30" font-size="12" font-weight="900" fill="#334155">z</text>`,
+        migratingBirds: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#fed7aa"/>
+          <g fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round">
+            <path d="M96 48 Q104 40 112 48 Q104 46 96 48"/>
+            <path d="M74 36 Q82 28 90 36"/><path d="M74 62 Q82 54 90 62"/>
+            <path d="M50 26 Q58 18 66 26"/><path d="M50 74 Q58 66 66 74"/>
+            <path d="M26 18 Q34 10 42 18"/><path d="M26 84 Q34 76 42 84"/>
+          </g>`,
+        babyBirds: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#dcfce7"/>
+          <ellipse cx="70" cy="76" rx="34" ry="14" fill="#92400e"/>
+          <circle cx="54" cy="60" r="11" fill="#38bdf8"/><polygon points="54,60 62,64 54,67" fill="#f59e0b"/>
+          <circle cx="84" cy="60" r="11" fill="#38bdf8"/><polygon points="84,60 76,64 84,67" fill="#f59e0b"/>
+          <circle cx="51" cy="57" r="2" fill="#0f172a"/><circle cx="87" cy="57" r="2" fill="#0f172a"/>`,
+        beesPollinating: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#fef9c3"/>
+          <circle cx="44" cy="76" r="14" fill="#f43f5e"/><circle cx="44" cy="76" r="6" fill="#facc15"/>
+          <ellipse cx="88" cy="46" rx="16" ry="11" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+          <line x1="82" y1="36" x2="82" y2="56" stroke="#0f172a" stroke-width="3.5"/>
+          <line x1="92" y1="36" x2="92" y2="56" stroke="#0f172a" stroke-width="3.5"/>
+          <ellipse cx="86" cy="32" rx="8" ry="5" fill="#e0f2fe" stroke="#94a3b8"/>`,
+        riverRock: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#e0f2fe"/>
+          <ellipse cx="70" cy="74" rx="40" ry="22" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+          <ellipse cx="58" cy="66" rx="14" ry="6" fill="#cbd5e1"/>`,
+        snowflakeCard: `<rect x="4" y="4" width="132" height="102" rx="14" fill="#dbeafe"/>
+          <g stroke="#0284c7" stroke-width="4" stroke-linecap="round">
+            <line x1="70" y1="18" x2="70" y2="92"/>
+            <line x1="34" y1="55" x2="106" y2="55"/>
+            <line x1="44" y1="29" x2="96" y2="81"/>
+            <line x1="96" y1="29" x2="44" y2="81"/>
+          </g>
+          <circle cx="70" cy="55" r="7" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>`,
+      };
+      return `<svg viewBox="0 0 140 110" role="img" aria-label="Scene clue illustration" xmlns="http://www.w3.org/2000/svg">${svgs[clueId] || svgs.snowman}</svg>`;
+    }
+
+    // 4-Quadrant Interactive Season Wheel SVG
+    function renderWheelSVG() {
+      const active = SEASONS[selectedSeasonIdx];
+      return `<svg class="sw-wheel-svg" viewBox="0 0 180 180" role="group" aria-label="Four-season wheel dial" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="90" cy="90" r="84" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
+        <!-- Spring (Top-Left) -->
+        <g class="sw-wedge" data-idx="0" role="button" tabindex="0" aria-label="Select Spring">
+          <path d="M90 90 L90 12 A78 78 0 0 0 12 90 Z" fill="${selectedSeasonIdx === 0 ? '#f472b6' : '#fce7f3'}" stroke="#ffffff" stroke-width="3"/>
+          <text x="53" y="54" text-anchor="middle" font-size="20">🌸</text>
+          <text x="53" y="72" text-anchor="middle" font-size="11" font-weight="900" fill="${selectedSeasonIdx === 0 ? '#ffffff' : '#9d174d'}">Spring</text>
+        </g>
+        <!-- Summer (Top-Right) -->
+        <g class="sw-wedge" data-idx="1" role="button" tabindex="0" aria-label="Select Summer">
+          <path d="M90 90 L168 90 A78 78 0 0 0 90 12 Z" fill="${selectedSeasonIdx === 1 ? '#eab308' : '#fef9c3'}" stroke="#ffffff" stroke-width="3"/>
+          <text x="127" y="54" text-anchor="middle" font-size="20">☀️</text>
+          <text x="127" y="72" text-anchor="middle" font-size="11" font-weight="900" fill="${selectedSeasonIdx === 1 ? '#ffffff' : '#854d0e'}">Summer</text>
+        </g>
+        <!-- Autumn (Bottom-Right) -->
+        <g class="sw-wedge" data-idx="2" role="button" tabindex="0" aria-label="Select Autumn">
+          <path d="M90 90 L90 168 A78 78 0 0 0 168 90 Z" fill="${selectedSeasonIdx === 2 ? '#ea580c' : '#ffedd5'}" stroke="#ffffff" stroke-width="3"/>
+          <text x="127" y="122" text-anchor="middle" font-size="20">🍂</text>
+          <text x="127" y="139" text-anchor="middle" font-size="11" font-weight="900" fill="${selectedSeasonIdx === 2 ? '#ffffff' : '#9a3412'}">Autumn</text>
+        </g>
+        <!-- Winter (Bottom-Left) -->
+        <g class="sw-wedge" data-idx="3" role="button" tabindex="0" aria-label="Select Winter">
+          <path d="M90 90 L12 90 A78 78 0 0 0 90 168 Z" fill="${selectedSeasonIdx === 3 ? '#0284c7' : '#e0f2fe'}" stroke="#ffffff" stroke-width="3"/>
+          <text x="53" y="122" text-anchor="middle" font-size="20">❄️</text>
+          <text x="53" y="139" text-anchor="middle" font-size="11" font-weight="900" fill="${selectedSeasonIdx === 3 ? '#ffffff' : '#075985'}">Winter</text>
+        </g>
+        <!-- Center hub + rotating pointer needle -->
+        <g transform="rotate(${active.angle} 90 90)">
+          <polygon points="90,52 83,76 97,76" fill="#1e293b"/>
+        </g>
+        <circle cx="90" cy="90" r="18" fill="#1e293b" stroke="#ffffff" stroke-width="3"/>
+        <circle cx="90" cy="90" r="6" fill="#facc15"/>
+      </svg>`;
+    }
+
+    // Round banks by difficulty
+    const WARMUP_BANK = [
+      {
+        kind: 'season',
+        badge: 'Weather & Clothing',
+        clueSvg: 'snowman',
+        caption: 'Building a snowman in the snow',
+        prompt: 'Which season brings snow for building a snowman?',
+        answer: 'winter',
+        hintRibbon: 'Cold & Snowy',
+        hint: 'Look for the coldest season with white snow on the ground!',
+        explain: 'Winter is the coldest season, when snow falls and we build snowmen!',
+      },
+      {
+        kind: 'season',
+        badge: 'Weather & Clothing',
+        clueSvg: 'beach',
+        caption: 'Sunglasses and beach umbrella',
+        prompt: 'Which hot, sunny season is best for the beach?',
+        answer: 'summer',
+        hintRibbon: 'Hot & Sunny',
+        hint: 'Look for the brightest sun and warmest weather on the wheel!',
+        explain: 'Summer has the hottest, sunniest days—perfect for sunglasses and the beach!',
+      },
+      {
+        kind: 'season',
+        badge: 'Weather & Clothing',
+        clueSvg: 'rainboots',
+        caption: 'Yellow rain boots splashing in puddles',
+        prompt: 'Which rainy season helps new flowers wake up?',
+        answer: 'spring',
+        hintRibbon: 'Mild & Rainy',
+        hint: 'Look for soft rain showers, rainbows, and pink blossoms!',
+        explain: 'Spring brings gentle rain showers that help seeds and flowers grow!',
+      },
+      {
+        kind: 'season',
+        badge: 'Weather & Clothing',
+        clueSvg: 'sweater',
+        caption: 'Putting on a cozy orange sweater',
+        prompt: 'Which cool, breezy season comes right after summer?',
+        answer: 'autumn',
+        hintRibbon: 'Cool & Breezy',
+        hint: 'Look for orange and red leaves drifting in the cool breeze!',
+        explain: 'Autumn (fall) cools down after summer, so we wear cozy sweaters!',
+      },
+      {
+        kind: 'season',
+        badge: 'Weather & Clothing',
+        clueSvg: 'mittens',
+        caption: 'Warm mittens for freezing hands',
+        prompt: 'In which freezing season do kids wear warm mittens?',
+        answer: 'winter',
+        hintRibbon: 'Cold & Snowy',
+        hint: 'Spin to the frosty season with bare branches and snowflakes!',
+        explain: 'Winter air is freezing cold, so mittens keep our fingers warm!',
+      },
+      {
+        kind: 'season',
+        badge: 'Weather & Clothing',
+        clueSvg: 'swimming',
+        caption: 'Swimming in cool water on a hot day',
+        prompt: 'Which warm season is great for outdoor swimming?',
+        answer: 'summer',
+        hintRibbon: 'Hot & Sunny',
+        hint: 'Spin to the season with the bright yellow sun and green leaves!',
+        explain: 'Summer days are long and hot, making outdoor swimming feel great!',
+      },
+    ];
+
+    const PRACTICE_BANK = [
+      {
+        kind: 'season',
+        badge: 'Plants & Trees',
+        clueSvg: 'sprouts',
+        caption: 'Tiny green sprouts and tulips poking up',
+        prompt: 'When do seeds sprout and tulips pop out of the soil?',
+        answer: 'spring',
+        hintRibbon: 'Warmth + Rain',
+        hint: 'Seeds wake up when snow melts and gentle rain falls!',
+        explain: 'In Spring, warmer weather and rain help seeds sprout and tulips bloom!',
+      },
+      {
+        kind: 'season',
+        badge: 'Plants & Trees',
+        clueSvg: 'fallingLeaves',
+        caption: 'Tree leaves turning orange, red, and falling',
+        prompt: 'In which season do tree leaves turn orange and fall?',
+        answer: 'autumn',
+        hintRibbon: 'Leaves Changing',
+        hint: 'Check the Nature Window for orange and red leaves drifting down!',
+        explain: 'In Autumn, shorter days tell trees to turn orange and drop their leaves!',
+      },
+      {
+        kind: 'season',
+        badge: 'Plants & Trees',
+        clueSvg: 'bareBranches',
+        caption: 'Bare tree branches resting in the frost',
+        prompt: 'When do many trees have bare branches and rest?',
+        answer: 'winter',
+        hintRibbon: 'Trees Resting',
+        hint: 'Spin until you see bare branches with snow resting on them!',
+        explain: 'In Winter, many trees rest with bare branches to save water and energy!',
+      },
+      {
+        kind: 'season',
+        badge: 'Plants & Trees',
+        clueSvg: 'sunflowerFull',
+        caption: 'Tall sunflowers soaking up long sunny days',
+        prompt: 'Which season gives plants the longest, sunniest days to grow tall?',
+        answer: 'summer',
+        hintRibbon: 'Most Sunlight',
+        hint: 'Plants grow tallest during the brightest, sunniest season!',
+        explain: 'Summer has the longest days of sunlight so sunflowers grow tall and strong!',
+      },
+      {
+        kind: 'season',
+        badge: 'Plants & Trees',
+        clueSvg: 'pumpkins',
+        caption: 'Orange pumpkins ripening on the vine',
+        prompt: 'In which harvest season do pumpkins ripen in the patch?',
+        answer: 'autumn',
+        hintRibbon: 'Harvest Time',
+        hint: 'Spin to the cool harvest season when leaves turn orange!',
+        explain: 'Pumpkins ripen in Autumn during harvest time!',
+      },
+      {
+        kind: 'season',
+        badge: 'Plants & Trees',
+        clueSvg: 'blossomBuds',
+        caption: 'Pink blossoms opening on tree branches',
+        prompt: 'When do pink blossoms open on fruit trees?',
+        answer: 'spring',
+        hintRibbon: 'New Blossoms',
+        hint: 'Spin until the tree in the Nature Window is covered in pink blossoms!',
+        explain: 'Fruit trees burst with pink blossoms in Spring!',
+      },
+    ];
+
+    const CHALLENGE_SEASON_BANK = [
+      {
+        kind: 'season',
+        badge: 'Animal Behaviors',
+        clueSvg: 'hibernatingBear',
+        caption: 'A bear hibernating in a cozy den',
+        prompt: 'In which season do bears hibernate to stay warm and save energy?',
+        answer: 'winter',
+        hintRibbon: 'Deep Sleep',
+        hint: 'Bears sleep through the coldest season when food is buried in snow!',
+        explain: 'Bears hibernate in Winter when it is freezing and food is hard to find!',
+      },
+      {
+        kind: 'season',
+        badge: 'Animal Behaviors',
+        clueSvg: 'migratingBirds',
+        caption: 'Geese migrating south in a V-shape',
+        prompt: 'When do flocks of birds migrate south before freezing weather arrives?',
+        answer: 'autumn',
+        hintRibbon: 'Flying South',
+        hint: 'Birds leave as the weather cools and leaves begin to fall!',
+        explain: 'Birds migrate in Autumn to fly to warmer habitats before Winter!',
+      },
+      {
+        kind: 'season',
+        badge: 'Animal Behaviors',
+        clueSvg: 'babyBirds',
+        caption: 'Baby birds hatching in a nest',
+        prompt: 'In which season do many baby birds hatch as food returns?',
+        answer: 'spring',
+        hintRibbon: 'New Life',
+        hint: 'Spin to the season of blossoms, rain, and new life!',
+        explain: 'Many baby birds hatch in Spring when warmer weather and food return!',
+      },
+      {
+        kind: 'season',
+        badge: 'Animal Behaviors',
+        clueSvg: 'beesPollinating',
+        caption: 'Busy honeybees visiting bright garden flowers',
+        prompt: 'In which warm, sunny season are honeybees busiest collecting nectar?',
+        answer: 'summer',
+        hintRibbon: 'Warm & Bright',
+        hint: 'Bees love long, hot, sunny days filled with blooming flowers!',
+        explain: 'Honeybees buzz all Summer long in warm sunshine collecting nectar!',
+      },
+    ];
+
+    const CHALLENGE_LIVING_BANK = [
+      {
+        kind: 'living',
+        badge: 'Bonus: Living vs. Nonliving',
+        seasonPreview: 'spring',
+        clueSvg: 'sprouts',
+        caption: 'A sprouting tulip in spring soil',
+        prompt: 'Is a sprouting tulip LIVING or NONLIVING?',
+        answer: 'living',
+        hintRibbon: 'Grows & Needs Water',
+        hint: 'Ask yourself: Does a tulip grow, need water, and need sunlight?',
+        explain: 'A tulip is LIVING! Plants grow, need water and sunlight, and make seeds.',
+      },
+      {
+        kind: 'living',
+        badge: 'Bonus: Living vs. Nonliving',
+        seasonPreview: 'winter',
+        clueSvg: 'snowflakeCard',
+        caption: 'A falling winter snowflake',
+        prompt: 'Is a winter snowflake LIVING or NONLIVING?',
+        answer: 'nonliving',
+        hintRibbon: 'Frozen Water Crystal',
+        hint: 'Ask yourself: Does a snowflake breathe, eat food, or have babies?',
+        explain: 'A snowflake is NONLIVING! It is frozen water and does not eat, breathe, or grow like a living organism.',
+      },
+      {
+        kind: 'living',
+        badge: 'Bonus: Living vs. Nonliving',
+        seasonPreview: 'summer',
+        clueSvg: 'riverRock',
+        caption: 'A smooth river rock in the sun',
+        prompt: 'Is a smooth river rock LIVING or NONLIVING?',
+        answer: 'nonliving',
+        hintRibbon: 'Does Not Grow or Eat',
+        hint: 'Ask yourself: Does a rock need food, water, or air to survive?',
+        explain: 'A rock is NONLIVING! It never grows, breathes, or needs food and water.',
+      },
+      {
+        kind: 'living',
+        badge: 'Bonus: Living vs. Nonliving',
+        seasonPreview: 'winter',
+        clueSvg: 'hibernatingBear',
+        caption: 'A bear sleeping in a winter den',
+        prompt: 'Is a hibernating bear LIVING or NONLIVING?',
+        answer: 'living',
+        hintRibbon: 'Breathes & Grows',
+        hint: 'Even while sleeping, does a bear breathe air and need food when it wakes up?',
+        explain: 'A bear is LIVING! All animals breathe, grow, and need food and water.',
+      },
+    ];
+
+    function generateRounds() {
+      const rng = createRng(seed);
+      if (difficulty === 'warmup') {
+        return shuffle(rng, WARMUP_BANK).slice(0, TOTAL_ROUNDS);
+      }
+      if (difficulty === 'practice') {
+        return shuffle(rng, PRACTICE_BANK).slice(0, TOTAL_ROUNDS);
+      }
+      // Challenge: 4 animal behavior season rounds + 2 living vs nonliving bonus rounds
+      const sRounds = shuffle(rng, CHALLENGE_SEASON_BANK).slice(0, 4);
+      const lRounds = shuffle(rng, CHALLENGE_LIVING_BANK).slice(0, 2);
+      return [sRounds[0], sRounds[1], lRounds[0], sRounds[2], sRounds[3], lRounds[1]];
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        streakPill.textContent = `🔥 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(cls, text) {
+      feedbackBox.className = `g-feedback ${cls}`;
+      feedbackBox.textContent = text;
+    }
+
+    function renderWindow() {
+      const r = rounds[roundIdx];
+      const seasonId = r.kind === 'living' ? r.seasonPreview : SEASONS[selectedSeasonIdx].id;
+      const sMeta = SEASONS.find((s) => s.id === seasonId) || SEASONS[0];
+      windowSvgEl.innerHTML = natureWindowSVG(seasonId);
+      seasonTag.textContent = `${sMeta.icon} ${sMeta.label} · ${sMeta.temp}`;
+      seasonTag.style.background = sMeta.tagBg;
+      seasonTag.style.color = sMeta.tagColor;
+      seasonTag.style.borderColor = sMeta.color;
+    }
+
+    function selectSeason(idx) {
+      if (solvedThisRound) return;
+      selectedSeasonIdx = ((idx % 4) + 4) % 4;
+      playTone('pop', muted);
+      renderWindow();
+      renderDialControls();
+    }
+
+    function renderDialControls() {
+      const r = rounds[roundIdx];
+      wheelSvgWrap.innerHTML = renderWheelSVG();
+      wheelSvgWrap.querySelectorAll('.sw-wedge').forEach((w) => {
+        const idx = Number(w.dataset.idx);
+        w.addEventListener('click', () => selectSeason(idx));
+        w.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectSeason(idx);
+          }
+        });
+      });
+
+      seasonBtnsEl.innerHTML = '';
+      SEASONS.forEach((s, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sw-season-btn';
+        btn.innerHTML = `<span>${s.icon}</span><span>${s.label}</span>`;
+        if (idx === selectedSeasonIdx && !solvedThisRound) btn.classList.add('is-selected');
+        if (triedWrong.has(s.id)) btn.classList.add('is-wrong');
+        if (solvedThisRound) {
+          btn.disabled = true;
+          if (s.id === r.answer) btn.classList.add('is-correct');
+        } else if (showHint && s.id === r.answer) {
+          btn.classList.add('is-hint-glow');
+        }
+        btn.addEventListener('click', () => selectSeason(idx));
+        seasonBtnsEl.appendChild(btn);
+      });
+
+      spinBtn.disabled = solvedThisRound;
+    }
+
+    function renderLivingControls() {
+      const r = rounds[roundIdx];
+      livingGrid.innerHTML = '';
+      const opts = [
+        { id: 'living', title: '🌱 Living Thing', sub: 'Grows, needs food, water & air' },
+        { id: 'nonliving', title: '🪨 Nonliving Thing', sub: 'Does not grow, eat, or breathe' },
+      ];
+      opts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sw-living-btn';
+        btn.innerHTML = `<span>${opt.title}</span><small>${opt.sub}</small>`;
+        if (triedWrong.has(opt.id)) {
+          btn.disabled = true;
+          btn.classList.add('is-wrong');
+        }
+        if (solvedThisRound) {
+          btn.disabled = true;
+          if (opt.id === r.answer) btn.classList.add('is-correct');
+        } else if (showHint && opt.id === r.answer) {
+          btn.classList.add('is-hint-glow');
+        }
+        btn.addEventListener('click', () => handleLivingPick(opt.id, btn));
+        livingGrid.appendChild(btn);
+      });
+    }
+
+    function finishRoundWin(anchorEl, explainText) {
+      solvedThisRound = true;
+      score += 1;
+      streak += 1;
+      bestStreak = Math.max(bestStreak, streak);
+      updateHud();
+
+      const r = rounds[roundIdx];
+      if (r.kind === 'season') {
+        renderWindow();
+        renderDialControls();
+      } else {
+        renderLivingControls();
+      }
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Round →';
+
+      setFeedback('is-correct', `Awesome! ${explainText}`);
+      popEl(anchorEl || windowBox);
+      showFloatingBadge(anchorEl || windowBox, streak >= 3 ? `🔥 ${streak} Streak!` : '+1 ★');
+      playTone(streak >= 3 ? 'streak' : 'correct', muted);
+      if (streak >= 3) launchConfetti(28);
+
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      bridge.feedback({
+        kind: streak >= 3 ? 'streak' : 'correct',
+        streak,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.prompt,
+      });
+    }
+
+    function finishRoundReveal(explainText) {
+      solvedThisRound = true;
+      const r = rounds[roundIdx];
+      if (r.kind === 'season') {
+        selectedSeasonIdx = SEASONS.findIndex((s) => s.id === r.answer);
+        renderWindow();
+        renderDialControls();
+      } else {
+        renderLivingControls();
+      }
+
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Round →';
+      setFeedback('is-wrong', `Let's see! ${explainText}`);
+      playTone('wrong', muted);
+
+      bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      bridge.feedback({
+        kind: 'wrong',
+        streak: 0,
+        round: roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.prompt,
+        hintText: r.hint,
+      });
+    }
+
+    function handleCheckSeason() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+      const chosen = SEASONS[selectedSeasonIdx].id;
+      if (chosen === r.answer) {
+        finishRoundWin(windowBox, r.explain);
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      triedWrong.add(chosen);
+      updateHud();
+
+      if (attempts === 1) {
+        showHint = true;
+        hintRibbonWrap.hidden = false;
+        hintRibbon.textContent = `Clue: ${r.hintRibbon}`;
+        renderDialControls();
+        setFeedback('is-hint', `Hint: ${r.hint}`);
+        playTone('hint', muted);
+        shakeEl(windowBox);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hint,
+        });
+      } else {
+        finishRoundReveal(r.explain);
+      }
+    }
+
+    function handleLivingPick(choiceId, btnEl) {
+      if (solvedThisRound || triedWrong.has(choiceId)) return;
+      const r = rounds[roundIdx];
+      if (choiceId === r.answer) {
+        finishRoundWin(btnEl, r.explain);
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      triedWrong.add(choiceId);
+      updateHud();
+
+      if (attempts === 1) {
+        showHint = true;
+        hintRibbonWrap.hidden = false;
+        hintRibbon.textContent = `Clue: ${r.hintRibbon}`;
+        renderLivingControls();
+        setFeedback('is-hint', `Hint: ${r.hint}`);
+        playTone('hint', muted);
+        shakeEl(btnEl);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hint,
+        });
+      } else {
+        finishRoundReveal(r.explain);
+      }
+    }
+
+    function loadRound() {
+      stopSpeech();
+      const r = rounds[roundIdx];
+      attempts = 0;
+      solvedThisRound = false;
+      showHint = false;
+      triedWrong = new Set();
+
+      // Start wheel on a different season than the answer so learner actively spins it!
+      if (r.kind === 'season') {
+        const ansIdx = SEASONS.findIndex((s) => s.id === r.answer);
+        selectedSeasonIdx = (ansIdx + 2) % 4;
+      }
+
+      modeBadge.textContent = r.badge;
+      promptText.textContent = r.prompt;
+      subpromptText.textContent =
+        r.kind === 'season'
+          ? 'Spin or tap the Seasons Wheel until the Nature Window matches the clue, then tap Lock In Season!'
+          : 'Look closely at the nature clue and decide if it is Living or Nonliving!';
+
+      clueSvgEl.innerHTML = clueIllustrationSVG(r.clueSvg);
+      clueCaption.textContent = r.caption;
+      hintRibbonWrap.hidden = true;
+      hintRibbon.textContent = '';
+
+      renderWindow();
+
+      if (r.kind === 'season') {
+        dialWrap.hidden = false;
+        livingGrid.hidden = true;
+        checkBtn.hidden = false;
+        renderDialControls();
+        setFeedback('is-empty', 'Spin or tap a season on the wheel, then tap Lock In Season!');
+      } else {
+        dialWrap.hidden = true;
+        livingGrid.hidden = false;
+        checkBtn.hidden = true;
+        renderLivingControls();
+        setFeedback('is-empty', 'Tap Living Thing or Nonliving Thing!');
+      }
+
+      nextBtn.hidden = true;
+      updateHud();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeading.textContent =
+        stars === 3 ? 'Master Seasons Explorer!' : stars === 2 ? 'Super Nature Detective!' : 'Great Seasons Practice!';
+      summarySub.textContent = `Best streak: ${bestStreak} in a row on ${
+        difficulty === 'warmup' ? 'Warm-up' : difficulty === 'challenge' ? 'Challenge' : 'Practice'
+      } mode.`;
+
+      playTone('complete', muted);
+      launchConfetti(60);
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx += 1;
+        loadRound();
+      }
+    }
+
+    function startSession(newSeed = seed) {
+      stopSpeech();
+      seed = newSeed;
+      rounds = generateRounds();
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    // Wire UI
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLvl) => {
+        difficulty = nextLvl;
+        playTone('tap', muted);
+        startSession(randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[roundIdx];
+        return r ? `${r.prompt} Clue: ${r.caption}.` : promptText.textContent;
+      },
+      () => muted
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    });
+
+    spinBtn.addEventListener('click', () => selectSeason(selectedSeasonIdx + 1));
+    checkBtn.addEventListener('click', handleCheckSeason);
+    nextBtn.addEventListener('click', advanceRound);
+    playAgainBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(randomSeed());
+    });
+
+    // Boot
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

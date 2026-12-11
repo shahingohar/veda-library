@@ -1,0 +1,38 @@
+{
+  "id": "social-studies/continents-oceans-globe-game",
+  "slug": "continents-oceans-globe-game",
+  "subject": "social-studies",
+  "title": "Continents & Oceans Globe Explorer",
+  "description": "Pin continents and oceans on an interactive world map using geography dispatches, landmark clues, and hemisphere riddles.",
+  "type": "game",
+  "topics": [
+    "world-geography",
+    "continents",
+    "oceans",
+    "civics"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [7, 11],
+  "skills": [
+    "Locating all 7 continents and 5 oceans on a world map",
+    "Matching world landmarks and wildlife to continents",
+    "Using hemispheres and compass neighbors to find regions"
+  ],
+  "standards": [
+    "C3.D2.Geo.2.3-5",
+    "C3.D2.Geo.3.3-5"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

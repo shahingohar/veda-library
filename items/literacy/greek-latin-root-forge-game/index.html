@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greek &amp; Latin Root Forge — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .rf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rf-blueprint {
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      border: 2px solid #f97316;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .rf-blueprint-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9a3412;
+      background: #fed7aa;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .rf-clue-parts {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .rf-clue-parts strong {
+      color: #c2410c;
+    }
+
+    .rf-clue-def {
+      margin: 4px 0 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .rf-clue-context {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #475569;
+      font-style: italic;
+    }
+
+    .rf-forge-bay {
+      background: radial-gradient(circle at 50% 88%, #7c2d12 0%, #292524 58%, #1c1917 100%);
+      border: 2.5px solid #57534e;
+      border-radius: 18px;
+      padding: 14px 10px 12px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      color: #fafaf9;
+    }
+
+    .rf-forge-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .rf-forge-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fdba74;
+    }
+
+    .rf-status-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: #44403c;
+      color: #e7e5e4;
+      border: 1.5px solid #78716c;
+    }
+
+    .rf-status-badge.is-forged {
+      background: #14532d;
+      color: #bbf7d0;
+      border-color: #22c55e;
+    }
+
+    .rf-status-badge.is-cool {
+      background: #7f1d1d;
+      color: #fecaca;
+      border-color: #ef4444;
+    }
+
+    .rf-slots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .rf-station {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rf-station-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fed7aa;
+    }
+
+    .rf-plus {
+      font-size: 22px;
+      font-weight: 900;
+      color: #fb923c;
+      margin-top: 16px;
+    }
+
+    .rf-slot-box {
+      min-width: 104px;
+      min-height: 56px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px dashed #fb923c;
+      background: rgba(255, 237, 213, 0.12);
+      color: #fed7aa;
+    }
+
+    .rf-slot-box.is-filled {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.5);
+    }
+
+    .rf-slot-box.is-fixed {
+      border: 3px solid #f59e0b;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+      cursor: default;
+    }
+
+    .rf-slot-box.is-correct {
+      border-color: #22c55e;
+      background: #dcfce7;
+      color: #14532d;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+    }
+
+    .rf-slot-box.is-wrong {
+      border-color: #ef4444;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .rf-anvil-svg {
+      width: 100%;
+      height: 76px;
+      display: block;
+    }
+
+    @keyframes rf-spark-burst {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--sx, 16px), var(--sy, -26px)) scale(0.2); opacity: 0; }
+    }
+
+    .rf-spark {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .rf-forge-bay.is-forging .rf-spark {
+      animation: rf-spark-burst 680ms ease-out 2;
+    }
+
+    .rf-readout {
+      margin-top: 4px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid #57534e;
+      color: #f8fafc;
+      font-size: 17px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    .rf-readout .is-p1 { color: #fde68a; }
+    .rf-readout .is-p2 { color: #fdba74; }
+
+    .rf-codex {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .rf-codex-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .rf-codex-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .rf-tray-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 8px 0 4px;
+    }
+
+    .rf-medallion {
+      min-width: 78px;
+      min-height: 50px;
+      padding: 7px 14px;
+      font-size: 16px;
+      font-weight: 900;
+      border-radius: 999px;
+      border-color: #d97706;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+      color: #78350f;
+      box-shadow: 0 3px 0 rgba(180, 83, 9, 0.28);
+    }
+
+    .rf-medallion.is-suggest {
+      outline: 4px solid #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    @media (max-width: 420px) {
+      .rf-slot-box {
+        min-width: 88px;
+        min-height: 50px;
+        font-size: 16px;
+        padding: 5px 10px;
+      }
+      .rf-medallion {
+        min-width: 70px;
+        min-height: 48px;
+        font-size: 15px;
+        padding: 6px 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rf-spark {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Greek &amp; Latin Root Forge</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="rf-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read clue aloud">🔊 Read Clue</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      speakText,
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/greek-latin-root-forge-game';
+    const SKILLS = [
+      'Combining Greek and Latin roots to build academic vocabulary',
+      'Matching common roots (tele, bio, geo, aqu, therm, port) to meanings',
+      'Inferring word definitions from two-part morphological structure',
+      'Applying forged root words in grade-level context sentences',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // All 14 Greek & Latin root combinations (real dictionary words with clean concatenation)
+    const ROOT_BANK = [
+      {
+        word: 'telescope',
+        part1: 'tele', m1: 'far',
+        part2: 'scope', m2: 'see',
+        def: 'instrument to see faraway stars',
+        context: 'We pointed the ____ at Saturn to see its glowing rings.',
+        distractors: ['micro', 'graph', 'geo', 'meter', 'port'],
+      },
+      {
+        word: 'biography',
+        part1: 'bio', m1: 'life',
+        part2: 'graphy', m2: 'write',
+        def: 'written story of someone\u2019s life',
+        context: 'Maya read a ____ about a pioneering astronaut.',
+        distractors: ['geo', 'logy', 'auto', 'scope', 'aqu'],
+      },
+      {
+        word: 'geology',
+        part1: 'geo', m1: 'earth',
+        part2: 'logy', m2: 'study',
+        def: 'scientific study of Earth and rocks',
+        context: 'In ____ class, we examined shiny quartz crystals.',
+        distractors: ['bio', 'graph', 'tele', 'meter', 'aqu'],
+      },
+      {
+        word: 'aquarium',
+        part1: 'aqu', m1: 'water',
+        part2: 'arium', m2: 'place',
+        def: 'water tank or place for sea creatures',
+        context: 'Bright clownfish darted across the glass ____.',
+        distractors: ['aud', 'itorium', 'geo', 'sub', 'marine'],
+      },
+      {
+        word: 'thermometer',
+        part1: 'thermo', m1: 'heat',
+        part2: 'meter', m2: 'measure',
+        def: 'instrument that measures heat or temperature',
+        context: 'The porch ____ showed it was 72 degrees outside.',
+        distractors: ['tele', 'scope', 'geo', 'graph', 'bio'],
+      },
+      {
+        word: 'autograph',
+        part1: 'auto', m1: 'self',
+        part2: 'graph', m2: 'write',
+        def: 'person\u2019s own handwritten signature',
+        context: 'The author signed her ____ inside the front cover.',
+        distractors: ['photo', 'bio', 'tele', 'scope', 'logy'],
+      },
+      {
+        word: 'photograph',
+        part1: 'photo', m1: 'light',
+        part2: 'graph', m2: 'write / draw',
+        def: 'picture captured using light',
+        context: 'Grandpa framed a ____ of the mountain sunrise.',
+        distractors: ['auto', 'micro', 'tele', 'scope', 'meter'],
+      },
+      {
+        word: 'microscope',
+        part1: 'micro', m1: 'small',
+        part2: 'scope', m2: 'see',
+        def: 'tool to see tiny things up close',
+        context: 'Under the ____, a drop of pond water came alive!',
+        distractors: ['tele', 'photo', 'graph', 'meter', 'bio'],
+      },
+      {
+        word: 'auditorium',
+        part1: 'aud', m1: 'sound / hear',
+        part2: 'itorium', m2: 'place',
+        def: 'large hall where people gather to listen',
+        context: 'The school choir sang inside the packed ____.',
+        distractors: ['aqu', 'arium', 'tele', 'port', 'able'],
+      },
+      {
+        word: 'portable',
+        part1: 'port', m1: 'carry',
+        part2: 'able', m2: 'able to be',
+        def: 'easy to carry from place to place',
+        context: 'We packed a ____ speaker for the picnic.',
+        distractors: ['trans', 'sub', 'marine', 'cycle', 'graph'],
+      },
+      {
+        word: 'tricycle',
+        part1: 'tri', m1: 'three',
+        part2: 'cycle', m2: 'wheel',
+        def: 'three-wheeled riding vehicle',
+        context: 'My little brother pedaled his red ____ down the sidewalk.',
+        distractors: ['multi', 'sub', 'port', 'color', 'scope'],
+      },
+      {
+        word: 'submarine',
+        part1: 'sub', m1: 'under',
+        part2: 'marine', m2: 'sea',
+        def: 'ship that travels under the sea',
+        context: 'A yellow research ____ dove deep to map coral reefs.',
+        distractors: ['trans', 'aqu', 'port', 'arium', 'tri'],
+      },
+      {
+        word: 'multicolor',
+        part1: 'multi', m1: 'many',
+        part2: 'color', m2: 'color',
+        def: 'having many bright colors',
+        context: 'A ____ kite danced high above the beach.',
+        distractors: ['tri', 'sub', 'cycle', 'marine', 'auto'],
+      },
+      {
+        word: 'transport',
+        part1: 'trans', m1: 'across',
+        part2: 'port', m2: 'carry',
+        def: 'to carry people or goods across a distance',
+        context: 'Cargo ships ____ fresh fruit across the ocean.',
+        distractors: ['sub', 'able', 'marine', 'tele', 'geo'],
+      },
+    ];
+
+    function getSeedFromUrl() {
+      try {
+        const s = new URLSearchParams(window.location.search).get('seed');
+        return s ? Number(s) || s : randomSeed();
+      } catch {
+        return randomSeed();
+      }
+    }
+
+    let seed = getSeedFromUrl();
+    let rng = createRng(seed);
+    let difficulty = 'warmup';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showCodex = false;
+    let slots = { part1: null, part2: null };
+    let tapCtrl = null;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const gameCard = document.getElementById('game-card');
+
+    function buildRounds(level, rand) {
+      const picked = shuffle(rand, ROOT_BANK).slice(0, TOTAL_ROUNDS);
+      return picked.map((item, idx) => {
+        if (level === 'warmup') {
+          // 1 part pre-filled, 3 medallions in tray
+          const prefill = idx % 2 === 0 ? 'part1' : 'part2';
+          const missingVal = prefill === 'part1' ? item.part2 : item.part1;
+          const dist = shuffle(rand, item.distractors).slice(0, 2);
+          return {
+            ...item,
+            prefill,
+            showContext: false,
+            medallions: shuffle(rand, [missingVal, ...dist]),
+          };
+        }
+        if (level === 'practice') {
+          // Both slots empty, 4 medallions in tray
+          const dist = shuffle(rand, item.distractors).slice(0, 2);
+          return {
+            ...item,
+            prefill: null,
+            showContext: false,
+            medallions: shuffle(rand, [item.part1, item.part2, ...dist]),
+          };
+        }
+        // Challenge: Both slots empty, 6 medallions in tray + context sentence
+        const dist = shuffle(rand, item.distractors).slice(0, 4);
+        return {
+          ...item,
+          prefill: null,
+          showContext: true,
+          medallions: shuffle(rand, [item.part1, item.part2, ...dist]),
+        };
+      });
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function getReadAloudText() {
+      const r = rounds[roundIdx];
+      if (!r) return 'Greek and Latin Root Forge.';
+      const base = `Forge a word meaning ${r.m1} plus ${r.m2}: ${r.def}.`;
+      return r.showContext ? `${base} ${r.context.replace('____', 'blank')}` : base;
+    }
+
+    bindReadAloudButton(readBtn, getReadAloudText, () => muted, { rate: 0.92 });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function destroyTapController() {
+      if (tapCtrl) {
+        tapCtrl.destroy();
+        tapCtrl = null;
+      }
+    }
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      seed = newSeed;
+      rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showCodex = false;
+      const r = rounds[roundIdx];
+      slots = {
+        part1: r.prefill === 'part1' ? r.part1 : null,
+        part2: r.prefill === 'part2' ? r.part2 : null,
+      };
+      updateHud();
+      renderRound();
+    }
+
+    function buildAnvilSvg() {
+      return `<svg class="rf-anvil-svg" viewBox="0 0 420 76" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <!-- Forge embers glow -->
+        <ellipse cx="210" cy="68" rx="150" ry="8" fill="#ea580c" opacity="0.35"/>
+        <!-- Sparks (animated on forge) -->
+        <circle class="rf-spark" cx="188" cy="24" r="4" fill="#fde047" style="--sx:-38px; --sy:-22px;"/>
+        <circle class="rf-spark" cx="204" cy="20" r="3.5" fill="#fb923c" style="--sx:-18px; --sy:-32px;"/>
+        <circle class="rf-spark" cx="216" cy="20" r="4" fill="#fef08a" style="--sx:20px; --sy:-30px;"/>
+        <circle class="rf-spark" cx="232" cy="24" r="3.5" fill="#f97316" style="--sx:42px; --sy:-20px;"/>
+        <circle class="rf-spark" cx="210" cy="18" r="3" fill="#ffffff" style="--sx:4px; --sy:-36px;"/>
+        <!-- Anvil silhouette -->
+        <path d="M112,26 L308,26 L296,42 L264,44 L276,66 L144,66 L156,44 L124,42 Z" fill="#57534e" stroke="#a8a29e" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Anvil horn & face highlight -->
+        <path d="M112,26 C88,26 78,34 86,40 L124,42 Z" fill="#44403c" stroke="#a8a29e" stroke-width="2"/>
+        <line x1="126" y1="30" x2="294" y2="30" stroke="#fb923c" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+      </svg>`;
+    }
+
+    function getReadoutHtml() {
+      const p1 = slots.part1 ? `<span class="is-p1">${slots.part1}</span>` : '<span>[Part 1]</span>';
+      const p2 = slots.part2 ? `<span class="is-p2">${slots.part2}</span>` : '<span>[Part 2]</span>';
+      return `Forged Word: ${p1}${p2}`;
+    }
+
+    function buildCodexHtml(r) {
+      return `<div class="rf-codex" role="note">
+        📜 Root Meaning Codex:
+        <div class="rf-codex-chips">
+          <span class="rf-codex-chip">${r.part1} = ${r.m1}</span>
+          <span class="rf-codex-chip">${r.part2} = ${r.m2}</span>
+        </div>
+      </div>`;
+    }
+
+    function renderRound() {
+      destroyTapController();
+      const r = rounds[roundIdx];
+
+      const part1El = r.prefill === 'part1'
+        ? `<div class="rf-slot-box is-fixed" aria-label="Part 1 locked as ${r.part1}">${r.part1}</div>`
+        : `<button type="button" class="g-slot rf-slot-box ${slots.part1 ? 'is-filled' : ''}" data-slot="part1" data-filled="${slots.part1 ? 'true' : 'false'}" aria-label="Part 1 root slot">${slots.part1 || 'Part 1'}</button>`;
+
+      const part2El = r.prefill === 'part2'
+        ? `<div class="rf-slot-box is-fixed" aria-label="Part 2 locked as ${r.part2}">${r.part2}</div>`
+        : `<button type="button" class="g-slot rf-slot-box ${slots.part2 ? 'is-filled' : ''}" data-slot="part2" data-filled="${slots.part2 ? 'true' : 'false'}" aria-label="Part 2 root slot">${slots.part2 || 'Part 2'}</button>`;
+
+      gameCard.innerHTML = `
+        <div class="rf-blueprint">
+          <span class="rf-blueprint-tag">Forge Blueprint #${roundIdx + 1}</span>
+          <p class="rf-clue-parts"><strong>${r.m1}</strong> + <strong>${r.m2}</strong></p>
+          <p class="rf-clue-def">&rarr; ${r.def}</p>
+          ${r.showContext ? `<p class="rf-clue-context">&ldquo;${r.context}&rdquo;</p>` : ''}
+        </div>
+
+        <div class="rf-forge-bay" id="forge-bay">
+          <div class="rf-forge-header">
+            <span class="rf-forge-label">🔥 Word-Forge Anvil</span>
+            <span class="rf-status-badge" id="forge-status">Ready</span>
+          </div>
+
+          <div class="rf-slots-row">
+            <div class="rf-station">
+              <span class="rf-station-label">Part 1 (${r.m1})</span>
+              ${part1El}
+            </div>
+            <span class="rf-plus" aria-hidden="true">+</span>
+            <div class="rf-station">
+              <span class="rf-station-label">Part 2 (${r.m2})</span>
+              ${part2El}
+            </div>
+          </div>
+
+          ${buildAnvilSvg()}
+
+          <div class="rf-readout" id="forge-readout" aria-live="polite">
+            ${getReadoutHtml()}
+          </div>
+          ${showCodex ? buildCodexHtml(r) : ''}
+        </div>
+
+        <div class="rf-tray-label">Root Medallions (Tap or drag onto the anvil)</div>
+        <div class="g-manip-tray">
+          ${r.medallions.map((m) => {
+            const isTarget = m === r.part1 || m === r.part2;
+            return `<button type="button" class="g-token rf-medallion ${showCodex && isTarget ? 'is-suggest' : ''}" data-value="${m}" aria-pressed="false">${m}</button>`;
+          }).join('')}
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Snap the root medallion${r.prefill ? '' : 's'} onto the anvil, then tap Forge Word!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="forge-btn" ${slots.part1 && slots.part2 && !solvedThisRound ? '' : 'disabled'}>🔨 Forge Word!</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Blueprint &rarr;</button>
+        </div>
+      `;
+
+      tapCtrl = createTapSlotController({
+        sourceSelector: '.rf-medallion',
+        slotSelector: '.g-slot',
+        container: gameCard,
+        onPlace(srcEl, slotEl) {
+          if (solvedThisRound) return;
+          const key = slotEl.dataset.slot;
+          const val = srcEl.dataset.value;
+          if (key === 'part1' && r.prefill !== 'part1') slots.part1 = val;
+          else if (key === 'part2' && r.prefill !== 'part2') slots.part2 = val;
+          playTone('pop', muted);
+          syncSlotsUI();
+        },
+        onClear(slotEl) {
+          if (solvedThisRound) return;
+          const key = slotEl.dataset.slot;
+          if (key === 'part1' && r.prefill !== 'part1') slots.part1 = null;
+          else if (key === 'part2' && r.prefill !== 'part2') slots.part2 = null;
+          playTone('tap', muted);
+          syncSlotsUI();
+        },
+      });
+
+      document.getElementById('forge-btn').addEventListener('click', handleForgeWord);
+      document.getElementById('next-btn').addEventListener('click', advanceRound);
+      bridge.reportHeight();
+    }
+
+    function syncSlotsUI() {
+      gameCard.querySelectorAll('.g-slot').forEach((slotEl) => {
+        const key = slotEl.dataset.slot;
+        const val = slots[key];
+        slotEl.textContent = val || (key === 'part1' ? 'Part 1' : 'Part 2');
+        slotEl.classList.toggle('is-filled', Boolean(val));
+        slotEl.classList.remove('is-wrong', 'is-correct');
+        slotEl.dataset.filled = val ? 'true' : 'false';
+      });
+      const readout = document.getElementById('forge-readout');
+      if (readout) readout.innerHTML = getReadoutHtml();
+      const forgeBtn = document.getElementById('forge-btn');
+      if (forgeBtn) forgeBtn.disabled = !(slots.part1 && slots.part2) || solvedThisRound;
+    }
+
+    function handleForgeWord() {
+      if (solvedThisRound || !slots.part1 || !slots.part2) return;
+      const r = rounds[roundIdx];
+      const p1Ok = slots.part1 === r.part1;
+      const p2Ok = slots.part2 === r.part2;
+      const isCorrect = p1Ok && p2Ok;
+
+      const bay = document.getElementById('forge-bay');
+      const statusBadge = document.getElementById('forge-status');
+      const feedbackEl = document.getElementById('feedback');
+      const forgeBtn = document.getElementById('forge-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      if (isCorrect) {
+        solvedThisRound = true;
+        score += 1;
+        streak = attemptsThisRound === 0 ? streak + 1 : 1;
+        if (streak > bestStreak) bestStreak = streak;
+
+        bay.classList.add('is-forging');
+        statusBadge.className = 'rf-status-badge is-forged';
+        statusBadge.textContent = '★ Forged!';
+        gameCard.querySelectorAll('.rf-slot-box').forEach((el) => {
+          el.classList.add('is-correct');
+          popEl(el);
+        });
+
+        feedbackEl.className = 'g-feedback is-good';
+        feedbackEl.textContent = `Clang! "${r.word}" = ${r.part1} (${r.m1}) + ${r.part2} (${r.m2}).`;
+
+        forgeBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Blueprint →';
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(bay, `🔥 ${streak}x Streak!`);
+          launchConfetti(32);
+          bridge.feedback({ kind: 'streak', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.word });
+        } else {
+          playTone('correct', muted);
+          showFloatingBadge(bay, `🔨 ${r.word}!`);
+          bridge.feedback({ kind: 'correct', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: r.word });
+        }
+
+        speakText(r.word, { muted, rate: 0.9 });
+        updateHud();
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showCodex = true;
+        playTone('hint', muted);
+        shakeEl(bay);
+        statusBadge.className = 'rf-status-badge is-cool';
+        statusBadge.textContent = 'Check Roots';
+
+        gameCard.querySelectorAll('.g-slot').forEach((el) => {
+          const key = el.dataset.slot;
+          const expected = r[key];
+          if (slots[key] !== expected) el.classList.add('is-wrong');
+          else el.classList.add('is-correct');
+        });
+
+        if (!bay.querySelector('.rf-codex')) {
+          bay.insertAdjacentHTML('beforeend', buildCodexHtml(r));
+        }
+
+        gameCard.querySelectorAll('.rf-medallion').forEach((btn) => {
+          if (btn.dataset.value === r.part1 || btn.dataset.value === r.part2) {
+            btn.classList.add('is-suggest');
+          }
+        });
+
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = `Not quite "${slots.part1}${slots.part2}"! Use the Root Meaning Codex above and adjust the red slot.`;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `${r.m1} + ${r.m2}`,
+          hintText: `${r.part1} (${r.m1}) + ${r.part2} (${r.m2})`,
+        });
+        bridge.reportHeight();
+      } else {
+        solvedThisRound = true;
+        slots.part1 = r.part1;
+        slots.part2 = r.part2;
+        syncSlotsUI();
+        bay.classList.add('is-forging');
+        statusBadge.className = 'rf-status-badge is-forged';
+        statusBadge.textContent = 'Solution';
+        gameCard.querySelectorAll('.rf-slot-box').forEach((el) => el.classList.add('is-correct'));
+        playTone('wrong', muted);
+
+        feedbackEl.className = 'g-feedback is-bad';
+        feedbackEl.textContent = `The forged word is "${r.word}": ${r.part1} (${r.m1}) + ${r.part2} (${r.m2}).`;
+
+        forgeBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Blueprint →';
+
+        speakText(r.word, { muted, rate: 0.9 });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.word,
+          hintText: `${r.part1} (${r.m1}) + ${r.part2} (${r.m2})`,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) renderSummary();
+      else loadRound();
+    }
+
+    function renderSummary() {
+      destroyTapController();
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Root Forge Complete!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">🔨 Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "id": "math/unit-conversion-tape-game",
+  "slug": "unit-conversion-tape-game",
+  "subject": "math",
+  "title": "Measuring Tape Comparison Lab",
+  "description": "Pull a retractable tape measure to measure two illustrated objects side by side, compare lengths with offset starts, and convert feet to inches or meters to centimeters.",
+  "type": "game",
+  "topics": [
+    "measurement",
+    "length",
+    "rulers",
+    "comparison"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [6, 9],
+  "skills": [
+    "Measuring lengths with a tape measure",
+    "Comparing how much longer or shorter objects are",
+    "Converting feet to inches and meters to cm"
+  ],
+  "standards": [
+    "CCSS.MATH.2.MD.A.4",
+    "CCSS.MATH.2.MD.B.5"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

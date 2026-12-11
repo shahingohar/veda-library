@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Measuring Tape Comparison Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .tp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tp-conv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0 auto 10px;
+    }
+    .tp-stage {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .tp-svg {
+      display: block;
+      width: 100%;
+      max-width: 580px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .tp-slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 480px;
+      margin: 8px auto 12px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+    }
+    .tp-step-btn {
+      appearance: none;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 2px solid #f59e0b;
+      background: #ffffff;
+      color: #92400e;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tp-step-btn:active { transform: scale(0.95); }
+    .tp-slider-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .tp-slider-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #92400e;
+      text-align: center;
+    }
+    .tp-range {
+      width: 100%;
+      height: 28px;
+      accent-color: #d97706;
+      cursor: pointer;
+    }
+    .tp-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .tp-choices .g-btn {
+      min-height: 56px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .tp-choices .g-btn.is-hint-glow {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .tp-scaffold-box {
+      max-width: 420px;
+      margin: 0 auto 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--g-accent-soft);
+      border: 1.5px solid #99f6e4;
+      color: #0f766e;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      .tp-choices .g-btn {
+        min-height: 52px;
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Measuring Tape Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="tp-controls">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read question aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, randInt, pick, shuffle, createVedaBridge, playTone, computeStars } from '../../../shared/game-kit.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+
+    const ITEM_ID = 'math/unit-conversion-tape-game';
+    const SKILLS = [
+      'Measuring lengths with a tape measure',
+      'Comparing how much longer or shorter objects are',
+      'Converting feet to inches and meters to cm',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const OBJECT_PAIRS = [
+      { aName: 'Paintbrush', aKind: 'brush', aColor: '#4f46e5', bName: 'Pencil', bKind: 'pencil', bColor: '#f59e0b' },
+      { aName: 'Caterpillar', aKind: 'caterpillar', aColor: '#16a34a', bName: 'Leaf', bKind: 'leaf', bColor: '#0d9488' },
+      { aName: 'Toy Train', aKind: 'train', aColor: '#dc2626', bName: 'School Bus', bKind: 'bus', bColor: '#eab308' },
+      { aName: 'Ribbon', aKind: 'ribbon', aColor: '#ec4899', bName: 'Crayon', bKind: 'crayon', bColor: '#0284c7' },
+      { aName: 'Marker', aKind: 'marker', aColor: '#7c3aed', bName: 'Key', bKind: 'key', bColor: '#d97706' },
+      { aName: 'Feather', aKind: 'feather', aColor: '#0891b2', bName: 'Twig', bKind: 'twig', bColor: '#92400e' },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '8303';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let tapeVal = 0;
+    let currentPromptText = '';
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptText, () => muted);
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        stopSpeech();
+        startNewSession();
+      },
+    });
+
+    function makeChoices(rng, answer, step, minVal, maxVal) {
+      const set = new Set([answer]);
+      const deltas = [-2 * step, -step, step, 2 * step, 3 * step];
+      for (const d of shuffle(rng, deltas)) {
+        const cand = answer + d;
+        if (set.size < 4 && cand >= minVal && cand <= maxVal) set.add(cand);
+      }
+      let extra = minVal;
+      while (set.size < 4) {
+        if (!set.has(extra)) set.add(extra);
+        extra += step;
+      }
+      return shuffle(rng, Array.from(set));
+    }
+
+    function buildRounds(roundSeed, diff) {
+      const rng = createRng(`${ITEM_ID}:${diff}:${roundSeed}`);
+      const pairs = shuffle(rng, OBJECT_PAIRS);
+      const list = [];
+
+      for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        const pair = pairs[i % pairs.length];
+        if (diff === 'warmup') {
+          const unit = i % 2 === 0 ? 'cm' : 'in';
+          const lenA = randInt(rng, 6, 12);
+          const diffVal = randInt(rng, 2, Math.min(6, lenA - 2));
+          const lenB = lenA - diffVal;
+          const askShorter = i % 2 === 1;
+          list.push({
+            mode: 'warmup',
+            pair,
+            unit,
+            maxTape: 12,
+            step: 1,
+            aStart: 0,
+            aLen: lenA,
+            bStart: 0,
+            bLen: lenB,
+            answer: diffVal,
+            askShorter,
+            aLabel: `${lenA} ${unit}`,
+            bLabel: `${lenB} ${unit}`,
+            convNote: '',
+            choices: makeChoices(rng, diffVal, 1, 1, 10),
+          });
+        } else if (diff === 'practice') {
+          const unit = i % 2 === 0 ? 'cm' : 'in';
+          const aStart = randInt(rng, 1, 3);
+          const lenA = randInt(rng, 6, 11);
+          const diffVal = randInt(rng, 2, Math.min(5, lenA - 3));
+          const lenB = lenA - diffVal;
+          const bStart = randInt(rng, 1, 4);
+          const askShorter = i % 2 === 1;
+          list.push({
+            mode: 'practice',
+            pair,
+            unit,
+            maxTape: 14,
+            step: 1,
+            aStart,
+            aLen: lenA,
+            bStart,
+            bLen: lenB,
+            answer: diffVal,
+            askShorter,
+            aLabel: `${lenA} ${unit}`,
+            bLabel: `${lenB} ${unit}`,
+            convNote: 'Tip: Notice where each object starts on the tape!',
+            choices: makeChoices(rng, diffVal, 1, 1, 11),
+          });
+        } else {
+          // Challenge: feet/inches or meters/cm conversion + comparison
+          const isImperial = i % 2 === 0;
+          if (isImperial) {
+            const extraIn = randInt(rng, 2, 6);
+            const lenA = 12 + extraIn; // 14..18 in (1 ft 2 in .. 1 ft 6 in)
+            const lenB = randInt(rng, 6, 11); // 6..11 in
+            const answer = lenA - lenB;
+            list.push({
+              mode: 'challenge',
+              pair,
+              unit: 'in',
+              maxTape: 18,
+              step: 1,
+              aStart: 0,
+              aLen: lenA,
+              bStart: 0,
+              bLen: lenB,
+              answer,
+              askShorter: false,
+              aLabel: `1 ft ${extraIn} in`,
+              bLabel: `${lenB} in`,
+              convNote: '1 foot (ft) = 12 inches (in)',
+              choices: makeChoices(rng, answer, 1, 2, 14),
+            });
+          } else {
+            const extraCm = pick(rng, [10, 20, 30, 40, 50]);
+            const lenA = 100 + extraCm; // 110..150 cm
+            const lenB = pick(rng, [50, 60, 70, 80, 90]);
+            const answer = lenA - lenB;
+            list.push({
+              mode: 'challenge',
+              pair,
+              unit: 'cm',
+              maxTape: 160,
+              step: 10,
+              aStart: 0,
+              aLen: lenA,
+              bStart: 0,
+              bLen: lenB,
+              answer,
+              askShorter: false,
+              aLabel: `1 m ${extraCm} cm`,
+              bLabel: `${lenB} cm`,
+              convNote: '1 meter (m) = 100 centimeters (cm)',
+              choices: makeChoices(rng, answer, 10, 10, 110),
+            });
+          }
+        }
+      }
+      return list;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function drawObjectGraphic(x1, x2, y, color, name, labelText, showLen) {
+      const w = Math.max(24, x2 - x1);
+      return `
+        <g>
+          <rect x="${x1}" y="${y}" width="${w}" height="28" rx="14" fill="${color}" stroke="#1e293b" stroke-width="2"/>
+          <rect x="${x1 + 6}" y="${y + 5}" width="${Math.max(10, w - 12)}" height="7" rx="3.5" fill="rgba(255,255,255,0.28)"/>
+          <circle cx="${x1 + 10}" cy="${y + 14}" r="3.5" fill="#ffffff" opacity="0.85"/>
+          <polygon points="${x2 - 2},${y + 4} ${x2 + 5},${y + 14} ${x2 - 2},${y + 24}" fill="#1e293b" opacity="0.18"/>
+          <text x="${(x1 + x2) / 2}" y="${y + 19}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${name}${showLen ? ` (${labelText})` : ''}</text>
+        </g>`;
+    }
+
+    function tapeSvg(r) {
+      const padL = 42;
+      const padR = 26;
+      const usableW = 560 - padL - padR;
+      const toX = (val) => padL + (val / r.maxTape) * usableW;
+
+      const ax1 = toX(r.aStart);
+      const ax2 = toX(r.aStart + r.aLen);
+      const bx1 = toX(r.bStart);
+      const bx2 = toX(r.bStart + r.bLen);
+      const tapeEndX = toX(tapeVal);
+
+      const showBracket = (r.aStart === r.bStart && tapeVal >= r.aStart + r.aLen) || attemptsThisRound >= 1 || roundSolved;
+      const showLengths = attemptsThisRound >= 1 || roundSolved || r.mode === 'challenge';
+
+      // Ticks
+      const tickStep = r.maxTape >= 100 ? 10 : 1;
+      const labelStep = r.maxTape >= 100 ? 20 : r.maxTape > 14 ? 2 : 1;
+      const ticks = [];
+      for (let v = 0; v <= r.maxTape; v += tickStep) {
+        const x = toX(v).toFixed(1);
+        const isMajor = v % labelStep === 0;
+        const isConvMark = (r.unit === 'in' && v === 12) || (r.unit === 'cm' && v === 100);
+        const h = isConvMark ? 24 : isMajor ? 18 : 10;
+        ticks.push(`<line x1="${x}" y1="158" x2="${x}" y2="${158 + h}" stroke="${isConvMark ? '#dc2626' : '#78350f'}" stroke-width="${isConvMark ? 2.6 : isMajor ? 1.8 : 1.1}"/>`);
+        if (isMajor) {
+          ticks.push(`<text x="${x}" y="191" text-anchor="middle" font-size="11" font-weight="800" fill="${isConvMark ? '#dc2626' : '#451a03'}" font-family="system-ui, sans-serif">${v}</text>`);
+        }
+        if (isConvMark && r.mode === 'challenge') {
+          const markLabel = r.unit === 'in' ? '1 ft' : '1 m';
+          ticks.push(`<rect x="${Number(x) - 16}" y="198" width="32" height="16" rx="6" fill="#dc2626"/>
+            <text x="${x}" y="210" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${markLabel}</text>`);
+        }
+      }
+
+      // Difference bracket when aligned at same start
+      let bracketHtml = '';
+      if (showBracket && r.aStart === r.bStart) {
+        const diffStart = Math.min(ax2, bx2);
+        const diffEnd = Math.max(ax2, bx2);
+        const midX = (diffStart + diffEnd) / 2;
+        bracketHtml = `
+          <g>
+            <rect x="${diffStart}" y="114" width="${diffEnd - diffStart}" height="20" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="2" stroke-dasharray="5 3"/>
+            <line x1="${diffStart}" y1="106" x2="${diffStart}" y2="142" stroke="#0d9488" stroke-width="2" stroke-dasharray="3 3"/>
+            <line x1="${diffEnd}" y1="46" x2="${diffEnd}" y2="142" stroke="#0d9488" stroke-width="2" stroke-dasharray="3 3"/>
+            <text x="${midX}" y="128" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e" font-family="system-ui, sans-serif">${roundSolved ? `${r.answer} ${r.unit}` : '? diff'}</text>
+          </g>`;
+      }
+
+      // Vertical tape cursor line
+      const cursorHtml = tapeVal > 0
+        ? `<line x1="${tapeEndX}" y1="26" x2="${tapeEndX}" y2="158" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5 4"/>
+           <rect x="${Math.min(510, Math.max(24, tapeEndX - 24))}" y="6" width="48" height="20" rx="8" fill="#d97706"/>
+           <text x="${Math.min(534, Math.max(48, tapeEndX))}" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${tapeVal} ${r.unit}</text>`
+        : '';
+
+      return `
+        <svg class="tp-svg" viewBox="0 0 560 222" role="img" aria-label="Retractable measuring tape comparing ${r.pair.aName} and ${r.pair.bName} in ${r.unit}">
+          <!-- Guide lines for starts/ends -->
+          <line x1="${ax1}" y1="36" x2="${ax1}" y2="158" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="${bx1}" y1="80" x2="${bx1}" y2="158" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+          <!-- Object A & B -->
+          ${drawObjectGraphic(ax1, ax2, 36, r.pair.aColor, r.pair.aName, r.aLabel, showLengths)}
+          ${drawObjectGraphic(bx1, bx2, 78, r.pair.bColor, r.pair.bName, r.bLabel, showLengths)}
+
+          ${bracketHtml}
+          ${cursorHtml}
+
+          <!-- Tape housing + ruler track -->
+          <rect x="6" y="150" width="32" height="46" rx="8" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="22" cy="173" r="8" fill="#f59e0b"/>
+          <rect x="${padL}" y="158" width="${usableW}" height="38" rx="4" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+          <!-- Active extended yellow ribbon -->
+          <rect x="${padL}" y="158" width="${Math.max(0, tapeEndX - padL)}" height="38" rx="3" fill="#fde047" opacity="0.72"/>
+          ${ticks.join('')}
+        </svg>`;
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      roundSolved = false;
+      attemptsThisRound = 0;
+      const r = rounds[currentIndex];
+      tapeVal = r.mode === 'challenge' ? r.aLen : Math.min(r.maxTape, r.bStart + r.bLen);
+      drawCurrentState();
+    }
+
+    function drawCurrentState(feedbackText, feedbackKind = 'is-empty') {
+      const r = rounds[currentIndex];
+      const promptHtml = r.askShorter
+        ? `How much <strong>shorter</strong> is the <strong>${r.pair.bName}</strong> than the <strong>${r.pair.aName}</strong>?`
+        : `How much <strong>longer</strong> is the <strong>${r.pair.aName}</strong> than the <strong>${r.pair.bName}</strong>?`;
+
+      currentPromptText = r.askShorter
+        ? `How much shorter is the ${r.pair.bName} than the ${r.pair.aName}? Pull the measuring tape to check both lengths, then tap the difference.`
+        : `How much longer is the ${r.pair.aName} than the ${r.pair.bName}? ${r.convNote ? r.convNote + '. ' : ''}Pull the measuring tape to measure, then tap the difference.`;
+
+      const defaultFb = r.mode === 'challenge'
+        ? `Convert ${r.aLabel} to ${r.unit} first, then subtract ${r.bLabel}!`
+        : `Slide the yellow tape to measure both ends, then tap the difference.`;
+
+      let scaffoldHtml = '';
+      if (!roundSolved && attemptsThisRound >= 1) {
+        if (attemptsThisRound === 1) {
+          scaffoldHtml = `<div class="tp-scaffold-box">📏 ${r.pair.aName} = <strong>${r.aLen} ${r.unit}</strong> &nbsp;|&nbsp; ${r.pair.bName} = <strong>${r.bLen} ${r.unit}</strong></div>`;
+        } else {
+          scaffoldHtml = `<div class="tp-scaffold-box">💡 Subtract to find the difference: <strong>${r.aLen} &minus; ${r.bLen} = ? ${r.unit}</strong></div>`;
+        }
+      }
+
+      const choicesHtml = r.choices.map((val) => {
+        const cls = ['g-btn'];
+        if (roundSolved && val === r.answer) cls.push('g-btn-accent');
+        if (!roundSolved && attemptsThisRound >= 2 && val === r.answer) cls.push('is-hint-glow');
+        return `<button type="button" class="${cls.join(' ')}" data-val="${val}" ${roundSolved ? 'disabled' : ''}>${val} ${r.unit}</button>`;
+      }).join('');
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">${promptHtml}</p>
+        ${r.convNote ? `<div style="text-align:center"><span class="tp-conv-pill">📐 ${r.convNote}</span></div>` : ''}
+        <div class="tp-stage" id="tp-stage">${tapeSvg(r)}</div>
+        <div class="tp-slider-row">
+          <button type="button" class="tp-step-btn" id="tape-minus" aria-label="Retract tape measure">&minus;</button>
+          <div class="tp-slider-wrap">
+            <label class="tp-slider-label" for="tape-range">Pull Tape Measure: <span id="tape-readout">${tapeVal} ${r.unit}</span></label>
+            <input type="range" class="tp-range" id="tape-range" min="0" max="${r.maxTape}" step="${r.step}" value="${tapeVal}">
+          </div>
+          <button type="button" class="tp-step-btn" id="tape-plus" aria-label="Extend tape measure">+</button>
+        </div>
+        ${scaffoldHtml}
+        <div class="tp-choices" role="group" aria-label="Difference choices">${choicesHtml}</div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText || defaultFb}</div>
+        <div class="g-actions" id="next-wrap"></div>
+      `;
+
+      const updateTapeOnly = (nextVal) => {
+        tapeVal = Math.max(0, Math.min(r.maxTape, nextVal));
+        const stage = document.getElementById('tp-stage');
+        const readout = document.getElementById('tape-readout');
+        const slider = document.getElementById('tape-range');
+        if (stage) stage.innerHTML = tapeSvg(r);
+        if (readout) readout.textContent = `${tapeVal} ${r.unit}`;
+        if (slider) slider.value = String(tapeVal);
+      };
+
+      const rangeEl = document.getElementById('tape-range');
+      rangeEl.addEventListener('input', () => {
+        updateTapeOnly(Number(rangeEl.value));
+      });
+      document.getElementById('tape-minus').addEventListener('click', () => {
+        playTone('tap', muted);
+        updateTapeOnly(tapeVal - r.step);
+      });
+      document.getElementById('tape-plus').addEventListener('click', () => {
+        playTone('tap', muted);
+        updateTapeOnly(tapeVal + r.step);
+      });
+
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+
+      cardEl.querySelectorAll('[data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundSolved) return;
+          attemptsThisRound++;
+          const picked = Number(btn.getAttribute('data-val'));
+          if (picked === r.answer) {
+            roundSolved = true;
+            if (attemptsThisRound === 1) {
+              score++;
+              streak++;
+            } else {
+              streak = 0;
+            }
+            tapeVal = r.aStart + r.aLen;
+            playTone(streak >= 3 ? 'streak' : 'correct', muted);
+            bridge.feedback({
+              kind: streak >= 3 ? 'streak' : 'correct',
+              streak,
+              round: currentIndex + 1,
+              totalRounds: rounds.length,
+              prompt: currentPromptText,
+            });
+            bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+            updateHud();
+            drawCurrentState(`📏 Exact! ${r.aLen} ${r.unit} − ${r.bLen} ${r.unit} = ${r.answer} ${r.unit}!`, 'is-good');
+            popEl(document.getElementById('tp-stage'));
+            showFloatingBadge(btn, streak >= 3 ? `${streak}x Streak!` : `+1 Measured!`);
+            if (streak >= 3) launchConfetti(32);
+          } else {
+            playTone('wrong', muted);
+            shakeEl(btn);
+            streak = 0;
+            updateHud();
+            const hint = attemptsThisRound >= 2
+              ? `Look at the subtraction guide: ${r.aLen} − ${r.bLen} = ${r.answer} ${r.unit}.`
+              : `Not quite ${picked} ${r.unit}. Check both lengths above and find the gap between ${r.aLen} ${r.unit} and ${r.bLen} ${r.unit}!`;
+            bridge.feedback({
+              kind: attemptsThisRound >= 2 ? 'hint' : 'wrong',
+              streak,
+              round: currentIndex + 1,
+              totalRounds: rounds.length,
+              prompt: currentPromptText,
+              hintText: hint,
+            });
+            drawCurrentState(hint, 'is-hint');
+          }
+        });
+      });
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      const isLast = currentIndex + 1 >= rounds.length;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Measurement &rarr;'}</button>`;
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      nextBtn.focus();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      playTone('complete', muted);
+      launchConfetti(60);
+      const starsCount = computeStars(score, rounds.length);
+      const stars = '⭐'.repeat(starsCount);
+      const pct = Math.round((score / rounds.length) * 100);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, stars: starsCount },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${starsCount} out of 3 stars">${stars}</div>
+          <h2 style="margin:0">Tape Measure Pro!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} first-try hits (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">Great job measuring, comparing, and converting lengths!</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>

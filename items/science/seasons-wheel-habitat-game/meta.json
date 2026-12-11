@@ -1,0 +1,41 @@
+{
+  "id": "science/seasons-wheel-habitat-game",
+  "slug": "seasons-wheel-habitat-game",
+  "subject": "science",
+  "title": "Seasons Wheel & Habitat Explorer",
+  "description": "Spin the interactive 4-season nature wheel to match sky, trees, clothing, plant changes, and animal behaviors across Spring, Summer, Autumn, and Winter, plus living vs. nonliving clues!",
+  "type": "game",
+  "topics": [
+    "seasons",
+    "living-things",
+    "five-senses",
+    "nature"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [
+    4,
+    7
+  ],
+  "skills": [
+    "Identifying the four seasons and their weather patterns",
+    "Observing how plants and trees change across seasons",
+    "Matching animal behaviors like hibernation and migration to seasons",
+    "Distinguishing living things from nonliving things in nature"
+  ],
+  "standards": [
+    "NGSS.K-ESS2-1",
+    "NGSS.K-LS1-1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

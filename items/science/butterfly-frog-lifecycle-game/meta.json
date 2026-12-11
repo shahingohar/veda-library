@@ -1,0 +1,42 @@
+{
+  "id": "science/butterfly-frog-lifecycle-game",
+  "slug": "butterfly-frog-lifecycle-game",
+  "subject": "science",
+  "title": "Life-Cycle Clockwork Wheel",
+  "description": "Snap illustrated life-cycle stages into a circular clockwise wheel for butterflies, frogs, sunflowers, ladybugs, sea turtles, and apple trees to see how living things grow and repeat!",
+  "type": "game",
+  "topics": [
+    "life-cycles",
+    "plants",
+    "animals",
+    "metamorphosis"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    5,
+    8
+  ],
+  "skills": [
+    "Sequencing 4-stage animal metamorphosis cycles for butterflies and frogs",
+    "Ordering plant life cycles from seed to sprout, bud, and bloom",
+    "Recognizing that life cycles repeat in a continuous circular pattern",
+    "Distinguishing organism-specific stages from unrelated distractor stages"
+  ],
+  "standards": [
+    "NGSS.1-LS1-2",
+    "NGSS.2-LS2-2",
+    "NGSS.3-LS1-1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

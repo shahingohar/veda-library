@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Life-Cycle Clockwork Wheel — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .lc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #dcfce7;
+      border: 1.5px solid #86efac;
+      color: #166534;
+      margin-bottom: 8px;
+    }
+
+    /* Circular Clockwork Wheel Workspace */
+    .lc-wheel-stage {
+      position: relative;
+      border-radius: 20px;
+      border: 2px solid #bae6fd;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f0fdf4 65%, #e0f2fe 100%);
+      padding: 16px 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .lc-wheel-inner {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      margin: 0 auto;
+    }
+
+    .lc-ring-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .lc-clock-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 24px;
+      align-items: stretch;
+    }
+
+    .lc-center-hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 3px solid #0d9488;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .lc-center-hub span {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .lc-center-hub small {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #0f766e;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+
+    /* Slots positioned in clockwise order:
+       slot 0 = top-left (Stage 1)
+       slot 1 = top-right (Stage 2)
+       slot 2 = bottom-right (Stage 3)
+       slot 3 = bottom-left (Stage 4)
+    */
+    .lc-slot {
+      min-height: 112px;
+      padding: 8px 6px;
+      border-radius: 16px;
+      border: 2.5px dashed #94a3b8;
+      background: rgba(255, 255, 255, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 120ms ease, background 120ms ease, transform 90ms ease;
+    }
+
+    .lc-slot.is-armed,
+    .lc-slot.is-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .lc-slot.is-filled {
+      border-style: solid;
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+
+    .lc-slot.is-locked {
+      border-style: solid;
+      border-color: #64748b;
+      background: #f1f5f9;
+      cursor: default;
+    }
+
+    .lc-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .lc-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .lc-slot.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.32);
+    }
+
+    .lc-slot-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .lc-slot-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
+    .lc-slot-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+    }
+
+    .lc-slot-placeholder {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 14px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .lc-placed-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .lc-placed-card svg {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
+
+    .lc-placed-card strong {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .lc-lock-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Stage Card Tray */
+    .lc-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      margin-bottom: 10px;
+      min-height: 98px;
+    }
+
+    .lc-card-token {
+      appearance: none;
+      min-width: 82px;
+      min-height: 82px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 2.5px solid #0d9488;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: grab;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(13, 148, 136, 0.2);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .lc-card-token:hover:not(:disabled) {
+      background: #f0fdfa;
+    }
+
+    .lc-card-token.is-selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.26);
+      transform: translateY(-2px);
+    }
+
+    .lc-card-token.is-used {
+      opacity: 0.32;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .lc-card-token svg {
+      width: 44px;
+      height: 44px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .lc-card-token span {
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    @media (max-width: 400px) {
+      .lc-clock-grid {
+        gap: 22px 14px;
+      }
+      .lc-center-hub {
+        width: 56px;
+        height: 56px;
+      }
+      .lc-center-hub span {
+        font-size: 16px;
+      }
+      .lc-center-hub small {
+        font-size: 8.5px;
+      }
+      .lc-slot {
+        min-height: 104px;
+        padding: 6px 4px;
+      }
+      .lc-card-token {
+        min-width: 74px;
+        min-height: 76px;
+        padding: 5px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Life-Cycle Clockwork Wheel</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Round 1 / 6</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">&#128266; Sound</button>
+      </div>
+    </header>
+
+    <div class="lc-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">&#128264; Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <main class="g-card" id="game-card">
+      <div style="text-align:center;">
+        <span class="lc-badge" id="organism-badge">Monarch Butterfly</span>
+      </div>
+      <p class="g-prompt" id="prompt-text">Build the 4-stage Monarch Butterfly life cycle!</p>
+      <p class="g-subprompt" id="subprompt-text">Tap a stage card below, then tap a numbered slot 1 → 2 → 3 → 4 around the wheel (or drag &amp; drop).</p>
+
+      <div id="workspace">
+        <div class="lc-wheel-stage" id="wheel-stage">
+          <div class="lc-wheel-inner">
+            <!-- Clockwise circular arrows SVG connecting 1 -> 2 -> 3 -> 4 -> 1 -->
+            <svg class="lc-ring-bg" viewBox="0 0 360 250" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <!-- Top arrow 1 -> 2 -->
+              <path d="M150 22 Q180 8 210 22" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round"/>
+              <polygon points="214,24 203,15 206,27" fill="#0d9488"/>
+              <!-- Right arrow 2 -> 3 -->
+              <path d="M332 104 Q346 125 332 146" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round"/>
+              <polygon points="330,150 339,140 327,142" fill="#0d9488"/>
+              <!-- Bottom arrow 3 -> 4 -->
+              <path d="M210 228 Q180 242 150 228" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round"/>
+              <polygon points="146,226 157,235 154,223" fill="#0d9488"/>
+              <!-- Left arrow 4 -> 1 -->
+              <path d="M28 146 Q14 125 28 104" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round"/>
+              <polygon points="30,100 21,110 33,108" fill="#0d9488"/>
+            </svg>
+
+            <div class="lc-center-hub" aria-hidden="true">
+              <span id="hub-emoji">🦋</span>
+              <small>Cycle</small>
+            </div>
+
+            <div class="lc-clock-grid" id="clock-grid"></div>
+          </div>
+        </div>
+
+        <div class="lc-tray" id="card-tray" aria-label="Life cycle stage cards"></div>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Tap a stage card, then tap its matching numbered slot on the wheel!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Cycle</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Organism &#8594;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 style="margin:0 0 4px;font-size:22px;font-weight:900;" id="summary-heading">Life-Cycle Biologist!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 6</div>
+      <p style="margin:0;color:var(--g-muted);font-size:14.5px;" id="summary-sub"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Butterfly Metamorphosis</span>
+        <span class="g-skill-chip">Frog Life Cycle</span>
+        <span class="g-skill-chip">Plant Cycles</span>
+        <span class="g-skill-chip">Repeating Cycles</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar, createTapSlotController } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/butterfly-frog-lifecycle-game';
+    const SKILLS = [
+      'Sequencing 4-stage animal metamorphosis cycles for butterflies and frogs',
+      'Ordering plant life cycles from seed to sprout, bud, and bloom',
+      'Recognizing that life cycles repeat in a continuous circular pattern',
+      'Distinguishing organism-specific stages from unrelated distractor stages',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM refs
+    const streakPill = document.getElementById('streak-pill');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const organismBadge = document.getElementById('organism-badge');
+    const promptText = document.getElementById('prompt-text');
+    const subpromptText = document.getElementById('subprompt-text');
+    const workspaceEl = document.getElementById('workspace');
+    const wheelStage = document.getElementById('wheel-stage');
+    const hubEmoji = document.getElementById('hub-emoji');
+    const clockGrid = document.getElementById('clock-grid');
+    const cardTray = document.getElementById('card-tray');
+    const feedbackBox = document.getElementById('feedback-box');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summarySub = document.getElementById('summary-sub');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // Stage illustrations (64x64 viewBox)
+    function stageSVG(id) {
+      const m = {
+        // Monarch Butterfly
+        bf_egg: `<path d="M8 46 Q32 14 56 32 Q40 54 8 46 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <ellipse cx="34" cy="34" rx="6" ry="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>`,
+        bf_caterpillar: `<circle cx="16" cy="36" r="8" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="27" cy="34" r="8" fill="#0f172a"/><circle cx="38" cy="35" r="8" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="49" cy="34" r="8.5" fill="#1e293b"/>
+          <circle cx="52" cy="32" r="2" fill="#ffffff"/>
+          <path d="M52 26 L56 18 M48 26 L46 19" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>`,
+        bf_chrysalis: `<line x1="10" y1="14" x2="54" y2="14" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+          <line x1="32" y1="14" x2="32" y2="21" stroke="#475569" stroke-width="2.5"/>
+          <path d="M24 24 Q32 18 40 24 L38 44 Q32 54 26 44 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+          <circle cx="32" cy="30" r="2" fill="#facc15"/><circle cx="29" cy="38" r="1.8" fill="#facc15"/><circle cx="35" cy="38" r="1.8" fill="#facc15"/>`,
+        bf_adult: `<ellipse cx="20" cy="24" rx="14" ry="11" fill="#f97316" stroke="#0f172a" stroke-width="2"/>
+          <ellipse cx="44" cy="24" rx="14" ry="11" fill="#f97316" stroke="#0f172a" stroke-width="2"/>
+          <ellipse cx="22" cy="40" rx="10" ry="9" fill="#fb923c" stroke="#0f172a" stroke-width="2"/>
+          <ellipse cx="42" cy="40" rx="10" ry="9" fill="#fb923c" stroke="#0f172a" stroke-width="2"/>
+          <rect x="29" y="18" width="6" height="30" rx="3" fill="#0f172a"/>
+          <path d="M30 18 L24 10 M34 18 L40 10" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>`,
+
+        // Pond Frog
+        fr_eggs: `<rect x="6" y="14" width="52" height="38" rx="12" fill="#bae6fd"/>
+          <circle cx="22" cy="30" r="8" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6"/><circle cx="22" cy="30" r="3.5" fill="#1e293b"/>
+          <circle cx="36" cy="26" r="8" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6"/><circle cx="36" cy="26" r="3.5" fill="#1e293b"/>
+          <circle cx="34" cy="40" r="8" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6"/><circle cx="34" cy="40" r="3.5" fill="#1e293b"/>
+          <circle cx="46" cy="34" r="7" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6"/><circle cx="46" cy="34" r="3" fill="#1e293b"/>`,
+        fr_tadpole: `<rect x="6" y="14" width="52" height="38" rx="12" fill="#bae6fd"/>
+          <ellipse cx="24" cy="33" rx="11" ry="8" fill="#334155"/>
+          <path d="M34 33 Q46 25 54 34 Q46 41 34 33 Z" fill="#475569"/>
+          <circle cx="20" cy="31" r="2" fill="#ffffff"/>`,
+        fr_froglet: `<rect x="6" y="14" width="52" height="38" rx="12" fill="#bae6fd"/>
+          <ellipse cx="28" cy="34" rx="13" ry="10" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+          <path d="M40 35 Q50 32 54 38 Q48 42 40 38 Z" fill="#22c55e"/>
+          <path d="M22 44 L16 50 M34 44 L38 50" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="22" cy="26" r="3.5" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/><circle cx="22" cy="26" r="1.5" fill="#0f172a"/>`,
+        fr_adult: `<ellipse cx="32" cy="46" rx="22" ry="7" fill="#86efac"/>
+          <ellipse cx="32" cy="36" rx="16" ry="12" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <circle cx="23" cy="24" r="5" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/><circle cx="23" cy="24" r="2.2" fill="#0f172a"/>
+          <circle cx="41" cy="24" r="5" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/><circle cx="41" cy="24" r="2.2" fill="#0f172a"/>
+          <path d="M26 37 Q32 42 38 37" fill="none" stroke="#14532d" stroke-width="2" stroke-linecap="round"/>`,
+
+        // Sunflower
+        sf_seed: `<rect x="6" y="36" width="52" height="20" rx="8" fill="#92400e"/>
+          <ellipse cx="32" cy="40" rx="9" ry="12" fill="#1e293b" stroke="#f8fafc" stroke-width="2"/>
+          <line x1="32" y1="30" x2="32" y2="50" stroke="#cbd5e1" stroke-width="2"/>`,
+        sf_sprout: `<rect x="6" y="40" width="52" height="16" rx="8" fill="#92400e"/>
+          <line x1="32" y1="42" x2="32" y2="24" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="23" cy="25" rx="9" ry="5" transform="rotate(-24 23 25)" fill="#22c55e"/>
+          <ellipse cx="41" cy="25" rx="9" ry="5" transform="rotate(24 41 25)" fill="#22c55e"/>`,
+        sf_bud: `<rect x="6" y="44" width="52" height="12" rx="6" fill="#92400e"/>
+          <line x1="32" y1="46" x2="32" y2="20" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="21" cy="34" rx="9" ry="5" transform="rotate(-22 21 34)" fill="#22c55e"/>
+          <ellipse cx="43" cy="34" rx="9" ry="5" transform="rotate(22 43 34)" fill="#22c55e"/>
+          <path d="M24 22 Q32 8 40 22 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.8"/>
+          <circle cx="32" cy="14" r="3.5" fill="#facc15"/>`,
+        sf_flower: `<line x1="32" y1="54" x2="32" y2="26" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="32" cy="12" r="6" fill="#facc15"/><circle cx="43" cy="18" r="6" fill="#facc15"/>
+          <circle cx="40" cy="30" r="6" fill="#facc15"/><circle cx="24" cy="30" r="6" fill="#facc15"/>
+          <circle cx="21" cy="18" r="6" fill="#facc15"/><circle cx="32" cy="22" r="8" fill="#78350f"/>`,
+
+        // Ladybug
+        lb_eggs: `<path d="M8 46 Q32 14 56 32 Q40 54 8 46 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <ellipse cx="26" cy="35" rx="3.5" ry="5.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.4"/>
+          <ellipse cx="33" cy="32" rx="3.5" ry="5.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.4"/>
+          <ellipse cx="40" cy="35" rx="3.5" ry="5.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.4"/>`,
+        lb_larva: `<path d="M12 38 Q32 24 52 36 Q34 46 12 38 Z" fill="#1e293b"/>
+          <circle cx="28" cy="34" r="3" fill="#f97316"/><circle cx="38" cy="34" r="3" fill="#f97316"/>
+          <path d="M22 42 L18 48 M32 42 L32 48 M42 41 L46 47" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`,
+        lb_pupa: `<path d="M10 46 Q32 34 54 46" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+          <path d="M20 40 Q32 14 46 40 Z" fill="#ea580c" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="29" cy="31" r="2.2" fill="#0f172a"/><circle cx="37" cy="32" r="2.2" fill="#0f172a"/>`,
+        lb_adult: `<circle cx="32" cy="36" r="15" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+          <path d="M22 24 A10 10 0 0 1 42 24 Z" fill="#0f172a"/>
+          <line x1="32" y1="24" x2="32" y2="51" stroke="#0f172a" stroke-width="2.2"/>
+          <circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/>
+          <circle cx="26" cy="43" r="2.6" fill="#0f172a"/><circle cx="38" cy="43" r="2.6" fill="#0f172a"/>`,
+
+        // Sea Turtle
+        st_eggs: `<rect x="6" y="30" width="52" height="26" rx="10" fill="#fde68a"/>
+          <circle cx="24" cy="42" r="7" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+          <circle cx="38" cy="42" r="7" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+          <circle cx="31" cy="34" r="7" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>`,
+        st_hatchling: `<rect x="6" y="34" width="52" height="22" rx="10" fill="#fde68a"/>
+          <ellipse cx="32" cy="36" rx="11" ry="8" fill="#15803d" stroke="#14532d" stroke-width="1.8"/>
+          <circle cx="45" cy="34" r="4.5" fill="#4ade80"/><circle cx="46" cy="33" r="1.2" fill="#0f172a"/>
+          <ellipse cx="26" cy="44" rx="5" ry="2.5" fill="#4ade80"/><ellipse cx="38" cy="44" rx="5" ry="2.5" fill="#4ade80"/>`,
+        st_juvenile: `<rect x="6" y="12" width="52" height="40" rx="12" fill="#7dd3fc"/>
+          <ellipse cx="30" cy="32" rx="14" ry="10" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+          <circle cx="47" cy="30" r="5.5" fill="#4ade80"/><circle cx="49" cy="29" r="1.4" fill="#0f172a"/>
+          <ellipse cx="26" cy="44" rx="7" ry="3.5" transform="rotate(-18 26 44)" fill="#22c55e"/>
+          <ellipse cx="36" cy="20" rx="7" ry="3.5" transform="rotate(18 36 20)" fill="#22c55e"/>`,
+        st_adult: `<rect x="6" y="10" width="52" height="44" rx="12" fill="#0284c7"/>
+          <ellipse cx="29" cy="32" rx="17" ry="12" fill="#15803d" stroke="#064e3b" stroke-width="2.2"/>
+          <circle cx="50" cy="30" r="6.5" fill="#4ade80"/><circle cx="52" cy="29" r="1.6" fill="#0f172a"/>
+          <ellipse cx="24" cy="46" rx="9" ry="4" transform="rotate(-20 24 46)" fill="#4ade80"/>
+          <ellipse cx="36" cy="18" rx="9" ry="4" transform="rotate(20 36 18)" fill="#4ade80"/>`,
+
+        // Apple Tree
+        at_seed: `<rect x="6" y="38" width="52" height="18" rx="8" fill="#92400e"/>
+          <path d="M32 24 Q40 36 32 44 Q24 36 32 24 Z" fill="#78350f" stroke="#fef3c7" stroke-width="1.8"/>`,
+        at_sapling: `<rect x="6" y="44" width="52" height="12" rx="6" fill="#92400e"/>
+          <line x1="32" y1="46" x2="32" y2="20" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="32" cy="20" r="10" fill="#4ade80"/>
+          <circle cx="24" cy="24" r="7" fill="#22c55e"/><circle cx="40" cy="24" r="7" fill="#22c55e"/>`,
+        at_blossom: `<rect x="28" y="34" width="8" height="22" rx="3" fill="#78350f"/>
+          <circle cx="32" cy="24" r="16" fill="#4ade80"/>
+          <circle cx="24" cy="22" r="4.5" fill="#f9a8d4"/><circle cx="38" cy="18" r="4.5" fill="#f472b6"/>
+          <circle cx="34" cy="28" r="4.5" fill="#fbcfe8"/>`,
+        at_apples: `<rect x="27" y="34" width="10" height="22" rx="3" fill="#78350f"/>
+          <circle cx="32" cy="23" r="17" fill="#16a34a"/>
+          <circle cx="24" cy="20" r="4" fill="#ef4444"/><circle cx="39" cy="19" r="4" fill="#ef4444"/>
+          <circle cx="32" cy="28" r="4" fill="#ef4444"/>`,
+      };
+      return `<svg viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${m[id] || m.bf_egg}</svg>`;
+    }
+
+    const ORGANISMS = [
+      {
+        id: 'butterfly',
+        name: 'Monarch Butterfly',
+        emoji: '🦋',
+        stages: [
+          { id: 'bf_egg', label: 'Egg' },
+          { id: 'bf_caterpillar', label: 'Caterpillar' },
+          { id: 'bf_chrysalis', label: 'Chrysalis' },
+          { id: 'bf_adult', label: 'Butterfly' },
+        ],
+        distractor: { id: 'fr_tadpole', label: 'Tadpole' },
+        hint: 'A butterfly starts as a tiny Egg (1), hatches into a hungry Caterpillar (2), forms a Chrysalis (3), and emerges as a Butterfly (4)!',
+        explain: 'Monarch Butterfly cycle: Egg → Caterpillar → Chrysalis → Butterfly, which lays new eggs!',
+      },
+      {
+        id: 'frog',
+        name: 'Pond Frog',
+        emoji: '🐸',
+        stages: [
+          { id: 'fr_eggs', label: 'Frog Eggs' },
+          { id: 'fr_tadpole', label: 'Tadpole' },
+          { id: 'fr_froglet', label: 'Froglet' },
+          { id: 'fr_adult', label: 'Adult Frog' },
+        ],
+        distractor: { id: 'bf_chrysalis', label: 'Chrysalis' },
+        hint: 'Frogs begin as jelly Eggs (1), hatch into swimming Tadpoles (2), grow legs as Froglets (3), and become Adult Frogs (4)!',
+        explain: 'Pond Frog cycle: Frog Eggs → Tadpole → Froglet → Adult Frog!',
+      },
+      {
+        id: 'sunflower',
+        name: 'Sunflower',
+        emoji: '🌻',
+        stages: [
+          { id: 'sf_seed', label: 'Seed' },
+          { id: 'sf_sprout', label: 'Sprout' },
+          { id: 'sf_bud', label: 'Flower Bud' },
+          { id: 'sf_flower', label: 'Sunflower' },
+        ],
+        distractor: { id: 'lb_pupa', label: 'Pupa' },
+        hint: 'Plants start as a Seed (1), pop up as a green Sprout (2), grow a closed Bud (3), and open into a bright Sunflower (4)!',
+        explain: 'Sunflower cycle: Seed → Sprout → Flower Bud → Sunflower making new seeds!',
+      },
+      {
+        id: 'ladybug',
+        name: 'Ladybug',
+        emoji: '🐞',
+        stages: [
+          { id: 'lb_eggs', label: 'Eggs' },
+          { id: 'lb_larva', label: 'Larva' },
+          { id: 'lb_pupa', label: 'Pupa' },
+          { id: 'lb_adult', label: 'Ladybug' },
+        ],
+        distractor: { id: 'sf_sprout', label: 'Sprout' },
+        hint: 'Ladybugs start as yellow Eggs (1), hatch into a crawling Larva (2), rest inside a Pupa (3), and emerge as a spotted Ladybug (4)!',
+        explain: 'Ladybug cycle: Eggs → Larva → Pupa → Adult Ladybug!',
+      },
+      {
+        id: 'turtle',
+        name: 'Sea Turtle',
+        emoji: '🐢',
+        stages: [
+          { id: 'st_eggs', label: 'Sand Eggs' },
+          { id: 'st_hatchling', label: 'Hatchling' },
+          { id: 'st_juvenile', label: 'Young Turtle' },
+          { id: 'st_adult', label: 'Adult Turtle' },
+        ],
+        distractor: { id: 'bf_caterpillar', label: 'Caterpillar' },
+        hint: 'Sea turtles hatch from Sand Eggs (1) into tiny Hatchlings (2), grow into Young Turtles (3), and become Adult Turtles (4)!',
+        explain: 'Sea Turtle cycle: Sand Eggs → Hatchling → Young Turtle → Adult Turtle!',
+      },
+      {
+        id: 'appletree',
+        name: 'Apple Tree',
+        emoji: '🍎',
+        stages: [
+          { id: 'at_seed', label: 'Apple Seed' },
+          { id: 'at_sapling', label: 'Sapling' },
+          { id: 'at_blossom', label: 'Blossom Tree' },
+          { id: 'at_apples', label: 'Apple Tree' },
+        ],
+        distractor: { id: 'fr_froglet', label: 'Froglet' },
+        hint: 'An apple tree grows from an Apple Seed (1) into a young Sapling (2), blooms with pink Blossoms (3), and grows red Apples (4)!',
+        explain: 'Apple Tree cycle: Apple Seed → Sapling → Blossom Tree → Apple Tree with seeds inside!',
+      },
+    ];
+
+    // Visual grid order for clockwise 2x2 wheel:
+    // Row 1: Slot 0 (Stage 1), Slot 1 (Stage 2)
+    // Row 2: Slot 3 (Stage 4), Slot 2 (Stage 3)
+    const CLOCKWISE_GRID_ORDER = [0, 1, 3, 2];
+
+    // State
+    let difficulty = 'practice';
+    let seed = getInitialSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attempts = 0;
+    let solvedThisRound = false;
+    let showHint = false;
+    let slotValues = [null, null, null, null];
+    let lockedSlots = new Set();
+    let trayCards = [];
+    let tapController = null;
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && s.trim()) return Number(s) || s.trim();
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function destroyTapController() {
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+    }
+
+    function generateRounds() {
+      const rng = createRng(seed);
+      return shuffle(rng, ORGANISMS).slice(0, TOTAL_ROUNDS).map((org) => {
+        // Choose pre-placed slots depending on difficulty
+        let prePlaced = [];
+        if (difficulty === 'warmup') {
+          prePlaced = [0, 3]; // Stage 1 and Stage 4 pre-placed, learner places 2 & 3
+        } else if (difficulty === 'practice') {
+          prePlaced = [0]; // Stage 1 pre-placed, learner places 2, 3, 4
+        } else {
+          prePlaced = []; // All 4 empty + distractor!
+        }
+
+        const missingStages = org.stages.filter((_, i) => !prePlaced.includes(i));
+        const pool = difficulty === 'challenge'
+          ? [...missingStages, org.distractor]
+          : [...missingStages];
+
+        return {
+          ...org,
+          prePlaced,
+          trayCards: shuffle(rng, pool),
+        };
+      });
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        streakPill.textContent = `🔥 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(cls, text) {
+      feedbackBox.className = `g-feedback ${cls}`;
+      feedbackBox.textContent = text;
+    }
+
+    function findCardMeta(cardId) {
+      const r = rounds[roundIdx];
+      return r.stages.find((s) => s.id === cardId) || (r.distractor && r.distractor.id === cardId ? r.distractor : null);
+    }
+
+    function renderWheelAndTray() {
+      const r = rounds[roundIdx];
+      clockGrid.innerHTML = '';
+
+      CLOCKWISE_GRID_ORDER.forEach((stageIdx) => {
+        const slot = document.createElement('div');
+        slot.className = 'lc-slot';
+        slot.dataset.slotIdx = String(stageIdx);
+        slot.setAttribute('role', 'button');
+        slot.setAttribute('tabindex', lockedSlots.has(stageIdx) ? '-1' : '0');
+
+        const placedId = slotValues[stageIdx];
+        const isLocked = lockedSlots.has(stageIdx);
+        const expectedId = r.stages[stageIdx].id;
+
+        if (isLocked) {
+          slot.classList.add('is-locked');
+          slot.dataset.locked = 'true';
+        } else if (placedId) {
+          slot.classList.add('is-filled');
+          slot.dataset.filled = 'true';
+        }
+
+        if (solvedThisRound) {
+          slot.classList.add('is-correct');
+        } else if (showHint && !isLocked) {
+          if (placedId === expectedId) {
+            slot.classList.add('is-correct');
+          } else {
+            slot.classList.add('is-wrong', 'is-hint-glow');
+          }
+        }
+
+        const headHtml = `<div class="lc-slot-head">
+          <span class="lc-slot-num">${stageIdx + 1}</span>
+          <span class="lc-slot-title">Stage ${stageIdx + 1}</span>
+        </div>`;
+
+        if (placedId) {
+          const meta = findCardMeta(placedId);
+          slot.setAttribute('aria-label', `Stage ${stageIdx + 1}: ${meta ? meta.label : placedId}${isLocked ? ' (fixed)' : ' (tap to remove)'}`);
+          slot.innerHTML = `${headHtml}
+            <div class="lc-placed-card">
+              ${stageSVG(placedId)}
+              <strong>${meta ? meta.label : placedId}</strong>
+              ${isLocked ? '<span class="lc-lock-tag">Given</span>' : ''}
+            </div>`;
+        } else {
+          slot.setAttribute('aria-label', `Stage ${stageIdx + 1}: empty slot`);
+          slot.innerHTML = `${headHtml}<div class="lc-slot-placeholder">Tap or drop here</div>`;
+        }
+
+        clockGrid.appendChild(slot);
+      });
+
+      // Render tray cards
+      const placedSet = new Set(slotValues.filter(Boolean));
+      cardTray.innerHTML = '';
+      trayCards.forEach((card) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lc-card-token';
+        btn.dataset.value = card.id;
+        btn.innerHTML = `${stageSVG(card.id)}<span>${card.label}</span>`;
+        const isUsed = placedSet.has(card.id) || solvedThisRound;
+        if (isUsed) {
+          btn.classList.add('is-used');
+          btn.disabled = true;
+        }
+        cardTray.appendChild(btn);
+      });
+
+      // Bind tap/drag controller fresh
+      destroyTapController();
+      if (!solvedThisRound) {
+        tapController = createTapSlotController({
+          container: workspaceEl,
+          sourceSelector: '.lc-card-token',
+          slotSelector: '.lc-slot',
+          onPlace: (srcEl, slotEl) => {
+            if (solvedThisRound || slotEl.dataset.locked === 'true') return;
+            const idx = Number(slotEl.dataset.slotIdx);
+            const cardId = srcEl.dataset.value;
+            if (!cardId || Number.isNaN(idx)) return;
+            slotValues[idx] = cardId;
+            playTone('pop', muted);
+            renderWheelAndTray();
+          },
+          onClear: (slotEl) => {
+            if (solvedThisRound || slotEl.dataset.locked === 'true') return;
+            const idx = Number(slotEl.dataset.slotIdx);
+            if (Number.isNaN(idx) || !slotValues[idx]) return;
+            slotValues[idx] = null;
+            playTone('tap', muted);
+            renderWheelAndTray();
+          },
+        });
+      }
+    }
+
+    function handleCheckCycle() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+
+      if (slotValues.some((v) => !v)) {
+        setFeedback('is-hint', 'Fill all 4 stages around the wheel first, then tap Check Cycle!');
+        playTone('hint', muted);
+        shakeEl(wheelStage);
+        return;
+      }
+
+      const allRight = r.stages.every((st, i) => slotValues[i] === st.id);
+      if (allRight) {
+        solvedThisRound = true;
+        score += 1;
+        streak += 1;
+        bestStreak = Math.max(bestStreak, streak);
+        updateHud();
+        renderWheelAndTray();
+
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Organism →';
+
+        setFeedback('is-correct', `Awesome! ${r.explain}`);
+        popEl(wheelStage);
+        showFloatingBadge(wheelStage, streak >= 3 ? `🔥 ${streak} Streak!` : '+1 ★');
+        playTone(streak >= 3 ? 'streak' : 'correct', muted);
+        if (streak >= 3) launchConfetti(28);
+
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        bridge.feedback({
+          kind: streak >= 3 ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `Sequence the ${r.name} life cycle`,
+        });
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      updateHud();
+
+      if (attempts === 1) {
+        showHint = true;
+        // Clear wrong unlocked slots so learner can easily retry, keeping correct ones in place!
+        r.stages.forEach((st, i) => {
+          if (!lockedSlots.has(i) && slotValues[i] !== st.id) {
+            slotValues[i] = null;
+          }
+        });
+        renderWheelAndTray();
+        setFeedback('is-hint', `Hint: ${r.hint}`);
+        playTone('hint', muted);
+        shakeEl(wheelStage);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `Sequence the ${r.name} life cycle`,
+          hintText: r.hint,
+        });
+      } else {
+        solvedThisRound = true;
+        slotValues = r.stages.map((st) => st.id);
+        renderWheelAndTray();
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Organism →';
+        setFeedback('is-wrong', `Here is the full cycle! ${r.explain}`);
+        playTone('wrong', muted);
+
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `Sequence the ${r.name} life cycle`,
+          hintText: r.hint,
+        });
+      }
+    }
+
+    function loadRound() {
+      stopSpeech();
+      destroyTapController();
+      const r = rounds[roundIdx];
+      attempts = 0;
+      solvedThisRound = false;
+      showHint = false;
+      lockedSlots = new Set(r.prePlaced);
+      slotValues = [null, null, null, null];
+      r.prePlaced.forEach((idx) => {
+        slotValues[idx] = r.stages[idx].id;
+      });
+      trayCards = r.trayCards;
+
+      organismBadge.textContent = `${r.emoji} ${r.name}`;
+      hubEmoji.textContent = r.emoji;
+      promptText.textContent = `Complete the ${r.name} life-cycle wheel!`;
+      subpromptText.textContent =
+        difficulty === 'challenge'
+          ? 'Watch out—one extra card does NOT belong to this organism! Place the 4 right stages in clockwise order 1 → 2 → 3 → 4.'
+          : 'Tap a stage card below, then tap its numbered slot on the wheel (or drag & drop). Tap a placed card to remove it.';
+
+      checkBtn.hidden = false;
+      nextBtn.hidden = true;
+      renderWheelAndTray();
+      setFeedback('is-empty', 'Place the missing stage cards in clockwise order 1 → 2 → 3 → 4, then tap Check Cycle!');
+      updateHud();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      destroyTapController();
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeading.textContent =
+        stars === 3 ? 'Master Life-Cycle Scientist!' : stars === 2 ? 'Super Metamorphosis Explorer!' : 'Great Life-Cycle Practice!';
+      summarySub.textContent = `Best streak: ${bestStreak} in a row on ${
+        difficulty === 'warmup' ? 'Warm-up' : difficulty === 'challenge' ? 'Challenge' : 'Practice'
+      } mode.`;
+
+      playTone('complete', muted);
+      launchConfetti(60);
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx += 1;
+        loadRound();
+      }
+    }
+
+    function startSession(newSeed = seed) {
+      stopSpeech();
+      destroyTapController();
+      seed = newSeed;
+      rounds = generateRounds();
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLvl) => {
+        difficulty = nextLvl;
+        playTone('tap', muted);
+        startSession(randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[roundIdx];
+        return r
+          ? `Complete the ${r.name} life cycle wheel in clockwise order from stage 1 to stage 4.`
+          : promptText.textContent;
+      },
+      () => muted
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    });
+
+    checkBtn.addEventListener('click', handleCheckCycle);
+    nextBtn.addEventListener('click', advanceRound);
+    playAgainBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(randomSeed());
+    });
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

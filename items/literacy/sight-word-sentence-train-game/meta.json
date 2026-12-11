@@ -1,0 +1,41 @@
+{
+  "id": "literacy/sight-word-sentence-train-game",
+  "slug": "sight-word-sentence-train-game",
+  "subject": "literacy",
+  "title": "Sight-Word Sentence Train",
+  "description": "Listen to each sentence and snap the right high-frequency sight word into the glowing freight car to send the train chugging down the tracks.",
+  "type": "game",
+  "topics": [
+    "sight-words",
+    "reading",
+    "sentences",
+    "fluency"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    5,
+    8
+  ],
+  "skills": [
+    "Recognizing high-frequency Dolch sight words in context",
+    "Completing simple sentences with accurate sight words",
+    "Distinguishing look-alike sight words (there/their, where/were)",
+    "Building early reading fluency with audio-supported sentences"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.RF.K.3.C",
+    "CCSS.ELA-LITERACY.RF.1.3.G"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

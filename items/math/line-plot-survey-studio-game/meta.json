@@ -1,0 +1,37 @@
+{
+  "id": "math/line-plot-survey-studio-game",
+  "slug": "line-plot-survey-studio-game",
+  "subject": "math",
+  "title": "Line-Plot Survey Studio",
+  "description": "Tap number-line columns to stack X markers from class survey cards, then read your completed line plot to find the most common value, total count, or column difference.",
+  "type": "game",
+  "topics": [
+    "graphs",
+    "data",
+    "line-plots",
+    "measurement"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [6, 9],
+  "skills": [
+    "Plotting measurement data on a line plot",
+    "Finding mode, fewest, and totals on line plots",
+    "Comparing column heights on a line plot"
+  ],
+  "standards": [
+    "CCSS.MATH.2.MD.D.9",
+    "CCSS.MATH.3.MD.B.4"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

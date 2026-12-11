@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Venn Diagram Detective — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .venn-rules-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .rule-badge {
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .rule-badge.rule-left {
+      background: #eef2ff;
+      border-color: #818cf8;
+      color: #312e81;
+    }
+    .rule-badge.rule-both {
+      background: #f5f3ff;
+      border-color: #a78bfa;
+      color: #5b21b6;
+      font-size: 12px;
+      padding: 6px 8px;
+    }
+    .rule-badge.rule-right {
+      background: #f0fdfa;
+      border-color: #2dd4bf;
+      color: #115e59;
+    }
+    .rule-badge.is-hint-glow {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45);
+      border-color: #f59e0b;
+    }
+    .venn-stage {
+      position: relative;
+      width: 100%;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 2px solid #cbd5e1;
+      padding: 12px 8px;
+      overflow: hidden;
+    }
+    .venn-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .venn-zones {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 0.95fr 1fr;
+      gap: 6px;
+      min-height: 170px;
+    }
+    .venn-zone {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      min-height: 162px;
+      padding: 8px 6px;
+      border-radius: 16px;
+      border: 2.5px dashed transparent;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      font: inherit;
+      color: var(--g-ink);
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+      touch-action: manipulation;
+    }
+    .venn-zone:hover,
+    .venn-zone:focus-visible {
+      background: rgba(255, 255, 255, 0.85);
+      outline: none;
+    }
+    .venn-zone.zone-left {
+      border-color: rgba(79, 70, 229, 0.45);
+    }
+    .venn-zone.zone-both {
+      border-color: rgba(124, 58, 237, 0.5);
+      background: rgba(245, 243, 255, 0.65);
+    }
+    .venn-zone.zone-right {
+      border-color: rgba(13, 148, 136, 0.45);
+    }
+    .venn-zone.is-drop-ready {
+      border-style: solid;
+      box-shadow: inset 0 0 0 2px rgba(79, 70, 229, 0.25);
+    }
+    .venn-zone.is-drag-over {
+      transform: scale(1.02);
+      background: #eef2ff;
+      border-color: #4f46e5;
+    }
+    .venn-zone-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .zone-left .venn-zone-title {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    .zone-both .venn-zone-title {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+    .zone-right .venn-zone-title {
+      background: #ccfbf1;
+      color: #115e59;
+    }
+    .venn-outside-zone {
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+      width: 100%;
+      min-height: 64px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 2.5px dashed #94a3b8;
+      background: rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--g-ink);
+      touch-action: manipulation;
+    }
+    .venn-outside-zone:hover,
+    .venn-outside-zone:focus-visible {
+      border-color: #475569;
+      background: #ffffff;
+      outline: none;
+    }
+    .venn-outside-zone.is-drop-ready {
+      border-style: solid;
+      border-color: #64748b;
+    }
+    .venn-outside-zone .venn-zone-title {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .zone-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .placed-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--g-ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+    }
+    .placed-chip.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .placed-chip.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .tray-box {
+      padding: 10px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .tray-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--g-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tray-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .venn-token {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      touch-action: manipulation;
+    }
+    .venn-token:hover {
+      border-color: #818cf8;
+      transform: translateY(-1px);
+    }
+    .venn-token.is-selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+      transform: scale(1.04);
+    }
+    .venn-token.is-hint-focus {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+    }
+    .token-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .placed-chip .token-icon {
+      width: 18px;
+      height: 18px;
+    }
+    .num-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
+      background: #e0e7ff;
+      color: #312e81;
+      font-weight: 900;
+      font-size: 15px;
+    }
+    .placed-chip .num-pill {
+      min-width: 22px;
+      height: 22px;
+      font-size: 12.5px;
+    }
+    @media (max-width: 480px) {
+      .venn-zones {
+        gap: 4px;
+        min-height: 152px;
+      }
+      .venn-zone {
+        min-height: 148px;
+        padding: 6px 3px;
+      }
+      .venn-zone-title {
+        font-size: 10px;
+        padding: 2px 5px;
+      }
+      .rule-badge {
+        font-size: 12px;
+        padding: 6px 6px;
+      }
+      .venn-token {
+        font-size: 13px;
+        padding: 6px 9px;
+      }
+      .placed-chip {
+        font-size: 11px;
+        padding: 3px 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Venn Diagram Detective</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read mission aloud">Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'logic/venn-diagram-detective-game';
+    const SKILLS = [
+      'Sorting objects into overlapping Venn diagram regions',
+      'Identifying shared attributes in the center intersection',
+      'Classifying items that fit neither rule in the outside zone',
+    ];
+
+    function shapeSVG(shape, fill, striped = false) {
+      const pid = `st-${shape}-${fill.replace('#', '')}`;
+      const defs = striped
+        ? `<defs><pattern id="${pid}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${fill}"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-width="2.5"/></pattern></defs>`
+        : '';
+      const f = striped ? `url(#${pid})` : fill;
+      let geom = '';
+      if (shape === 'circle') {
+        geom = `<circle cx="16" cy="16" r="12" fill="${f}" stroke="#1e293b" stroke-width="2"/>`;
+      } else if (shape === 'triangle') {
+        geom = `<polygon points="16,3 29,27 3,27" fill="${f}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>`;
+      } else if (shape === 'square') {
+        geom = `<rect x="4" y="4" width="24" height="24" rx="3" fill="${f}" stroke="#1e293b" stroke-width="2"/>`;
+      } else if (shape === 'diamond') {
+        geom = `<polygon points="16,2 30,16 16,30 2,16" fill="${f}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>`;
+      } else if (shape === 'star') {
+        geom = `<polygon points="16,2 20,11 30,12 22,19 24,29 16,24 8,29 10,19 2,12 12,11" fill="${f}" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>`;
+      } else if (shape === 'heart') {
+        geom = `<path d="M16 28 C16 28 4 20 4 11 C4 6.5 7.5 4 11 4 C13.5 4 15.2 5.4 16 7 C16.8 5.4 18.5 4 21 4 C24.5 4 28 6.5 28 11 C28 20 16 28 16 28 Z" fill="${f}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>`;
+      }
+      return `<svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true">${defs}${geom}</svg>`;
+    }
+
+    const WARMUP_CASES = [
+      {
+        title: 'Red & Triangles',
+        leftRule: 'Red',
+        rightRule: 'Triangles',
+        hasOutside: false,
+        items: [
+          { id: 'rc', label: 'Red Circle', icon: shapeSVG('circle', '#ef4444'), zone: 'left', reason: 'is Red, not a Triangle' },
+          { id: 'rt', label: 'Red Triangle', icon: shapeSVG('triangle', '#ef4444'), zone: 'both', reason: 'is BOTH Red and a Triangle' },
+          { id: 'bt', label: 'Blue Triangle', icon: shapeSVG('triangle', '#3b82f6'), zone: 'right', reason: 'is a Triangle, not Red' },
+          { id: 'rs', label: 'Red Square', icon: shapeSVG('square', '#ef4444'), zone: 'left', reason: 'is Red, not a Triangle' },
+        ],
+      },
+      {
+        title: 'Blue & Circles',
+        leftRule: 'Blue',
+        rightRule: 'Circles',
+        hasOutside: false,
+        items: [
+          { id: 'bs', label: 'Blue Star', icon: shapeSVG('star', '#3b82f6'), zone: 'left', reason: 'is Blue, not a Circle' },
+          { id: 'bc', label: 'Blue Circle', icon: shapeSVG('circle', '#3b82f6'), zone: 'both', reason: 'is BOTH Blue and a Circle' },
+          { id: 'yc', label: 'Yellow Circle', icon: shapeSVG('circle', '#facc15'), zone: 'right', reason: 'is a Circle, not Blue' },
+          { id: 'bd', label: 'Blue Diamond', icon: shapeSVG('diamond', '#3b82f6'), zone: 'left', reason: 'is Blue, not a Circle' },
+        ],
+      },
+      {
+        title: 'Green & 4 Sides',
+        leftRule: 'Green',
+        rightRule: 'Has 4 Sides',
+        hasOutside: false,
+        items: [
+          { id: 'gt', label: 'Green Triangle', icon: shapeSVG('triangle', '#22c55e'), zone: 'left', reason: 'is Green, but has 3 sides' },
+          { id: 'gs', label: 'Green Square', icon: shapeSVG('square', '#22c55e'), zone: 'both', reason: 'is BOTH Green and has 4 sides' },
+          { id: 'ps', label: 'Purple Square', icon: shapeSVG('square', '#a855f7'), zone: 'right', reason: 'has 4 sides, not Green' },
+          { id: 'gc', label: 'Green Circle', icon: shapeSVG('circle', '#22c55e'), zone: 'left', reason: 'is Green, with 0 straight sides' },
+        ],
+      },
+      {
+        title: 'Yellow & Stars',
+        leftRule: 'Yellow',
+        rightRule: 'Stars',
+        hasOutside: false,
+        items: [
+          { id: 'yh', label: 'Yellow Heart', icon: shapeSVG('heart', '#facc15'), zone: 'left', reason: 'is Yellow, not a Star' },
+          { id: 'ys', label: 'Yellow Star', icon: shapeSVG('star', '#facc15'), zone: 'both', reason: 'is BOTH Yellow and a Star' },
+          { id: 'os', label: 'Orange Star', icon: shapeSVG('star', '#f97316'), zone: 'right', reason: 'is a Star, not Yellow' },
+          { id: 'yt', label: 'Yellow Triangle', icon: shapeSVG('triangle', '#facc15'), zone: 'left', reason: 'is Yellow, not a Star' },
+        ],
+      },
+      {
+        title: 'Purple & Round',
+        leftRule: 'Purple',
+        rightRule: 'Round',
+        hasOutside: false,
+        items: [
+          { id: 'psq', label: 'Purple Square', icon: shapeSVG('square', '#a855f7'), zone: 'left', reason: 'is Purple, not Round' },
+          { id: 'pc', label: 'Purple Circle', icon: shapeSVG('circle', '#a855f7'), zone: 'both', reason: 'is BOTH Purple and Round' },
+          { id: 'rc2', label: 'Red Circle', icon: shapeSVG('circle', '#ef4444'), zone: 'right', reason: 'is Round, not Purple' },
+          { id: 'pst', label: 'Purple Star', icon: shapeSVG('star', '#a855f7'), zone: 'left', reason: 'is Purple, not Round' },
+        ],
+      },
+      {
+        title: 'Striped & Orange',
+        leftRule: 'Striped',
+        rightRule: 'Orange',
+        hasOutside: false,
+        items: [
+          { id: 'sb', label: 'Striped Square', icon: shapeSVG('square', '#3b82f6', true), zone: 'left', reason: 'is Striped, not Orange' },
+          { id: 'so', label: 'Striped Orange', icon: shapeSVG('circle', '#f97316', true), zone: 'both', reason: 'is BOTH Striped and Orange' },
+          { id: 'ot', label: 'Orange Triangle', icon: shapeSVG('triangle', '#f97316'), zone: 'right', reason: 'is Orange, not Striped' },
+          { id: 'sg', label: 'Striped Star', icon: shapeSVG('star', '#22c55e', true), zone: 'left', reason: 'is Striped, not Orange' },
+        ],
+      },
+    ];
+
+    const PRACTICE_CASES = [
+      {
+        title: 'Water & Legs',
+        leftRule: 'Lives in Water',
+        rightRule: 'Has Legs',
+        hasOutside: false,
+        items: [
+          { id: 'fish', label: 'Fish', emoji: '🐟', zone: 'left', reason: 'lives in water and has fins, no legs' },
+          { id: 'frog', label: 'Frog', emoji: '🐸', zone: 'both', reason: 'lives in water AND has 4 legs' },
+          { id: 'crab', label: 'Crab', emoji: '🦀', zone: 'both', reason: 'lives in water AND has legs' },
+          { id: 'dog', label: 'Dog', emoji: '🐕', zone: 'right', reason: 'has legs, lives on land' },
+          { id: 'whale', label: 'Whale', emoji: '🐋', zone: 'left', reason: 'lives in water and has no legs' },
+        ],
+      },
+      {
+        title: 'Flyers & Feathers',
+        leftRule: 'Can Fly',
+        rightRule: 'Has Feathers',
+        hasOutside: false,
+        items: [
+          { id: 'bat', label: 'Bat', emoji: '🦇', zone: 'left', reason: 'can fly, but has fur instead of feathers' },
+          { id: 'owl', label: 'Owl', emoji: '🦉', zone: 'both', reason: 'can fly AND has feathers' },
+          { id: 'eagle', label: 'Eagle', emoji: '🦅', zone: 'both', reason: 'can fly AND has feathers' },
+          { id: 'penguin', label: 'Penguin', emoji: '🐧', zone: 'right', reason: 'has feathers, but cannot fly' },
+          { id: 'bfly', label: 'Butterfly', emoji: '🦋', zone: 'left', reason: 'can fly, but has no feathers' },
+        ],
+      },
+      {
+        title: 'Sweet Fruits & Red',
+        leftRule: 'Sweet Fruit',
+        rightRule: 'Red Outside',
+        hasOutside: false,
+        items: [
+          { id: 'banana', label: 'Banana', emoji: '🍌', zone: 'left', reason: 'is a sweet fruit, yellow outside' },
+          { id: 'straw', label: 'Strawberry', emoji: '🍓', zone: 'both', reason: 'is a sweet fruit AND red outside' },
+          { id: 'apple', label: 'Red Apple', emoji: '🍎', zone: 'both', reason: 'is a sweet fruit AND red outside' },
+          { id: 'ladybug', label: 'Ladybug', emoji: '🐞', zone: 'right', reason: 'is red outside, not a fruit' },
+          { id: 'grape', label: 'Grapes', emoji: '🍇', zone: 'left', reason: 'is a sweet fruit, purple outside' },
+        ],
+      },
+      {
+        title: '4 Legs & Spots',
+        leftRule: 'Has 4 Legs',
+        rightRule: 'Has Spots',
+        hasOutside: false,
+        items: [
+          { id: 'horse', label: 'Horse', emoji: '🐴', zone: 'left', reason: 'has 4 legs, no spots' },
+          { id: 'leopard', label: 'Leopard', emoji: '🐆', zone: 'both', reason: 'has 4 legs AND spots' },
+          { id: 'giraffe', label: 'Giraffe', emoji: '🦒', zone: 'both', reason: 'has 4 legs AND spots' },
+          { id: 'lbug', label: 'Ladybug', emoji: '🐞', zone: 'right', reason: 'has spots, but 6 legs' },
+          { id: 'bear', label: 'Bear', emoji: '🐻', zone: 'left', reason: 'has 4 legs, no spots' },
+        ],
+      },
+      {
+        title: 'Tree-Grown & Green',
+        leftRule: 'Grows on Trees',
+        rightRule: 'Green',
+        hasOutside: false,
+        items: [
+          { id: 'peach', label: 'Peach', emoji: '🍑', zone: 'left', reason: 'grows on trees, not green' },
+          { id: 'gapple', label: 'Green Apple', emoji: '🍏', zone: 'both', reason: 'grows on trees AND is green' },
+          { id: 'pear', label: 'Green Pear', emoji: '🍐', zone: 'both', reason: 'grows on trees AND is green' },
+          { id: 'broc', label: 'Broccoli', emoji: '🥦', zone: 'right', reason: 'is green, grows on the ground' },
+          { id: 'orange', label: 'Orange', emoji: '🍊', zone: 'left', reason: 'grows on trees, not green' },
+        ],
+      },
+      {
+        title: 'Night Animals & Wings',
+        leftRule: 'Awake at Night',
+        rightRule: 'Has Wings',
+        hasOutside: false,
+        items: [
+          { id: 'racc', label: 'Raccoon', emoji: '🦝', zone: 'left', reason: 'is awake at night, no wings' },
+          { id: 'bat2', label: 'Bat', emoji: '🦇', zone: 'both', reason: 'is awake at night AND has wings' },
+          { id: 'owl2', label: 'Owl', emoji: '🦉', zone: 'both', reason: 'is awake at night AND has wings' },
+          { id: 'bee', label: 'Honeybee', emoji: '🐝', zone: 'right', reason: 'has wings, active in daytime' },
+          { id: 'fox', label: 'Fox', emoji: '🦊', zone: 'left', reason: 'is awake at night, no wings' },
+        ],
+      },
+    ];
+
+    const CHALLENGE_CASES = [
+      {
+        title: 'Even & Greater than 10',
+        leftRule: 'Even Numbers',
+        rightRule: 'Greater than 10',
+        hasOutside: true,
+        items: [
+          { id: 'n4', label: '4', num: 4, zone: 'left', reason: '4 is even, not greater than 10' },
+          { id: 'n12', label: '12', num: 12, zone: 'both', reason: '12 is even AND greater than 10' },
+          { id: 'n18', label: '18', num: 18, zone: 'both', reason: '18 is even AND greater than 10' },
+          { id: 'n15', label: '15', num: 15, zone: 'right', reason: '15 is greater than 10, but odd' },
+          { id: 'n7', label: '7', num: 7, zone: 'outside', reason: '7 is neither even nor greater than 10' },
+        ],
+      },
+      {
+        title: 'Multiples of 5 & Under 20',
+        leftRule: 'Multiples of 5',
+        rightRule: 'Less than 20',
+        hasOutside: true,
+        items: [
+          { id: 'n25', label: '25', num: 25, zone: 'left', reason: '25 is a multiple of 5, not less than 20' },
+          { id: 'n10', label: '10', num: 10, zone: 'both', reason: '10 is a multiple of 5 AND less than 20' },
+          { id: 'n15b', label: '15', num: 15, zone: 'both', reason: '15 is a multiple of 5 AND less than 20' },
+          { id: 'n8', label: '8', num: 8, zone: 'right', reason: '8 is less than 20, not a multiple of 5' },
+          { id: 'n23', label: '23', num: 23, zone: 'outside', reason: '23 fits neither rule (Outside)' },
+          { id: 'n30', label: '30', num: 30, zone: 'left', reason: '30 is a multiple of 5, not less than 20' },
+        ],
+      },
+      {
+        title: 'Odd & Has Digit 3',
+        leftRule: 'Odd Numbers',
+        rightRule: 'Has Digit 3',
+        hasOutside: true,
+        items: [
+          { id: 'n9', label: '9', num: 9, zone: 'left', reason: '9 is odd, no digit 3' },
+          { id: 'n13', label: '13', num: 13, zone: 'both', reason: '13 is odd AND has the digit 3' },
+          { id: 'n31', label: '31', num: 31, zone: 'both', reason: '31 is odd AND has the digit 3' },
+          { id: 'n30b', label: '30', num: 30, zone: 'right', reason: '30 has the digit 3, but is even' },
+          { id: 'n24', label: '24', num: 24, zone: 'outside', reason: '24 is even and has no digit 3 (Outside)' },
+        ],
+      },
+      {
+        title: 'Multiples of 3 & Even',
+        leftRule: 'Multiples of 3',
+        rightRule: 'Even Numbers',
+        hasOutside: true,
+        items: [
+          { id: 'n9b', label: '9', num: 9, zone: 'left', reason: '9 is a multiple of 3, but odd' },
+          { id: 'n6', label: '6', num: 6, zone: 'both', reason: '6 is a multiple of 3 AND even' },
+          { id: 'n12b', label: '12', num: 12, zone: 'both', reason: '12 is a multiple of 3 AND even' },
+          { id: 'n8b', label: '8', num: 8, zone: 'right', reason: '8 is even, not a multiple of 3' },
+          { id: 'n5', label: '5', num: 5, zone: 'outside', reason: '5 is neither a multiple of 3 nor even' },
+          { id: 'n15c', label: '15', num: 15, zone: 'left', reason: '15 is a multiple of 3, but odd' },
+        ],
+      },
+      {
+        title: '2-Digit & Ends in 0',
+        leftRule: '2-Digit Numbers',
+        rightRule: 'Ends in 0',
+        hasOutside: true,
+        items: [
+          { id: 'n14', label: '14', num: 14, zone: 'left', reason: '14 has 2 digits, does not end in 0' },
+          { id: 'n20', label: '20', num: 20, zone: 'both', reason: '20 has 2 digits AND ends in 0' },
+          { id: 'n50', label: '50', num: 50, zone: 'both', reason: '50 has 2 digits AND ends in 0' },
+          { id: 'n0', label: '0', num: 0, zone: 'right', reason: '0 ends in 0, but is a 1-digit number' },
+          { id: 'n7b', label: '7', num: 7, zone: 'outside', reason: '7 is 1-digit and does not end in 0' },
+        ],
+      },
+      {
+        title: 'Over 15 & Multiples of 4',
+        leftRule: 'Greater than 15',
+        rightRule: 'Multiples of 4',
+        hasOutside: true,
+        items: [
+          { id: 'n19', label: '19', num: 19, zone: 'left', reason: '19 is greater than 15, not a multiple of 4' },
+          { id: 'n16', label: '16', num: 16, zone: 'both', reason: '16 is greater than 15 AND a multiple of 4' },
+          { id: 'n24b', label: '24', num: 24, zone: 'both', reason: '24 is greater than 15 AND a multiple of 4' },
+          { id: 'n8c', label: '8', num: 8, zone: 'right', reason: '8 is a multiple of 4, not greater than 15' },
+          { id: 'n11', label: '11', num: 11, zone: 'outside', reason: '11 fits neither rule (Outside)' },
+          { id: 'n20b', label: '20', num: 20, zone: 'both', reason: '20 is greater than 15 AND a multiple of 4' },
+        ],
+      },
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    let seed = Number(params.get('seed')) || randomSeed();
+    let difficulty = 'warmup';
+    let muted = false;
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    let placements = {}; // itemId -> zone ('left'|'both'|'right'|'outside')
+    let lockedIds = new Set();
+    let selectedId = null;
+    let wrongAttempts = 0;
+    let roundResolved = false;
+    let hintRules = new Set();
+    let hintFocusId = null;
+    let currentPromptSpeech = '';
+
+    const cardEl = document.getElementById('game-card');
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    function buildRounds(sessionSeed, level) {
+      const rng = createRng(sessionSeed + (level === 'warmup' ? 11 : level === 'practice' ? 29 : 53));
+      const pool = level === 'warmup' ? WARMUP_CASES : level === 'practice' ? PRACTICE_CASES : CHALLENGE_CASES;
+      return shuffle(rng, pool).slice(0, 6).map((c) => ({
+        ...c,
+        items: shuffle(rng, c.items),
+      }));
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(currentIndex + 1, rounds.length)} / ${rounds.length}`;
+      hudScore.textContent = `Score: ${score}`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+      const pct = Math.round((currentIndex / rounds.length) * 100);
+      progressEl.style.width = `${pct}%`;
+    }
+
+    function renderTokenVisual(item) {
+      if (item.icon) {
+        return `<span class="token-icon">${item.icon}</span><span>${item.label}</span>`;
+      }
+      if (item.emoji) {
+        return `<span class="token-icon" style="font-size:20px" aria-hidden="true">${item.emoji}</span><span>${item.label}</span>`;
+      }
+      return `<span class="num-pill">${item.num}</span>`;
+    }
+
+    function firstUnplacedId(caseData) {
+      const item = caseData.items.find((it) => !placements[it.id]);
+      return item ? item.id : null;
+    }
+
+    function renderRound(feedbackMsg = '', feedbackKind = '') {
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      const c = rounds[currentIndex];
+      updateHud();
+
+      if (!roundResolved && (!selectedId || placements[selectedId])) {
+        selectedId = firstUnplacedId(c);
+      }
+
+      const unplaced = c.items.filter((it) => !placements[it.id]);
+      const allPlaced = unplaced.length === 0;
+      const outsideHint = c.hasOutside ? ' If an item fits neither rule, place it Outside!' : '';
+      currentPromptSpeech = `Case ${currentIndex + 1}: Sort each item into ${c.leftRule}, Both, or ${c.rightRule}.${outsideHint}`;
+
+      const zonesHtml = ['left', 'both', 'right']
+        .map((zKey) => {
+          const title = zKey === 'left' ? `${c.leftRule} Only` : zKey === 'both' ? 'Both' : `${c.rightRule} Only`;
+          const itemsInZone = c.items.filter((it) => placements[it.id] === zKey);
+          const readyCls = selectedId && !roundResolved ? 'is-drop-ready' : '';
+          return `
+            <div class="venn-zone zone-${zKey} ${readyCls}" data-zone="${zKey}" role="button" tabindex="0" aria-label="Place in ${title}">
+              <span class="venn-zone-title">${title}</span>
+              <div class="zone-items">
+                ${itemsInZone
+                  .map((it) => {
+                    const cls = lockedIds.has(it.id) ? 'is-correct' : '';
+                    return `<span class="placed-chip ${cls}" data-placed-id="${it.id}" title="${
+                      lockedIds.has(it.id) ? 'Locked correct' : 'Tap to return to tray'
+                    }">${renderTokenVisual(it)}</span>`;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const outsideItems = c.items.filter((it) => placements[it.id] === 'outside');
+      const outsideHtml = c.hasOutside
+        ? `
+          <div class="venn-outside-zone ${selectedId && !roundResolved ? 'is-drop-ready' : ''}" data-zone="outside" role="button" tabindex="0" aria-label="Place Outside (Neither rule)">
+            <span class="venn-zone-title">Outside (Neither Rule)</span>
+            <div class="zone-items">
+              ${outsideItems
+                .map((it) => {
+                  const cls = lockedIds.has(it.id) ? 'is-correct' : '';
+                  return `<span class="placed-chip ${cls}" data-placed-id="${it.id}">${renderTokenVisual(it)}</span>`;
+                })
+                .join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      cardEl.innerHTML = `
+        <h2 class="g-prompt">Case ${currentIndex + 1}: Sort into the Venn Diagram!</h2>
+        <p class="g-subprompt">${
+          selectedId && !roundResolved
+            ? 'Tap a Venn region below (or drag a token) to place the highlighted item.'
+            : allPlaced && !roundResolved
+            ? 'All items placed! Tap "Check My Sort" to inspect your clues.'
+            : 'Tap an item from the tray, then tap where it belongs.'
+        }</p>
+
+        <div class="venn-rules-bar">
+          <div class="rule-badge rule-left ${hintRules.has('left') ? 'is-hint-glow' : ''}">${c.leftRule}</div>
+          <div class="rule-badge rule-both ${hintRules.has('both') ? 'is-hint-glow' : ''}">BOTH</div>
+          <div class="rule-badge rule-right ${hintRules.has('right') ? 'is-hint-glow' : ''}">${c.rightRule}</div>
+        </div>
+
+        <div class="venn-stage" id="venn-stage">
+          <svg class="venn-bg-svg" viewBox="0 0 420 210" preserveAspectRatio="none" aria-hidden="true">
+            <circle cx="150" cy="105" r="96" fill="rgba(99, 102, 241, 0.14)" stroke="#6366f1" stroke-width="3"/>
+            <circle cx="270" cy="105" r="96" fill="rgba(20, 184, 166, 0.14)" stroke="#14b8a6" stroke-width="3"/>
+          </svg>
+          <div class="venn-zones">${zonesHtml}</div>
+          ${outsideHtml}
+        </div>
+
+        <div class="tray-box">
+          <div class="tray-label">
+            <span>Clue Tray (${unplaced.length} left)</span>
+            <span>${!roundResolved && Object.keys(placements).length > lockedIds.size ? 'Tap a placed item to move it' : ''}</span>
+          </div>
+          <div class="tray-tokens" id="tray-tokens">
+            ${
+              unplaced.length > 0
+                ? unplaced
+                    .map((it) => {
+                      const selCls = selectedId === it.id ? 'is-selected' : '';
+                      const hintCls = hintFocusId === it.id ? 'is-hint-focus' : '';
+                      return `<button type="button" class="venn-token ${selCls} ${hintCls}" draggable="true" data-token-id="${it.id}">${renderTokenVisual(it)}</button>`;
+                    })
+                    .join('')
+                : `<span style="font-size:13px;font-weight:700;color:var(--g-muted);">All clues placed on the Venn diagram!</span>`
+            }
+          </div>
+        </div>
+
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackMsg}</div>
+
+        <div class="g-actions" id="action-row">
+          ${
+            roundResolved
+              ? `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+                  currentIndex + 1 < rounds.length ? 'Next Case →' : 'See My Results →'
+                }</button>`
+              : `<button type="button" class="g-btn g-btn-primary" id="check-btn" ${allPlaced ? '' : 'disabled'}>Check My Sort</button>
+                 <button type="button" class="g-btn" id="clear-btn" ${Object.keys(placements).length > lockedIds.size ? '' : 'disabled'}>Reset Unchecked</button>`
+          }
+        </div>
+      `;
+
+      wireRoundEvents(c);
+    }
+
+    function placeToken(itemId, zoneKey) {
+      if (roundResolved || lockedIds.has(itemId)) return;
+      placements[itemId] = zoneKey;
+      playTone('pop', muted);
+      const c = rounds[currentIndex];
+      selectedId = firstUnplacedId(c);
+      renderRound();
+    }
+
+    function wireRoundEvents(c) {
+      cardEl.querySelectorAll('.venn-token').forEach((btn) => {
+        const id = btn.dataset.tokenId;
+        btn.addEventListener('click', () => {
+          if (roundResolved) return;
+          selectedId = id;
+          playTone('tap', muted);
+          renderRound();
+        });
+        btn.addEventListener('dragstart', (e) => {
+          selectedId = id;
+          e.dataTransfer.setData('text/plain', id);
+        });
+      });
+
+      cardEl.querySelectorAll('[data-zone]').forEach((zoneEl) => {
+        const zoneKey = zoneEl.dataset.zone;
+        zoneEl.addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-placed-id]');
+          if (chip && !roundResolved) {
+            const pid = chip.dataset.placedId;
+            if (!lockedIds.has(pid)) {
+              delete placements[pid];
+              selectedId = pid;
+              playTone('tap', muted);
+              renderRound();
+            }
+            return;
+          }
+          if (selectedId && !roundResolved) {
+            placeToken(selectedId, zoneKey);
+          }
+        });
+        zoneEl.addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && selectedId && !roundResolved) {
+            e.preventDefault();
+            placeToken(selectedId, zoneKey);
+          }
+        });
+        zoneEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zoneEl.classList.add('is-drag-over');
+        });
+        zoneEl.addEventListener('dragleave', () => {
+          zoneEl.classList.remove('is-drag-over');
+        });
+        zoneEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zoneEl.classList.remove('is-drag-over');
+          const id = e.dataTransfer.getData('text/plain') || selectedId;
+          if (id) placeToken(id, zoneKey);
+        });
+      });
+
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) {
+        checkBtn.addEventListener('click', () => handleCheck(c));
+      }
+      const clearBtn = document.getElementById('clear-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          for (const key of Object.keys(placements)) {
+            if (!lockedIds.has(key)) delete placements[key];
+          }
+          selectedId = firstUnplacedId(c);
+          playTone('tap', muted);
+          renderRound();
+        });
+      }
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          currentIndex++;
+          resetRoundState();
+          renderRound();
+        });
+      }
+    }
+
+    function handleCheck(c) {
+      if (roundResolved) return;
+      const wrongItems = [];
+      for (const it of c.items) {
+        if (placements[it.id] === it.zone) {
+          lockedIds.add(it.id);
+        } else {
+          wrongItems.push(it);
+        }
+      }
+
+      if (wrongItems.length === 0) {
+        roundResolved = true;
+        hintRules.clear();
+        hintFocusId = null;
+        if (wrongAttempts === 0) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        renderRound(
+          `Case cracked! Every clue is in the exact right Venn region!`,
+          'is-good'
+        );
+        const stage = document.getElementById('venn-stage');
+        popEl(stage);
+        showFloatingBadge(stage, isHot ? `🔥 ${streak} Streak!` : 'Case Solved!');
+        if (isHot) launchConfetti(28);
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        return;
+      }
+
+      wrongAttempts++;
+      streak = 0;
+
+      if (wrongAttempts === 1) {
+        // Step 1 visual scaffold: lock correct items, return misplaced items to tray, glow matching rule(s)
+        const focus = wrongItems[0];
+        hintFocusId = focus.id;
+        hintRules = new Set();
+        if (focus.zone === 'left') hintRules.add('left');
+        else if (focus.zone === 'right') hintRules.add('right');
+        else if (focus.zone === 'both') {
+          hintRules.add('left');
+          hintRules.add('both');
+          hintRules.add('right');
+        }
+        for (const w of wrongItems) {
+          delete placements[w.id];
+        }
+        selectedId = focus.id;
+        const hintText = `Clue Hint: Look closely at "${focus.label}" — it ${focus.reason}! Try placing the returned item(s) again.`;
+        playTone('hint', muted);
+        renderRound(hintText, 'is-hint');
+        shakeEl(document.getElementById('venn-stage'));
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+      } else {
+        // Step 2 visual scaffold: place remaining items into exact regions and explain warmly
+        const focus = wrongItems[0];
+        for (const it of c.items) {
+          placements[it.id] = it.zone;
+          lockedIds.add(it.id);
+        }
+        roundResolved = true;
+        hintRules.clear();
+        hintFocusId = null;
+        const explainText = `Here is the solved Venn diagram! For example, "${focus.label}" ${focus.reason}.`;
+        playTone('wrong', muted);
+        renderRound(explainText, 'is-bad');
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText: explainText,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+      }
+    }
+
+    function resetRoundState() {
+      placements = {};
+      lockedIds = new Set();
+      selectedId = null;
+      wrongAttempts = 0;
+      roundResolved = false;
+      hintRules = new Set();
+      hintFocusId = null;
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(54);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="g-summary-score">${score} / ${rounds.length} First-Try Cases</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} • Level: ${difficulty.toUpperCase()}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      resetRoundState();
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

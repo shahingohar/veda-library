@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sight-Word Sentence Train — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .st-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .st-ticket {
+      background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
+      border: 2px solid #eab308;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .st-ticket-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #854d0e;
+      background: #fef08a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .st-ticket-prompt {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .st-yard {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 66%, #dcfce7 66%, #bbf7d0 100%);
+      border: 2px solid #7dd3fc;
+      border-radius: 18px;
+      padding: 12px 10px 10px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .st-engine-track {
+      width: 100%;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .st-engine-svg {
+      width: 100%;
+      height: 74px;
+      display: block;
+    }
+
+    @keyframes st-chug-move {
+      0% { transform: translateX(0); }
+      35% { transform: translateX(26px); }
+      65% { transform: translateX(62px); }
+      100% { transform: translateX(110px); }
+    }
+
+    @keyframes st-wheel-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes st-puff-rise {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0.9; }
+      100% { transform: translate(-18px, -16px) scale(1.4); opacity: 0; }
+    }
+
+    .st-yard.is-chugging .st-loco-group {
+      animation: st-chug-move 1.1s ease-in-out forwards;
+    }
+
+    .st-yard.is-chugging .st-wheel {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: st-wheel-spin 420ms linear infinite;
+    }
+
+    .st-yard.is-chugging .st-puff {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: st-puff-rise 650ms ease-out infinite;
+    }
+
+    .st-cars-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 4px;
+      padding: 6px 4px 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .st-car {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 6px 12px;
+      border-radius: 12px 12px 6px 6px;
+      border: 2.5px solid #1d4ed8;
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      position: relative;
+      box-shadow: 0 4px 0 #1e3a8a;
+    }
+
+    .st-car::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 12px;
+      right: 12px;
+      height: 5px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 8px 2.5px, #0f172a 3px, transparent 3.5px),
+                  radial-gradient(circle at calc(100% - 8px) 2.5px, #0f172a 3px, transparent 3.5px);
+    }
+
+    .st-car.is-clue {
+      border-color: #d97706;
+      background: #fef3c7;
+      box-shadow: 0 4px 0 #b45309;
+    }
+
+    .st-coupler {
+      display: inline-block;
+      width: 10px;
+      height: 4px;
+      border-radius: 2px;
+      background: #475569;
+    }
+
+    .st-freight-slot {
+      min-width: 96px;
+      min-height: 52px;
+      padding: 6px 14px;
+      border-radius: 12px 12px 6px 6px;
+      font-size: 19px;
+      font-weight: 900;
+      border: 3px dashed #f59e0b;
+      background: #fffbeb;
+      color: #b45309;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .st-freight-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      box-shadow: 0 4px 0 #3730a3;
+    }
+
+    .st-freight-slot.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      box-shadow: 0 4px 0 #15803d;
+    }
+
+    .st-freight-slot.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .st-rails-svg {
+      width: 100%;
+      height: 18px;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .st-hint-banner {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .st-tray-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 8px 0 4px;
+    }
+
+    .st-word-crate {
+      min-width: 82px;
+      min-height: 52px;
+      padding: 8px 16px;
+      font-size: 18px;
+      font-weight: 900;
+      border-radius: 14px;
+      border-color: #d97706;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      color: #78350f;
+      box-shadow: 0 3px 0 rgba(180, 83, 9, 0.25);
+    }
+
+    .st-word-crate.is-suggest {
+      outline: 4px solid #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    @media (max-width: 420px) {
+      .st-car {
+        font-size: 16px;
+        min-height: 46px;
+        padding: 5px 9px;
+      }
+      .st-freight-slot {
+        min-width: 82px;
+        min-height: 48px;
+        font-size: 16.5px;
+        padding: 5px 10px;
+      }
+      .st-word-crate {
+        min-width: 72px;
+        min-height: 48px;
+        font-size: 16px;
+        padding: 6px 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .st-loco-group,
+      .st-wheel,
+      .st-puff {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Sight-Word Sentence Train</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="st-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read sentence aloud">🔊 Read Sentence</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      speakText,
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createTapSlotController,
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/sight-word-sentence-train-game';
+    const SKILLS = [
+      'Recognizing high-frequency Dolch sight words in context',
+      'Completing simple sentences with accurate sight words',
+      'Distinguishing look-alike sight words (there/their, where/were)',
+      'Building early reading fluency with audio-supported sentences',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Warm-up: Kindergarten Dolch sight words (3 choices)
+    const WARMUP_TRAINS = [
+      { words: ['We', null, 'to', 'the', 'park.'], answer: 'went', choices: ['went', 'with', 'want'], clueIdx: [0, 2, 4], hint: 'This word tells that we already traveled to the park.' },
+      { words: ['Mom', null, 'good', 'morning!'], answer: 'said', choices: ['said', 'see', 'play'], clueIdx: [0, 2, 3], hint: 'Which word tells what Mom spoke out loud?' },
+      { words: ['Come', 'play', null, 'me.'], answer: 'with', choices: ['with', 'went', 'down'], clueIdx: [0, 1, 3], hint: 'Which word means together beside someone?' },
+      { words: ['The', 'frog', 'jumped', null, 'the', 'log.'], answer: 'down', choices: ['down', 'like', 'said'], clueIdx: [1, 2, 5], hint: 'Which direction word starts with the letter d?' },
+      { words: ['I', null, 'to', 'read', 'books.'], answer: 'like', choices: ['like', 'look', 'here'], clueIdx: [0, 3, 4], hint: 'Which word means you enjoy something?' },
+      { words: ['Please', null, 'at', 'the', 'bright', 'star!'], answer: 'look', choices: ['look', 'like', 'come'], clueIdx: [4, 5], hint: 'Which word means to use your eyes to see?' },
+      { words: ['My', 'puppy', 'is', 'right', null, '.'], answer: 'here', choices: ['here', 'have', 'help'], clueIdx: [1, 3], hint: 'Which word means in this very spot?' },
+      { words: ['Can', 'you', null, 'to', 'my', 'house?'], answer: 'come', choices: ['come', 'went', 'down'], clueIdx: [2, 5], hint: 'Which word invites someone to arrive?' },
+    ];
+
+    // Practice: Grade 1 high-frequency sight words (4 choices)
+    const PRACTICE_TRAINS = [
+      { words: ['We', null, 'hear', 'the', 'rain', 'outside.'], answer: 'could', choices: ['could', 'every', 'after', 'round'], clueIdx: [2, 4], hint: 'This word means we were able to hear it.' },
+      { words: ['She', 'reads', null, 'single', 'night.'], answer: 'every', choices: ['every', 'again', 'could', 'walk'], clueIdx: [1, 3, 4], hint: 'Which word means all of them without skipping one?' },
+      { words: ['Let', 'us', 'play', 'that', 'song', null, '!'], answer: 'again', choices: ['again', 'after', 'from', 'just'], clueIdx: [2, 4], hint: 'Which word means one more time?' },
+      { words: ['Wash', 'your', 'hands', null, 'painting.'], answer: 'after', choices: ['after', 'again', 'every', 'know'], clueIdx: [0, 4], hint: 'Which time word means following an activity?' },
+      { words: ['My', 'best', null, 'shared', 'an', 'apple.'], answer: 'friend', choices: ['friend', 'from', 'around', 'before'], clueIdx: [1, 3], hint: 'Which word names a buddy you care about?' },
+      { words: ['The', 'fox', 'ran', null, 'the', 'big', 'tree.'], answer: 'around', choices: ['around', 'always', 'after', 'again'], clueIdx: [2, 6], hint: 'Which word means moving in a circle outside something?' },
+      { words: ['Put', 'your', 'coat', 'on', null, 'recess.'], answer: 'before', choices: ['before', 'because', 'always', 'every'], clueIdx: [0, 2, 5], hint: 'Which time word means earlier than recess starts?' },
+      { words: ['I', null, 'brush', 'my', 'teeth', 'at', 'night.'], answer: 'always', choices: ['always', 'around', 'after', 'again'], clueIdx: [2, 4, 6], hint: 'Which word means every single time?' },
+    ];
+
+    // Challenge: Grade 2 tricky look-alike & multi-syllable sight words (4 choices)
+    const CHALLENGE_TRAINS = [
+      { words: ['The', 'kids', 'hung', 'up', null, 'coats.'], answer: 'their', choices: ['their', 'there', 'they', 'where'], clueIdx: [1, 5], hint: 'Use "their" when something belongs to people!' },
+      { words: ['Do', 'you', 'know', null, 'the', 'map', 'is?'], answer: 'where', choices: ['where', 'were', 'when', 'there'], clueIdx: [2, 5], hint: 'Look for the question word about a place — it has an "h"!' },
+      { words: ['We', null, 'happy', 'to', 'see', 'the', 'rainbow.'], answer: 'were', choices: ['were', 'where', 'went', 'what'], clueIdx: [0, 2], hint: '"Were" is a past-tense being verb (no "h").' },
+      { words: ['We', 'stayed', 'inside', null, 'it', 'was', 'snowing.'], answer: 'because', choices: ['because', 'before', 'between', 'behind'], clueIdx: [1, 6], hint: 'Which word explains the reason why?' },
+      { words: ['The', 'train', 'zoomed', null, 'the', 'dark', 'tunnel.'], answer: 'through', choices: ['through', 'thought', 'though', 'throw'], clueIdx: [2, 6], hint: 'Which word means going in one side and out the other?' },
+      { words: ['I', null, 'love', 'to', 'visit', 'the', 'zoo!'], answer: 'would', choices: ['would', 'could', 'world', 'should'], clueIdx: [0, 2, 6], hint: 'Which word expresses a wish ("I ____ love to...")?' },
+      { words: ['Look', 'over', null, 'by', 'the', 'tall', 'oak!'], answer: 'there', choices: ['there', 'their', 'where', 'these'], clueIdx: [0, 1, 6], hint: 'Use "there" to point to a place (it hides the word "here"!).' },
+      { words: ['She', null, 'solve', 'the', 'tricky', 'puzzle!'], answer: 'could', choices: ['could', 'would', 'cloud', 'cold'], clueIdx: [2, 5], hint: 'Which word means she was able to do it?' },
+    ];
+
+    function getSeedFromUrl() {
+      try {
+        const s = new URLSearchParams(window.location.search).get('seed');
+        return s ? Number(s) || s : randomSeed();
+      } catch {
+        return randomSeed();
+      }
+    }
+
+    let seed = getSeedFromUrl();
+    let rng = createRng(seed);
+    let difficulty = 'warmup';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attemptsThisRound = 0;
+    let solvedThisRound = false;
+    let showHint = false;
+    let placedWord = null;
+    let tapCtrl = null;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const gameCard = document.getElementById('game-card');
+
+    function buildRounds(level, rand) {
+      const bank = level === 'warmup'
+        ? WARMUP_TRAINS
+        : level === 'practice'
+          ? PRACTICE_TRAINS
+          : CHALLENGE_TRAINS;
+      return shuffle(rand, bank).slice(0, TOTAL_ROUNDS).map((item) => ({
+        ...item,
+        options: shuffle(rand, item.choices),
+      }));
+    }
+
+    function formatSentence(r, fillWord) {
+      return r.words
+        .map((w) => (w === null ? fillWord : w))
+        .join(' ')
+        .replace(/\s+([.!?])/g, '$1');
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function getReadAloudText() {
+      const r = rounds[roundIdx];
+      if (!r) return 'Sight-Word Sentence Train.';
+      if (solvedThisRound) return formatSentence(r, r.answer);
+      return formatSentence(r, 'blank');
+    }
+
+    bindReadAloudButton(readBtn, getReadAloudText, () => muted, { rate: 0.88 });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function destroyTapController() {
+      if (tapCtrl) {
+        tapCtrl.destroy();
+        tapCtrl = null;
+      }
+    }
+
+    function startNewSession(newSeed) {
+      stopSpeech();
+      seed = newSeed;
+      rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      attemptsThisRound = 0;
+      solvedThisRound = false;
+      showHint = false;
+      placedWord = null;
+      updateHud();
+      renderRound();
+    }
+
+    function buildLocomotiveSvg() {
+      return `<svg class="st-engine-svg" viewBox="0 0 420 74" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <!-- Clouds -->
+        <ellipse cx="64" cy="18" rx="22" ry="8" fill="#ffffff" opacity="0.85"/>
+        <ellipse cx="348" cy="16" rx="26" ry="9" fill="#ffffff" opacity="0.85"/>
+        <!-- Ground line -->
+        <line x1="8" y1="64" x2="412" y2="64" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <g class="st-loco-group">
+          <!-- Steam puffs -->
+          <circle class="st-puff" cx="230" cy="12" r="7" fill="#ffffff" opacity="0.85"/>
+          <circle class="st-puff" cx="212" cy="10" r="9" fill="#f8fafc" opacity="0.7"/>
+          <!-- Smokestack -->
+          <rect x="234" y="14" width="14" height="18" rx="3" fill="#1e293b"/>
+          <polygon points="230,14 252,14 248,20 234,20" fill="#ef4444"/>
+          <!-- Boiler & Cab -->
+          <rect x="190" y="28" width="66" height="24" rx="6" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+          <rect x="150" y="16" width="44" height="36" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="145" y="12" width="54" height="7" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+          <rect x="158" y="23" width="24" height="14" rx="3" fill="#fef08a" stroke="#1e3a8a" stroke-width="1.5"/>
+          <!-- Cowcatcher -->
+          <polygon points="256,52 274,52 256,38" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+          <!-- Headlight -->
+          <circle cx="257" cy="34" r="4" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>
+          <!-- Wheels -->
+          <g class="st-wheel"><circle cx="170" cy="55" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5"/><line x1="163" y1="55" x2="177" y2="55" stroke="#f59e0b" stroke-width="2"/></g>
+          <g class="st-wheel"><circle cx="206" cy="56" r="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5"/><line x1="200" y1="56" x2="212" y2="56" stroke="#f59e0b" stroke-width="2"/></g>
+          <g class="st-wheel"><circle cx="238" cy="56" r="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5"/><line x1="232" y1="56" x2="244" y2="56" stroke="#f59e0b" stroke-width="2"/></g>
+        </g>
+      </svg>`;
+    }
+
+    function buildRailsSvg() {
+      let ties = '';
+      for (let x = 14; x < 410; x += 22) {
+        ties += `<rect x="${x}" y="4" width="8" height="11" rx="2" fill="#92400e"/>`;
+      }
+      return `<svg class="st-rails-svg" viewBox="0 0 420 18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        ${ties}
+        <line x1="6" y1="6" x2="414" y2="6" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+        <line x1="6" y1="13" x2="414" y2="13" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function renderRound() {
+      destroyTapController();
+      const r = rounds[roundIdx];
+
+      const carsHtml = r.words.map((w, idx) => {
+        const coupler = idx > 0 ? '<span class="st-coupler" aria-hidden="true"></span>' : '';
+        if (w === null) {
+          return `${coupler}<button type="button" class="g-slot st-freight-slot ${placedWord ? 'is-filled' : ''}" data-slot="blank" data-filled="${placedWord ? 'true' : 'false'}" aria-label="Missing sight word freight car">${placedWord || '____'}</button>`;
+        }
+        const isClue = showHint && r.clueIdx.includes(idx);
+        return `${coupler}<span class="st-car ${isClue ? 'is-clue' : ''}">${w}</span>`;
+      }).join('');
+
+      const hintHtml = showHint
+        ? `<div class="st-hint-banner" role="note">🚂 Conductor Clue: ${r.hint} (Starts with <strong>${r.answer[0]}</strong>)</div>`
+        : '';
+
+      gameCard.innerHTML = `
+        <div class="st-ticket">
+          <span class="st-ticket-tag">Freight Train #${roundIdx + 1}</span>
+          <p class="st-ticket-prompt">Snap the right sight word into the glowing freight car!</p>
+        </div>
+
+        <div class="st-yard" id="train-yard">
+          <div class="st-engine-track">
+            ${buildLocomotiveSvg()}
+          </div>
+          <div class="st-cars-row" id="cars-row">
+            ${carsHtml}
+          </div>
+          ${buildRailsSvg()}
+          ${hintHtml}
+        </div>
+
+        <div class="st-tray-label">Sight-Word Cargo Crates (Tap or drag to the empty car)</div>
+        <div class="g-manip-tray" id="word-tray">
+          ${r.options.map((opt) => `<button type="button" class="g-token st-word-crate ${showHint && opt === r.answer ? 'is-suggest' : ''}" data-value="${opt}" aria-pressed="false">${opt}</button>`).join('')}
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Tap a sight-word crate and snap it into the glowing car, then press Roll Train!
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn" ${placedWord && !solvedThisRound ? '' : 'disabled'}>🚂 Roll Train!</button>
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Train &rarr;</button>
+        </div>
+      `;
+
+      tapCtrl = createTapSlotController({
+        sourceSelector: '.st-word-crate',
+        slotSelector: '.st-freight-slot',
+        container: gameCard,
+        onPlace(srcEl) {
+          if (solvedThisRound) return;
+          placedWord = srcEl.dataset.value;
+          playTone('pop', muted);
+          speakText(placedWord, { muted, rate: 0.92 });
+          syncSlotUI();
+        },
+        onClear() {
+          if (solvedThisRound) return;
+          placedWord = null;
+          playTone('tap', muted);
+          syncSlotUI();
+        },
+      });
+
+      document.getElementById('check-btn').addEventListener('click', handleCheckTrain);
+      document.getElementById('next-btn').addEventListener('click', advanceRound);
+      bridge.reportHeight();
+    }
+
+    function syncSlotUI() {
+      const slotEl = gameCard.querySelector('.st-freight-slot');
+      if (slotEl) {
+        slotEl.textContent = placedWord || '____';
+        slotEl.classList.toggle('is-filled', Boolean(placedWord));
+        slotEl.classList.remove('is-wrong', 'is-correct');
+        slotEl.dataset.filled = placedWord ? 'true' : 'false';
+      }
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) checkBtn.disabled = !placedWord || solvedThisRound;
+    }
+
+    function handleCheckTrain() {
+      if (solvedThisRound || !placedWord) return;
+      const r = rounds[roundIdx];
+      const yard = document.getElementById('train-yard');
+      const slotEl = gameCard.querySelector('.st-freight-slot');
+      const feedbackEl = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      if (placedWord === r.answer) {
+        solvedThisRound = true;
+        score += 1;
+        streak = attemptsThisRound === 0 ? streak + 1 : 1;
+        if (streak > bestStreak) bestStreak = streak;
+
+        yard.classList.add('is-chugging');
+        if (slotEl) {
+          slotEl.classList.add('is-correct');
+          popEl(slotEl);
+        }
+
+        const fullSentence = formatSentence(r, r.answer);
+        feedbackEl.className = 'g-feedback is-good';
+        feedbackEl.textContent = `All aboard! "${fullSentence}"`;
+
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Train →';
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          hudStreak.classList.add('is-hot');
+          showFloatingBadge(yard, `🚂 ${streak}x Streak!`);
+          launchConfetti(32);
+          bridge.feedback({ kind: 'streak', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: fullSentence });
+        } else {
+          playTone('correct', muted);
+          showFloatingBadge(yard, `✓ ${r.answer}!`);
+          bridge.feedback({ kind: 'correct', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: fullSentence });
+        }
+
+        speakText(fullSentence, { muted, rate: 0.9 });
+        updateHud();
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      attemptsThisRound += 1;
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        showHint = true;
+        playTone('hint', muted);
+        shakeEl(yard);
+
+        if (slotEl) slotEl.classList.add('is-wrong');
+        // Highlight clue cars and show conductor hint
+        const cars = gameCard.querySelectorAll('#cars-row > .st-car');
+        let wordIdx = 0;
+        r.words.forEach((w, i) => {
+          if (w !== null) {
+            if (r.clueIdx.includes(i) && cars[wordIdx]) {
+              cars[wordIdx].classList.add('is-clue');
+            }
+            wordIdx += 1;
+          }
+        });
+        if (!yard.querySelector('.st-hint-banner')) {
+          yard.insertAdjacentHTML('beforeend', `<div class="st-hint-banner" role="note">🚂 Conductor Clue: ${r.hint} (Starts with <strong>${r.answer[0]}</strong>)</div>`);
+        }
+        gameCard.querySelectorAll('.st-word-crate').forEach((btn) => {
+          if (btn.dataset.value === r.answer) btn.classList.add('is-suggest');
+        });
+
+        feedbackEl.className = 'g-feedback is-hint';
+        feedbackEl.textContent = `Not "${placedWord}"! Read the highlighted clue words and try another crate.`;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: formatSentence(r, '____'),
+          hintText: r.hint,
+        });
+        bridge.reportHeight();
+      } else {
+        solvedThisRound = true;
+        placedWord = r.answer;
+        syncSlotUI();
+        yard.classList.add('is-chugging');
+        if (slotEl) slotEl.classList.add('is-correct');
+        playTone('wrong', muted);
+
+        const fullSentence = formatSentence(r, r.answer);
+        feedbackEl.className = 'g-feedback is-bad';
+        feedbackEl.textContent = `The right sight word is "${r.answer}": "${fullSentence}"`;
+
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Train →';
+
+        speakText(fullSentence, { muted, rate: 0.9 });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: fullSentence,
+          hintText: r.hint,
+        });
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) renderSummary();
+      else loadRound();
+    }
+
+    function renderSummary() {
+      destroyTapController();
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Sentence Train Arrived!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">🚂 Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>

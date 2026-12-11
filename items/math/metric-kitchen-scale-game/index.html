@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metric Kitchen Scale — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .ks-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ks-recipe-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ks-target-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .ks-current-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--g-primary-soft);
+      border: 2px solid #c7d2fe;
+      color: var(--g-primary);
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .ks-current-pill.is-exact {
+      background: var(--g-good-soft);
+      border-color: var(--g-good);
+      color: #166534;
+    }
+    .ks-stage {
+      background: linear-gradient(180deg, #fffbeb 0%, #f8fafc 100%);
+      border: 1.5px solid #fde68a;
+      border-radius: 16px;
+      padding: 10px 8px 6px;
+      margin-bottom: 10px;
+    }
+    .ks-svg {
+      display: block;
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .ks-needle {
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 170px 186px;
+    }
+    .ks-pan-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      margin: 6px 0 8px;
+    }
+    .ks-pan-chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ks-pan-chip.is-locked {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      cursor: default;
+    }
+    .ks-pantry {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .ks-item-btn {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 72px;
+      padding: 8px 6px;
+      border-radius: 14px;
+      border: 2px solid var(--g-border);
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 #e2e8f0;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .ks-item-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: #f8fafc;
+    }
+    .ks-item-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .ks-item-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+    .ks-item-btn.is-hint-glow {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.32);
+    }
+    .ks-item-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .ks-item-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ks-item-wt {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--g-primary);
+      background: var(--g-primary-soft);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    @media (max-width: 480px) {
+      .ks-pantry {
+        gap: 6px;
+      }
+      .ks-item-btn {
+        min-height: 66px;
+        padding: 6px 4px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ks-needle { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Metric Kitchen Scale</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="ks-controls">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read recipe aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, shuffle, pick, createVedaBridge, playTone, computeStars } from '../../../shared/game-kit.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+
+    const ITEM_ID = 'math/metric-kitchen-scale-game';
+    const SKILLS = [
+      'Measuring mass on a dial scale',
+      'Combining weights to match a target mass',
+      'Finding missing grams to reach a target',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const GROCERIES = [
+      { id: 'berry', name: 'Berry', weight: 1, icon: '<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="16" r="8" fill="#ef4444"/><path d="M10 9 Q14 4 18 9" fill="#16a34a"/><circle cx="11" cy="14" r="1.2" fill="#fecaca"/><circle cx="16" cy="18" r="1.2" fill="#fecaca"/></svg>' },
+      { id: 'apple', name: 'Apple', weight: 2, icon: '<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="16" r="9" fill="#dc2626"/><path d="M14 7 L16 3" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="18" cy="7" rx="3.5" ry="2" fill="#22c55e"/></svg>' },
+      { id: 'carrot', name: 'Carrot', weight: 3, icon: '<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><polygon points="8,22 20,10 16,6 6,20" fill="#f97316"/><path d="M18 8 L23 4 M19 9 L24 8" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/></svg>' },
+      { id: 'cheese', name: 'Cheese', weight: 5, icon: '<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><polygon points="4,21 24,21 20,8" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><circle cx="13" cy="17" r="2" fill="#eab308"/><circle cx="19" cy="18" r="1.5" fill="#eab308"/></svg>' },
+      { id: 'loaf', name: 'Loaf', weight: 10, icon: '<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="11" width="20" height="12" rx="6" fill="#d97706" stroke="#92400e" stroke-width="1.5"/><line x1="10" y1="12" x2="12" y2="16" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/><line x1="16" y1="12" x2="18" y2="16" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/></svg>' },
+      { id: 'pumpkin', name: 'Pumpkin', weight: 20, icon: '<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><ellipse cx="14" cy="16" rx="10" ry="8" fill="#ea580c" stroke="#9a3412" stroke-width="1.4"/><ellipse cx="14" cy="16" rx="4.5" ry="8" fill="#f97316" stroke="#9a3412" stroke-width="1.2"/><path d="M14 8 L16 4" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/></svg>' },
+    ];
+
+    const RECIPES = ['Berry Jam', 'Garden Soup', 'Cheesy Toast', 'Harvest Pie', 'Apple Crumble', 'Trail Mix'];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '8202';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let panItems = [];
+    let currentPromptText = '';
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptText, () => muted);
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        stopSpeech();
+        startNewSession();
+      },
+    });
+
+    function buildRounds(roundSeed, diff) {
+      const rng = createRng(`${ITEM_ID}:${diff}:${roundSeed}`);
+      const recipeNames = shuffle(rng, RECIPES);
+      if (diff === 'warmup') {
+        const targets = shuffle(rng, [4, 5, 6, 7, 8, 9, 10]).slice(0, TOTAL_ROUNDS);
+        return targets.map((target, i) => ({
+          recipe: recipeNames[i],
+          startWeight: 0,
+          target,
+          maxDial: 12,
+          pantry: GROCERIES.slice(0, 4), // 1, 2, 3, 5
+        }));
+      }
+      if (diff === 'practice') {
+        const targets = shuffle(rng, [11, 13, 15, 17, 19, 21, 23, 25]).slice(0, TOTAL_ROUNDS);
+        return targets.map((target, i) => ({
+          recipe: recipeNames[i],
+          startWeight: 0,
+          target,
+          maxDial: 30,
+          pantry: GROCERIES.slice(0, 5), // 1, 2, 3, 5, 10
+        }));
+      }
+      // Challenge: bowl already has startWeight; add more grams to reach target (30..55g)
+      const specs = shuffle(rng, [
+        { startWeight: 12, target: 30 },
+        { startWeight: 15, target: 40 },
+        { startWeight: 18, target: 50 },
+        { startWeight: 22, target: 45 },
+        { startWeight: 25, target: 50 },
+        { startWeight: 14, target: 35 },
+        { startWeight: 20, target: 48 },
+      ]).slice(0, TOTAL_ROUNDS);
+      return specs.map((s, i) => ({
+        recipe: recipeNames[i],
+        startWeight: s.startWeight,
+        target: s.target,
+        maxDial: 60,
+        pantry: GROCERIES, // 1, 2, 3, 5, 10, 20
+      }));
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function currentTotal(r) {
+      return r.startWeight + panItems.reduce((sum, item) => sum + item.weight, 0);
+    }
+
+    function scaleSvg(r, total, showTargetPulse) {
+      const cx = 170;
+      const cy = 186;
+      const radius = 68;
+      const clampTotal = Math.min(total, r.maxDial);
+      const valToDeg = (v) => -120 + (v / r.maxDial) * 240;
+      const needleDeg = valToDeg(clampTotal);
+      const targetDeg = valToDeg(r.target);
+
+      const majorStep = r.maxDial <= 12 ? 2 : r.maxDial <= 30 ? 5 : 10;
+      const ticks = [];
+      for (let v = 0; v <= r.maxDial; v += 1) {
+        const isMajor = v % majorStep === 0;
+        if (!isMajor && r.maxDial > 12 && v % (majorStep / 5 || 1) !== 0) continue;
+        const rad = ((valToDeg(v) - 90) * Math.PI) / 180;
+        const outer = radius - 3;
+        const inner = isMajor ? radius - 14 : radius - 8;
+        const x1 = (cx + Math.cos(rad) * inner).toFixed(1);
+        const y1 = (cy + Math.sin(rad) * inner).toFixed(1);
+        const x2 = (cx + Math.cos(rad) * outer).toFixed(1);
+        const y2 = (cy + Math.sin(rad) * outer).toFixed(1);
+        ticks.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor ? '#1e293b' : '#94a3b8'}" stroke-width="${isMajor ? 2.4 : 1.2}" stroke-linecap="round"/>`);
+        if (isMajor) {
+          const lx = (cx + Math.cos(rad) * (radius - 24)).toFixed(1);
+          const ly = (cy + Math.sin(rad) * (radius - 24) + 4).toFixed(1);
+          ticks.push(`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" font-family="system-ui, sans-serif">${v}</text>`);
+        }
+      }
+
+      const tRad = ((targetDeg - 90) * Math.PI) / 180;
+      const tx = (cx + Math.cos(tRad) * (radius + 3)).toFixed(1);
+      const ty = (cy + Math.sin(tRad) * (radius + 3)).toFixed(1);
+      const isExact = total === r.target;
+      const panDrop = Math.min(8, Math.round((clampTotal / r.maxDial) * 8));
+
+      // Visual mini blobs in bowl
+      const bowlDots = [];
+      if (r.startWeight > 0) {
+        bowlDots.push(`<rect x="128" y="${46 + panDrop}" width="84" height="22" rx="10" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+          <text x="170" y="${61 + panDrop}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">Bowl: ${r.startWeight}g</text>`);
+      }
+      panItems.slice(0, 8).forEach((item, idx) => {
+        const bx = 114 + (idx % 4) * 36;
+        const by = (r.startWeight > 0 ? 34 : 52) + panDrop - Math.floor(idx / 4) * 18;
+        const colors = { berry: '#ef4444', apple: '#dc2626', carrot: '#f97316', cheese: '#facc15', loaf: '#d97706', pumpkin: '#ea580c' };
+        bowlDots.push(`<circle cx="${bx}" cy="${by}" r="12" fill="${colors[item.id] || '#4f46e5'}" stroke="#ffffff" stroke-width="1.8"/>
+          <text x="${bx}" y="${by + 4}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${item.weight}g</text>`);
+      });
+
+      return `
+        <svg class="ks-svg" viewBox="0 0 340 278" role="img" aria-label="Kitchen scale reading ${total} grams. Target is ${r.target} grams.">
+          <!-- Pan & stem -->
+          <rect x="162" y="${80 + panDrop}" width="16" height="${34 - panDrop}" rx="4" fill="#64748b"/>
+          <path d="M 88 ${72 + panDrop} Q 170 ${98 + panDrop} 252 ${72 + panDrop} L 244 ${66 + panDrop} L 96 ${66 + panDrop} Z" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/>
+          ${bowlDots.join('')}
+
+          <!-- Scale body -->
+          <rect x="64" y="106" width="212" height="162" rx="28" fill="${isExact ? '#0d9488' : '#4f46e5'}" stroke="#1e293b" stroke-width="3"/>
+          <circle cx="${cx}" cy="${cy}" r="${radius + 8}" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="${cx}" cy="${cy}" r="${radius}" fill="#ffffff"/>
+          ${ticks.join('')}
+
+          <!-- Target marker triangle on dial rim -->
+          <circle cx="${tx}" cy="${ty}" r="${showTargetPulse ? 9 : 7}" fill="${isExact ? '#16a34a' : '#f59e0b'}" stroke="#ffffff" stroke-width="2"/>
+
+          <!-- Digital readout -->
+          <rect x="134" y="218" width="72" height="24" rx="6" fill="#0f172a"/>
+          <text x="170" y="235" text-anchor="middle" font-size="14" font-weight="800" fill="${isExact ? '#4ade80' : '#38bdf8'}" font-family="ui-monospace, monospace">${total} g</text>
+
+          <!-- Rotating needle -->
+          <g class="ks-needle" style="transform: rotate(${needleDeg.toFixed(1)}deg)">
+            <line x1="${cx}" y1="${cy + 10}" x2="${cx}" y2="${cy - radius + 16}" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="${cx}" cy="${cy}" r="7" fill="#1e293b"/>
+            <circle cx="${cx}" cy="${cy}" r="3" fill="#f8fafc"/>
+          </g>
+        </svg>`;
+    }
+
+    function suggestedItemId(r, total) {
+      const diff = r.target - total;
+      if (diff <= 0) return null;
+      const sorted = [...r.pantry].sort((a, b) => b.weight - a.weight);
+      const fit = sorted.find((item) => item.weight <= diff);
+      return fit ? fit.id : sorted[sorted.length - 1].id;
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      roundSolved = false;
+      attemptsThisRound = 0;
+      panItems = [];
+      drawCurrentState();
+    }
+
+    function drawCurrentState(feedbackText, feedbackKind = 'is-empty') {
+      const r = rounds[currentIndex];
+      const total = currentTotal(r);
+      const added = total - r.startWeight;
+      const isExact = total === r.target;
+      const suggestId = !roundSolved && attemptsThisRound >= 2 ? suggestedItemId(r, total) : null;
+
+      const promptHtml = r.startWeight > 0
+        ? `<strong>${r.recipe}</strong> needs <strong>${r.target} g</strong>! Bowl already has <strong>${r.startWeight} g</strong>.`
+        : `Weigh <strong>${r.target} g</strong> for <strong>${r.recipe}</strong>!`;
+
+      currentPromptText = r.startWeight > 0
+        ? `${r.recipe} needs ${r.target} grams. The bowl already has ${r.startWeight} grams. Add groceries until the scale hits ${r.target} grams.`
+        : `Weigh ${r.target} grams for ${r.recipe}. Tap groceries to put them on the scale, then press Weigh It.`;
+
+      const defaultFb = r.startWeight > 0
+        ? `${r.startWeight}g + ${added}g added = ${total}g. Aim for the gold dot at ${r.target}g!`
+        : `Tap groceries to place them on the pan. Tap a chip to take it off.`;
+
+      const chipsHtml = [
+        r.startWeight > 0 ? `<span class="ks-pan-chip is-locked">Bowl: ${r.startWeight}g</span>` : '',
+        ...panItems.map((item, idx) => `<button type="button" class="ks-pan-chip" data-remove="${idx}" ${roundSolved ? 'disabled' : ''} aria-label="Remove ${item.name} ${item.weight} grams">${item.name} ${item.weight}g &times;</button>`),
+      ].filter(Boolean).join('') || `<span style="font-size:13px;color:var(--g-muted);align-self:center">Scale pan is empty</span>`;
+
+      const pantryHtml = r.pantry.map((item) => {
+        const cls = ['ks-item-btn'];
+        if (suggestId === item.id) cls.push('is-hint-glow');
+        return `
+          <button type="button" class="${cls.join(' ')}" data-add="${item.id}" ${roundSolved ? 'disabled' : ''} aria-label="Add ${item.name}, ${item.weight} grams">
+            ${item.icon}
+            <span class="ks-item-name">${item.name}</span>
+            <span class="ks-item-wt">+${item.weight}g</span>
+          </button>`;
+      }).join('');
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">${promptHtml}</p>
+        <div class="ks-recipe-bar">
+          <span class="ks-target-pill">🎯 Target: ${r.target} g</span>
+          <span class="ks-current-pill ${isExact ? 'is-exact' : ''}">Scale: ${total} g</span>
+        </div>
+        <div class="ks-stage" id="ks-stage">${scaleSvg(r, total, attemptsThisRound >= 1)}</div>
+        <div class="ks-pan-items" aria-label="Items on scale">${chipsHtml}</div>
+        <div class="ks-pantry" role="group" aria-label="Grocery pantry">${pantryHtml}</div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText || defaultFb}</div>
+        <div class="g-actions" id="next-wrap">
+          ${roundSolved ? '' : `
+            <button type="button" class="g-btn" id="clear-btn" ${panItems.length === 0 ? 'disabled' : ''}>Clear Pan</button>
+            <button type="button" class="g-btn g-btn-primary" id="check-btn">Weigh It!</button>
+          `}
+        </div>
+      `;
+
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+
+      cardEl.querySelectorAll('[data-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (panItems.length >= 12) return;
+          const id = btn.getAttribute('data-add');
+          const found = r.pantry.find((g) => g.id === id);
+          if (!found) return;
+          panItems.push(found);
+          playTone('pop', muted);
+          drawCurrentState();
+        });
+      });
+
+      cardEl.querySelectorAll('[data-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-remove'));
+          panItems.splice(idx, 1);
+          playTone('tap', muted);
+          drawCurrentState();
+        });
+      });
+
+      const clearBtn = document.getElementById('clear-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          panItems = [];
+          playTone('tap', muted);
+          drawCurrentState('Pan cleared! Add groceries to reach the target.', 'is-empty');
+        });
+      }
+
+      document.getElementById('check-btn').addEventListener('click', (e) => {
+        attemptsThisRound++;
+        const nowTotal = currentTotal(r);
+        if (nowTotal === r.target) {
+          roundSolved = true;
+          if (attemptsThisRound === 1) {
+            score++;
+            streak++;
+          } else {
+            streak = 0;
+          }
+          playTone(streak >= 3 ? 'streak' : 'correct', muted);
+          bridge.feedback({
+            kind: streak >= 3 ? 'streak' : 'correct',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: currentPromptText,
+          });
+          bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+          updateHud();
+          const eq = r.startWeight > 0
+            ? `Spot on! ${r.startWeight}g + ${nowTotal - r.startWeight}g = ${r.target}g!`
+            : `Exact weight! ${r.target}g ready for ${r.recipe}!`;
+          drawCurrentState(`⚖️ ${eq}`, 'is-good');
+          popEl(document.getElementById('ks-stage'));
+          showFloatingBadge(e.currentTarget, streak >= 3 ? `${streak}x Chef Streak!` : 'Exact Mass!');
+          if (streak >= 3) launchConfetti(32);
+        } else {
+          playTone('wrong', muted);
+          shakeEl(document.getElementById('ks-stage'));
+          streak = 0;
+          updateHud();
+          const diff = r.target - nowTotal;
+          const hint = diff > 0
+            ? (attemptsThisRound >= 2
+              ? `You need ${diff}g more! Try tapping the glowing grocery item.`
+              : `Too light! The scale shows ${nowTotal}g, so you need ${diff}g more to hit ${r.target}g.`)
+            : `Too heavy by ${Math.abs(diff)}g! Tap a chip above to take some weight off.`;
+          bridge.feedback({
+            kind: attemptsThisRound >= 2 ? 'hint' : 'wrong',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: currentPromptText,
+            hintText: hint,
+          });
+          drawCurrentState(hint, 'is-hint');
+        }
+      });
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      const isLast = currentIndex + 1 >= rounds.length;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Recipe &rarr;'}</button>`;
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      nextBtn.focus();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      playTone('complete', muted);
+      launchConfetti(60);
+      const starsCount = computeStars(score, rounds.length);
+      const stars = '⭐'.repeat(starsCount);
+      const pct = Math.round((score / rounds.length) * 100);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, stars: starsCount },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${starsCount} out of 3 stars">${stars}</div>
+          <h2 style="margin:0">Master Kitchen Weigher!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} first-try hits (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">Superb work reading the dial scale and combining grams!</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>

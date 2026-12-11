@@ -1,0 +1,42 @@
+{
+  "id": "science/weather-forecast-station-game",
+  "slug": "weather-forecast-station-game",
+  "subject": "science",
+  "title": "Junior Meteorologist Forecast Station",
+  "description": "Inspect a live SVG thermometer, rain gauge, and cloud/wind viewer to configure the daily Weather Broadcast Board—reading temperatures, cloud types, storm alerts, and water-cycle stages!",
+  "type": "game",
+  "topics": [
+    "weather",
+    "water-cycle",
+    "instruments",
+    "climate"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4"
+  ],
+  "ageRange": [
+    6,
+    10
+  ],
+  "skills": [
+    "Reading temperature on a Fahrenheit thermometer and rainfall on a rain gauge",
+    "Identifying cumulus, stratus, cumulonimbus, and cirrus cloud types",
+    "Matching weather observations to temperature bands and safety gear",
+    "Connecting weather patterns to water-cycle stages and storm fronts"
+  ],
+  "standards": [
+    "NGSS.K-ESS2-1",
+    "NGSS.3-ESS2-1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

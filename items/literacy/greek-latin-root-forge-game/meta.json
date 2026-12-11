@@ -1,0 +1,41 @@
+{
+  "id": "literacy/greek-latin-root-forge-game",
+  "slug": "greek-latin-root-forge-game",
+  "subject": "literacy",
+  "title": "Greek & Latin Root Forge",
+  "description": "Snap Greek and Latin root medallions onto a glowing forge anvil to hammer together vocabulary words matching target meaning clues.",
+  "type": "game",
+  "topics": [
+    "greek-latin-roots",
+    "morphology",
+    "vocabulary",
+    "word-study"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    8,
+    11
+  ],
+  "skills": [
+    "Combining Greek and Latin roots to build academic vocabulary",
+    "Matching common roots (tele, bio, geo, aqu, therm, port) to meanings",
+    "Inferring word definitions from two-part morphological structure",
+    "Applying forged root words in grade-level context sentences"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.L.4.4.B",
+    "CCSS.ELA-LITERACY.L.5.4.B"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

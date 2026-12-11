@@ -1,0 +1,42 @@
+{
+  "id": "math/rounding-rollercoaster-hill-game",
+  "slug": "rounding-rollercoaster-hill-game",
+  "subject": "math",
+  "title": "Rounding Rollercoaster Hill",
+  "description": "Place a rollercoaster car on a curved number-line hill and predict which benchmark gravity rolls it to—rounding tens, hundreds, and decimals.",
+  "type": "game",
+  "topics": [
+    "rounding",
+    "decimals",
+    "place-value",
+    "number-line"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    8,
+    11
+  ],
+  "skills": [
+    "Rounding whole numbers to the nearest 10 and 100 using a number line",
+    "Identifying the midpoint benchmark (5 or more rounds forward)",
+    "Rounding decimals to the nearest tenth and nearest whole number",
+    "Connecting place value to benchmark distances on a number line"
+  ],
+  "standards": [
+    "CCSS.MATH.3.NBT.A.1",
+    "CCSS.MATH.4.NBT.A.3",
+    "CCSS.MATH.5.NBT.A.4"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

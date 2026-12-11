@@ -1,0 +1,39 @@
+{
+  "id": "logic/venn-diagram-detective-game",
+  "slug": "venn-diagram-detective-game",
+  "subject": "logic",
+  "title": "Venn Diagram Detective",
+  "description": "Sort shapes, animals, and numbers into overlapping Venn diagram circles to discover what belongs in one group, both, or outside.",
+  "type": "game",
+  "topics": [
+    "venn-diagrams",
+    "sorting",
+    "classification",
+    "logic"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [4, 9],
+  "skills": [
+    "Sorting objects into overlapping Venn diagram regions",
+    "Identifying shared attributes in the center intersection",
+    "Classifying items that fit neither rule in the outside zone"
+  ],
+  "standards": [
+    "CCSS.MATH.K.MD.B.3",
+    "CCSS.MATH.1.MD.C.4"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

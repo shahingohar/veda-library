@@ -9,9 +9,9 @@
     "topicsWithWorksheetPct": 100,
     "topicsTwoPlus": 40,
     "topicsTwoPlusPct": 100,
-    "totalGames": 70,
+    "totalGames": 83,
     "totalWorksheets": 40,
-    "totalItems": 110
+    "totalItems": 123
   },
   "bySubject": {
     "math": {
@@ -23,9 +23,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 16,
       "topicsTwoPlusPct": 100,
-      "totalGames": 29,
+      "totalGames": 34,
       "totalWorksheets": 16,
-      "totalItems": 45
+      "totalItems": 50
     },
     "literacy": {
       "label": "Literacy & Language Arts",
@@ -36,9 +36,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 9,
       "topicsTwoPlusPct": 100,
-      "totalGames": 16,
+      "totalGames": 18,
       "totalWorksheets": 9,
-      "totalItems": 25
+      "totalItems": 27
     },
     "science": {
       "label": "Science & Engineering",
@@ -49,9 +49,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 7,
       "topicsTwoPlusPct": 100,
-      "totalGames": 12,
+      "totalGames": 15,
       "totalWorksheets": 7,
-      "totalItems": 19
+      "totalItems": 22
     },
     "logic": {
       "label": "Logic & Computational Thinking",
@@ -62,9 +62,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 3,
       "topicsTwoPlusPct": 100,
-      "totalGames": 4,
+      "totalGames": 6,
       "totalWorksheets": 3,
-      "totalItems": 7
+      "totalItems": 9
     },
     "social-studies": {
       "label": "Social Studies & Geography",
@@ -75,9 +75,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 3,
       "topicsTwoPlusPct": 100,
-      "totalGames": 5,
+      "totalGames": 6,
       "totalWorksheets": 3,
-      "totalItems": 8
+      "totalItems": 9
     },
     "art": {
       "label": "Visual Arts",
@@ -108,38 +108,38 @@
   },
   "byGrade": {
     "pre-k": {
-      "totalItems": 25,
-      "gamesCount": 15,
+      "totalItems": 27,
+      "gamesCount": 17,
       "worksheetsCount": 10
     },
     "kindergarten": {
-      "totalItems": 45,
-      "gamesCount": 27,
+      "totalItems": 51,
+      "gamesCount": 33,
       "worksheetsCount": 18
     },
     "grade-1": {
-      "totalItems": 70,
-      "gamesCount": 43,
+      "totalItems": 80,
+      "gamesCount": 53,
       "worksheetsCount": 27
     },
     "grade-2": {
-      "totalItems": 70,
-      "gamesCount": 44,
+      "totalItems": 79,
+      "gamesCount": 53,
       "worksheetsCount": 26
     },
     "grade-3": {
-      "totalItems": 57,
-      "gamesCount": 37,
+      "totalItems": 65,
+      "gamesCount": 45,
       "worksheetsCount": 20
     },
     "grade-4": {
-      "totalItems": 43,
-      "gamesCount": 28,
+      "totalItems": 48,
+      "gamesCount": 33,
       "worksheetsCount": 15
     },
     "grade-5": {
-      "totalItems": 24,
-      "gamesCount": 16,
+      "totalItems": 28,
+      "gamesCount": 20,
       "worksheetsCount": 8
     }
   },
@@ -206,16 +206,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/number-bonds-to-10-game",
-        "math/number-bonds-to-10-worksheet"
+        "math/number-bonds-to-10-worksheet",
+        "math/make-ten-rainbow-bridge-game"
       ],
       "missingItemIds": []
     },
@@ -281,16 +282,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/balance-scale-mass-game",
-        "math/balance-scale-mass-worksheet"
+        "math/balance-scale-mass-worksheet",
+        "math/metric-kitchen-scale-game"
       ],
       "missingItemIds": []
     },
@@ -306,16 +308,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/ruler-measurement-lab-game",
-        "math/ruler-measurement-lab-worksheet"
+        "math/ruler-measurement-lab-worksheet",
+        "math/unit-conversion-tape-game"
       ],
       "missingItemIds": []
     },
@@ -381,16 +384,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/picture-bar-graph-lab-game",
-        "math/picture-bar-graph-lab-worksheet"
+        "math/picture-bar-graph-lab-worksheet",
+        "math/line-plot-survey-studio-game"
       ],
       "missingItemIds": []
     },
@@ -509,16 +513,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/decimal-hundredths-grid-game",
-        "math/decimal-hundredths-grid-worksheet"
+        "math/decimal-hundredths-grid-worksheet",
+        "math/rounding-rollercoaster-hill-game"
       ],
       "missingItemIds": []
     },
@@ -636,16 +641,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "literacy/sight-word-firefly-game",
-        "literacy/sight-word-firefly-worksheet"
+        "literacy/sight-word-firefly-worksheet",
+        "literacy/sight-word-sentence-train-game"
       ],
       "missingItemIds": []
     },
@@ -765,16 +771,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "literacy/prefix-suffix-factory-game",
-        "literacy/prefix-suffix-factory-worksheet"
+        "literacy/prefix-suffix-factory-worksheet",
+        "literacy/greek-latin-root-forge-game"
       ],
       "missingItemIds": []
     },
@@ -790,16 +797,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "science/five-senses-living-lab-game",
-        "science/five-senses-living-lab-worksheet"
+        "science/five-senses-living-lab-worksheet",
+        "science/seasons-wheel-habitat-game"
       ],
       "missingItemIds": []
     },
@@ -815,16 +823,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "science/plant-life-cycle-worksheet",
-        "science/plant-grower-lab-game"
+        "science/plant-grower-lab-game",
+        "science/butterfly-frog-lifecycle-game"
       ],
       "missingItemIds": []
     },
@@ -868,16 +877,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "science/water-cycle-weather-lab-game",
-        "science/water-cycle-weather-lab-worksheet"
+        "science/water-cycle-weather-lab-worksheet",
+        "science/weather-forecast-station-game"
       ],
       "missingItemIds": []
     },
@@ -1002,16 +1012,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "logic/attribute-sorting-lab-game",
-        "logic/attribute-sorting-lab-worksheet"
+        "logic/attribute-sorting-lab-worksheet",
+        "logic/venn-diagram-detective-game"
       ],
       "missingItemIds": []
     },
@@ -1029,16 +1040,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "logic/block-coding-maze-game",
-        "logic/block-coding-maze-worksheet"
+        "logic/block-coding-maze-worksheet",
+        "logic/pixel-code-debugger-game"
       ],
       "missingItemIds": []
     },
@@ -1108,16 +1120,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "social-studies/timeline-world-explorer-game",
-        "social-studies/timeline-world-explorer-worksheet"
+        "social-studies/timeline-world-explorer-worksheet",
+        "social-studies/continents-oceans-globe-game"
       ],
       "missingItemIds": []
     },

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 110,
+  "totalItems": 123,
   "facets": {
     "subjects": [
       {
@@ -10,15 +10,15 @@
       },
       {
         "value": "literacy",
-        "count": 25
+        "count": 27
       },
       {
         "value": "logic",
-        "count": 7
+        "count": 9
       },
       {
         "value": "math",
-        "count": 45
+        "count": 50
       },
       {
         "value": "music",
@@ -26,11 +26,11 @@
       },
       {
         "value": "science",
-        "count": 19
+        "count": 22
       },
       {
         "value": "social-studies",
-        "count": 8
+        "count": 9
       }
     ],
     "topics": [
@@ -40,7 +40,7 @@
       },
       {
         "value": "addition",
-        "count": 8
+        "count": 9
       },
       {
         "value": "algebraic-thinking",
@@ -48,7 +48,7 @@
       },
       {
         "value": "algorithms",
-        "count": 2
+        "count": 3
       },
       {
         "value": "alphabet",
@@ -64,7 +64,7 @@
       },
       {
         "value": "animals",
-        "count": 2
+        "count": 3
       },
       {
         "value": "area",
@@ -132,11 +132,15 @@
       },
       {
         "value": "civics",
-        "count": 2
+        "count": 3
       },
       {
         "value": "classification",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "climate",
+        "count": 1
       },
       {
         "value": "clocks",
@@ -144,7 +148,7 @@
       },
       {
         "value": "coding",
-        "count": 2
+        "count": 3
       },
       {
         "value": "coins",
@@ -175,6 +179,10 @@
         "count": 2
       },
       {
+        "value": "comparison",
+        "count": 1
+      },
+      {
         "value": "compass",
         "count": 2
       },
@@ -192,7 +200,7 @@
       },
       {
         "value": "continents",
-        "count": 2
+        "count": 3
       },
       {
         "value": "contractions",
@@ -224,11 +232,15 @@
       },
       {
         "value": "data",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "debugging",
+        "count": 1
       },
       {
         "value": "decimals",
-        "count": 2
+        "count": 3
       },
       {
         "value": "decoding",
@@ -316,11 +328,11 @@
       },
       {
         "value": "five-senses",
-        "count": 2
+        "count": 3
       },
       {
         "value": "fluency",
-        "count": 2
+        "count": 3
       },
       {
         "value": "food-chains",
@@ -356,7 +368,11 @@
       },
       {
         "value": "graphs",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "greek-latin-roots",
+        "count": 1
       },
       {
         "value": "habitats",
@@ -391,12 +407,16 @@
         "count": 1
       },
       {
+        "value": "instruments",
+        "count": 1
+      },
+      {
         "value": "landforms",
         "count": 2
       },
       {
         "value": "length",
-        "count": 2
+        "count": 3
       },
       {
         "value": "letter-sounds",
@@ -408,7 +428,7 @@
       },
       {
         "value": "life-cycles",
-        "count": 2
+        "count": 3
       },
       {
         "value": "life-science",
@@ -419,20 +439,28 @@
         "count": 1
       },
       {
+        "value": "line-plots",
+        "count": 1
+      },
+      {
         "value": "listening",
         "count": 1
       },
       {
         "value": "living-things",
-        "count": 3
+        "count": 4
       },
       {
         "value": "logic",
-        "count": 6
+        "count": 7
       },
       {
         "value": "long-vowels",
         "count": 3
+      },
+      {
+        "value": "loops",
+        "count": 1
       },
       {
         "value": "magic-e",
@@ -445,6 +473,10 @@
       {
         "value": "main-idea",
         "count": 2
+      },
+      {
+        "value": "making-10",
+        "count": 1
       },
       {
         "value": "making-ten",
@@ -460,7 +492,7 @@
       },
       {
         "value": "mass",
-        "count": 2
+        "count": 3
       },
       {
         "value": "materials",
@@ -468,10 +500,14 @@
       },
       {
         "value": "measurement",
-        "count": 10
+        "count": 13
       },
       {
         "value": "melody",
+        "count": 1
+      },
+      {
+        "value": "metamorphosis",
         "count": 1
       },
       {
@@ -484,7 +520,7 @@
       },
       {
         "value": "morphology",
-        "count": 2
+        "count": 3
       },
       {
         "value": "multiplication",
@@ -499,6 +535,10 @@
         "count": 1
       },
       {
+        "value": "nature",
+        "count": 1
+      },
+      {
         "value": "needs-and-wants",
         "count": 2
       },
@@ -508,7 +548,11 @@
       },
       {
         "value": "number-bonds",
-        "count": 2
+        "count": 3
+      },
+      {
+        "value": "number-line",
+        "count": 1
       },
       {
         "value": "number-lines",
@@ -520,7 +564,7 @@
       },
       {
         "value": "oceans",
-        "count": 2
+        "count": 3
       },
       {
         "value": "order-of-operations",
@@ -580,7 +624,7 @@
       },
       {
         "value": "place-value",
-        "count": 6
+        "count": 7
       },
       {
         "value": "planets",
@@ -588,7 +632,7 @@
       },
       {
         "value": "plants",
-        "count": 2
+        "count": 3
       },
       {
         "value": "precipitation",
@@ -612,7 +656,7 @@
       },
       {
         "value": "reading",
-        "count": 13
+        "count": 14
       },
       {
         "value": "reading-comprehension",
@@ -648,19 +692,19 @@
       },
       {
         "value": "rounding",
-        "count": 2
+        "count": 3
       },
       {
         "value": "rulers",
-        "count": 2
+        "count": 3
       },
       {
         "value": "seasons",
-        "count": 2
+        "count": 3
       },
       {
         "value": "sentences",
-        "count": 3
+        "count": 4
       },
       {
         "value": "sequencing",
@@ -676,7 +720,7 @@
       },
       {
         "value": "sight-words",
-        "count": 2
+        "count": 3
       },
       {
         "value": "simple-machines",
@@ -692,7 +736,7 @@
       },
       {
         "value": "sorting",
-        "count": 4
+        "count": 5
       },
       {
         "value": "sound",
@@ -771,12 +815,16 @@
         "count": 2
       },
       {
+        "value": "venn-diagrams",
+        "count": 1
+      },
+      {
         "value": "visual-arts",
         "count": 1
       },
       {
         "value": "vocabulary",
-        "count": 4
+        "count": 5
       },
       {
         "value": "volume",
@@ -792,7 +840,7 @@
       },
       {
         "value": "water-cycle",
-        "count": 2
+        "count": 3
       },
       {
         "value": "waves",
@@ -800,10 +848,14 @@
       },
       {
         "value": "weather",
-        "count": 2
+        "count": 3
       },
       {
         "value": "weather-instruments",
+        "count": 1
+      },
+      {
+        "value": "weight",
         "count": 1
       },
       {
@@ -819,8 +871,12 @@
         "count": 1
       },
       {
+        "value": "word-study",
+        "count": 1
+      },
+      {
         "value": "world-geography",
-        "count": 2
+        "count": 3
       },
       {
         "value": "writing",
@@ -830,37 +886,37 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 25
+        "count": 27
       },
       {
         "value": "kindergarten",
-        "count": 45
+        "count": 51
       },
       {
         "value": "grade-1",
-        "count": 70
+        "count": 80
       },
       {
         "value": "grade-2",
-        "count": 70
+        "count": 79
       },
       {
         "value": "grade-3",
-        "count": 57
+        "count": 65
       },
       {
         "value": "grade-4",
-        "count": 43
+        "count": 48
       },
       {
         "value": "grade-5",
-        "count": 24
+        "count": 28
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 70
+        "count": 83
       },
       {
         "value": "worksheet",
@@ -870,11 +926,11 @@
     "difficulties": [
       {
         "value": "beginner",
-        "count": 65
+        "count": 71
       },
       {
         "value": "intermediate",
-        "count": 45
+        "count": 52
       }
     ]
   },
@@ -1344,6 +1400,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-11",
       "url": "items/literacy/figurative-language-detective-game/index.html"
+    },
+    {
+      "id": "literacy/greek-latin-root-forge-game",
+      "slug": "greek-latin-root-forge-game",
+      "subject": "literacy",
+      "title": "Greek & Latin Root Forge",
+      "description": "Snap Greek and Latin root medallions onto a glowing forge anvil to hammer together vocabulary words matching target meaning clues.",
+      "type": "game",
+      "topics": [
+        "greek-latin-roots",
+        "morphology",
+        "vocabulary",
+        "word-study"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Combining Greek and Latin roots to build academic vocabulary",
+        "Matching common roots (tele, bio, geo, aqu, therm, port) to meanings",
+        "Inferring word definitions from two-part morphological structure",
+        "Applying forged root words in grade-level context sentences"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.4.4.B",
+        "CCSS.ELA-LITERACY.L.5.4.B"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/greek-latin-root-forge-game/index.html"
     },
     {
       "id": "literacy/letter-sound-safari-game",
@@ -1893,6 +1991,48 @@
       "url": "items/literacy/sight-word-firefly-worksheet/index.html"
     },
     {
+      "id": "literacy/sight-word-sentence-train-game",
+      "slug": "sight-word-sentence-train-game",
+      "subject": "literacy",
+      "title": "Sight-Word Sentence Train",
+      "description": "Listen to each sentence and snap the right high-frequency sight word into the glowing freight car to send the train chugging down the tracks.",
+      "type": "game",
+      "topics": [
+        "sight-words",
+        "reading",
+        "sentences",
+        "fluency"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Recognizing high-frequency Dolch sight words in context",
+        "Completing simple sentences with accurate sight words",
+        "Distinguishing look-alike sight words (there/their, where/were)",
+        "Building early reading fluency with audio-supported sentences"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.3.C",
+        "CCSS.ELA-LITERACY.RF.1.3.G"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/sight-word-sentence-train-game/index.html"
+    },
+    {
       "id": "literacy/story-detective-comprehension-game",
       "slug": "story-detective-comprehension-game",
       "subject": "literacy",
@@ -2368,6 +2508,92 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/logic/pattern-sequence-detective-worksheet/index.html"
+    },
+    {
+      "id": "logic/pixel-code-debugger-game",
+      "slug": "pixel-code-debugger-game",
+      "subject": "logic",
+      "title": "Pixel Code Debugger",
+      "description": "Test-run a robot's code on a 5×5 pixel maze, spot the one buggy command or repeat loop, swap it out, and guide the robot to the star.",
+      "type": "game",
+      "topics": [
+        "coding",
+        "debugging",
+        "algorithms",
+        "loops"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Tracing step-by-step robot code on a 5×5 grid",
+        "Locating and fixing a buggy directional command",
+        "Debugging repeat loop counts to reach a target"
+      ],
+      "standards": [
+        "CSTA.1A-AP-14",
+        "CSTA.1B-AP-15"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/logic/pixel-code-debugger-game/index.html"
+    },
+    {
+      "id": "logic/venn-diagram-detective-game",
+      "slug": "venn-diagram-detective-game",
+      "subject": "logic",
+      "title": "Venn Diagram Detective",
+      "description": "Sort shapes, animals, and numbers into overlapping Venn diagram circles to discover what belongs in one group, both, or outside.",
+      "type": "game",
+      "topics": [
+        "venn-diagrams",
+        "sorting",
+        "classification",
+        "logic"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        4,
+        9
+      ],
+      "skills": [
+        "Sorting objects into overlapping Venn diagram regions",
+        "Identifying shared attributes in the center intersection",
+        "Classifying items that fit neither rule in the outside zone"
+      ],
+      "standards": [
+        "CCSS.MATH.K.MD.B.3",
+        "CCSS.MATH.1.MD.C.4"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/logic/venn-diagram-detective-game/index.html"
     },
     {
       "id": "math/area-perimeter-angles-worksheet",
@@ -3237,6 +3463,126 @@
       "url": "items/math/fractions-visual-bars-worksheet/index.html"
     },
     {
+      "id": "math/line-plot-survey-studio-game",
+      "slug": "line-plot-survey-studio-game",
+      "subject": "math",
+      "title": "Line-Plot Survey Studio",
+      "description": "Tap number-line columns to stack X markers from class survey cards, then read your completed line plot to find the most common value, total count, or column difference.",
+      "type": "game",
+      "topics": [
+        "graphs",
+        "data",
+        "line-plots",
+        "measurement"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Plotting measurement data on a line plot",
+        "Finding mode, fewest, and totals on line plots",
+        "Comparing column heights on a line plot"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.D.9",
+        "CCSS.MATH.3.MD.B.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/line-plot-survey-studio-game/index.html"
+    },
+    {
+      "id": "math/make-ten-rainbow-bridge-game",
+      "slug": "make-ten-rainbow-bridge-game",
+      "subject": "math",
+      "title": "Make-10 Rainbow Bridge",
+      "description": "Tap number clouds to complete glowing rainbow arches to 10, fill ten-frames for missing partners, and bridge through 10 to solve addition within 20.",
+      "type": "game",
+      "topics": [
+        "number-bonds",
+        "making-10",
+        "addition"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        5,
+        7
+      ],
+      "skills": [
+        "Making 10 using rainbow number pairs",
+        "Finding missing addends to make 10",
+        "Bridging through 10 to add within 20"
+      ],
+      "standards": [
+        "CCSS.MATH.K.OA.A.4",
+        "CCSS.MATH.1.OA.C.6"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/make-ten-rainbow-bridge-game/index.html"
+    },
+    {
+      "id": "math/metric-kitchen-scale-game",
+      "slug": "metric-kitchen-scale-game",
+      "subject": "math",
+      "title": "Metric Kitchen Scale",
+      "description": "Tap illustrated groceries onto an interactive dial kitchen scale to hit exact recipe weights, build mass combinations, and find how many more grams are needed.",
+      "type": "game",
+      "topics": [
+        "mass",
+        "weight",
+        "measurement"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Measuring mass on a dial scale",
+        "Combining weights to match a target mass",
+        "Finding missing grams to reach a target"
+      ],
+      "standards": [
+        "CCSS.MATH.K.MD.A.2",
+        "CCSS.MATH.3.MD.A.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/metric-kitchen-scale-game/index.html"
+    },
+    {
       "id": "math/multiplication-area-garden-game",
       "slug": "multiplication-area-garden-game",
       "subject": "math",
@@ -3816,6 +4162,49 @@
       "url": "items/math/regrouping-place-value-bank-game/index.html"
     },
     {
+      "id": "math/rounding-rollercoaster-hill-game",
+      "slug": "rounding-rollercoaster-hill-game",
+      "subject": "math",
+      "title": "Rounding Rollercoaster Hill",
+      "description": "Place a rollercoaster car on a curved number-line hill and predict which benchmark gravity rolls it to—rounding tens, hundreds, and decimals.",
+      "type": "game",
+      "topics": [
+        "rounding",
+        "decimals",
+        "place-value",
+        "number-line"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Rounding whole numbers to the nearest 10 and 100 using a number line",
+        "Identifying the midpoint benchmark (5 or more rounds forward)",
+        "Rounding decimals to the nearest tenth and nearest whole number",
+        "Connecting place value to benchmark distances on a number line"
+      ],
+      "standards": [
+        "CCSS.MATH.3.NBT.A.1",
+        "CCSS.MATH.4.NBT.A.3",
+        "CCSS.MATH.5.NBT.A.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/rounding-rollercoaster-hill-game/index.html"
+    },
+    {
       "id": "math/ruler-measurement-lab-game",
       "slug": "ruler-measurement-lab-game",
       "subject": "math",
@@ -4146,6 +4535,47 @@
       "url": "items/math/ten-frame-subitizing-race-game/index.html"
     },
     {
+      "id": "math/unit-conversion-tape-game",
+      "slug": "unit-conversion-tape-game",
+      "subject": "math",
+      "title": "Measuring Tape Comparison Lab",
+      "description": "Pull a retractable tape measure to measure two illustrated objects side by side, compare lengths with offset starts, and convert feet to inches or meters to centimeters.",
+      "type": "game",
+      "topics": [
+        "measurement",
+        "length",
+        "rulers",
+        "comparison"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Measuring lengths with a tape measure",
+        "Comparing how much longer or shorter objects are",
+        "Converting feet to inches and meters to cm"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.A.4",
+        "CCSS.MATH.2.MD.B.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/unit-conversion-tape-game/index.html"
+    },
+    {
       "id": "math/volume-cube-builder-game",
       "slug": "volume-cube-builder-game",
       "subject": "math",
@@ -4403,6 +4833,49 @@
       "version": "1.0.0",
       "createdAt": "2026-12-11",
       "url": "items/science/animal-classification-lab-game/index.html"
+    },
+    {
+      "id": "science/butterfly-frog-lifecycle-game",
+      "slug": "butterfly-frog-lifecycle-game",
+      "subject": "science",
+      "title": "Life-Cycle Clockwork Wheel",
+      "description": "Snap illustrated life-cycle stages into a circular clockwise wheel for butterflies, frogs, sunflowers, ladybugs, sea turtles, and apple trees to see how living things grow and repeat!",
+      "type": "game",
+      "topics": [
+        "life-cycles",
+        "plants",
+        "animals",
+        "metamorphosis"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Sequencing 4-stage animal metamorphosis cycles for butterflies and frogs",
+        "Ordering plant life cycles from seed to sprout, bud, and bloom",
+        "Recognizing that life cycles repeat in a continuous circular pattern",
+        "Distinguishing organism-specific stages from unrelated distractor stages"
+      ],
+      "standards": [
+        "NGSS.1-LS1-2",
+        "NGSS.2-LS2-2",
+        "NGSS.3-LS1-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/science/butterfly-frog-lifecycle-game/index.html"
     },
     {
       "id": "science/earth-moon-solar-lab-game",
@@ -4883,6 +5356,48 @@
       "url": "items/science/rock-cycle-landforms-game/index.html"
     },
     {
+      "id": "science/seasons-wheel-habitat-game",
+      "slug": "seasons-wheel-habitat-game",
+      "subject": "science",
+      "title": "Seasons Wheel & Habitat Explorer",
+      "description": "Spin the interactive 4-season nature wheel to match sky, trees, clothing, plant changes, and animal behaviors across Spring, Summer, Autumn, and Winter, plus living vs. nonliving clues!",
+      "type": "game",
+      "topics": [
+        "seasons",
+        "living-things",
+        "five-senses",
+        "nature"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Identifying the four seasons and their weather patterns",
+        "Observing how plants and trees change across seasons",
+        "Matching animal behaviors like hibernation and migration to seasons",
+        "Distinguishing living things from nonliving things in nature"
+      ],
+      "standards": [
+        "NGSS.K-ESS2-1",
+        "NGSS.K-LS1-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/science/seasons-wheel-habitat-game/index.html"
+    },
+    {
       "id": "science/simple-machines-circuits-worksheet",
       "slug": "simple-machines-circuits-worksheet",
       "subject": "science",
@@ -5190,6 +5705,49 @@
       "url": "items/science/water-cycle-weather-lab-worksheet/index.html"
     },
     {
+      "id": "science/weather-forecast-station-game",
+      "slug": "weather-forecast-station-game",
+      "subject": "science",
+      "title": "Junior Meteorologist Forecast Station",
+      "description": "Inspect a live SVG thermometer, rain gauge, and cloud/wind viewer to configure the daily Weather Broadcast Board—reading temperatures, cloud types, storm alerts, and water-cycle stages!",
+      "type": "game",
+      "topics": [
+        "weather",
+        "water-cycle",
+        "instruments",
+        "climate"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        6,
+        10
+      ],
+      "skills": [
+        "Reading temperature on a Fahrenheit thermometer and rainfall on a rain gauge",
+        "Identifying cumulus, stratus, cumulonimbus, and cirrus cloud types",
+        "Matching weather observations to temperature bands and safety gear",
+        "Connecting weather patterns to water-cycle stages and storm fronts"
+      ],
+      "standards": [
+        "NGSS.K-ESS2-1",
+        "NGSS.3-ESS2-1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/science/weather-forecast-station-game/index.html"
+    },
+    {
       "id": "social-studies/community-helpers-town-game",
       "slug": "community-helpers-town-game",
       "subject": "social-studies",
@@ -5360,6 +5918,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/social-studies/compass-map-explorer-worksheet/index.html"
+    },
+    {
+      "id": "social-studies/continents-oceans-globe-game",
+      "slug": "continents-oceans-globe-game",
+      "subject": "social-studies",
+      "title": "Continents & Oceans Globe Explorer",
+      "description": "Pin continents and oceans on an interactive world map using geography dispatches, landmark clues, and hemisphere riddles.",
+      "type": "game",
+      "topics": [
+        "world-geography",
+        "continents",
+        "oceans",
+        "civics"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Locating all 7 continents and 5 oceans on a world map",
+        "Matching world landmarks and wildlife to continents",
+        "Using hemispheres and compass neighbors to find regions"
+      ],
+      "standards": [
+        "C3.D2.Geo.2.3-5",
+        "C3.D2.Geo.3.3-5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/social-studies/continents-oceans-globe-game/index.html"
     },
     {
       "id": "social-studies/economics-lemonade-stand-game",

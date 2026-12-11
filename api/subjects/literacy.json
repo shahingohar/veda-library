@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "literacy",
-  "totalItems": 25,
+  "totalItems": 27,
   "items": [
     {
       "id": "literacy/compound-word-workshop-game",
@@ -337,6 +337,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-11",
       "url": "items/literacy/figurative-language-detective-game/index.html"
+    },
+    {
+      "id": "literacy/greek-latin-root-forge-game",
+      "slug": "greek-latin-root-forge-game",
+      "subject": "literacy",
+      "title": "Greek & Latin Root Forge",
+      "description": "Snap Greek and Latin root medallions onto a glowing forge anvil to hammer together vocabulary words matching target meaning clues.",
+      "type": "game",
+      "topics": [
+        "greek-latin-roots",
+        "morphology",
+        "vocabulary",
+        "word-study"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Combining Greek and Latin roots to build academic vocabulary",
+        "Matching common roots (tele, bio, geo, aqu, therm, port) to meanings",
+        "Inferring word definitions from two-part morphological structure",
+        "Applying forged root words in grade-level context sentences"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.4.4.B",
+        "CCSS.ELA-LITERACY.L.5.4.B"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/greek-latin-root-forge-game/index.html"
     },
     {
       "id": "literacy/letter-sound-safari-game",
@@ -884,6 +926,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/literacy/sight-word-firefly-worksheet/index.html"
+    },
+    {
+      "id": "literacy/sight-word-sentence-train-game",
+      "slug": "sight-word-sentence-train-game",
+      "subject": "literacy",
+      "title": "Sight-Word Sentence Train",
+      "description": "Listen to each sentence and snap the right high-frequency sight word into the glowing freight car to send the train chugging down the tracks.",
+      "type": "game",
+      "topics": [
+        "sight-words",
+        "reading",
+        "sentences",
+        "fluency"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        5,
+        8
+      ],
+      "skills": [
+        "Recognizing high-frequency Dolch sight words in context",
+        "Completing simple sentences with accurate sight words",
+        "Distinguishing look-alike sight words (there/their, where/were)",
+        "Building early reading fluency with audio-supported sentences"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.3.C",
+        "CCSS.ELA-LITERACY.RF.1.3.G"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/sight-word-sentence-train-game/index.html"
     },
     {
       "id": "literacy/story-detective-comprehension-game",

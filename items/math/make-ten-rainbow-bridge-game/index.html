@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make-10 Rainbow Bridge — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .rb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .rb-stage {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 65%, #ecfdf5 100%);
+      border: 1.5px solid #bae6fd;
+      border-radius: 16px;
+      padding: 10px 8px 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .rb-svg {
+      display: block;
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .rb-arch {
+      fill: none;
+      stroke-linecap: round;
+      transition: opacity 220ms ease, stroke-width 220ms ease;
+    }
+    .rb-arch-hint {
+      animation: rb-pulse 950ms ease-in-out infinite;
+    }
+    @keyframes rb-pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .rb-equation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 24px;
+      font-weight: 800;
+      margin: 6px 0 10px;
+      color: var(--g-ink);
+    }
+    .rb-eq-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+    }
+    .rb-eq-pill.is-given {
+      background: var(--g-primary-soft);
+      border-color: var(--g-primary);
+      color: var(--g-primary);
+    }
+    .rb-eq-pill.is-target {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      border-style: dashed;
+    }
+    .rb-eq-pill.is-solved {
+      background: var(--g-good-soft);
+      border-color: var(--g-good);
+      color: #166534;
+      border-style: solid;
+    }
+    .rb-frames {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 8px 0 12px;
+    }
+    .rb-frame-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .rb-frame-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--g-muted);
+    }
+    .rb-tenframe {
+      display: grid;
+      grid-template-columns: repeat(5, 28px);
+      gap: 3px;
+      padding: 5px;
+      background: #1e293b;
+      border-radius: 10px;
+    }
+    .rb-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rb-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background: var(--g-primary);
+    }
+    .rb-dot.is-second {
+      background: #f97316;
+    }
+    .rb-dot.is-moved {
+      background: #0d9488;
+      box-shadow: 0 0 0 2px #99f6e4;
+    }
+    .rb-dot.is-ghost {
+      background: transparent;
+      border: 2px dashed #f59e0b;
+    }
+    .rb-clouds-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .rb-cloud-btn {
+      appearance: none;
+      min-height: 50px;
+      border-radius: 999px;
+      border: 2.5px solid #93c5fd;
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 #bfdbfe;
+      transition: transform 90ms ease, background 120ms ease, border-color 120ms ease;
+    }
+    .rb-cloud-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--g-primary);
+    }
+    .rb-cloud-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .rb-cloud-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+    .rb-cloud-btn.is-given {
+      background: var(--g-primary);
+      border-color: var(--g-primary);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #3730a3;
+    }
+    .rb-cloud-btn.is-correct {
+      background: var(--g-good);
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #166534;
+    }
+    .rb-cloud-btn.is-hint-glow {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+    .rb-cloud-btn:disabled:not(.is-given):not(.is-correct) {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .rb-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+    .rb-choices .g-btn {
+      min-height: 56px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .rb-step-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--g-accent-soft);
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 480px) {
+      .rb-clouds-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .rb-cloud-btn {
+        min-height: 48px;
+        font-size: 18px;
+      }
+      .rb-equation {
+        font-size: 20px;
+      }
+      .rb-tenframe {
+        grid-template-columns: repeat(5, 24px);
+      }
+      .rb-cell {
+        width: 24px;
+        height: 24px;
+      }
+      .rb-dot {
+        width: 16px;
+        height: 16px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rb-arch-hint { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Make-10 Rainbow Bridge</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="rb-controls">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read question aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, shuffle, createVedaBridge, playTone, computeStars } from '../../../shared/game-kit.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+
+    const ITEM_ID = 'math/make-ten-rainbow-bridge-game';
+    const SKILLS = [
+      'Making 10 using rainbow number pairs',
+      'Finding missing addends to make 10',
+      'Bridging through 10 to add within 20',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const RAINBOW_PAIRS = [
+      { a: 0, b: 10, color: '#ef4444', r: 235 },
+      { a: 1, b: 9, color: '#f97316', r: 192 },
+      { a: 2, b: 8, color: '#eab308', r: 150 },
+      { a: 3, b: 7, color: '#22c55e', r: 110 },
+      { a: 4, b: 6, color: '#3b82f6', r: 72 },
+      { a: 5, b: 5, color: '#a855f7', r: 36 },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '8101';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let challengePhase = 'bridge'; // 'bridge' | 'sum'
+    let currentPromptText = '';
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptText, () => muted);
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        stopSpeech();
+        startNewSession();
+      },
+    });
+
+    function buildRounds(roundSeed, diff) {
+      const rng = createRng(`${ITEM_ID}:${diff}:${roundSeed}`);
+      if (diff === 'warmup') {
+        const starts = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, TOTAL_ROUNDS);
+        return starts.map((a) => ({ mode: 'warmup', a, partner: 10 - a }));
+      }
+      if (diff === 'practice') {
+        const starts = shuffle(rng, [0, 1, 2, 3, 4, 6, 7, 8, 9, 10]).slice(0, TOTAL_ROUNDS);
+        return starts.map((a) => ({ mode: 'practice', a, partner: 10 - a }));
+      }
+      // Challenge: bridge through 10 (a in 6..9, b > 10 - a so sum is 11..17)
+      const pairs = [];
+      for (let a = 6; a <= 9; a++) {
+        const need = 10 - a;
+        for (let rem = 1; rem <= 6; rem++) {
+          const b = need + rem;
+          if (b <= 9 && a + b <= 17) {
+            pairs.push({ a, b, need, rem, sum: a + b });
+          }
+        }
+      }
+      const chosen = shuffle(rng, pairs).slice(0, TOTAL_ROUNDS);
+      return chosen.map((p) => {
+        const sumOpts = new Set([p.sum]);
+        for (const delta of shuffle(rng, [-2, -1, 1, 2, 3])) {
+          const cand = p.sum + delta;
+          if (sumOpts.size < 4 && cand >= 11 && cand <= 19) sumOpts.add(cand);
+        }
+        return {
+          mode: 'challenge',
+          ...p,
+          sumChoices: shuffle(rng, Array.from(sumOpts)),
+        };
+      });
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function cloudX(n) {
+      return 45 + n * 47;
+    }
+
+    function rainbowSvg({ activeA, partner, solved, showGuide }) {
+      const baselineY = 174;
+      const arches = RAINBOW_PAIRS.map((pair) => {
+        const isTargetPair = pair.a === activeA || pair.b === activeA;
+        const x1 = cloudX(pair.a);
+        const x2 = cloudX(pair.b);
+        const rx = pair.a === 5 ? 24 : (x2 - x1) / 2;
+        const ry = pair.a === 5 ? 46 : Math.max(44, rx * 0.64);
+        const d = pair.a === 5
+          ? `M ${x1 - 14} ${baselineY - 6} A ${rx} ${ry} 0 1 1 ${x1 + 14} ${baselineY - 6}`
+          : `M ${x1} ${baselineY - 6} A ${rx} ${ry} 0 0 1 ${x2} ${baselineY - 6}`;
+
+        let opacity = 0.18;
+        let width = 10;
+        let dash = '';
+        let cls = 'rb-arch';
+        if (isTargetPair && solved) {
+          opacity = 1;
+          width = 16;
+        } else if (isTargetPair && showGuide) {
+          opacity = 0.85;
+          width = 13;
+          dash = 'stroke-dasharray="10 8"';
+          cls = 'rb-arch rb-arch-hint';
+        }
+        return `<path class="${cls}" d="${d}" stroke="${pair.color}" stroke-width="${width}" opacity="${opacity}" ${dash}/>`;
+      }).join('');
+
+      const clouds = Array.from({ length: 11 }, (_, n) => {
+        const cx = cloudX(n);
+        const isGiven = n === activeA;
+        const isPartnerSolved = solved && n === partner;
+        const isPartnerHint = !solved && showGuide && attemptsThisRound >= 2 && n === partner;
+        const fill = isPartnerSolved ? '#16a34a' : isGiven ? '#4f46e5' : isPartnerHint ? '#fef3c7' : '#ffffff';
+        const stroke = isPartnerSolved ? '#15803d' : isGiven ? '#3730a3' : isPartnerHint ? '#f59e0b' : '#93c5fd';
+        const textFill = isPartnerSolved || isGiven ? '#ffffff' : '#0f172a';
+        return `
+          <g transform="translate(${cx}, ${baselineY})">
+            <circle cx="-11" cy="2" r="11" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="11" cy="2" r="11" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="0" cy="-3" r="15" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+            <rect x="-13" y="0" width="26" height="12" rx="6" fill="${fill}"/>
+            <text x="0" y="6" text-anchor="middle" font-size="14" font-weight="800" fill="${textFill}" font-family="system-ui, sans-serif">${n}</text>
+          </g>`;
+      }).join('');
+
+      const badge = solved
+        ? `<g transform="translate(280, 26)">
+             <rect x="-66" y="-16" width="132" height="30" rx="15" fill="#16a34a"/>
+             <text x="0" y="4" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${activeA} + ${partner} = 10!</text>
+           </g>`
+        : '';
+
+      return `
+        <svg class="rb-svg" viewBox="0 0 560 206" role="img" aria-label="Make 10 rainbow bridge with clouds numbered 0 to 10">
+          ${arches}
+          ${clouds}
+          ${badge}
+        </svg>`;
+    }
+
+    function renderTenFrame(filled, secondCount = 0, ghostCount = 0, label = '') {
+      let cells = '';
+      for (let i = 0; i < 10; i++) {
+        let dot = '';
+        if (i < filled) {
+          dot = '<span class="rb-dot"></span>';
+        } else if (i < filled + secondCount) {
+          dot = '<span class="rb-dot is-moved"></span>';
+        } else if (i < filled + secondCount + ghostCount) {
+          dot = '<span class="rb-dot is-ghost"></span>';
+        }
+        cells += `<div class="rb-cell">${dot}</div>`;
+      }
+      return `
+        <div class="rb-frame-box">
+          <div class="rb-tenframe" aria-hidden="true">${cells}</div>
+          ${label ? `<span class="rb-frame-label">${label}</span>` : ''}
+        </div>`;
+    }
+
+    function renderSecondFrame(count, label = '') {
+      let cells = '';
+      for (let i = 0; i < 10; i++) {
+        const dot = i < count ? '<span class="rb-dot is-second"></span>' : '';
+        cells += `<div class="rb-cell">${dot}</div>`;
+      }
+      return `
+        <div class="rb-frame-box">
+          <div class="rb-tenframe" aria-hidden="true">${cells}</div>
+          ${label ? `<span class="rb-frame-label">${label}</span>` : ''}
+        </div>`;
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      roundSolved = false;
+      attemptsThisRound = 0;
+      challengePhase = 'bridge';
+      drawCurrentState();
+    }
+
+    function drawCurrentState(feedbackText, feedbackKind = 'is-empty') {
+      const r = rounds[currentIndex];
+      const showGuide = attemptsThisRound >= 1;
+
+      if (r.mode === 'warmup' || r.mode === 'practice') {
+        const promptHtml = r.mode === 'warmup'
+          ? `Which cloud makes <strong>10</strong> with <strong>${r.a}</strong>?`
+          : `Find the missing partner: <strong>${r.a} + ? = 10</strong>`;
+        currentPromptText = r.mode === 'warmup'
+          ? `Which cloud makes 10 with ${r.a}? Tap the partner number to light up the rainbow arch.`
+          : `Find the missing partner. ${r.a} plus what number equals 10?`;
+
+        const defaultFb = r.mode === 'warmup'
+          ? `Tap the partner cloud below to complete the rainbow to 10.`
+          : `Count the empty spaces in the ten-frame, then tap the partner cloud!`;
+
+        const frameHtml = r.mode === 'practice'
+          ? `<div class="rb-frames">${renderTenFrame(r.a, roundSolved ? r.partner : 0, showGuide && !roundSolved ? r.partner : 0, `${r.a} filled, ${roundSolved ? 0 : r.partner} empty`)}</div>`
+          : '';
+
+        const cloudButtons = Array.from({ length: 11 }, (_, n) => {
+          const isGiven = n === r.a && r.a !== 5;
+          const isSolvedPartner = roundSolved && n === r.partner;
+          const isHintGlow = !roundSolved && attemptsThisRound >= 2 && n === r.partner;
+          const cls = ['rb-cloud-btn'];
+          if (isGiven) cls.push('is-given');
+          if (isSolvedPartner) cls.push('is-correct');
+          if (isHintGlow) cls.push('is-hint-glow');
+          const disabled = roundSolved || isGiven;
+          return `<button type="button" class="${cls.join(' ')}" data-cloud="${n}" aria-label="Cloud ${n}" ${disabled ? 'disabled' : ''}>${n}</button>`;
+        }).join('');
+
+        cardEl.innerHTML = `
+          <p class="g-prompt">${promptHtml}</p>
+          <div class="rb-stage" id="rb-stage">${rainbowSvg({ activeA: r.a, partner: r.partner, solved: roundSolved, showGuide })}</div>
+          <div class="rb-equation">
+            <span class="rb-eq-pill is-given">${r.a}</span>
+            <span>+</span>
+            <span class="rb-eq-pill ${roundSolved ? 'is-solved' : 'is-target'}">${roundSolved ? r.partner : '?'}</span>
+            <span>=</span>
+            <span class="rb-eq-pill">10</span>
+          </div>
+          ${frameHtml}
+          <div class="rb-clouds-grid" role="group" aria-label="Number clouds 0 to 10">${cloudButtons}</div>
+          <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText || defaultFb}</div>
+          <div class="g-actions" id="next-wrap"></div>
+        `;
+
+        if (roundSolved) {
+          showNextButton();
+          return;
+        }
+
+        cardEl.querySelectorAll('[data-cloud]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (roundSolved) return;
+            const picked = Number(btn.getAttribute('data-cloud'));
+            attemptsThisRound++;
+            if (picked === r.partner) {
+              handleRoundSuccess(btn, `🌈 Rainbow complete! ${r.a} + ${r.partner} = 10!`);
+            } else {
+              handleWrongAttempt(btn, picked, r.a, r.partner);
+            }
+          });
+        });
+        return;
+      }
+
+      // Challenge mode: bridge through 10 (2 phases)
+      const isPhase1 = challengePhase === 'bridge';
+      const promptHtml = isPhase1
+        ? `Bridge through 10! To solve <strong>${r.a} + ${r.b}</strong>, how many move from <strong>${r.b}</strong> to fill <strong>10</strong>?`
+        : `Awesome! Now finish the sum: <strong>10 + ${r.rem} = ?</strong>`;
+      currentPromptText = isPhase1
+        ? `Bridge through 10. To solve ${r.a} plus ${r.b}, how many move from ${r.b} to make 10?`
+        : `Now finish the sum. 10 plus ${r.rem} equals what?`;
+
+      const defaultFb = isPhase1
+        ? `Look at the first ten-frame with ${r.a} dots. How many more make 10?`
+        : `You made 10 with ${r.rem} left over. Tap the total!`;
+
+      const framesHtml = isPhase1
+        ? `<div class="rb-frames">
+             ${renderTenFrame(r.a, 0, showGuide ? r.need : 0, `First frame: ${r.a}`)}
+             ${renderSecondFrame(r.b, `Second frame: ${r.b}`)}
+           </div>`
+        : `<div class="rb-frames">
+             ${renderTenFrame(r.a, r.need, 0, `Full 10! (${r.a} + ${r.need})`)}
+             ${renderSecondFrame(r.rem, `${r.rem} left over`)}
+           </div>`;
+
+      const interactiveHtml = isPhase1
+        ? `<div class="rb-clouds-grid" role="group" aria-label="Choose how many to move to make 10">
+             ${[1, 2, 3, 4, 5, 6].map((n) => {
+               const cls = ['rb-cloud-btn'];
+               if (attemptsThisRound >= 2 && n === r.need) cls.push('is-hint-glow');
+               return `<button type="button" class="${cls.join(' ')}" data-move="${n}" aria-label="Move ${n}">${n}</button>`;
+             }).join('')}
+           </div>`
+        : `<div class="rb-choices" role="group" aria-label="Sum choices">
+             ${r.sumChoices.map((val) => {
+               const cls = ['g-btn'];
+               if (roundSolved && val === r.sum) cls.push('g-btn-accent');
+               return `<button type="button" class="${cls.join(' ')}" data-sum="${val}" ${roundSolved ? 'disabled' : ''}>${val}</button>`;
+             }).join('')}
+           </div>`;
+
+      cardEl.innerHTML = `
+        <div style="text-align:center"><span class="rb-step-badge">${isPhase1 ? 'Step 1 of 2: Fill 10' : 'Step 2 of 2: Add the Rest'}</span></div>
+        <p class="g-prompt">${promptHtml}</p>
+        <div class="rb-stage" id="rb-stage">${rainbowSvg({ activeA: r.a, partner: r.need, solved: !isPhase1, showGuide })}</div>
+        <div class="rb-equation">
+          <span class="rb-eq-pill is-given">${r.a}</span>
+          <span>+</span>
+          <span class="rb-eq-pill ${isPhase1 ? 'is-target' : 'is-solved'}">${isPhase1 ? '?' : r.need}</span>
+          <span>+</span>
+          <span class="rb-eq-pill">${isPhase1 ? '?' : r.rem}</span>
+          <span>=</span>
+          <span class="rb-eq-pill ${roundSolved ? 'is-solved' : ''}">${roundSolved ? r.sum : '?'}</span>
+        </div>
+        ${framesHtml}
+        ${interactiveHtml}
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText || defaultFb}</div>
+        <div class="g-actions" id="next-wrap"></div>
+      `;
+
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+
+      if (isPhase1) {
+        cardEl.querySelectorAll('[data-move]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = Number(btn.getAttribute('data-move'));
+            if (picked === r.need) {
+              playTone('pop', muted);
+              challengePhase = 'sum';
+              drawCurrentState(`Yes! ${r.a} + ${r.need} = 10, with ${r.rem} left. Now what is 10 + ${r.rem}?`, 'is-good');
+              popEl(document.getElementById('rb-stage'));
+            } else {
+              attemptsThisRound++;
+              handleWrongAttempt(btn, picked, r.a, r.need);
+            }
+          });
+        });
+      } else {
+        cardEl.querySelectorAll('[data-sum]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = Number(btn.getAttribute('data-sum'));
+            if (picked === r.sum) {
+              handleRoundSuccess(btn, `🎉 Brilliant! ${r.a} + ${r.b} = 10 + ${r.rem} = ${r.sum}!`);
+            } else {
+              attemptsThisRound++;
+              playTone('wrong', muted);
+              shakeEl(btn);
+              streak = 0;
+              updateHud();
+              const hint = `Count on from 10: ten plus ${r.rem} more is ${r.sum}.`;
+              bridge.feedback({ kind: 'hint', streak, round: currentIndex + 1, totalRounds: rounds.length, prompt: currentPromptText, hintText: hint });
+              drawCurrentState(attemptsThisRound >= 2 ? hint : `Close! Start at 10 and count ${r.rem} more dots in the second frame.`, 'is-hint');
+            }
+          });
+        });
+      }
+    }
+
+    function handleWrongAttempt(btn, picked, a, target) {
+      playTone('wrong', muted);
+      shakeEl(btn);
+      streak = 0;
+      updateHud();
+      const sum = a + picked;
+      const hint = attemptsThisRound >= 2
+        ? `Follow the glowing arch! ${a} needs ${target} more to reach 10.`
+        : sum > 10
+          ? `${a} + ${picked} = ${sum}, which is past 10. Follow the dashed rainbow arch for a smaller cloud!`
+          : `${a} + ${picked} = ${sum}. Not quite 10 yet — follow the dashed rainbow arch for a bigger cloud!`;
+      bridge.feedback({
+        kind: attemptsThisRound >= 2 ? 'hint' : 'wrong',
+        streak,
+        round: currentIndex + 1,
+        totalRounds: rounds.length,
+        prompt: currentPromptText,
+        hintText: hint,
+      });
+      drawCurrentState(hint, 'is-hint');
+    }
+
+    function handleRoundSuccess(anchorEl, message) {
+      roundSolved = true;
+      const firstTry = attemptsThisRound <= 1;
+      if (firstTry) {
+        score++;
+        streak++;
+      } else {
+        streak = 0;
+      }
+      playTone(streak >= 3 ? 'streak' : 'correct', muted);
+      bridge.feedback({
+        kind: streak >= 3 ? 'streak' : 'correct',
+        streak,
+        round: currentIndex + 1,
+        totalRounds: rounds.length,
+        prompt: currentPromptText,
+      });
+      bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+      updateHud();
+      drawCurrentState(message, 'is-good');
+      popEl(document.getElementById('rb-stage'));
+      showFloatingBadge(anchorEl, streak >= 3 ? `${streak}x Streak! 🌈` : '+1 Rainbow!');
+      if (streak >= 3) launchConfetti(32);
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      const isLast = currentIndex + 1 >= rounds.length;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Round &rarr;'}</button>`;
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      nextBtn.focus();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      playTone('complete', muted);
+      launchConfetti(60);
+      const starsCount = computeStars(score, rounds.length);
+      const stars = '⭐'.repeat(starsCount);
+      const pct = Math.round((score / rounds.length) * 100);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, stars: starsCount },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${starsCount} out of 3 stars">${stars}</div>
+          <h2 style="margin:0">Rainbow Bridge Builder!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} first-try hits (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">You mastered making 10 on the ${level} rainbow bridge!</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>

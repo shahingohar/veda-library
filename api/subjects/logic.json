@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "logic",
-  "totalItems": 7,
+  "totalItems": 9,
   "items": [
     {
       "id": "logic/attribute-sorting-lab-game",
@@ -305,6 +305,92 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/logic/pattern-sequence-detective-worksheet/index.html"
+    },
+    {
+      "id": "logic/pixel-code-debugger-game",
+      "slug": "pixel-code-debugger-game",
+      "subject": "logic",
+      "title": "Pixel Code Debugger",
+      "description": "Test-run a robot's code on a 5×5 pixel maze, spot the one buggy command or repeat loop, swap it out, and guide the robot to the star.",
+      "type": "game",
+      "topics": [
+        "coding",
+        "debugging",
+        "algorithms",
+        "loops"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Tracing step-by-step robot code on a 5×5 grid",
+        "Locating and fixing a buggy directional command",
+        "Debugging repeat loop counts to reach a target"
+      ],
+      "standards": [
+        "CSTA.1A-AP-14",
+        "CSTA.1B-AP-15"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/logic/pixel-code-debugger-game/index.html"
+    },
+    {
+      "id": "logic/venn-diagram-detective-game",
+      "slug": "venn-diagram-detective-game",
+      "subject": "logic",
+      "title": "Venn Diagram Detective",
+      "description": "Sort shapes, animals, and numbers into overlapping Venn diagram circles to discover what belongs in one group, both, or outside.",
+      "type": "game",
+      "topics": [
+        "venn-diagrams",
+        "sorting",
+        "classification",
+        "logic"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        4,
+        9
+      ],
+      "skills": [
+        "Sorting objects into overlapping Venn diagram regions",
+        "Identifying shared attributes in the center intersection",
+        "Classifying items that fit neither rule in the outside zone"
+      ],
+      "standards": [
+        "CCSS.MATH.K.MD.B.3",
+        "CCSS.MATH.1.MD.C.4"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/logic/venn-diagram-detective-game/index.html"
     }
   ]
 }

@@ -50,7 +50,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/number-bonds-to-10-game",
-        "math/number-bonds-to-10-worksheet"
+        "math/number-bonds-to-10-worksheet",
+        "math/make-ten-rainbow-bridge-game"
       ],
       "plannedWave": "done"
     },
@@ -101,7 +102,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/balance-scale-mass-game",
-        "math/balance-scale-mass-worksheet"
+        "math/balance-scale-mass-worksheet",
+        "math/metric-kitchen-scale-game"
       ],
       "plannedWave": "done"
     },
@@ -118,7 +120,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/ruler-measurement-lab-game",
-        "math/ruler-measurement-lab-worksheet"
+        "math/ruler-measurement-lab-worksheet",
+        "math/unit-conversion-tape-game"
       ],
       "plannedWave": "done"
     },
@@ -169,7 +172,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/picture-bar-graph-lab-game",
-        "math/picture-bar-graph-lab-worksheet"
+        "math/picture-bar-graph-lab-worksheet",
+        "math/line-plot-survey-studio-game"
       ],
       "plannedWave": "done"
     },
@@ -257,7 +261,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/decimal-hundredths-grid-game",
-        "math/decimal-hundredths-grid-worksheet"
+        "math/decimal-hundredths-grid-worksheet",
+        "math/rounding-rollercoaster-hill-game"
       ],
       "plannedWave": "done"
     },
@@ -344,7 +349,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/sight-word-firefly-game",
-        "literacy/sight-word-firefly-worksheet"
+        "literacy/sight-word-firefly-worksheet",
+        "literacy/sight-word-sentence-train-game"
       ],
       "plannedWave": "done"
     },
@@ -433,7 +439,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/prefix-suffix-factory-game",
-        "literacy/prefix-suffix-factory-worksheet"
+        "literacy/prefix-suffix-factory-worksheet",
+        "literacy/greek-latin-root-forge-game"
       ],
       "plannedWave": "done"
     },
@@ -450,7 +457,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "science/five-senses-living-lab-game",
-        "science/five-senses-living-lab-worksheet"
+        "science/five-senses-living-lab-worksheet",
+        "science/seasons-wheel-habitat-game"
       ],
       "plannedWave": "done"
     },
@@ -467,7 +475,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "science/plant-life-cycle-worksheet",
-        "science/plant-grower-lab-game"
+        "science/plant-grower-lab-game",
+        "science/butterfly-frog-lifecycle-game"
       ],
       "plannedWave": "done"
     },
@@ -504,7 +513,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "science/water-cycle-weather-lab-game",
-        "science/water-cycle-weather-lab-worksheet"
+        "science/water-cycle-weather-lab-worksheet",
+        "science/weather-forecast-station-game"
       ],
       "plannedWave": "done"
     },
@@ -598,7 +608,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "logic/attribute-sorting-lab-game",
-        "logic/attribute-sorting-lab-worksheet"
+        "logic/attribute-sorting-lab-worksheet",
+        "logic/venn-diagram-detective-game"
       ],
       "plannedWave": "done"
     },
@@ -617,7 +628,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "logic/block-coding-maze-game",
-        "logic/block-coding-maze-worksheet"
+        "logic/block-coding-maze-worksheet",
+        "logic/pixel-code-debugger-game"
       ],
       "plannedWave": "done"
     },
@@ -672,7 +684,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "social-studies/timeline-world-explorer-game",
-        "social-studies/timeline-world-explorer-worksheet"
+        "social-studies/timeline-world-explorer-worksheet",
+        "social-studies/continents-oceans-globe-game"
       ],
       "plannedWave": "done"
     },

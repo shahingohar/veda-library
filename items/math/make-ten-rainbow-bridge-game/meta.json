@@ -1,0 +1,35 @@
+{
+  "id": "math/make-ten-rainbow-bridge-game",
+  "slug": "make-ten-rainbow-bridge-game",
+  "subject": "math",
+  "title": "Make-10 Rainbow Bridge",
+  "description": "Tap number clouds to complete glowing rainbow arches to 10, fill ten-frames for missing partners, and bridge through 10 to solve addition within 20.",
+  "type": "game",
+  "topics": [
+    "number-bonds",
+    "making-10",
+    "addition"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [5, 7],
+  "skills": [
+    "Making 10 using rainbow number pairs",
+    "Finding missing addends to make 10",
+    "Bridging through 10 to add within 20"
+  ],
+  "standards": [
+    "CCSS.MATH.K.OA.A.4",
+    "CCSS.MATH.1.OA.C.6"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

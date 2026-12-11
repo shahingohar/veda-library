@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line-Plot Survey Studio — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .lp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .lp-step-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--g-accent-soft);
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      margin-bottom: 6px;
+    }
+    .lp-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .lp-data-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--g-ink);
+    }
+    .lp-data-card.is-plotted {
+      background: var(--g-good-soft);
+      border-color: #86efac;
+      color: #166534;
+    }
+    .lp-stage {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 6px 8px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .lp-svg {
+      display: block;
+      width: 100%;
+      max-width: 540px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .lp-col-controls {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      max-width: 500px;
+      margin: 8px auto 0;
+    }
+    .lp-col-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+    }
+    .lp-col-box.is-mismatch {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .lp-col-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--g-primary);
+    }
+    .lp-col-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .lp-mini-btn {
+      appearance: none;
+      min-width: 34px;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .lp-mini-btn.is-add {
+      background: var(--g-primary-soft);
+      border-color: #a5b4fc;
+      color: var(--g-primary);
+    }
+    .lp-mini-btn:active:not(:disabled) { transform: scale(0.94); }
+    .lp-mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .lp-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .lp-choices .g-btn {
+      min-height: 54px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .lp-choices .g-btn.is-hint-glow {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    @media (max-width: 480px) {
+      .lp-col-controls {
+        gap: 4px;
+      }
+      .lp-mini-btn {
+        min-width: 28px;
+        min-height: 38px;
+        font-size: 16px;
+        padding: 0;
+      }
+      .lp-col-label {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Line-Plot Survey Studio</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="lp-controls">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read survey aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import { createRng, randomSeed, shuffle, pick, createVedaBridge, playTone, computeStars } from '../../../shared/game-kit.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+
+    const ITEM_ID = 'math/line-plot-survey-studio-game';
+    const SKILLS = [
+      'Plotting measurement data on a line plot',
+      'Finding mode, fewest, and totals on line plots',
+      'Comparing column heights on a line plot',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const THEMES = [
+      { title: 'Leaf Lengths', icon: '🍃', unit: 'cm', axisLabel: 'Length (cm)', minTick: 2 },
+      { title: 'Books Read', icon: '📚', unit: 'books', axisLabel: 'Books Read', minTick: 1 },
+      { title: 'Pencil Lengths', icon: '✏️', unit: 'in', axisLabel: 'Length (in)', minTick: 3 },
+      { title: 'Shell Widths', icon: '🐚', unit: 'cm', axisLabel: 'Width (cm)', minTick: 2 },
+      { title: 'Frog Jumps', icon: '🐸', unit: 'ft', axisLabel: 'Jump (ft)', minTick: 1 },
+      { title: 'Sprout Heights', icon: '🌱', unit: 'cm', axisLabel: 'Height (cm)', minTick: 4 },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '8404';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let phase = 'plot'; // 'plot' | 'read'
+    let plotAttempts = 0;
+    let readAttempts = 0;
+    let roundSolved = false;
+    let userCounts = {};
+    let currentPromptText = '';
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptText, () => muted);
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        stopSpeech();
+        startNewSession();
+      },
+    });
+
+    function buildRounds(roundSeed, diff) {
+      const rng = createRng(`${ITEM_ID}:${diff}:${roundSeed}`);
+      const themes = shuffle(rng, THEMES);
+      const list = [];
+
+      for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        const theme = themes[i % themes.length];
+        const ticks = Array.from({ length: 5 }, (_, k) => theme.minTick + k);
+        const perm = shuffle(rng, ticks);
+
+        let cards = [];
+        let question = null;
+
+        if (diff === 'warmup') {
+          // 4 cards: guaranteed unique mode (2 of one, 1 of two others)
+          const modeVal = perm[0];
+          cards = shuffle(rng, [modeVal, modeVal, perm[1], perm[2]]);
+          const askTotal = i % 2 === 1;
+          if (askTotal) {
+            const ans = cards.length;
+            question = {
+              kind: 'total',
+              text: `How many total items were measured in this survey?`,
+              answer: ans,
+              answerLabel: `${ans}`,
+              choices: shuffle(rng, [3, 4, 5, 6]).map((v) => ({ value: v, label: `${v}` })),
+              highlightTicks: ticks,
+            };
+          } else {
+            const opts = new Set([modeVal, perm[1], perm[2], perm[3]]);
+            question = {
+              kind: 'mode',
+              text: `Which measurement happened the MOST times?`,
+              answer: modeVal,
+              answerLabel: `${modeVal} ${theme.unit}`,
+              choices: shuffle(rng, Array.from(opts)).map((v) => ({ value: v, label: `${v} ${theme.unit}` })),
+              highlightTicks: [modeVal],
+            };
+          }
+        } else if (diff === 'practice') {
+          // 6 cards: counts 3, 2, 1 (unique mode AND unique fewest among plotted!)
+          const modeVal = perm[0];
+          const midVal = perm[1];
+          const fewVal = perm[2];
+          cards = shuffle(rng, [modeVal, modeVal, modeVal, midVal, midVal, fewVal]);
+          const qType = i % 3;
+          if (qType === 0) {
+            const opts = shuffle(rng, [modeVal, midVal, fewVal, perm[3]]);
+            question = {
+              kind: 'mode',
+              text: `Which value is the MOST common on the line plot?`,
+              answer: modeVal,
+              answerLabel: `${modeVal} ${theme.unit}`,
+              choices: opts.map((v) => ({ value: v, label: `${v} ${theme.unit}` })),
+              highlightTicks: [modeVal],
+            };
+          } else if (qType === 1) {
+            const opts = shuffle(rng, [modeVal, midVal, fewVal, perm[3]]);
+            question = {
+              kind: 'fewest',
+              text: `Among the plotted values, which has the FEWEST X's (only 1)?`,
+              answer: fewVal,
+              answerLabel: `${fewVal} ${theme.unit}`,
+              choices: opts.map((v) => ({ value: v, label: `${v} ${theme.unit}` })),
+              highlightTicks: [fewVal],
+            };
+          } else {
+            const ans = cards.length;
+            question = {
+              kind: 'total',
+              text: `How many X's are on the entire line plot?`,
+              answer: ans,
+              answerLabel: `${ans}`,
+              choices: shuffle(rng, [4, 5, 6, 7]).map((v) => ({ value: v, label: `${v}` })),
+              highlightTicks: ticks,
+            };
+          }
+        } else {
+          // Challenge: 6 or 7 cards with clear tallest vs shortest non-empty column difference
+          const modeVal = perm[0];
+          const midVal = perm[1];
+          const fewVal = perm[2];
+          const tallCount = i % 2 === 0 ? 4 : 3;
+          const midCount = 2;
+          const shortCount = 1;
+          cards = shuffle(rng, [
+            ...Array(tallCount).fill(modeVal),
+            ...Array(midCount).fill(midVal),
+            ...Array(shortCount).fill(fewVal),
+          ]);
+          const diffAns = tallCount - shortCount; // 3 or 2
+          question = {
+            kind: 'diff',
+            text: `How many MORE X's are in the tallest column (${modeVal} ${theme.unit}) than the shortest plotted column (${fewVal} ${theme.unit})?`,
+            answer: diffAns,
+            answerLabel: `${diffAns} more`,
+            tallCount,
+            shortCount,
+            tallVal: modeVal,
+            shortVal: fewVal,
+            choices: shuffle(rng, [1, 2, 3, 4]).map((v) => ({ value: v, label: `${v} more` })),
+            highlightTicks: [modeVal, fewVal],
+          };
+        }
+
+        const targetCounts = {};
+        ticks.forEach((t) => { targetCounts[t] = 0; });
+        cards.forEach((v) => { targetCounts[v]++; });
+
+        list.push({
+          theme,
+          ticks,
+          cards,
+          targetCounts,
+          question,
+        });
+      }
+      return list;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function linePlotSvg(r) {
+      const baseY = 148;
+      const stepX = 96;
+      const startX = 68;
+      const showCounts = (phase === 'read' && readAttempts >= 2) || roundSolved;
+      const highlightSet = new Set(phase === 'read' && (readAttempts >= 1 || roundSolved) ? r.question.highlightTicks : []);
+
+      const cols = r.ticks.map((tick, idx) => {
+        const cx = startX + idx * stepX;
+        const count = userCounts[tick] || 0;
+        const isHl = highlightSet.has(tick);
+        const isMismatch = phase === 'plot' && plotAttempts >= 1 && count !== r.targetCounts[tick];
+
+        let xs = '';
+        for (let k = 0; k < count; k++) {
+          const cy = baseY - 22 - k * 25;
+          const color = isHl ? '#0d9488' : isMismatch ? '#d97706' : '#4f46e5';
+          xs += `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="22" font-weight="900" fill="${color}" font-family="system-ui, sans-serif">X</text>`;
+        }
+
+        let badge = '';
+        if (phase === 'plot' && plotAttempts >= 2 && isMismatch) {
+          badge = `<rect x="${cx - 24}" y="12" width="48" height="20" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="${cx}" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e" font-family="system-ui, sans-serif">Need ${r.targetCounts[tick]}</text>`;
+        } else if (showCounts && count > 0) {
+          badge = `<circle cx="${cx}" cy="${Math.max(20, baseY - 26 - count * 25)}" r="11" fill="#0d9488"/>
+            <text x="${cx}" y="${Math.max(24, baseY - 22 - count * 25)}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${count}</text>`;
+        }
+
+        return `
+          <g>
+            ${isHl ? `<rect x="${cx - 24}" y="28" width="48" height="${baseY - 28}" rx="10" fill="#ccfbf1" opacity="0.55"/>` : ''}
+            ${xs}
+            ${badge}
+            <line x1="${cx}" y1="${baseY - 7}" x2="${cx}" y2="${baseY + 7}" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="${cx}" y="${baseY + 25}" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a" font-family="system-ui, sans-serif">${tick}</text>
+          </g>`;
+      }).join('');
+
+      return `
+        <svg class="lp-svg" viewBox="0 0 520 198" role="img" aria-label="Line plot for ${r.theme.title}">
+          <line x1="28" y1="${baseY}" x2="492" y2="${baseY}" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="20,${baseY} 32,${baseY - 6} 32,${baseY + 6}" fill="#1e293b"/>
+          <polygon points="500,${baseY} 488,${baseY - 6} 488,${baseY + 6}" fill="#1e293b"/>
+          ${cols}
+          <text x="260" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#475569" font-family="system-ui, sans-serif">${r.theme.axisLabel}</text>
+        </svg>`;
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      phase = 'plot';
+      plotAttempts = 0;
+      readAttempts = 0;
+      roundSolved = false;
+      userCounts = {};
+      rounds[currentIndex].ticks.forEach((t) => { userCounts[t] = 0; });
+      drawCurrentState();
+    }
+
+    function drawCurrentState(feedbackText, feedbackKind = 'is-empty') {
+      const r = rounds[currentIndex];
+      const isPlot = phase === 'plot';
+
+      // Track how many cards of each value are satisfied visually
+      const remainingToCheck = { ...userCounts };
+      const cardsHtml = r.cards.map((val) => {
+        let matched = false;
+        if (remainingToCheck[val] > 0) {
+          remainingToCheck[val]--;
+          matched = true;
+        }
+        return `<span class="lp-data-card ${matched ? 'is-plotted' : ''}">${r.theme.icon} ${val} ${r.theme.unit}${matched ? ' ✓' : ''}</span>`;
+      }).join('');
+
+      const promptHtml = isPlot
+        ? `Plot the <strong>${r.theme.title}</strong> survey! Tap <strong>+</strong> to stack X's for each card.`
+        : r.question.text;
+
+      currentPromptText = isPlot
+        ? `Plot the ${r.theme.title} survey. Stack an X above each number to match all ${r.cards.length} survey cards, then press Check Plot.`
+        : r.question.text;
+
+      const defaultFb = isPlot
+        ? `Match all ${r.cards.length} survey cards above, then tap Check Plot!`
+        : `Look closely at the X stacks on your finished line plot!`;
+
+      const controlsOrChoices = isPlot
+        ? `<div class="lp-col-controls" role="group" aria-label="Add or remove X markers">
+             ${r.ticks.map((tick) => {
+               const count = userCounts[tick] || 0;
+               const isMismatch = plotAttempts >= 1 && count !== r.targetCounts[tick];
+               return `
+                 <div class="lp-col-box ${isMismatch ? 'is-mismatch' : ''}">
+                   <span class="lp-col-label">${tick} ${r.theme.unit}</span>
+                   <div class="lp-col-btns">
+                     <button type="button" class="lp-mini-btn" data-sub="${tick}" ${count === 0 ? 'disabled' : ''} aria-label="Remove X from ${tick}">&minus;</button>
+                     <button type="button" class="lp-mini-btn is-add" data-add="${tick}" ${count >= 5 ? 'disabled' : ''} aria-label="Add X to ${tick}">+</button>
+                   </div>
+                 </div>`;
+             }).join('')}
+           </div>`
+        : `<div class="lp-choices" role="group" aria-label="Survey question choices">
+             ${r.question.choices.map((ch) => {
+               const cls = ['g-btn'];
+               if (roundSolved && ch.value === r.question.answer) cls.push('g-btn-accent');
+               if (!roundSolved && readAttempts >= 2 && ch.value === r.question.answer) cls.push('is-hint-glow');
+               return `<button type="button" class="${cls.join(' ')}" data-ans="${ch.value}" ${roundSolved ? 'disabled' : ''}>${ch.label}</button>`;
+             }).join('')}
+           </div>`;
+
+      cardEl.innerHTML = `
+        <div style="text-align:center"><span class="lp-step-badge">${isPlot ? 'Step 1 of 2: Build the Line Plot' : 'Step 2 of 2: Read the Line Plot'}</span></div>
+        <p class="g-prompt">${promptHtml}</p>
+        <div class="lp-cards" aria-label="Survey data cards">${cardsHtml}</div>
+        <div class="lp-stage" id="lp-stage">
+          ${linePlotSvg(r)}
+          ${isPlot ? controlsOrChoices : ''}
+        </div>
+        ${isPlot ? '' : controlsOrChoices}
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText || defaultFb}</div>
+        <div class="g-actions" id="next-wrap">
+          ${isPlot ? `<button type="button" class="g-btn g-btn-primary" id="check-plot">Check Plot!</button>` : ''}
+        </div>
+      `;
+
+      if (roundSolved) {
+        showNextButton();
+        return;
+      }
+
+      if (isPlot) {
+        cardEl.querySelectorAll('[data-add]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tick = Number(btn.getAttribute('data-add'));
+            if ((userCounts[tick] || 0) < 5) {
+              userCounts[tick] = (userCounts[tick] || 0) + 1;
+              playTone('pop', muted);
+              drawCurrentState();
+            }
+          });
+        });
+        cardEl.querySelectorAll('[data-sub]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tick = Number(btn.getAttribute('data-sub'));
+            if ((userCounts[tick] || 0) > 0) {
+              userCounts[tick]--;
+              playTone('tap', muted);
+              drawCurrentState();
+            }
+          });
+        });
+        document.getElementById('check-plot').addEventListener('click', () => {
+          const allMatch = r.ticks.every((t) => (userCounts[t] || 0) === r.targetCounts[t]);
+          if (allMatch) {
+            playTone('correct', muted);
+            phase = 'read';
+            drawCurrentState('📊 Awesome line plot! Now answer the survey question below.', 'is-good');
+            popEl(document.getElementById('lp-stage'));
+          } else {
+            plotAttempts++;
+            playTone('wrong', muted);
+            shakeEl(document.getElementById('lp-stage'));
+            const wrongCols = r.ticks.filter((t) => (userCounts[t] || 0) !== r.targetCounts[t]);
+            const hint = plotAttempts >= 2
+              ? `Check the yellow badges above the plot — they show the exact number of X's needed!`
+              : `Almost! Check the highlighted ${wrongCols.length === 1 ? 'column' : 'columns'} (${wrongCols.join(', ')}) against the survey cards.`;
+            bridge.feedback({
+              kind: plotAttempts >= 2 ? 'hint' : 'wrong',
+              streak,
+              round: currentIndex + 1,
+              totalRounds: rounds.length,
+              prompt: currentPromptText,
+              hintText: hint,
+            });
+            drawCurrentState(hint, 'is-hint');
+          }
+        });
+      } else {
+        cardEl.querySelectorAll('[data-ans]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (roundSolved) return;
+            const picked = Number(btn.getAttribute('data-ans'));
+            if (picked === r.question.answer) {
+              roundSolved = true;
+              const firstTry = plotAttempts === 0 && readAttempts === 0;
+              if (firstTry) {
+                score++;
+                streak++;
+              } else {
+                streak = 0;
+              }
+              playTone(streak >= 3 ? 'streak' : 'correct', muted);
+              bridge.feedback({
+                kind: streak >= 3 ? 'streak' : 'correct',
+                streak,
+                round: currentIndex + 1,
+                totalRounds: rounds.length,
+                prompt: currentPromptText,
+              });
+              bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+              updateHud();
+              drawCurrentState(`🎉 Spot on! The answer is ${r.question.answerLabel}!`, 'is-good');
+              popEl(document.getElementById('lp-stage'));
+              showFloatingBadge(btn, streak >= 3 ? `${streak}x Data Streak!` : '+1 Survey!');
+              if (streak >= 3) launchConfetti(32);
+            } else {
+              readAttempts++;
+              playTone('wrong', muted);
+              shakeEl(btn);
+              streak = 0;
+              updateHud();
+              let hint = '';
+              if (r.question.kind === 'diff') {
+                hint = readAttempts >= 2
+                  ? `Subtract the heights: ${r.question.tallCount} − ${r.question.shortCount} = ${r.question.answer} more!`
+                  : `Count the X's in the highlighted columns (${r.question.tallVal} and ${r.question.shortVal}) and find their difference.`;
+              } else if (r.question.kind === 'total') {
+                hint = `Count every X on the line plot — there are ${r.cards.length} in all!`;
+              } else if (r.question.kind === 'fewest') {
+                hint = `Look for the highlighted column with the shortest stack of X's.`;
+              } else {
+                hint = `Look for the highlighted column with the tallest stack of X's.`;
+              }
+              bridge.feedback({
+                kind: readAttempts >= 2 ? 'hint' : 'wrong',
+                streak,
+                round: currentIndex + 1,
+                totalRounds: rounds.length,
+                prompt: currentPromptText,
+                hintText: hint,
+              });
+              drawCurrentState(hint, 'is-hint');
+            }
+          });
+        });
+      }
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      const isLast = currentIndex + 1 >= rounds.length;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-primary" id="next-btn">${isLast ? 'See Results' : 'Next Survey &rarr;'}</button>`;
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      nextBtn.focus();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      playTone('complete', muted);
+      launchConfetti(60);
+      const starsCount = computeStars(score, rounds.length);
+      const stars = '⭐'.repeat(starsCount);
+      const pct = Math.round((score / rounds.length) * 100);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, stars: starsCount },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${starsCount} out of 3 stars">${stars}</div>
+          <h2 style="margin:0">Survey Data Scientist!</h2>
+          <p class="g-summary-score">${score} / ${rounds.length} first-try hits (${pct}%)</p>
+          <p class="g-subprompt" style="margin-top:0">Wonderful job building and reading class line plots!</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('play-again').addEventListener('click', () => {
+        seed = randomSeed();
+        startNewSession();
+      });
+    }
+
+    function startNewSession() {
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startNewSession();
+  </script>
+</body>
+</html>

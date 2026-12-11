@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Junior Meteorologist Forecast Station — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .wf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      color: #0369a1;
+      margin-bottom: 8px;
+    }
+
+    /* 3-Instrument Bench */
+    .wf-bench {
+      display: grid;
+      grid-template-columns: 0.88fr 0.88fr 1.24fr;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 18px;
+      border: 2px solid #bae6fd;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      margin-bottom: 12px;
+    }
+
+    .wf-inst {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      text-align: center;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .wf-inst.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.32);
+    }
+
+    .wf-inst-title {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #475569;
+    }
+
+    .wf-inst svg {
+      width: 100%;
+      max-height: 124px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .wf-inst-readout {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Weather Broadcast Board */
+    .wf-board {
+      border-radius: 16px;
+      border: 2px solid #c7d2fe;
+      background: #f8fafc;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wf-board-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3730a3;
+    }
+
+    .wf-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .wf-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wf-row-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wf-choice-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .wf-choice-btn {
+      appearance: none;
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.07);
+      transition: transform 80ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .wf-choice-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .wf-choice-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .wf-choice-btn.is-selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      box-shadow: 0 0 0 2.5px rgba(79, 70, 229, 0.22);
+    }
+
+    .wf-choice-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .wf-choice-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .wf-choice-btn.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.34);
+    }
+
+    .wf-choice-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    @media (max-width: 520px) {
+      .wf-bench {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .wf-inst-sky {
+        grid-column: 1 / -1;
+      }
+      .wf-choice-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">Junior Meteorologist Forecast Station</h1>
+      <div class="g-hud">
+        <span class="g-streak is-empty" id="streak-pill" aria-live="polite"></span>
+        <span class="g-pill" id="round-pill">Round 1 / 6</span>
+        <span class="g-pill g-pill-primary" id="score-pill">Score: 0</span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">&#128266; Sound</button>
+      </div>
+    </header>
+
+    <div class="wf-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read weather report aloud">&#128264; Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <main class="g-card" id="game-card">
+      <div style="text-align:center;">
+        <span class="wf-badge" id="station-badge">Live Instrument Bench</span>
+      </div>
+      <p class="g-prompt" id="prompt-text">Inspect the 3 weather instruments and publish today's forecast!</p>
+      <p class="g-subprompt" id="subprompt-text">Check the Thermometer, Rain Gauge, and Sky/Wind Viewer, then configure the Broadcast Board below.</p>
+
+      <!-- 3 Live Weather Instruments -->
+      <div class="wf-bench" id="inst-bench">
+        <div class="wf-inst" id="inst-thermo">
+          <span class="wf-inst-title">Thermometer</span>
+          <div id="thermo-svg" style="width:100%;"></div>
+          <span class="wf-inst-readout" id="thermo-readout">-- °F</span>
+        </div>
+        <div class="wf-inst" id="inst-rain">
+          <span class="wf-inst-title">Rain Gauge</span>
+          <div id="rain-svg" style="width:100%;"></div>
+          <span class="wf-inst-readout" id="rain-readout">-- in</span>
+        </div>
+        <div class="wf-inst wf-inst-sky" id="inst-sky">
+          <span class="wf-inst-title">Cloud &amp; Wind Viewer</span>
+          <div id="sky-svg" style="width:100%;"></div>
+          <span class="wf-inst-readout" id="sky-readout">Wind: --</span>
+        </div>
+      </div>
+
+      <!-- Weather Broadcast Board -->
+      <div class="wf-board" id="broadcast-board">
+        <div class="wf-board-head">
+          <span>📺 Weather Broadcast Board</span>
+          <span class="wf-live-pill">● ON AIR</span>
+        </div>
+        <div id="board-rows"></div>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback-box" role="status" aria-live="polite">
+        Select one option in each row on the Broadcast Board, then tap Publish Forecast!
+      </div>
+
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">Publish Forecast!</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Day &#8594;</button>
+      </div>
+    </main>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 style="margin:0 0 4px;font-size:22px;font-weight:900;" id="summary-heading">Chief Meteorologist!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 6</div>
+      <p style="margin:0;color:var(--g-muted);font-size:14.5px;" id="summary-sub"></p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">Thermometer (°F)</span>
+        <span class="g-skill-chip">Rain Gauge (in)</span>
+        <span class="g-skill-chip">Cloud Types</span>
+        <span class="g-skill-chip">Water Cycle &amp; Fronts</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/weather-forecast-station-game';
+    const SKILLS = [
+      'Reading temperature on a Fahrenheit thermometer and rainfall on a rain gauge',
+      'Identifying cumulus, stratus, cumulonimbus, and cirrus cloud types',
+      'Matching weather observations to temperature bands and safety gear',
+      'Connecting weather patterns to water-cycle stages and storm fronts',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // DOM refs
+    const streakPill = document.getElementById('streak-pill');
+    const roundPill = document.getElementById('round-pill');
+    const scorePill = document.getElementById('score-pill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const stationBadge = document.getElementById('station-badge');
+    const promptText = document.getElementById('prompt-text');
+    const subpromptText = document.getElementById('subprompt-text');
+    const instThermo = document.getElementById('inst-thermo');
+    const instRain = document.getElementById('inst-rain');
+    const instSky = document.getElementById('inst-sky');
+    const thermoSvgEl = document.getElementById('thermo-svg');
+    const rainSvgEl = document.getElementById('rain-svg');
+    const skySvgEl = document.getElementById('sky-svg');
+    const thermoReadout = document.getElementById('thermo-readout');
+    const rainReadout = document.getElementById('rain-readout');
+    const skyReadout = document.getElementById('sky-readout');
+    const broadcastBoard = document.getElementById('broadcast-board');
+    const boardRowsEl = document.getElementById('board-rows');
+    const feedbackBox = document.getElementById('feedback-box');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summarySub = document.getElementById('summary-sub');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // Live SVG Thermometer (0°F to 100°F)
+    function thermometerSVG(tempF) {
+      const clamped = Math.max(0, Math.min(100, tempF));
+      // Tube y goes from 18 (100°F) to 92 (0°F)
+      const topY = 92 - (clamped / 100) * 74;
+      const fillH = 98 - topY;
+      const mercuryColor = tempF <= 32 ? '#0284c7' : tempF >= 80 ? '#dc2626' : '#ef4444';
+      const ticks = [0, 20, 40, 60, 80, 100].map((val) => {
+        const y = (92 - (val / 100) * 74).toFixed(1);
+        return `<line x1="56" y1="${y}" x2="64" y2="${y}" stroke="#475569" stroke-width="1.6"/>
+          <text x="68" y="${(Number(y) + 3.5).toFixed(1)}" font-size="9" font-weight="800" fill="#334155">${val}°</text>`;
+      }).join('');
+      const freezeY = (92 - (32 / 100) * 74).toFixed(1);
+
+      return `<svg viewBox="0 0 100 124" role="img" aria-label="Thermometer showing ${tempF} degrees Fahrenheit" xmlns="http://www.w3.org/2000/svg">
+        <rect x="34" y="10" width="20" height="90" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2.2"/>
+        <circle cx="44" cy="102" r="14" fill="#f1f5f9" stroke="#64748b" stroke-width="2.2"/>
+        <!-- Freezing 32F dashed line -->
+        <line x1="20" y1="${freezeY}" x2="54" y2="${freezeY}" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="3 2"/>
+        <!-- Mercury column + bulb -->
+        <rect x="39" y="${topY.toFixed(1)}" width="10" height="${fillH.toFixed(1)}" rx="4" fill="${mercuryColor}"/>
+        <circle cx="44" cy="102" r="10.5" fill="${mercuryColor}"/>
+        <circle cx="40.5" cy="99" r="3" fill="#ffffff" opacity="0.45"/>
+        ${ticks}
+      </svg>`;
+    }
+
+    // Live SVG Rain Gauge (0.0 to 2.0 inches)
+    function rainGaugeSVG(inches, isSnow = false) {
+      const clamped = Math.max(0, Math.min(2.0, inches));
+      const maxH = 84;
+      const waterH = (clamped / 2.0) * maxH;
+      const waterY = 104 - waterH;
+      const fillColor = isSnow ? '#e0f2fe' : '#38bdf8';
+      const topStroke = isSnow ? '#94a3b8' : '#0284c7';
+      const marks = [0, 0.5, 1.0, 1.5, 2.0].map((v) => {
+        const y = (104 - (v / 2.0) * maxH).toFixed(1);
+        return `<line x1="56" y1="${y}" x2="64" y2="${y}" stroke="#475569" stroke-width="1.5"/>
+          <text x="67" y="${(Number(y) + 3).toFixed(1)}" font-size="8.5" font-weight="800" fill="#334155">${v.toFixed(1)}"</text>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 100 124" role="img" aria-label="Rain gauge measuring ${inches.toFixed(1)} inches" xmlns="http://www.w3.org/2000/svg">
+        <!-- Funnel rim -->
+        <polygon points="22,12 62,12 56,22 28,22" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <!-- Cylinder -->
+        <rect x="28" y="20" width="28" height="86" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+        ${waterH > 0 ? `<rect x="30" y="${waterY.toFixed(1)}" width="24" height="${waterH.toFixed(1)}" rx="2" fill="${fillColor}"/>
+          <line x1="30" y1="${waterY.toFixed(1)}" x2="54" y2="${waterY.toFixed(1)}" stroke="${topStroke}" stroke-width="2"/>` : ''}
+        <!-- Base -->
+        <rect x="22" y="106" width="40" height="8" rx="3" fill="#94a3b8"/>
+        ${marks}
+      </svg>`;
+    }
+
+    // Live SVG Cloud & Wind Viewer
+    function skyWindSVG({ cloudType, precip, windLevel, windDir }) {
+      const skyBg =
+        cloudType === 'cumulonimbus' ? '#64748b' :
+        cloudType === 'stratus' ? '#cbd5e1' :
+        '#7dd3fc';
+
+      let cloudMarkup = '';
+      if (cloudType === 'clear') {
+        cloudMarkup = `<circle cx="52" cy="36" r="18" fill="#facc15" stroke="#f59e0b" stroke-width="2"/>
+          <g stroke="#fde047" stroke-width="2.5" stroke-linecap="round">
+            <line x1="52" y1="10" x2="52" y2="15"/><line x1="52" y1="57" x2="52" y2="62"/>
+            <line x1="26" y1="36" x2="31" y2="36"/><line x1="73" y1="36" x2="78" y2="36"/>
+          </g>`;
+      } else if (cloudType === 'cumulus') {
+        cloudMarkup = `<circle cx="118" cy="24" r="11" fill="#fde047"/>
+          <path d="M22 64 H102 A14 14 0 0 0 102 38 A20 20 0 0 0 64 26 A18 18 0 0 0 32 38 A13 13 0 0 0 22 64 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>`;
+      } else if (cloudType === 'stratus') {
+        cloudMarkup = `<rect x="10" y="20" width="136" height="18" rx="9" fill="#94a3b8"/>
+          <rect x="18" y="34" width="130" height="20" rx="10" fill="#e2e8f0"/>
+          <rect x="8" y="48" width="142" height="16" rx="8" fill="#cbd5e1"/>`;
+      } else if (cloudType === 'cumulonimbus') {
+        cloudMarkup = `<path d="M20 66 H112 A15 15 0 0 0 112 36 L104 16 Q72 8 36 16 L26 36 A15 15 0 0 0 20 66 Z" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+          <polygon points="66,64 56,84 67,84 60,100 80,76 69,76 76,64" fill="#facc15"/>`;
+      } else if (cloudType === 'cirrus') {
+        cloudMarkup = `<g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.92">
+          <path d="M18 28 Q48 18 82 26 Q98 30 114 20"/>
+          <path d="M26 42 Q62 32 96 40 Q114 44 128 34"/>
+          <path d="M16 56 Q46 48 78 54"/>
+        </g>`;
+      }
+
+      let precipMarkup = '';
+      if (precip === 'rain') {
+        precipMarkup = `<g stroke="#0284c7" stroke-width="2.4" stroke-linecap="round">
+          <line x1="34" y1="72" x2="30" y2="86"/><line x1="54" y1="74" x2="50" y2="88"/>
+          <line x1="86" y1="74" x2="82" y2="88"/><line x1="104" y1="72" x2="100" y2="86"/>
+        </g>`;
+      } else if (precip === 'snow') {
+        precipMarkup = `<g fill="#ffffff">
+          <circle cx="32" cy="74" r="3.5"/><circle cx="56" cy="84" r="3.5"/>
+          <circle cx="82" cy="76" r="3.5"/><circle cx="102" cy="86" r="3.5"/>
+          <circle cx="44" cy="96" r="3.2"/><circle cx="90" cy="96" r="3.2"/>
+        </g>`;
+      }
+
+      // Wind sock on right side
+      const sockPath =
+        windLevel === 'strong'
+          ? 'M144 68 L184 65 L184 77 L144 80 Z'
+          : windLevel === 'breezy'
+          ? 'M144 68 L178 74 L175 84 L144 80 Z'
+          : 'M144 68 L156 88 L148 92 L144 80 Z';
+
+      return `<svg viewBox="0 0 196 124" role="img" aria-label="Sky viewer with ${cloudType} sky and ${windLevel} ${windDir} wind" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="188" height="116" rx="14" fill="${skyBg}" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="4" y="98" width="188" height="22" rx="0" fill="#86efac" opacity="0.7"/>
+        ${cloudMarkup}
+        ${precipMarkup}
+        <!-- Wind sock mast -->
+        <line x1="142" y1="58" x2="142" y2="112" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="${sockPath}" fill="#f97316" stroke="#ffffff" stroke-width="1.6"/>
+        <rect x="128" y="102" width="54" height="15" rx="7" fill="rgba(15,23,42,0.75)"/>
+        <text x="155" y="113" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">${windDir} · ${windLevel}</text>
+      </svg>`;
+    }
+
+    // Round definitions for each difficulty tier (6 rounds per tier)
+    const WARMUP_ROUNDS = [
+      {
+        badge: 'Warm-up · Daily Weather',
+        tempF: 88, rainIn: 0.0, isSnow: false, cloudType: 'clear', precip: 'none', windLevel: 'calm', windDir: 'S',
+        prompt: 'Check the bright sun and high thermometer! Publish the forecast.',
+        rows: [
+          {
+            key: 'sky', label: '1. Sky Condition', inst: 'sky',
+            options: [
+              { id: 'sunny', icon: '☀️', label: 'Sunny' },
+              { id: 'rainy', icon: '🌧️', label: 'Rainy' },
+              { id: 'snowy', icon: '❄️', label: 'Snowy' },
+              { id: 'stormy', icon: '⛈️', label: 'Stormy' },
+            ],
+            answer: 'sunny',
+          },
+          {
+            key: 'temp', label: '2. Temperature Band', inst: 'thermo',
+            options: [
+              { id: 'freezing', icon: '🥶', label: 'Freezing' },
+              { id: 'cool', icon: '🧥', label: 'Cool' },
+              { id: 'warm', icon: '🌤️', label: 'Warm' },
+              { id: 'hot', icon: '🥵', label: 'Hot (80°+)' },
+            ],
+            answer: 'hot',
+          },
+          {
+            key: 'gear', label: '3. Best Gear', inst: 'thermo',
+            options: [
+              { id: 'sunhat', icon: '🕶️', label: 'Sunglasses' },
+              { id: 'umbrella', icon: '☂️', label: 'Umbrella' },
+              { id: 'coat', icon: '🧤', label: 'Winter Coat' },
+              { id: 'boots', icon: '🥾', label: 'Snow Boots' },
+            ],
+            answer: 'sunhat',
+          },
+        ],
+        hint: 'Look at the thermometer (88°F is Hot!) and the clear sunny sky with 0.0" rain.',
+        explain: '88°F with clear skies and 0.0" rain means a Hot, Sunny day—pack sunglasses!',
+      },
+      {
+        badge: 'Warm-up · Daily Weather',
+        tempF: 26, rainIn: 1.5, isSnow: true, cloudType: 'stratus', precip: 'snow', windLevel: 'breezy', windDir: 'N',
+        prompt: 'Brrr! The thermometer is below 32°F. Publish the winter forecast.',
+        rows: [
+          {
+            key: 'sky', label: '1. Sky Condition', inst: 'sky',
+            options: [
+              { id: 'sunny', icon: '☀️', label: 'Sunny' },
+              { id: 'rainy', icon: '🌧️', label: 'Rainy' },
+              { id: 'snowy', icon: '❄️', label: 'Snowy' },
+              { id: 'foggy', icon: '🌫️', label: 'Clear' },
+            ],
+            answer: 'snowy',
+          },
+          {
+            key: 'temp', label: '2. Temperature Band', inst: 'thermo',
+            options: [
+              { id: 'freezing', icon: '🥶', label: 'Freezing' },
+              { id: 'cool', icon: '🧥', label: 'Cool' },
+              { id: 'warm', icon: '🌤️', label: 'Warm' },
+              { id: 'hot', icon: '🥵', label: 'Hot' },
+            ],
+            answer: 'freezing',
+          },
+          {
+            key: 'gear', label: '3. Best Gear', inst: 'thermo',
+            options: [
+              { id: 'sunhat', icon: '🕶️', label: 'Sunglasses' },
+              { id: 'swim', icon: '🩳', label: 'Shorts' },
+              { id: 'coat', icon: '🧤', label: 'Winter Coat' },
+              { id: 'fan', icon: '🪭', label: 'Hand Fan' },
+            ],
+            answer: 'coat',
+          },
+        ],
+        hint: '26°F is below the 32°F freezing line, and snowflakes are falling!',
+        explain: 'At 26°F (below freezing 32°F), precipitation falls as snow—bundle up in a winter coat!',
+      },
+      {
+        badge: 'Warm-up · Daily Weather',
+        tempF: 58, rainIn: 1.2, isSnow: false, cloudType: 'stratus', precip: 'rain', windLevel: 'breezy', windDir: 'W',
+        prompt: 'Gray clouds and water filling the rain gauge! Publish today\'s forecast.',
+        rows: [
+          {
+            key: 'sky', label: '1. Sky Condition', inst: 'sky',
+            options: [
+              { id: 'sunny', icon: '☀️', label: 'Sunny' },
+              { id: 'rainy', icon: '🌧️', label: 'Rainy' },
+              { id: 'snowy', icon: '❄️', label: 'Snowy' },
+              { id: 'clear', icon: '✨', label: 'Clear' },
+            ],
+            answer: 'rainy',
+          },
+          {
+            key: 'temp', label: '2. Temperature Band', inst: 'thermo',
+            options: [
+              { id: 'freezing', icon: '🥶', label: 'Freezing' },
+              { id: 'cool', icon: '🧥', label: 'Cool (50–65°)' },
+              { id: 'warm', icon: '🌤️', label: 'Warm' },
+              { id: 'hot', icon: '🥵', label: 'Hot' },
+            ],
+            answer: 'cool',
+          },
+          {
+            key: 'gear', label: '3. Best Gear', inst: 'rain',
+            options: [
+              { id: 'sunhat', icon: '🕶️', label: 'Sunglasses' },
+              { id: 'umbrella', icon: '☂️', label: 'Umbrella' },
+              { id: 'mittens', icon: '🧤', label: 'Snow Mittens' },
+              { id: 'sandals', icon: '🩴', label: 'Flip-Flops' },
+            ],
+            answer: 'umbrella',
+          },
+        ],
+        hint: 'Check the rain gauge (1.2 inches of rain) and 58°F Cool temperature!',
+        explain: '58°F is Cool and 1.2" in the rain gauge means Rainy weather—grab an umbrella!',
+      },
+      {
+        badge: 'Warm-up · Daily Weather',
+        tempF: 74, rainIn: 0.0, isSnow: false, cloudType: 'cumulus', precip: 'none', windLevel: 'breezy', windDir: 'E',
+        prompt: 'Puffy white clouds and a pleasant breeze! Configure the Broadcast Board.',
+        rows: [
+          {
+            key: 'sky', label: '1. Sky Condition', inst: 'sky',
+            options: [
+              { id: 'partly', icon: '⛅', label: 'Partly Cloudy' },
+              { id: 'rainy', icon: '🌧️', label: 'Rainy' },
+              { id: 'snowy', icon: '❄️', label: 'Snowy' },
+              { id: 'stormy', icon: '⛈️', label: 'Stormy' },
+            ],
+            answer: 'partly',
+          },
+          {
+            key: 'temp', label: '2. Temperature Band', inst: 'thermo',
+            options: [
+              { id: 'freezing', icon: '🥶', label: 'Freezing' },
+              { id: 'cool', icon: '🧥', label: 'Cool' },
+              { id: 'warm', icon: '🌤️', label: 'Warm (66–79°)' },
+              { id: 'hot', icon: '🥵', label: 'Hot' },
+            ],
+            answer: 'warm',
+          },
+          {
+            key: 'gear', label: '3. Best Gear', inst: 'sky',
+            options: [
+              { id: 'tshirt', icon: '👕', label: 'T-Shirt' },
+              { id: 'umbrella', icon: '☂️', label: 'Raincoat' },
+              { id: 'coat', icon: '🧥', label: 'Heavy Parka' },
+              { id: 'boots', icon: '🥾', label: 'Snow Boots' },
+            ],
+            answer: 'tshirt',
+          },
+        ],
+        hint: '74°F is Warm, the rain gauge is dry (0.0"), and puffy white clouds dot the sunny sky.',
+        explain: '74°F with puffy white clouds and 0.0" rain is a Warm, Partly Cloudy day—perfect for a T-shirt!',
+      },
+      {
+        badge: 'Warm-up · Daily Weather',
+        tempF: 78, rainIn: 1.8, isSnow: false, cloudType: 'cumulonimbus', precip: 'rain', windLevel: 'strong', windDir: 'SW',
+        prompt: 'Dark towering clouds, lightning, and strong wind! Publish the alert.',
+        rows: [
+          {
+            key: 'sky', label: '1. Sky Condition', inst: 'sky',
+            options: [
+              { id: 'sunny', icon: '☀️', label: 'Sunny' },
+              { id: 'partly', icon: '⛅', label: 'Partly Cloudy' },
+              { id: 'snowy', icon: '❄️', label: 'Snowy' },
+              { id: 'stormy', icon: '⛈️', label: 'Thunderstorm' },
+            ],
+            answer: 'stormy',
+          },
+          {
+            key: 'temp', label: '2. Temperature Band', inst: 'thermo',
+            options: [
+              { id: 'freezing', icon: '🥶', label: 'Freezing' },
+              { id: 'cool', icon: '🧥', label: 'Cool' },
+              { id: 'warm', icon: '🌤️', label: 'Warm (66–79°)' },
+              { id: 'hot', icon: '🥵', label: 'Hot (80°+)' },
+            ],
+            answer: 'warm',
+          },
+          {
+            key: 'gear', label: '3. Safety Action', inst: 'sky',
+            options: [
+              { id: 'indoors', icon: '🏠', label: 'Stay Indoors' },
+              { id: 'swim', icon: '🏊', label: 'Go Swimming' },
+              { id: 'kite', icon: '🪁', label: 'Fly a Kite' },
+              { id: 'picnic', icon: '🧺', label: 'Park Picnic' },
+            ],
+            answer: 'indoors',
+          },
+        ],
+        hint: 'Lightning + heavy 1.8" rain + strong winds means a Thunderstorm—always stay indoors!',
+        explain: 'When thunder roars, go indoors! 78°F with lightning and heavy rain is a Warm Thunderstorm.',
+      },
+      {
+        badge: 'Warm-up · Daily Weather',
+        tempF: 52, rainIn: 0.0, isSnow: false, cloudType: 'cirrus', precip: 'none', windLevel: 'strong', windDir: 'NW',
+        prompt: 'Look at the stretched wind sock and dry rain gauge! Publish today\'s forecast.',
+        rows: [
+          {
+            key: 'sky', label: '1. Sky Condition', inst: 'sky',
+            options: [
+              { id: 'windy', icon: '💨', label: 'Windy & Dry' },
+              { id: 'rainy', icon: '🌧️', label: 'Rainy' },
+              { id: 'snowy', icon: '❄️', label: 'Snowy' },
+              { id: 'stormy', icon: '⛈️', label: 'Stormy' },
+            ],
+            answer: 'windy',
+          },
+          {
+            key: 'temp', label: '2. Temperature Band', inst: 'thermo',
+            options: [
+              { id: 'freezing', icon: '🥶', label: 'Freezing' },
+              { id: 'cool', icon: '🧥', label: 'Cool (50–65°)' },
+              { id: 'warm', icon: '🌤️', label: 'Warm' },
+              { id: 'hot', icon: '🥵', label: 'Hot' },
+            ],
+            answer: 'cool',
+          },
+          {
+            key: 'gear', label: '3. Best Gear', inst: 'thermo',
+            options: [
+              { id: 'jacket', icon: '🧥', label: 'Windbreaker' },
+              { id: 'swim', icon: '🩳', label: 'Swimsuit' },
+              { id: 'umbrella', icon: '☂️', label: 'Rain Boots' },
+              { id: 'snowsuit', icon: '🎿', label: 'Snowsuit' },
+            ],
+            answer: 'jacket',
+          },
+        ],
+        hint: 'The wind sock is blown straight out (Strong), rain is 0.0", and temperature is a Cool 52°F!',
+        explain: '52°F with strong NW wind and 0.0" rain is Cool, Windy & Dry—wear a windbreaker jacket!',
+      },
+    ];
+
+    const PRACTICE_ROUNDS = [
+      {
+        badge: 'Practice · Instruments & Clouds',
+        tempF: 72, rainIn: 0.0, isSnow: false, cloudType: 'cumulus', precip: 'none', windLevel: 'calm', windDir: 'E',
+        prompt: 'Read the instruments and identify the fluffy fair-weather cloud type!',
+        rows: [
+          {
+            key: 'cloud', label: '1. Cloud Type', inst: 'sky',
+            options: [
+              { id: 'cumulus', icon: '☁️', label: 'Cumulus' },
+              { id: 'stratus', icon: '🌫️', label: 'Stratus' },
+              { id: 'cumulonimbus', icon: '⛈️', label: 'Cumulonimbus' },
+              { id: 'cirrus', icon: '〰️', label: 'Cirrus' },
+            ],
+            answer: 'cumulus',
+          },
+          {
+            key: 'temp', label: '2. Thermometer Reading', inst: 'thermo',
+            options: [
+              { id: '52', icon: '🌡️', label: '52°F' },
+              { id: '72', icon: '🌡️', label: '72°F' },
+              { id: '92', icon: '🌡️', label: '92°F' },
+              { id: '32', icon: '🌡️', label: '32°F' },
+            ],
+            answer: '72',
+          },
+          {
+            key: 'rain', label: '3. Rain Gauge Reading', inst: 'rain',
+            options: [
+              { id: '0.0', icon: '💧', label: '0.0 in' },
+              { id: '0.5', icon: '💧', label: '0.5 in' },
+              { id: '1.0', icon: '💧', label: '1.0 in' },
+              { id: '1.5', icon: '💧', label: '1.5 in' },
+            ],
+            answer: '0.0',
+          },
+        ],
+        hint: 'Fluffy, cotton-ball white clouds are Cumulus! Check the mercury just above 70°F and empty rain gauge.',
+        explain: 'Cumulus clouds look like puffy cotton balls and usually bring fair, dry weather (72°F, 0.0 in).',
+      },
+      {
+        badge: 'Practice · Instruments & Clouds',
+        tempF: 55, rainIn: 1.0, isSnow: false, cloudType: 'stratus', precip: 'rain', windLevel: 'breezy', windDir: 'W',
+        prompt: 'Flat gray blanket clouds cover the sky! Log the exact instrument readings.',
+        rows: [
+          {
+            key: 'cloud', label: '1. Cloud Type', inst: 'sky',
+            options: [
+              { id: 'cumulus', icon: '☁️', label: 'Cumulus' },
+              { id: 'stratus', icon: '🌫️', label: 'Stratus' },
+              { id: 'cumulonimbus', icon: '⛈️', label: 'Cumulonimbus' },
+              { id: 'cirrus', icon: '〰️', label: 'Cirrus' },
+            ],
+            answer: 'stratus',
+          },
+          {
+            key: 'temp', label: '2. Thermometer Reading', inst: 'thermo',
+            options: [
+              { id: '35', icon: '🌡️', label: '35°F' },
+              { id: '55', icon: '🌡️', label: '55°F' },
+              { id: '75', icon: '🌡️', label: '75°F' },
+              { id: '85', icon: '🌡️', label: '85°F' },
+            ],
+            answer: '55',
+          },
+          {
+            key: 'rain', label: '3. Rain Gauge Reading', inst: 'rain',
+            options: [
+              { id: '0.0', icon: '💧', label: '0.0 in' },
+              { id: '0.5', icon: '💧', label: '0.5 in' },
+              { id: '1.0', icon: '💧', label: '1.0 in' },
+              { id: '2.0', icon: '💧', label: '2.0 in' },
+            ],
+            answer: '1.0',
+          },
+        ],
+        hint: 'Stratus clouds form flat gray layers across the sky. Look at the 1.0" mark on the rain gauge!',
+        explain: 'Stratus clouds spread like a gray blanket and bring steady rain (1.0 in at 55°F).',
+      },
+      {
+        badge: 'Practice · Instruments & Clouds',
+        tempF: 82, rainIn: 2.0, isSnow: false, cloudType: 'cumulonimbus', precip: 'rain', windLevel: 'strong', windDir: 'SW',
+        prompt: 'A tall dark storm cloud brings heavy downpours! Log the station data.',
+        rows: [
+          {
+            key: 'cloud', label: '1. Cloud Type', inst: 'sky',
+            options: [
+              { id: 'cumulus', icon: '☁️', label: 'Cumulus' },
+              { id: 'stratus', icon: '🌫️', label: 'Stratus' },
+              { id: 'cumulonimbus', icon: '⛈️', label: 'Cumulonimbus' },
+              { id: 'cirrus', icon: '〰️', label: 'Cirrus' },
+            ],
+            answer: 'cumulonimbus',
+          },
+          {
+            key: 'temp', label: '2. Thermometer Reading', inst: 'thermo',
+            options: [
+              { id: '42', icon: '🌡️', label: '42°F' },
+              { id: '62', icon: '🌡️', label: '62°F' },
+              { id: '82', icon: '🌡️', label: '82°F' },
+              { id: '98', icon: '🌡️', label: '98°F' },
+            ],
+            answer: '82',
+          },
+          {
+            key: 'rain', label: '3. Rain Gauge Reading', inst: 'rain',
+            options: [
+              { id: '0.5', icon: '💧', label: '0.5 in' },
+              { id: '1.0', icon: '💧', label: '1.0 in' },
+              { id: '1.5', icon: '💧', label: '1.5 in' },
+              { id: '2.0', icon: '💧', label: '2.0 in' },
+            ],
+            answer: '2.0',
+          },
+        ],
+        hint: 'Cumulonimbus are towering storm clouds with lightning! Check the full 2.0" rain gauge.',
+        explain: 'Cumulonimbus clouds produce thunderstorms, lightning, and heavy rain (2.0 in at 82°F)!',
+      },
+      {
+        badge: 'Practice · Instruments & Clouds',
+        tempF: 60, rainIn: 0.0, isSnow: false, cloudType: 'cirrus', precip: 'none', windLevel: 'breezy', windDir: 'NW',
+        prompt: 'High, wispy, feathery clouds streak the sky! Record the exact readings.',
+        rows: [
+          {
+            key: 'cloud', label: '1. Cloud Type', inst: 'sky',
+            options: [
+              { id: 'cumulus', icon: '☁️', label: 'Cumulus' },
+              { id: 'stratus', icon: '🌫️', label: 'Stratus' },
+              { id: 'cumulonimbus', icon: '⛈️', label: 'Cumulonimbus' },
+              { id: 'cirrus', icon: '〰️', label: 'Cirrus' },
+            ],
+            answer: 'cirrus',
+          },
+          {
+            key: 'temp', label: '2. Thermometer Reading', inst: 'thermo',
+            options: [
+              { id: '40', icon: '🌡️', label: '40°F' },
+              { id: '60', icon: '🌡️', label: '60°F' },
+              { id: '80', icon: '🌡️', label: '80°F' },
+              { id: '20', icon: '🌡️', label: '20°F' },
+            ],
+            answer: '60',
+          },
+          {
+            key: 'rain', label: '3. Rain Gauge Reading', inst: 'rain',
+            options: [
+              { id: '0.0', icon: '💧', label: '0.0 in' },
+              { id: '0.5', icon: '💧', label: '0.5 in' },
+              { id: '1.0', icon: '💧', label: '1.0 in' },
+              { id: '1.5', icon: '💧', label: '1.5 in' },
+            ],
+            answer: '0.0',
+          },
+        ],
+        hint: 'Cirrus clouds are thin, feathery ice-crystal clouds high in the sky!',
+        explain: 'Cirrus clouds are wispy, high-altitude clouds made of ice crystals (60°F, 0.0 in rain).',
+      },
+      {
+        badge: 'Practice · Instruments & Clouds',
+        tempF: 45, rainIn: 0.5, isSnow: false, cloudType: 'stratus', precip: 'rain', windLevel: 'calm', windDir: 'N',
+        prompt: 'A light drizzle falls from low gray clouds! Measure the thermometer & rain gauge.',
+        rows: [
+          {
+            key: 'cloud', label: '1. Cloud Type', inst: 'sky',
+            options: [
+              { id: 'cumulus', icon: '☁️', label: 'Cumulus' },
+              { id: 'stratus', icon: '🌫️', label: 'Stratus' },
+              { id: 'cumulonimbus', icon: '⛈️', label: 'Cumulonimbus' },
+              { id: 'cirrus', icon: '〰️', label: 'Cirrus' },
+            ],
+            answer: 'stratus',
+          },
+          {
+            key: 'temp', label: '2. Thermometer Reading', inst: 'thermo',
+            options: [
+              { id: '25', icon: '🌡️', label: '25°F' },
+              { id: '45', icon: '🌡️', label: '45°F' },
+              { id: '65', icon: '🌡️', label: '65°F' },
+              { id: '85', icon: '🌡️', label: '85°F' },
+            ],
+            answer: '45',
+          },
+          {
+            key: 'rain', label: '3. Rain Gauge Reading', inst: 'rain',
+            options: [
+              { id: '0.0', icon: '💧', label: '0.0 in' },
+              { id: '0.5', icon: '💧', label: '0.5 in' },
+              { id: '1.0', icon: '💧', label: '1.0 in' },
+              { id: '1.5', icon: '💧', label: '1.5 in' },
+            ],
+            answer: '0.5',
+          },
+        ],
+        hint: 'The water level sits right at the 0.5" line, and mercury is just above 40°F (45°F).',
+        explain: 'Low Stratus clouds brought a light 0.5 in drizzle at 45°F!',
+      },
+      {
+        badge: 'Practice · Instruments & Clouds',
+        tempF: 28, rainIn: 1.5, isSnow: true, cloudType: 'stratus', precip: 'snow', windLevel: 'strong', windDir: 'N',
+        prompt: 'Freezing north winds bring steady snowfall! Log the exact winter readings.',
+        rows: [
+          {
+            key: 'precip', label: '1. Precipitation Type', inst: 'thermo',
+            options: [
+              { id: 'rain', icon: '🌧️', label: 'Rain' },
+              { id: 'snow', icon: '❄️', label: 'Snow' },
+              { id: 'none', icon: '☀️', label: 'Dry' },
+              { id: 'hail', icon: '⛈️', label: 'Lightning' },
+            ],
+            answer: 'snow',
+          },
+          {
+            key: 'temp', label: '2. Thermometer Reading', inst: 'thermo',
+            options: [
+              { id: '28', icon: '🌡️', label: '28°F' },
+              { id: '48', icon: '🌡️', label: '48°F' },
+              { id: '68', icon: '🌡️', label: '68°F' },
+              { id: '88', icon: '🌡️', label: '88°F' },
+            ],
+            answer: '28',
+          },
+          {
+            key: 'rain', label: '3. Gauge Measurement', inst: 'rain',
+            options: [
+              { id: '0.5', icon: '💧', label: '0.5 in' },
+              { id: '1.0', icon: '💧', label: '1.0 in' },
+              { id: '1.5', icon: '💧', label: '1.5 in' },
+              { id: '2.0', icon: '💧', label: '2.0 in' },
+            ],
+            answer: '1.5',
+          },
+        ],
+        hint: '28°F is below freezing (32°F), so it snows, and the gauge reads 1.5 inches!',
+        explain: 'Below 32°F (at 28°F), precipitation falls as Snow—measuring 1.5 inches in the gauge!',
+      },
+    ];
+
+    const CHALLENGE_ROUNDS = [
+      {
+        badge: 'Challenge · Water Cycle & Fronts',
+        tempF: 94, rainIn: 0.0, isSnow: false, cloudType: 'clear', precip: 'none', windLevel: 'calm', windDir: 'S',
+        prompt: 'Blazing 94°F sun heats lakes and puddles into invisible water vapor! Forecast the cause.',
+        rows: [
+          {
+            key: 'cycle', label: '1. Main Water-Cycle Stage', inst: 'thermo',
+            options: [
+              { id: 'evap', icon: '☀️', label: 'Evaporation' },
+              { id: 'cond', icon: '☁️', label: 'Condensation' },
+              { id: 'precip', icon: '🌧️', label: 'Precipitation' },
+              { id: 'collect', icon: '🌊', label: 'Collection' },
+            ],
+            answer: 'evap',
+          },
+          {
+            key: 'alert', label: '2. Weather Advisory', inst: 'thermo',
+            options: [
+              { id: 'heat', icon: '🔥', label: 'Heat Advisory' },
+              { id: 'flood', icon: '🌊', label: 'Flood Watch' },
+              { id: 'freeze', icon: '🧊', label: 'Freeze Warning' },
+              { id: 'storm', icon: '⛈️', label: 'Storm Alert' },
+            ],
+            answer: 'heat',
+          },
+        ],
+        hint: 'Strong sun heat (94°F) turns liquid water into rising water vapor—that is Evaporation!',
+        explain: 'Heat from the 94°F sun drives Evaporation and triggers a Heat Advisory—drink plenty of water!',
+      },
+      {
+        badge: 'Challenge · Water Cycle & Fronts',
+        tempF: 68, rainIn: 0.0, isSnow: false, cloudType: 'cumulus', precip: 'none', windLevel: 'breezy', windDir: 'W',
+        prompt: 'Rising water vapor cools high in the sky and forms puffy Cumulus clouds! Name the stage.',
+        rows: [
+          {
+            key: 'cycle', label: '1. Cloud-Forming Stage', inst: 'sky',
+            options: [
+              { id: 'evap', icon: '☀️', label: 'Evaporation' },
+              { id: 'cond', icon: '☁️', label: 'Condensation' },
+              { id: 'precip', icon: '🌧️', label: 'Precipitation' },
+              { id: 'runoff', icon: '🏞️', label: 'Runoff' },
+            ],
+            answer: 'cond',
+          },
+          {
+            key: 'alert', label: '2. Forecast Summary', inst: 'sky',
+            options: [
+              { id: 'fair', icon: '⛅', label: 'Fair & Mild' },
+              { id: 'blizzard', icon: '❄️', label: 'Blizzard' },
+              { id: 'heat', icon: '🔥', label: 'Extreme Heat' },
+              { id: 'flood', icon: '🌊', label: 'Flash Flood' },
+            ],
+            answer: 'fair',
+          },
+        ],
+        hint: 'When water vapor cools and turns back into tiny cloud droplets, it is Condensation!',
+        explain: 'Condensation builds Cumulus clouds as vapor cools, giving us a Fair & Mild 68°F day!',
+      },
+      {
+        badge: 'Challenge · Water Cycle & Fronts',
+        tempF: 80, rainIn: 2.0, isSnow: false, cloudType: 'cumulonimbus', precip: 'rain', windLevel: 'strong', windDir: 'SW',
+        prompt: 'Heavy droplets fall from a Cumulonimbus storm front, filling 2.0 inches fast!',
+        rows: [
+          {
+            key: 'cycle', label: '1. Falling Water Stage', inst: 'rain',
+            options: [
+              { id: 'evap', icon: '☀️', label: 'Evaporation' },
+              { id: 'cond', icon: '☁️', label: 'Condensation' },
+              { id: 'precip', icon: '🌧️', label: 'Precipitation' },
+              { id: 'transp', icon: '🌿', label: 'Transpiration' },
+            ],
+            answer: 'precip',
+          },
+          {
+            key: 'alert', label: '2. Weather Advisory', inst: 'sky',
+            options: [
+              { id: 'fair', icon: '☀️', label: 'Clear Skies' },
+              { id: 'freeze', icon: '🧊', label: 'Frost Alert' },
+              { id: 'storm', icon: '⛈️', label: 'Severe Storm' },
+              { id: 'drought', icon: '🏜️', label: 'Dry Spell' },
+            ],
+            answer: 'storm',
+          },
+        ],
+        hint: 'Water falling from clouds as rain or snow is Precipitation, and lightning means a Severe Storm!',
+        explain: 'Heavy rain (2.0 in) is Precipitation from a Cumulonimbus cloud—issue a Severe Storm alert!',
+      },
+      {
+        badge: 'Challenge · Water Cycle & Fronts',
+        tempF: 24, rainIn: 1.5, isSnow: true, cloudType: 'stratus', precip: 'snow', windLevel: 'strong', windDir: 'N',
+        prompt: 'A cold polar front drops temps to 24°F with 1.5" of falling snow!',
+        rows: [
+          {
+            key: 'cycle', label: '1. Water-Cycle Stage', inst: 'rain',
+            options: [
+              { id: 'evap', icon: '☀️', label: 'Evaporation' },
+              { id: 'cond', icon: '☁️', label: 'Condensation' },
+              { id: 'precip', icon: '❄️', label: 'Precipitation' },
+              { id: 'collect', icon: '🌊', label: 'Collection' },
+            ],
+            answer: 'precip',
+          },
+          {
+            key: 'alert', label: '2. Weather Advisory', inst: 'thermo',
+            options: [
+              { id: 'heat', icon: '🔥', label: 'Heat Wave' },
+              { id: 'freeze', icon: '❄️', label: 'Winter Storm' },
+              { id: 'fair', icon: '☀️', label: 'Beach Day' },
+              { id: 'dry', icon: '🏜️', label: 'Dry Breeze' },
+            ],
+            answer: 'freeze',
+          },
+        ],
+        hint: 'Snow is frozen Precipitation! With strong N winds and 24°F, issue a Winter Storm alert.',
+        explain: 'Snow is solid Precipitation at 24°F—combined with strong north winds, issue a Winter Storm warning!',
+      },
+      {
+        badge: 'Challenge · Water Cycle & Fronts',
+        tempF: 62, rainIn: 0.0, isSnow: false, cloudType: 'cirrus', precip: 'none', windLevel: 'breezy', windDir: 'W',
+        prompt: 'High Cirrus clouds appear ahead of an approaching weather front! Interpret the sky.',
+        rows: [
+          {
+            key: 'cloud', label: '1. High Ice-Crystal Cloud', inst: 'sky',
+            options: [
+              { id: 'cirrus', icon: '〰️', label: 'Cirrus' },
+              { id: 'stratus', icon: '🌫️', label: 'Stratus' },
+              { id: 'cumulus', icon: '☁️', label: 'Cumulus' },
+              { id: 'cumulonimbus', icon: '⛈️', label: 'Cumulonimbus' },
+            ],
+            answer: 'cirrus',
+          },
+          {
+            key: 'alert', label: '2. Front Prediction', inst: 'sky',
+            options: [
+              { id: 'change', icon: '🔄', label: 'Front Approaching' },
+              { id: 'blizzard', icon: '❄️', label: 'Blizzard Now' },
+              { id: 'flood', icon: '🌊', label: 'Flooding Now' },
+              { id: 'heat', icon: '🔥', label: 'Heat Wave' },
+            ],
+            answer: 'change',
+          },
+        ],
+        hint: 'Wispy Cirrus clouds often signal that a weather front and changing weather are approaching soon!',
+        explain: 'High, feathery Cirrus clouds often appear 1–2 days before a weather front brings a change!',
+      },
+      {
+        badge: 'Challenge · Water Cycle & Fronts',
+        tempF: 54, rainIn: 1.5, isSnow: false, cloudType: 'stratus', precip: 'rain', windLevel: 'breezy', windDir: 'E',
+        prompt: 'After hours of 1.5" Stratus rainfall, rainwater flows into rivers and lakes! What happens next?',
+        rows: [
+          {
+            key: 'cycle', label: '1. Water Gathering in Rivers', inst: 'rain',
+            options: [
+              { id: 'evap', icon: '☀️', label: 'Evaporation' },
+              { id: 'cond', icon: '☁️', label: 'Condensation' },
+              { id: 'collect', icon: '🌊', label: 'Collection' },
+              { id: 'freeze', icon: '🧊', label: 'Freezing' },
+            ],
+            answer: 'collect',
+          },
+          {
+            key: 'alert', label: '2. Weather Advisory', inst: 'rain',
+            options: [
+              { id: 'heat', icon: '🔥', label: 'Heat Advisory' },
+              { id: 'wet', icon: '☂️', label: 'Wet & Rainy' },
+              { id: 'blizzard', icon: '❄️', label: 'Blizzard' },
+              { id: 'clear', icon: '☀️', label: 'Sunny & Dry' },
+            ],
+            answer: 'wet',
+          },
+        ],
+        hint: 'When fallen rain gathers in streams, rivers, and lakes, that water-cycle stage is Collection!',
+        explain: 'Rainwater pooling in rivers and lakes is Collection—completing the water cycle on a Wet & Rainy day!',
+      },
+    ];
+
+    // State
+    let difficulty = 'practice';
+    let seed = getInitialSeed();
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+    let attempts = 0;
+    let solvedThisRound = false;
+    let showHint = false;
+    let selections = {};
+    let hintInsts = new Set();
+
+    function getInitialSeed() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get('seed');
+        if (s && s.trim()) return Number(s) || s.trim();
+      } catch {
+        // Sandboxed fallback
+      }
+      return randomSeed();
+    }
+
+    function generateRounds() {
+      const rng = createRng(seed);
+      const bank =
+        difficulty === 'warmup'
+          ? WARMUP_ROUNDS
+          : difficulty === 'challenge'
+          ? CHALLENGE_ROUNDS
+          : PRACTICE_ROUNDS;
+      return shuffle(rng, bank).slice(0, TOTAL_ROUNDS);
+    }
+
+    function updateHud() {
+      roundPill.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      scorePill.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        streakPill.textContent = `🔥 ${streak} Streak`;
+        streakPill.classList.remove('is-empty');
+      } else {
+        streakPill.textContent = '';
+        streakPill.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(cls, text) {
+      feedbackBox.className = `g-feedback ${cls}`;
+      feedbackBox.textContent = text;
+    }
+
+    function renderInstruments() {
+      const r = rounds[roundIdx];
+      thermoSvgEl.innerHTML = thermometerSVG(r.tempF);
+      rainSvgEl.innerHTML = rainGaugeSVG(r.rainIn, r.isSnow);
+      skySvgEl.innerHTML = skyWindSVG(r);
+
+      // In Practice mode, encourage reading the thermometer & rain gauge directly without giving away the exact number in the pill until solved/hinted
+      if (difficulty === 'practice' && !solvedThisRound && !showHint) {
+        thermoReadout.textContent = 'Read °F scale';
+        rainReadout.textContent = 'Read inches';
+      } else {
+        thermoReadout.textContent = `${r.tempF}°F`;
+        rainReadout.textContent = `${r.rainIn.toFixed(1)} in`;
+      }
+      skyReadout.textContent = `Wind: ${r.windDir} (${r.windLevel})`;
+
+      instThermo.classList.toggle('is-hint-glow', showHint && hintInsts.has('thermo'));
+      instRain.classList.toggle('is-hint-glow', showHint && hintInsts.has('rain'));
+      instSky.classList.toggle('is-hint-glow', showHint && hintInsts.has('sky'));
+    }
+
+    function renderBroadcastBoard() {
+      const r = rounds[roundIdx];
+      boardRowsEl.innerHTML = '';
+
+      r.rows.forEach((row) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'wf-row';
+
+        const lbl = document.createElement('div');
+        lbl.className = 'wf-row-label';
+        lbl.textContent = row.label;
+        wrap.appendChild(lbl);
+
+        const grid = document.createElement('div');
+        grid.className = 'wf-choice-row';
+        grid.setAttribute('role', 'group');
+        grid.setAttribute('aria-label', row.label);
+
+        row.options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wf-choice-btn';
+          btn.innerHTML = `<span class="wf-choice-icon">${opt.icon}</span><span>${opt.label}</span>`;
+
+          const chosen = selections[row.key];
+          if (solvedThisRound) {
+            btn.disabled = true;
+            if (opt.id === row.answer) btn.classList.add('is-correct');
+          } else {
+            if (chosen === opt.id) btn.classList.add('is-selected');
+            if (showHint) {
+              if (chosen === row.answer && opt.id === row.answer) {
+                btn.classList.add('is-correct');
+              } else if (chosen !== row.answer && opt.id === row.answer) {
+                btn.classList.add('is-hint-glow');
+              }
+            }
+          }
+
+          btn.addEventListener('click', () => {
+            if (solvedThisRound) return;
+            selections[row.key] = opt.id;
+            playTone('pop', muted);
+            renderBroadcastBoard();
+          });
+          grid.appendChild(btn);
+        });
+
+        wrap.appendChild(grid);
+        boardRowsEl.appendChild(wrap);
+      });
+    }
+
+    function handlePublishForecast() {
+      if (solvedThisRound) return;
+      const r = rounds[roundIdx];
+
+      const missing = r.rows.filter((row) => !selections[row.key]);
+      if (missing.length > 0) {
+        setFeedback('is-hint', `Please pick an option for all ${r.rows.length} rows on the Broadcast Board first!`);
+        playTone('hint', muted);
+        shakeEl(broadcastBoard);
+        return;
+      }
+
+      const wrongRows = r.rows.filter((row) => selections[row.key] !== row.answer);
+      if (wrongRows.length === 0) {
+        solvedThisRound = true;
+        score += 1;
+        streak += 1;
+        bestStreak = Math.max(bestStreak, streak);
+        updateHud();
+        renderInstruments();
+        renderBroadcastBoard();
+
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Day →';
+
+        setFeedback('is-correct', `Forecast Published! ${r.explain}`);
+        popEl(broadcastBoard);
+        showFloatingBadge(broadcastBoard, streak >= 3 ? `🔥 ${streak} Streak!` : '+1 ★');
+        playTone(streak >= 3 ? 'streak' : 'correct', muted);
+        if (streak >= 3) launchConfetti(28);
+
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        bridge.feedback({
+          kind: streak >= 3 ? 'streak' : 'correct',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        return;
+      }
+
+      attempts += 1;
+      streak = 0;
+      updateHud();
+
+      if (attempts === 1) {
+        showHint = true;
+        hintInsts = new Set(wrongRows.map((row) => row.inst));
+        // Clear wrong selections so learner can fix them cleanly
+        wrongRows.forEach((row) => {
+          delete selections[row.key];
+        });
+        renderInstruments();
+        renderBroadcastBoard();
+        setFeedback('is-hint', `Hint: ${r.hint}`);
+        playTone('hint', muted);
+        shakeEl(broadcastBoard);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hint,
+        });
+      } else {
+        solvedThisRound = true;
+        r.rows.forEach((row) => {
+          selections[row.key] = row.answer;
+        });
+        renderInstruments();
+        renderBroadcastBoard();
+        checkBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Day →';
+        setFeedback('is-wrong', `Station Update: ${r.explain}`);
+        playTone('wrong', muted);
+
+        bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.hint,
+        });
+      }
+    }
+
+    function loadRound() {
+      stopSpeech();
+      const r = rounds[roundIdx];
+      attempts = 0;
+      solvedThisRound = false;
+      showHint = false;
+      selections = {};
+      hintInsts = new Set();
+
+      stationBadge.textContent = r.badge;
+      promptText.textContent = r.prompt;
+      subpromptText.textContent =
+        difficulty === 'practice'
+          ? 'Read the exact °F scale on the Thermometer, the inches on the Rain Gauge, and the Cloud Type!'
+          : difficulty === 'challenge'
+          ? 'Analyze all 3 instruments to identify the Water-Cycle stage or Weather Front and issue the right advisory!'
+          : 'Inspect the Thermometer, Rain Gauge, and Sky Viewer, then tap one choice in each row!';
+
+      checkBtn.hidden = false;
+      nextBtn.hidden = true;
+      renderInstruments();
+      renderBroadcastBoard();
+      setFeedback('is-empty', 'Configure the Broadcast Board below, then tap Publish Forecast!');
+      updateHud();
+    }
+
+    function showSummary() {
+      stopSpeech();
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeading.textContent =
+        stars === 3 ? 'Chief Meteorologist!' : stars === 2 ? 'Super Weather Forecaster!' : 'Great Station Practice!';
+      summarySub.textContent = `Best streak: ${bestStreak} in a row on ${
+        difficulty === 'warmup' ? 'Warm-up' : difficulty === 'challenge' ? 'Challenge' : 'Practice'
+      } mode.`;
+
+      playTone('complete', muted);
+      launchConfetti(60);
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+    }
+
+    function advanceRound() {
+      if (!solvedThisRound) return;
+      if (roundIdx + 1 >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        roundIdx += 1;
+        loadRound();
+      }
+    }
+
+    function startSession(newSeed = seed) {
+      stopSpeech();
+      seed = newSeed;
+      rounds = generateRounds();
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange: (nextLvl) => {
+        difficulty = nextLvl;
+        playTone('tap', muted);
+        startSession(randomSeed());
+      },
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[roundIdx];
+        if (!r) return promptText.textContent;
+        return `${r.prompt} Wind is ${r.windLevel} from the ${r.windDir}.`;
+      },
+      () => muted
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    });
+
+    checkBtn.addEventListener('click', handlePublishForecast);
+    nextBtn.addEventListener('click', advanceRound);
+    playAgainBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(randomSeed());
+    });
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

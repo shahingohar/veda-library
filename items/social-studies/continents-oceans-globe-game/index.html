@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Continents &amp; Oceans Globe Explorer — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .dispatch-card {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      margin-bottom: 12px;
+    }
+    .dispatch-kicker {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #b45309;
+      margin-bottom: 4px;
+    }
+    .dispatch-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .map-stage {
+      width: 100%;
+      margin: 0 auto 10px;
+      padding: 6px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 50%, #bae6fd 100%);
+      border: 2px solid #38bdf8;
+      overflow: hidden;
+    }
+    .world-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .map-region {
+      cursor: pointer;
+      transition: filter 0.15s, opacity 0.15s;
+    }
+    .map-region:hover .land-shape,
+    .map-region:focus-visible .land-shape {
+      filter: brightness(1.08);
+      stroke: #1e293b;
+      stroke-width: 3;
+    }
+    .map-region:focus-visible {
+      outline: none;
+    }
+    .map-region.is-correct .land-shape {
+      fill: #22c55e;
+      stroke: #14532d;
+      stroke-width: 3.2;
+    }
+    .map-region.is-wrong .land-shape {
+      fill: #fca5a5;
+      stroke: #b91c1c;
+      stroke-width: 3;
+    }
+    .ocean-badge {
+      cursor: pointer;
+    }
+    .ocean-badge .ocean-pill {
+      fill: rgba(255, 255, 255, 0.86);
+      stroke: #0284c7;
+      stroke-width: 2;
+      transition: fill 0.15s, stroke 0.15s;
+    }
+    .ocean-badge:hover .ocean-pill,
+    .ocean-badge:focus-visible .ocean-pill {
+      fill: #ffffff;
+      stroke: #1e3a8a;
+      stroke-width: 2.8;
+    }
+    .ocean-badge:focus-visible {
+      outline: none;
+    }
+    .ocean-badge.is-correct .ocean-pill {
+      fill: #dcfce7;
+      stroke: #16a34a;
+      stroke-width: 3;
+    }
+    .ocean-badge.is-wrong .ocean-pill {
+      fill: #fee2e2;
+      stroke: #dc2626;
+      stroke-width: 3;
+    }
+    .hint-zone {
+      fill: rgba(245, 158, 11, 0.22);
+      stroke: #d97706;
+      stroke-width: 3;
+      stroke-dasharray: 8 5;
+      pointer-events: none;
+      animation: zonePulse 1.2s ease-in-out infinite;
+    }
+    @keyframes zonePulse {
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 0.45; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hint-zone { animation: none; }
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--g-muted);
+    }
+    .legend-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+    }
+    @media (max-width: 480px) {
+      .dispatch-text {
+        font-size: 14.5px;
+      }
+      .map-stage {
+        padding: 3px;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Continents &amp; Oceans Explorer</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read dispatch aloud">Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'social-studies/continents-oceans-globe-game';
+    const SKILLS = [
+      'Locating all 7 continents and 5 oceans on a world map',
+      'Matching world landmarks and wildlife to continents',
+      'Using hemispheres and compass neighbors to find regions',
+    ];
+
+    const PLACES = {
+      'north-america': {
+        name: 'North America',
+        kind: 'continent',
+        pin: [132, 108],
+        hintBox: [48, 42, 175, 138],
+        hintDir: 'Look in the Northern & Western Hemisphere (upper left of the map).',
+        fact: 'North America is home to the Grand Canyon, Rocky Mountains, and Great Lakes.',
+      },
+      'south-america': {
+        name: 'South America',
+        kind: 'continent',
+        pin: [194, 232],
+        hintBox: [142, 172, 108, 128],
+        hintDir: 'Look in the Southern & Western Hemisphere, south of North America.',
+        fact: 'South America holds the Amazon Rainforest and the long Andes Mountains.',
+      },
+      europe: {
+        name: 'Europe',
+        kind: 'continent',
+        pin: [344, 96],
+        hintBox: [294, 48, 106, 86],
+        hintDir: 'Look in the Northern Hemisphere, north of Africa and west of Asia.',
+        fact: 'Europe is home to the Eiffel Tower, the Colosseum, and the snowy Alps.',
+      },
+      africa: {
+        name: 'Africa',
+        kind: 'continent',
+        pin: [348, 198],
+        hintBox: [286, 134, 126, 138],
+        hintDir: 'Look right across the Equator, south of Europe and west of the Indian Ocean.',
+        fact: 'Africa has the vast Sahara Desert, the Nile River, and Serengeti wildlife.',
+      },
+      asia: {
+        name: 'Asia',
+        kind: 'continent',
+        pin: [478, 114],
+        hintBox: [388, 44, 206, 146],
+        hintDir: 'Look in the Northern & Eastern Hemisphere — it is Earth’s largest landmass!',
+        fact: 'Asia is the largest continent and home to the Great Wall and Mount Everest.',
+      },
+      australia: {
+        name: 'Australia',
+        kind: 'continent',
+        pin: [534, 246],
+        hintBox: [482, 206, 108, 80],
+        hintDir: 'Look in the Southern & Eastern Hemisphere, southeast of Asia.',
+        fact: 'Australia is famous for kangaroos, koalas, and the Great Barrier Reef.',
+      },
+      antarctica: {
+        name: 'Antarctica',
+        kind: 'continent',
+        pin: [320, 336],
+        hintBox: [110, 308, 420, 48],
+        hintDir: 'Look at the very bottom (South Pole) of the world map!',
+        fact: 'Antarctica is the icy southernmost continent where emperor penguins live.',
+      },
+      pacific: {
+        name: 'Pacific Ocean',
+        kind: 'ocean',
+        pin: [60, 212],
+        hintBox: [10, 150, 125, 125],
+        hintDir: 'Look along the far western edge of the map, west of the Americas.',
+        fact: 'The Pacific Ocean is Earth’s largest and deepest ocean.',
+      },
+      atlantic: {
+        name: 'Atlantic Ocean',
+        kind: 'ocean',
+        pin: [246, 156],
+        hintBox: [195, 110, 105, 115],
+        hintDir: 'Look between North/South America on the west and Europe/Africa on the east.',
+        fact: 'The Atlantic Ocean separates the Americas from Europe and Africa.',
+      },
+      indian: {
+        name: 'Indian Ocean',
+        kind: 'ocean',
+        pin: [446, 224],
+        hintBox: [396, 184, 104, 86],
+        hintDir: 'Look south of Asia, east of Africa, and west of Australia.',
+        fact: 'The Indian Ocean sits between Africa, Asia, and Australia.',
+      },
+      arctic: {
+        name: 'Arctic Ocean',
+        kind: 'ocean',
+        pin: [320, 26],
+        hintBox: [180, 6, 280, 40],
+        hintDir: 'Look at the very top (North Pole) of the map!',
+        fact: 'The Arctic Ocean is the coldest, smallest ocean around the North Pole.',
+      },
+      southern: {
+        name: 'Southern Ocean',
+        kind: 'ocean',
+        pin: [320, 296],
+        hintBox: [170, 276, 300, 38],
+        hintDir: 'Look near the bottom of the map, just north of icy Antarctica.',
+        fact: 'The Southern Ocean encircles the icy coast of Antarctica.',
+      },
+    };
+
+    const WARMUP_DISPATCHES = [
+      { target: 'africa', kicker: 'Locate Continent', prompt: 'Find and tap Africa on the world map.' },
+      { target: 'south-america', kicker: 'Locate Continent', prompt: 'Find and tap South America on the world map.' },
+      { target: 'asia', kicker: 'Locate Continent', prompt: 'Find and tap Asia on the world map.' },
+      { target: 'north-america', kicker: 'Locate Continent', prompt: 'Find and tap North America on the world map.' },
+      { target: 'europe', kicker: 'Locate Continent', prompt: 'Find and tap Europe on the world map.' },
+      { target: 'australia', kicker: 'Locate Continent', prompt: 'Find and tap Australia on the world map.' },
+      { target: 'antarctica', kicker: 'Locate Continent', prompt: 'Find and tap Antarctica on the world map.' },
+      { target: 'pacific', kicker: 'Locate Ocean', prompt: 'Find and tap the Pacific Ocean badge.' },
+      { target: 'atlantic', kicker: 'Locate Ocean', prompt: 'Find and tap the Atlantic Ocean badge.' },
+      { target: 'indian', kicker: 'Locate Ocean', prompt: 'Find and tap the Indian Ocean badge.' },
+      { target: 'arctic', kicker: 'Locate Ocean', prompt: 'Find and tap the Arctic Ocean badge.' },
+      { target: 'southern', kicker: 'Locate Ocean', prompt: 'Find and tap the Southern Ocean badge.' },
+    ];
+
+    const PRACTICE_DISPATCHES = [
+      { target: 'africa', kicker: 'Landmark & Wildlife Clue', prompt: 'Tap the continent of the Sahara Desert, Nile River, and Serengeti lions!' },
+      { target: 'south-america', kicker: 'Landmark & Wildlife Clue', prompt: 'Tap the continent of the lush Amazon Rainforest and Andes Mountains!' },
+      { target: 'asia', kicker: 'Landmark & Wildlife Clue', prompt: 'Tap the continent of the Great Wall and snowy Mount Everest!' },
+      { target: 'antarctica', kicker: 'Landmark & Wildlife Clue', prompt: 'Tap the frozen continent where emperor penguins waddle on ice sheets!' },
+      { target: 'australia', kicker: 'Landmark & Wildlife Clue', prompt: 'Tap the island continent of kangaroos, koalas, and the Great Barrier Reef!' },
+      { target: 'europe', kicker: 'Landmark & Wildlife Clue', prompt: 'Tap the continent of the Eiffel Tower, Roman Colosseum, and the Alps!' },
+      { target: 'north-america', kicker: 'Landmark & Wildlife Clue', prompt: 'Tap the continent of the Grand Canyon, Rocky Mountains, and Great Lakes!' },
+      { target: 'pacific', kicker: 'Ocean Explorer Clue', prompt: 'Tap Earth’s largest and deepest ocean, ringed by volcanoes!' },
+    ];
+
+    const CHALLENGE_DISPATCHES = [
+      { target: 'africa', kicker: 'Hemisphere & Neighbor Riddle', prompt: 'South of Europe, west of the Indian Ocean, and crossed by the Equator. Tap this continent!' },
+      { target: 'asia', kicker: 'Hemisphere & Neighbor Riddle', prompt: 'East of Europe and north of the Indian Ocean — Earth’s largest continent!' },
+      { target: 'australia', kicker: 'Hemisphere & Neighbor Riddle', prompt: 'Entirely in the Southern Hemisphere, southeast of Asia between the Indian and Pacific Oceans!' },
+      { target: 'south-america', kicker: 'Hemisphere & Neighbor Riddle', prompt: 'Mostly in the Southern Hemisphere, east of the Pacific Ocean and west of the Atlantic Ocean!' },
+      { target: 'europe', kicker: 'Hemisphere & Neighbor Riddle', prompt: 'North of Africa and west of Asia, bordering the Atlantic Ocean to the west!' },
+      { target: 'atlantic', kicker: 'Hemisphere & Neighbor Riddle', prompt: 'Which ocean lies between the Americas on the west and Europe & Africa on the east?' },
+      { target: 'indian', kicker: 'Hemisphere & Neighbor Riddle', prompt: 'Which ocean lies south of Asia, east of Africa, and west of Australia?' },
+      { target: 'arctic', kicker: 'Hemisphere & Neighbor Riddle', prompt: 'Which northernmost ocean sits at the top of the globe, north of Europe, Asia, and North America?' },
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    let seed = Number(params.get('seed')) || randomSeed();
+    let difficulty = 'warmup';
+    let muted = false;
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    let wrongAttempts = 0;
+    let wrongId = null;
+    let showHintBox = false;
+    let resolvedTarget = null;
+    let roundResolved = false;
+    let currentPromptSpeech = '';
+
+    const cardEl = document.getElementById('game-card');
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    function buildRounds(sessionSeed, level) {
+      const rng = createRng(sessionSeed + (level === 'warmup' ? 23 : level === 'practice' ? 47 : 83));
+      const pool = level === 'warmup' ? WARMUP_DISPATCHES : level === 'practice' ? PRACTICE_DISPATCHES : CHALLENGE_DISPATCHES;
+      return shuffle(rng, pool).slice(0, 6);
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(currentIndex + 1, rounds.length)} / ${rounds.length}`;
+      hudScore.textContent = `Score: ${score}`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+      const pct = Math.round((currentIndex / rounds.length) * 100);
+      progressEl.style.width = `${pct}%`;
+    }
+
+    function clsFor(id) {
+      if (resolvedTarget === id) return 'is-correct';
+      if (wrongId === id) return 'is-wrong';
+      return '';
+    }
+
+    function renderWorldSVG(round) {
+      const targetInfo = PLACES[round.target];
+      const [hx, hy, hw, hh] = targetInfo.hintBox;
+      const hintRect = showHintBox && !roundResolved
+        ? `<rect class="hint-zone" x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="18"/>`
+        : '';
+
+      const pinHtml = resolvedTarget
+        ? (() => {
+            const [px, py] = PLACES[resolvedTarget].pin;
+            const label = PLACES[resolvedTarget].name;
+            const boxW = Math.max(88, label.length * 7.6 + 18);
+            const bx = Math.min(Math.max(px - boxW / 2, 10), 630 - boxW);
+            const by = py > 290 ? py - 48 : py - 38;
+            return `
+              <g pointer-events="none">
+                <circle cx="${px}" cy="${py}" r="9" fill="#facc15" stroke="#854d0e" stroke-width="2.5"/>
+                <circle cx="${px}" cy="${py}" r="3.5" fill="#854d0e"/>
+                <rect x="${bx}" y="${by}" width="${boxW}" height="24" rx="12" fill="#1e293b" opacity="0.92"/>
+                <text x="${bx + boxW / 2}" y="${by + 16}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff" font-family="system-ui, sans-serif">${label}</text>
+              </g>
+            `;
+          })()
+        : '';
+
+      return `
+        <svg class="world-svg" viewBox="0 0 640 360" role="img" aria-label="Interactive stylized world map with 7 continents and 5 oceans">
+          <defs>
+            <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dbeafe"/>
+              <stop offset="50%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#93c5fd"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="640" height="360" rx="14" fill="url(#oceanGrad)"/>
+
+          <!-- Subtle Equator & Prime Meridian guides -->
+          <line x1="8" y1="192" x2="632" y2="192" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="6 5" opacity="0.45"/>
+          <text x="16" y="187" font-size="9.5" font-weight="800" fill="#0369a1" opacity="0.7" font-family="system-ui, sans-serif">EQUATOR</text>
+          <line x1="312" y1="8" x2="312" y2="352" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.35"/>
+
+          <!-- North America -->
+          <g class="map-region ${clsFor('north-america')}" data-place="north-america" role="button" tabindex="0" aria-label="Continent in upper left">
+            <path class="land-shape" d="M58 64 C84 48 148 46 196 58 C214 63 220 79 205 94 C194 105 184 114 176 130 C169 144 168 158 158 168 C149 175 138 167 132 155 C124 140 108 134 94 123 C74 108 46 86 58 64 Z" fill="#86efac" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- South America -->
+          <g class="map-region ${clsFor('south-america')}" data-place="south-america" role="button" tabindex="0" aria-label="Continent in lower left">
+            <path class="land-shape" d="M164 178 C186 174 214 186 228 205 C242 224 232 252 214 274 C202 289 192 296 183 288 C176 280 175 256 168 238 C160 218 148 192 164 178 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Europe -->
+          <g class="map-region ${clsFor('europe')}" data-place="europe" role="button" tabindex="0" aria-label="Continent in upper middle">
+            <path class="land-shape" d="M304 66 C322 54 358 54 384 65 C395 72 396 92 386 108 C374 124 348 128 328 125 C310 122 298 106 300 90 C301 79 299 70 304 66 Z" fill="#fde047" stroke="#a16207" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Africa -->
+          <g class="map-region ${clsFor('africa')}" data-place="africa" role="button" tabindex="0" aria-label="Continent in center">
+            <path class="land-shape" d="M304 142 C328 134 366 136 388 152 C404 164 404 190 392 216 C382 238 368 262 350 264 C334 266 322 246 316 224 C310 202 292 186 294 166 C295 153 298 145 304 142 Z" fill="#fdba74" stroke="#c2410c" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Asia -->
+          <g class="map-region ${clsFor('asia')}" data-place="asia" role="button" tabindex="0" aria-label="Large continent in upper right">
+            <path class="land-shape" d="M394 60 C432 48 504 50 554 68 C584 79 594 106 576 132 C562 152 536 168 508 176 C484 182 464 168 450 154 C434 142 410 144 396 130 C386 118 386 72 394 60 Z" fill="#f9a8d4" stroke="#be185d" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Australia -->
+          <g class="map-region ${clsFor('australia')}" data-place="australia" role="button" tabindex="0" aria-label="Island continent in lower right">
+            <path class="land-shape" d="M494 222 C514 210 552 212 570 228 C582 240 578 264 560 272 C542 280 512 276 496 264 C484 254 484 230 494 222 Z" fill="#c4b5fd" stroke="#6d28d9" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Antarctica -->
+          <g class="map-region ${clsFor('antarctica')}" data-place="antarctica" role="button" tabindex="0" aria-label="Icy continent at the bottom">
+            <path class="land-shape" d="M126 332 C176 318 258 316 324 318 C392 316 468 320 516 334 C526 340 518 352 496 353 L146 353 C122 352 116 338 126 332 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- 5 Interactive Ocean Badges -->
+          <g class="ocean-badge ${clsFor('arctic')}" data-place="arctic" role="button" tabindex="0" aria-label="Top ocean badge">
+            <rect class="ocean-pill" x="268" y="10" width="104" height="28" rx="14"/>
+            <text x="320" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369a1" font-family="system-ui, sans-serif">🌊 Ocean N</text>
+          </g>
+
+          <g class="ocean-badge ${clsFor('pacific')}" data-place="pacific" role="button" tabindex="0" aria-label="Western ocean badge">
+            <rect class="ocean-pill" x="14" y="198" width="96" height="28" rx="14"/>
+            <text x="62" y="216" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369a1" font-family="system-ui, sans-serif">🌊 Ocean W</text>
+          </g>
+
+          <g class="ocean-badge ${clsFor('atlantic')}" data-place="atlantic" role="button" tabindex="0" aria-label="Middle-west ocean badge">
+            <rect class="ocean-pill" x="198" y="142" width="96" height="28" rx="14"/>
+            <text x="246" y="160" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369a1" font-family="system-ui, sans-serif">🌊 Ocean C</text>
+          </g>
+
+          <g class="ocean-badge ${clsFor('indian')}" data-place="indian" role="button" tabindex="0" aria-label="Middle-east ocean badge">
+            <rect class="ocean-pill" x="398" y="210" width="96" height="28" rx="14"/>
+            <text x="446" y="228" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369a1" font-family="system-ui, sans-serif">🌊 Ocean E</text>
+          </g>
+
+          <g class="ocean-badge ${clsFor('southern')}" data-place="southern" role="button" tabindex="0" aria-label="Bottom ocean badge">
+            <rect class="ocean-pill" x="268" y="281" width="104" height="28" rx="14"/>
+            <text x="320" y="299" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369a1" font-family="system-ui, sans-serif">🌊 Ocean S</text>
+          </g>
+
+          <!-- Mini Compass Rose -->
+          <g transform="translate(598, 42)" aria-hidden="true">
+            <circle cx="0" cy="0" r="24" fill="rgba(255,255,255,0.85)" stroke="#0284c7" stroke-width="1.6"/>
+            <polygon points="0,-16 4,-3 0,-6 -4,-3" fill="#dc2626"/>
+            <polygon points="0,16 4,3 0,6 -4,3" fill="#475569"/>
+            <text x="0" y="-17" text-anchor="middle" font-size="8.5" font-weight="900" fill="#dc2626" font-family="system-ui, sans-serif">N</text>
+            <text x="0" y="23" text-anchor="middle" font-size="8" font-weight="800" fill="#334155" font-family="system-ui, sans-serif">S</text>
+            <text x="-18" y="3" text-anchor="middle" font-size="8" font-weight="800" fill="#334155" font-family="system-ui, sans-serif">W</text>
+            <text x="18" y="3" text-anchor="middle" font-size="8" font-weight="800" fill="#334155" font-family="system-ui, sans-serif">E</text>
+          </g>
+
+          ${hintRect}
+          ${pinHtml}
+        </svg>
+      `;
+    }
+
+    function renderRound(feedbackMsg = '', feedbackKind = '') {
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      const round = rounds[currentIndex];
+      updateHud();
+      currentPromptSpeech = `Dispatch ${currentIndex + 1}: ${round.prompt}`;
+
+      cardEl.innerHTML = `
+        <div class="dispatch-card">
+          <div class="dispatch-kicker">Explorer Dispatch ${currentIndex + 1} • ${round.kicker}</div>
+          <p class="dispatch-text">${round.prompt}</p>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-chip">Tap a colored continent OR a 🌊 ocean badge</span>
+        </div>
+
+        <div class="map-stage" id="map-stage">${renderWorldSVG(round)}</div>
+
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackMsg}</div>
+
+        <div class="g-actions">
+          ${
+            roundResolved
+              ? `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+                  currentIndex + 1 < rounds.length ? 'Next Dispatch →' : 'See My Results →'
+                }</button>`
+              : ''
+          }
+        </div>
+      `;
+
+      wireRoundEvents(round);
+    }
+
+    function wireRoundEvents(round) {
+      cardEl.querySelectorAll('[data-place]').forEach((el) => {
+        const placeId = el.dataset.place;
+        const pickPlace = () => handleGuess(round, placeId);
+        el.addEventListener('click', pickPlace);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pickPlace();
+          }
+        });
+      });
+
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          currentIndex++;
+          resetRoundState();
+          renderRound();
+        });
+      }
+    }
+
+    function handleGuess(round, guessedId) {
+      if (roundResolved) return;
+      const target = PLACES[round.target];
+      const guessed = PLACES[guessedId];
+
+      if (guessedId === round.target) {
+        roundResolved = true;
+        resolvedTarget = round.target;
+        wrongId = null;
+        showHintBox = false;
+        if (wrongAttempts === 0) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+        const isHot = streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', muted);
+        renderRound(`Spot on! That is ${target.name}. ${target.fact}`, 'is-good');
+        const stage = document.getElementById('map-stage');
+        popEl(stage);
+        showFloatingBadge(stage, isHot ? `🔥 ${streak} Streak!` : target.name);
+        if (isHot) launchConfetti(28);
+
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        return;
+      }
+
+      wrongAttempts++;
+      streak = 0;
+      wrongId = guessedId;
+
+      if (wrongAttempts === 1) {
+        showHintBox = true;
+        const hintText = `That's ${guessed.name}! Compass Hint: ${target.hintDir}`;
+        playTone('hint', muted);
+        renderRound(hintText, 'is-hint');
+        shakeEl(document.getElementById('map-stage'));
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+      } else {
+        roundResolved = true;
+        resolvedTarget = round.target;
+        showHintBox = false;
+        const explainText = `Pin dropped! Here is ${target.name}. ${target.fact}`;
+        playTone('wrong', muted);
+        renderRound(explainText, 'is-bad');
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText: explainText,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+      }
+    }
+
+    function resetRoundState() {
+      wrongAttempts = 0;
+      wrongId = null;
+      showHintBox = false;
+      resolvedTarget = null;
+      roundResolved = false;
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(54);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="g-summary-score">${score} / ${rounds.length} First-Try Pins</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} • Level: ${difficulty.toUpperCase()}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Voyage)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      resetRoundState();
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

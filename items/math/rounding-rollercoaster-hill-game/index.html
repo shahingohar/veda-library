@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rounding Rollercoaster Hill — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .rc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rc-mission {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid #60a5fa;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .rc-step-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #1e40af;
+      background: #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .rc-step-pill.is-step2 {
+      background: #fde68a;
+      color: #92400e;
+    }
+
+    .rc-prompt-text {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .rc-target-num {
+      display: inline-block;
+      padding: 1px 10px;
+      border-radius: 10px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 2px;
+    }
+
+    .rc-stage {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #dcfce7 58%, #bbf7d0 100%);
+      border: 2px solid #7dd3fc;
+      border-radius: 18px;
+      padding: 10px 6px 8px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rc-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .rc-post {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .rc-post:focus-visible .rc-post-dot {
+      stroke: #f59e0b;
+      stroke-width: 4;
+    }
+
+    .rc-post-dot {
+      transition: transform 140ms ease, fill 140ms ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .rc-post:hover .rc-post-dot {
+      transform: scale(1.22);
+    }
+
+    .rc-post.is-active .rc-post-dot {
+      fill: #4f46e5;
+      stroke: #ffffff;
+      stroke-width: 3;
+      transform: scale(1.28);
+    }
+
+    .rc-post.is-midpoint .rc-post-dot {
+      fill: #f59e0b;
+      stroke: #78350f;
+      stroke-width: 2.5;
+    }
+
+    .rc-post.is-hint-glow .rc-post-dot {
+      fill: #f59e0b;
+      stroke: #fef08a;
+      stroke-width: 4;
+      transform: scale(1.3);
+    }
+
+    .rc-post.is-wrong-flash .rc-post-dot {
+      fill: #ef4444;
+      stroke: #ffffff;
+      stroke-width: 3;
+    }
+
+    .rc-post-label {
+      font-size: 11px;
+      font-weight: 800;
+      fill: #1e293b;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .rc-post.is-endpoint .rc-post-label {
+      font-size: 12.5px;
+      font-weight: 900;
+      fill: #0f172a;
+    }
+
+    .rc-post.is-midpoint .rc-post-label {
+      font-size: 12px;
+      font-weight: 900;
+      fill: #92400e;
+    }
+
+    .rc-post-buttons {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: 3px;
+      margin-top: 8px;
+    }
+
+    .rc-post-btn {
+      min-height: 48px;
+      padding: 4px 1px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .rc-post-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      transform: translateY(-2px);
+    }
+
+    .rc-post-btn.is-midpoint {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .rc-post-btn.is-selected {
+      border-color: #4f46e5;
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .rc-post-btn.is-hint-zone {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+    }
+
+    .rc-post-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .rc-predict-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .rc-predict-btn {
+      min-height: 60px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .rc-predict-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .rc-predict-btn .rc-predict-dir {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    .rc-predict-btn .rc-predict-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .rc-predict-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .rc-predict-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .rc-predict-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .rc-rule-banner {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .rc-post-buttons {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .rc-post-btn {
+        font-size: 12px;
+      }
+      .rc-prompt-text {
+        font-size: 16px;
+      }
+      .rc-target-num {
+        font-size: 18px;
+      }
+      .rc-predict-btn .rc-predict-val {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Rounding Rollercoaster Hill</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="rc-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read problem aloud">🔊 Read Problem</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      speakText,
+      stopSpeech,
+      bindReadAloudButton,
+    } from '../../../shared/components/speech.js';
+    import {
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/rounding-rollercoaster-hill-game';
+    const SKILLS = [
+      'Rounding whole numbers to the nearest 10 and 100 using a number line',
+      'Identifying the midpoint benchmark (5 or more rounds forward)',
+      'Rounding decimals to the nearest tenth and nearest whole number',
+      'Connecting place value to benchmark distances on a number line',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Hill geometry: 11 track posts indexed 0..10 along a smooth rollercoaster crest
+    // x runs 38 -> 422; y runs 172 at ends up to 52 at peak (idx 5)
+    function hillPoint(t) {
+      const clamped = Math.max(0, Math.min(10, t));
+      const u = (clamped - 5) / 5; // -1..1
+      const x = 38 + (clamped / 10) * 384;
+      const y = 52 + 120 * (u * u);
+      const dx = 38.4;
+      const dy = 240 * u * 0.2; // dy/dt = 48 * u
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+      return { x, y, angle };
+    }
+
+    function formatValue(val, decimals) {
+      return decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
+    }
+
+    // Banks for each tier
+    const WARMUP_BANK = [
+      { low: 20, step: 1, targetIdx: 3, decimals: 0, placeLabel: 'nearest 10' },
+      { low: 30, step: 1, targetIdx: 7, decimals: 0, placeLabel: 'nearest 10' },
+      { low: 40, step: 1, targetIdx: 5, decimals: 0, placeLabel: 'nearest 10' },
+      { low: 60, step: 1, targetIdx: 2, decimals: 0, placeLabel: 'nearest 10' },
+      { low: 70, step: 1, targetIdx: 8, decimals: 0, placeLabel: 'nearest 10' },
+      { low: 50, step: 1, targetIdx: 4, decimals: 0, placeLabel: 'nearest 10' },
+      { low: 80, step: 1, targetIdx: 6, decimals: 0, placeLabel: 'nearest 10' },
+      { low: 10, step: 1, targetIdx: 9, decimals: 0, placeLabel: 'nearest 10' },
+      { low: 90, step: 1, targetIdx: 5, decimals: 0, placeLabel: 'nearest 10' },
+    ];
+
+    const PRACTICE_BANK = [
+      { low: 100, step: 10, targetIdx: 3, decimals: 0, placeLabel: 'nearest 100' },
+      { low: 200, step: 10, targetIdx: 7, decimals: 0, placeLabel: 'nearest 100' },
+      { low: 300, step: 10, targetIdx: 5, decimals: 0, placeLabel: 'nearest 100' },
+      { low: 400, step: 10, targetIdx: 2, decimals: 0, placeLabel: 'nearest 100' },
+      { low: 500, step: 10, targetIdx: 8, decimals: 0, placeLabel: 'nearest 100' },
+      { low: 600, step: 10, targetIdx: 4, decimals: 0, placeLabel: 'nearest 100' },
+      { low: 700, step: 10, targetIdx: 6, decimals: 0, placeLabel: 'nearest 100' },
+      { low: 800, step: 10, targetIdx: 5, decimals: 0, placeLabel: 'nearest 100' },
+      { low: 900, step: 10, targetIdx: 1, decimals: 0, placeLabel: 'nearest 100' },
+    ];
+
+    const CHALLENGE_BANK = [
+      { low: 2.3, step: 0.01, targetIdx: 4, decimals: 2, roundDecimals: 1, placeLabel: 'nearest tenth' },
+      { low: 5.6, step: 0.01, targetIdx: 7, decimals: 2, roundDecimals: 1, placeLabel: 'nearest tenth' },
+      { low: 1.8, step: 0.01, targetIdx: 5, decimals: 2, roundDecimals: 1, placeLabel: 'nearest tenth' },
+      { low: 4.0, step: 0.1, targetIdx: 3, decimals: 1, roundDecimals: 0, placeLabel: 'nearest whole number' },
+      { low: 7.0, step: 0.1, targetIdx: 8, decimals: 1, roundDecimals: 0, placeLabel: 'nearest whole number' },
+      { low: 6.0, step: 0.1, targetIdx: 5, decimals: 1, roundDecimals: 0, placeLabel: 'nearest whole number' },
+      { low: 3.2, step: 0.01, targetIdx: 9, decimals: 2, roundDecimals: 1, placeLabel: 'nearest tenth' },
+      { low: 8.0, step: 0.1, targetIdx: 2, decimals: 1, roundDecimals: 0, placeLabel: 'nearest whole number' },
+      { low: 0.4, step: 0.01, targetIdx: 6, decimals: 2, roundDecimals: 1, placeLabel: 'nearest tenth' },
+    ];
+
+    function hydrateRound(raw) {
+      const posts = Array.from({ length: 11 }, (_, i) => {
+        const val = Number((raw.low + i * raw.step).toFixed(raw.decimals));
+        return { idx: i, val, label: formatValue(val, raw.decimals) };
+      });
+      const outDec = raw.roundDecimals !== undefined ? raw.roundDecimals : raw.decimals;
+      const lowAnswer = formatValue(posts[0].val, outDec);
+      const highAnswer = formatValue(posts[10].val, outDec);
+      const roundsUp = raw.targetIdx >= 5;
+      return {
+        ...raw,
+        posts,
+        targetLabel: posts[raw.targetIdx].label,
+        midpointLabel: posts[5].label,
+        lowAnswer,
+        highAnswer,
+        correctSide: roundsUp ? 'high' : 'low',
+        correctAnswer: roundsUp ? highAnswer : lowAnswer,
+      };
+    }
+
+    function getSeedFromUrl() {
+      try {
+        const s = new URLSearchParams(window.location.search).get('seed');
+        return s ? Number(s) || s : randomSeed();
+      } catch {
+        return randomSeed();
+      }
+    }
+
+    let seed = getSeedFromUrl();
+    let rng = createRng(seed);
+    let difficulty = 'warmup';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let muted = false;
+
+    // Per-round state
+    let phase = 'place'; // 'place' | 'predict' | 'rolling' | 'done'
+    let carPos = null; // null until placed, else 0..10 float
+    let placeMisses = 0;
+    let predictMisses = 0;
+    let showPeakHint = false;
+    let rollAnimId = null;
+
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const gameCard = document.getElementById('game-card');
+
+    function buildRounds(level, rand) {
+      const bank = level === 'warmup'
+        ? WARMUP_BANK
+        : level === 'practice'
+          ? PRACTICE_BANK
+          : CHALLENGE_BANK;
+      return shuffle(rand, bank).slice(0, TOTAL_ROUNDS).map(hydrateRound);
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${Math.round((roundIdx / TOTAL_ROUNDS) * 100)}%`;
+      if (streak >= 2) {
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function getReadAloudText() {
+      const r = rounds[roundIdx];
+      if (!r) return 'Rounding Rollercoaster Hill.';
+      if (phase === 'place') {
+        return `Step 1. Tap the track post where ${r.targetLabel} sits on the rollercoaster hill.`;
+      }
+      return `Step 2. Round ${r.targetLabel} to the ${r.placeLabel}. Will gravity roll the car back to ${r.lowAnswer} or forward to ${r.highAnswer}?`;
+    }
+
+    bindReadAloudButton(readBtn, getReadAloudText, () => muted, { rate: 0.92 });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        startNewSession(randomSeed());
+      },
+    });
+
+    function cancelRollAnim() {
+      if (rollAnimId !== null) {
+        cancelAnimationFrame(rollAnimId);
+        rollAnimId = null;
+      }
+    }
+
+    function startNewSession(newSeed) {
+      cancelRollAnim();
+      stopSpeech();
+      seed = newSeed;
+      rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIdx = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    function loadRound() {
+      cancelRollAnim();
+      phase = 'place';
+      carPos = null;
+      placeMisses = 0;
+      predictMisses = 0;
+      showPeakHint = false;
+      updateHud();
+      renderRound();
+    }
+
+    function buildHillSvg(r) {
+      // Build smooth path string across 40 samples
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const p = hillPoint((i / 40) * 10);
+        pts.push(`${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+      }
+      const trackPath = pts.join(' ');
+      const railLowerPts = [];
+      for (let i = 0; i <= 40; i++) {
+        const p = hillPoint((i / 40) * 10);
+        railLowerPts.push(`${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${(p.y + 7).toFixed(1)}`);
+      }
+      const railLowerPath = railLowerPts.join(' ');
+
+      // Trestle support columns
+      let supports = '';
+      for (let i = 0; i <= 10; i++) {
+        const p = hillPoint(i);
+        supports += `<line x1="${p.x.toFixed(1)}" y1="${(p.y + 7).toFixed(1)}" x2="${p.x.toFixed(1)}" y2="202" stroke="#92400e" stroke-width="${i === 5 ? 3.5 : 2}" opacity="0.55"/>`;
+      }
+
+      // Midpoint peak flag
+      const peak = hillPoint(5);
+      const peakFlag = `
+        <g id="peak-marker">
+          <line x1="${peak.x}" y1="${peak.y - 6}" x2="${peak.x}" y2="${peak.y - 34}" stroke="#b45309" stroke-width="2.5"/>
+          <polygon points="${peak.x},${peak.y - 34} ${peak.x + 28},${peak.y - 26} ${peak.x},${peak.y - 18}" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+          <text x="${peak.x}" y="${peak.y - 38}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400e">PEAK (${r.midpointLabel})</text>
+          ${showPeakHint ? `<circle cx="${peak.x}" cy="${peak.y}" r="18" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3"/>` : ''}
+        </g>
+      `;
+
+      // Interactive posts along curve
+      const postsSvg = r.posts.map((post) => {
+        const p = hillPoint(post.idx);
+        const isMid = post.idx === 5;
+        const isEnd = post.idx === 0 || post.idx === 10;
+        const isActive = carPos !== null && Math.round(carPos) === post.idx && phase !== 'rolling';
+        const isHint = placeMisses >= 1 && Math.abs(post.idx - r.targetIdx) <= 1 && phase === 'place';
+        const cls = [
+          'rc-post',
+          isMid ? 'is-midpoint' : '',
+          isEnd ? 'is-endpoint' : '',
+          isActive ? 'is-active' : '',
+          isHint ? 'is-hint-glow' : '',
+        ].filter(Boolean).join(' ');
+
+        const labelY = isEnd ? p.y + 28 : (post.idx % 2 === 0 ? p.y + 24 : p.y - 15);
+        return `
+          <g class="${cls}" data-idx="${post.idx}" role="button" tabindex="0" aria-label="Track post ${post.label}">
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="16" fill="transparent"/>
+            <circle class="rc-post-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isEnd || isMid ? 7.5 : 5.5}" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.2"/>
+            <text class="rc-post-label" x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}">${post.label}</text>
+          </g>
+        `;
+      }).join('');
+
+      // Coaster car group (hidden until placed)
+      const carPt = carPos !== null ? hillPoint(carPos) : hillPoint(5);
+      const carVisible = carPos !== null ? '' : 'style="display:none"';
+      const carSvg = `
+        <g id="coaster-car" ${carVisible} transform="translate(${carPt.x.toFixed(1)}, ${(carPt.y - 12).toFixed(1)}) rotate(${carPt.angle.toFixed(1)})">
+          <rect x="-18" y="-12" width="36" height="16" rx="6" fill="#e11d48" stroke="#881337" stroke-width="2"/>
+          <path d="M-11,-12 L-7,-20 L7,-20 L11,-12 Z" fill="#fda4af" stroke="#881337" stroke-width="1.5"/>
+          <circle cx="-4" cy="-14" r="3.5" fill="#fde047" stroke="#854d0e" stroke-width="1.2"/>
+          <circle cx="5" cy="-14" r="3.5" fill="#fde047" stroke="#854d0e" stroke-width="1.2"/>
+          <circle cx="-11" cy="5" r="4.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="11" cy="5" r="4.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+        </g>
+      `;
+
+      return `
+        <svg class="rc-svg" id="hill-svg" viewBox="0 0 460 218" xmlns="http://www.w3.org/2000/svg" aria-label="Rollercoaster rounding hill from ${r.posts[0].label} to ${r.posts[10].label}">
+          <!-- Clouds -->
+          <g fill="#ffffff" opacity="0.82">
+            <ellipse cx="78" cy="34" rx="26" ry="11"/>
+            <ellipse cx="96" cy="30" rx="18" ry="9"/>
+            <ellipse cx="378" cy="36" rx="28" ry="11"/>
+            <ellipse cx="398" cy="32" rx="17" ry="9"/>
+          </g>
+          <!-- Ground hill silhouette -->
+          <rect x="0" y="198" width="460" height="20" fill="#86efac"/>
+          <!-- Trestle supports -->
+          ${supports}
+          <!-- Track rails -->
+          <path d="${railLowerPath}" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+          <path d="${trackPath}" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="${trackPath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 8" stroke-linecap="round"/>
+          <!-- Endpoint landing pads -->
+          <rect x="14" y="182" width="48" height="22" rx="8" fill="#1e40af"/>
+          <text x="38" y="197" text-anchor="middle" font-size="11.5" font-weight="900" fill="#ffffff">${r.lowAnswer}</text>
+          <rect x="398" y="182" width="48" height="22" rx="8" fill="#0f766e"/>
+          <text x="422" y="197" text-anchor="middle" font-size="11.5" font-weight="900" fill="#ffffff">${r.highAnswer}</text>
+          ${peakFlag}
+          ${postsSvg}
+          ${carSvg}
+        </svg>
+      `;
+    }
+
+    function renderRound() {
+      const r = rounds[roundIdx];
+      const isPlace = phase === 'place';
+      const isPredict = phase === 'predict';
+      const isDone = phase === 'done';
+
+      const stepBadge = isPlace
+        ? `<span class="rc-step-pill">Step 1 of 2 &bull; Place the Coaster Car</span>`
+        : `<span class="rc-step-pill is-step2">Step 2 of 2 &bull; Predict Gravity&rsquo;s Roll</span>`;
+
+      const promptText = isPlace
+        ? `Tap the track post where <span class="rc-target-num">${r.targetLabel}</span> sits!`
+        : `Round <span class="rc-target-num">${r.targetLabel}</span> to the <strong>${r.placeLabel}</strong>: which end will it roll to?`;
+
+      const postButtonsHtml = isPlace ? `
+        <div class="rc-post-buttons" role="group" aria-label="Choose track post for ${r.targetLabel}">
+          ${r.posts.map((p) => {
+            const isMid = p.idx === 5;
+            const isHint = placeMisses >= 1 && Math.abs(p.idx - r.targetIdx) <= 1;
+            return `<button type="button" class="rc-post-btn ${isMid ? 'is-midpoint' : ''} ${isHint ? 'is-hint-zone' : ''}" data-idx="${p.idx}">${p.label}</button>`;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const predictButtonsHtml = !isPlace ? `
+        <div class="rc-predict-row">
+          <button type="button" class="rc-predict-btn" id="btn-low" data-side="low" ${isPredict ? '' : 'disabled'}>
+            <span class="rc-predict-dir">&larr; Roll Back</span>
+            <span class="rc-predict-val">${r.lowAnswer}</span>
+          </button>
+          <button type="button" class="rc-predict-btn" id="btn-high" data-side="high" ${isPredict ? '' : 'disabled'}>
+            <span class="rc-predict-dir">Roll Forward &rarr;</span>
+            <span class="rc-predict-val">${r.highAnswer}</span>
+          </button>
+        </div>
+      ` : '';
+
+      const ruleBannerHtml = showPeakHint ? `
+        <div class="rc-rule-banner" role="note">
+          ⛰️ Peak Rule: The midpoint is <strong>${r.midpointLabel}</strong> — <strong>5 or more, roll forward!</strong> Less than 5, roll back!
+        </div>
+      ` : '';
+
+      gameCard.innerHTML = `
+        <div class="rc-mission">
+          ${stepBadge}
+          <p class="rc-prompt-text">${promptText}</p>
+        </div>
+
+        <div class="rc-stage" id="rc-stage">
+          ${buildHillSvg(r)}
+          ${ruleBannerHtml}
+        </div>
+
+        ${postButtonsHtml}
+        ${predictButtonsHtml}
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          ${isPlace
+            ? `Tap ${r.targetLabel} directly on the rollercoaster track or on the number buttons above.`
+            : `The coaster is at ${r.targetLabel}. Tap ${r.lowAnswer} or ${r.highAnswer} to test gravity!`}
+        </div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-accent" id="next-btn" ${isDone ? '' : 'hidden'}>
+            ${roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Hill →'}
+          </button>
+        </div>
+      `;
+
+      // Bind SVG track posts & post buttons during Step 1
+      if (isPlace) {
+        gameCard.querySelectorAll('.rc-post, .rc-post-btn').forEach((el) => {
+          const idx = Number(el.dataset.idx);
+          el.addEventListener('click', () => handlePlacePost(idx));
+          if (el.classList.contains('rc-post')) {
+            el.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handlePlacePost(idx);
+              }
+            });
+          }
+        });
+      }
+
+      if (isPredict) {
+        document.getElementById('btn-low').addEventListener('click', () => handlePredict('low'));
+        document.getElementById('btn-high').addEventListener('click', () => handlePredict('high'));
+      }
+
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', advanceRound);
+
+      bridge.reportHeight();
+    }
+
+    function handlePlacePost(idx) {
+      if (phase !== 'place') return;
+      const r = rounds[roundIdx];
+      const stage = document.getElementById('rc-stage');
+      const feedbackEl = document.getElementById('feedback');
+
+      if (idx === r.targetIdx) {
+        carPos = idx;
+        phase = 'predict';
+        playTone('pop', muted);
+        renderRound();
+        const carEl = document.getElementById('coaster-car');
+        if (carEl) popEl(carEl);
+        const fb = document.getElementById('feedback');
+        if (fb) {
+          fb.className = 'g-feedback is-good';
+          fb.textContent = `Car locked at ${r.targetLabel}! Now predict: will gravity roll it back to ${r.lowAnswer} or forward to ${r.highAnswer}?`;
+        }
+        return;
+      }
+
+      // Wrong post in Step 1 — 2-step scaffold
+      placeMisses += 1;
+      if (placeMisses === 1) {
+        playTone('hint', muted);
+        shakeEl(stage);
+        const sideText = r.targetIdx >= 5
+          ? `Look on the right side of the peak (${r.midpointLabel})!`
+          : `Look on the left side of the peak (${r.midpointLabel})!`;
+        renderRound();
+        const fb = document.getElementById('feedback');
+        if (fb) {
+          fb.className = 'g-feedback is-hint';
+          fb.textContent = `Not ${r.posts[idx].label}! ${sideText} Check the glowing posts.`;
+        }
+        bridge.feedback({
+          kind: 'hint',
+          streak,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `Locate ${r.targetLabel}`,
+          hintText: sideText,
+        });
+      } else {
+        // Place it for them so they can still experience Step 2
+        carPos = r.targetIdx;
+        phase = 'predict';
+        playTone('tap', muted);
+        renderRound();
+        const fb = document.getElementById('feedback');
+        if (fb) {
+          fb.className = 'g-feedback is-hint';
+          fb.textContent = `We placed the car at ${r.targetLabel} for you! Now predict which benchmark it rolls to.`;
+        }
+      }
+    }
+
+    function animateCarRoll(fromIdx, toIdx, onFinish) {
+      cancelRollAnim();
+      const carEl = document.getElementById('coaster-car');
+      if (!carEl) {
+        carPos = toIdx;
+        onFinish();
+        return;
+      }
+      const duration = 680;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const p = Math.min(1, elapsed / duration);
+        // Ease-in gravity acceleration
+        const eased = p * p * (3 - 2 * p);
+        const currentT = fromIdx + (toIdx - fromIdx) * eased;
+        carPos = currentT;
+        const pt = hillPoint(currentT);
+        carEl.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${(pt.y - 12).toFixed(1)}) rotate(${pt.angle.toFixed(1)})`);
+        if (p < 1) {
+          rollAnimId = requestAnimationFrame(tick);
+        } else {
+          rollAnimId = null;
+          carPos = toIdx;
+          onFinish();
+        }
+      }
+      rollAnimId = requestAnimationFrame(tick);
+    }
+
+    function handlePredict(side) {
+      if (phase !== 'predict') return;
+      const r = rounds[roundIdx];
+      const stage = document.getElementById('rc-stage');
+      const feedbackEl = document.getElementById('feedback');
+      const isCorrect = side === r.correctSide;
+
+      if (isCorrect) {
+        phase = 'rolling';
+        const btn = document.getElementById(side === 'low' ? 'btn-low' : 'btn-high');
+        const otherBtn = document.getElementById(side === 'low' ? 'btn-high' : 'btn-low');
+        if (btn) { btn.classList.add('is-correct'); btn.disabled = true; }
+        if (otherBtn) otherBtn.disabled = true;
+
+        const destIdx = r.correctSide === 'high' ? 10 : 0;
+        animateCarRoll(r.targetIdx, destIdx, () => {
+          phase = 'done';
+          const perfectRound = placeMisses === 0 && predictMisses === 0;
+          score += 1;
+          streak = perfectRound ? streak + 1 : 1;
+          if (streak > bestStreak) bestStreak = streak;
+
+          const whyText = r.targetIdx === 5
+            ? `${r.targetLabel} is right at the midpoint peak — 5 or more rolls forward to ${r.correctAnswer}!`
+            : r.correctSide === 'high'
+              ? `${r.targetLabel} is past the midpoint ${r.midpointLabel}, so it rolls forward to ${r.correctAnswer}!`
+              : `${r.targetLabel} is before the midpoint ${r.midpointLabel}, so it rolls back to ${r.correctAnswer}!`;
+
+          if (feedbackEl) {
+            feedbackEl.className = 'g-feedback is-good';
+            feedbackEl.textContent = `Whoosh! ${whyText}`;
+          }
+
+          const nextBtn = document.getElementById('next-btn');
+          if (nextBtn) {
+            nextBtn.hidden = false;
+            nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Hill →';
+          }
+
+          if (streak >= 3) {
+            playTone('streak', muted);
+            hudStreak.classList.add('is-hot');
+            showFloatingBadge(stage, `🎢 ${streak}x Streak!`);
+            launchConfetti(32);
+            bridge.feedback({ kind: 'streak', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: `${r.targetLabel} → ${r.correctAnswer}` });
+          } else {
+            playTone('correct', muted);
+            showFloatingBadge(stage, `✓ ${r.correctAnswer}!`);
+            bridge.feedback({ kind: 'correct', streak, round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, prompt: `${r.targetLabel} → ${r.correctAnswer}` });
+          }
+
+          updateHud();
+          bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+          bridge.reportHeight();
+        });
+        return;
+      }
+
+      // Wrong prediction — 2-step visual scaffold
+      predictMisses += 1;
+      streak = 0;
+      updateHud();
+
+      if (predictMisses === 1) {
+        showPeakHint = true;
+        playTone('hint', muted);
+        shakeEl(stage);
+        renderRound();
+        const wrongBtn = document.getElementById(side === 'low' ? 'btn-low' : 'btn-high');
+        if (wrongBtn) wrongBtn.classList.add('is-wrong');
+        const fb = document.getElementById('feedback');
+        if (fb) {
+          fb.className = 'g-feedback is-hint';
+          fb.textContent = `Check the peak (${r.midpointLabel})! 5 or more rolls forward, less than 5 rolls back. Try again!`;
+        }
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `Round ${r.targetLabel}`,
+          hintText: `Midpoint is ${r.midpointLabel}. 5 or more, roll forward!`,
+        });
+      } else {
+        phase = 'rolling';
+        const correctBtn = document.getElementById(r.correctSide === 'low' ? 'btn-low' : 'btn-high');
+        const wrongBtn = document.getElementById(side === 'low' ? 'btn-low' : 'btn-high');
+        if (wrongBtn) { wrongBtn.classList.add('is-wrong'); wrongBtn.disabled = true; }
+        if (correctBtn) { correctBtn.classList.add('is-correct'); correctBtn.disabled = true; }
+
+        const destIdx = r.correctSide === 'high' ? 10 : 0;
+        animateCarRoll(r.targetIdx, destIdx, () => {
+          phase = 'done';
+          playTone('wrong', muted);
+          if (feedbackEl) {
+            feedbackEl.className = 'g-feedback is-bad';
+            feedbackEl.textContent = `${r.targetLabel} rolls to ${r.correctAnswer} because ${r.targetIdx >= 5 ? 'it is at or past' : 'it is before'} the midpoint peak ${r.midpointLabel}.`;
+          }
+          const nextBtn = document.getElementById('next-btn');
+          if (nextBtn) {
+            nextBtn.hidden = false;
+            nextBtn.textContent = roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results ★' : 'Next Hill →';
+          }
+          bridge.feedback({
+            kind: 'wrong',
+            streak: 0,
+            round: roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: `${r.targetLabel} → ${r.correctAnswer}`,
+            hintText: `Midpoint is ${r.midpointLabel}`,
+          });
+          bridge.progress({ round: roundIdx + 1, totalRounds: TOTAL_ROUNDS, score });
+          bridge.reportHeight();
+        });
+      }
+    }
+
+    function advanceRound() {
+      cancelRollAnim();
+      stopSpeech();
+      roundIdx += 1;
+      if (roundIdx >= TOTAL_ROUNDS) renderSummary();
+      else loadRound();
+    }
+
+    function renderSummary() {
+      cancelRollAnim();
+      progressFill.style.width = '100%';
+      hudRound.textContent = `Done (${TOTAL_ROUNDS}/${TOTAL_ROUNDS})`;
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      gameCard.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 style="margin:0 0 6px;">Rollercoaster Ride Complete!</h2>
+          <div class="g-summary-score">${score} / ${TOTAL_ROUNDS}</div>
+          <p class="g-subprompt" style="margin:0 0 12px;">
+            Best streak: <strong>${bestStreak}</strong> &bull; Level: <strong>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</strong>
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">🎢 Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startNewSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    bridge.ready();
+    startNewSession(seed);
+  </script>
+</body>
+</html>
