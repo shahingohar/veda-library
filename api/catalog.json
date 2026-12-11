@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 100,
+  "totalItems": 110,
   "facets": {
     "subjects": [
       {
@@ -10,7 +10,7 @@
       },
       {
         "value": "literacy",
-        "count": 22
+        "count": 25
       },
       {
         "value": "logic",
@@ -18,7 +18,7 @@
       },
       {
         "value": "math",
-        "count": 40
+        "count": 45
       },
       {
         "value": "music",
@@ -26,11 +26,11 @@
       },
       {
         "value": "science",
-        "count": 18
+        "count": 19
       },
       {
         "value": "social-studies",
-        "count": 7
+        "count": 8
       }
     ],
     "topics": [
@@ -40,7 +40,7 @@
       },
       {
         "value": "addition",
-        "count": 7
+        "count": 8
       },
       {
         "value": "algebraic-thinking",
@@ -69,6 +69,10 @@
       {
         "value": "area",
         "count": 2
+      },
+      {
+        "value": "area-model",
+        "count": 1
       },
       {
         "value": "area-models",
@@ -103,8 +107,16 @@
         "count": 2
       },
       {
+        "value": "beginning-sounds",
+        "count": 1
+      },
+      {
         "value": "biology",
         "count": 6
+      },
+      {
+        "value": "blending",
+        "count": 1
       },
       {
         "value": "blends",
@@ -136,7 +148,7 @@
       },
       {
         "value": "coins",
-        "count": 2
+        "count": 3
       },
       {
         "value": "color-mixing",
@@ -167,6 +179,10 @@
         "count": 2
       },
       {
+        "value": "compass-rose",
+        "count": 1
+      },
+      {
         "value": "compound-words",
         "count": 1
       },
@@ -179,6 +195,10 @@
         "count": 2
       },
       {
+        "value": "contractions",
+        "count": 1
+      },
+      {
         "value": "coordinate-plane",
         "count": 2
       },
@@ -188,15 +208,19 @@
       },
       {
         "value": "counting",
-        "count": 2
+        "count": 3
       },
       {
         "value": "counting-by-tens",
         "count": 2
       },
       {
+        "value": "counting-money",
+        "count": 1
+      },
+      {
         "value": "cvc-words",
-        "count": 2
+        "count": 3
       },
       {
         "value": "data",
@@ -220,7 +244,7 @@
       },
       {
         "value": "distributive-property",
-        "count": 2
+        "count": 3
       },
       {
         "value": "division",
@@ -316,7 +340,7 @@
       },
       {
         "value": "geography",
-        "count": 2
+        "count": 3
       },
       {
         "value": "geology",
@@ -324,11 +348,11 @@
       },
       {
         "value": "geometry",
-        "count": 8
+        "count": 9
       },
       {
         "value": "grammar",
-        "count": 2
+        "count": 3
       },
       {
         "value": "graphs",
@@ -337,6 +361,10 @@
       {
         "value": "habitats",
         "count": 3
+      },
+      {
+        "value": "handwriting",
+        "count": 1
       },
       {
         "value": "high-frequency-words",
@@ -364,7 +392,7 @@
       },
       {
         "value": "landforms",
-        "count": 1
+        "count": 2
       },
       {
         "value": "length",
@@ -375,11 +403,19 @@
         "count": 2
       },
       {
+        "value": "letters",
+        "count": 1
+      },
+      {
         "value": "life-cycles",
         "count": 2
       },
       {
         "value": "life-science",
+        "count": 1
+      },
+      {
+        "value": "light",
         "count": 1
       },
       {
@@ -420,7 +456,7 @@
       },
       {
         "value": "maps",
-        "count": 2
+        "count": 3
       },
       {
         "value": "mass",
@@ -440,7 +476,7 @@
       },
       {
         "value": "money",
-        "count": 2
+        "count": 3
       },
       {
         "value": "moon-phases",
@@ -452,7 +488,7 @@
       },
       {
         "value": "multiplication",
-        "count": 9
+        "count": 10
       },
       {
         "value": "music",
@@ -520,11 +556,11 @@
       },
       {
         "value": "phonics",
-        "count": 12
+        "count": 14
       },
       {
         "value": "physical-science",
-        "count": 4
+        "count": 5
       },
       {
         "value": "physics",
@@ -544,7 +580,7 @@
       },
       {
         "value": "place-value",
-        "count": 4
+        "count": 6
       },
       {
         "value": "planets",
@@ -572,7 +608,7 @@
       },
       {
         "value": "punctuation",
-        "count": 2
+        "count": 3
       },
       {
         "value": "reading",
@@ -592,7 +628,7 @@
       },
       {
         "value": "regrouping",
-        "count": 2
+        "count": 3
       },
       {
         "value": "remainders",
@@ -624,15 +660,19 @@
       },
       {
         "value": "sentences",
-        "count": 2
+        "count": 3
       },
       {
         "value": "sequencing",
         "count": 5
       },
       {
+        "value": "shadows",
+        "count": 1
+      },
+      {
         "value": "shapes",
-        "count": 2
+        "count": 3
       },
       {
         "value": "sight-words",
@@ -655,8 +695,12 @@
         "count": 4
       },
       {
+        "value": "sound",
+        "count": 1
+      },
+      {
         "value": "spatial-reasoning",
-        "count": 6
+        "count": 7
       },
       {
         "value": "spelling",
@@ -676,11 +720,11 @@
       },
       {
         "value": "subitizing",
-        "count": 2
+        "count": 3
       },
       {
         "value": "subtraction",
-        "count": 2
+        "count": 3
       },
       {
         "value": "suffixes",
@@ -712,7 +756,7 @@
       },
       {
         "value": "ten-frames",
-        "count": 4
+        "count": 5
       },
       {
         "value": "tenths",
@@ -751,6 +795,10 @@
         "count": 2
       },
       {
+        "value": "waves",
+        "count": 1
+      },
+      {
         "value": "weather",
         "count": 2
       },
@@ -764,7 +812,7 @@
       },
       {
         "value": "word-families",
-        "count": 2
+        "count": 3
       },
       {
         "value": "word-problems",
@@ -782,27 +830,27 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 21
+        "count": 25
       },
       {
         "value": "kindergarten",
-        "count": 41
+        "count": 45
       },
       {
         "value": "grade-1",
-        "count": 63
+        "count": 70
       },
       {
         "value": "grade-2",
-        "count": 64
+        "count": 70
       },
       {
         "value": "grade-3",
-        "count": 53
+        "count": 57
       },
       {
         "value": "grade-4",
-        "count": 42
+        "count": 43
       },
       {
         "value": "grade-5",
@@ -812,7 +860,7 @@
     "types": [
       {
         "value": "game",
-        "count": 60
+        "count": 70
       },
       {
         "value": "worksheet",
@@ -822,11 +870,11 @@
     "difficulties": [
       {
         "value": "beginner",
-        "count": 59
+        "count": 65
       },
       {
         "value": "intermediate",
-        "count": 41
+        "count": 45
       }
     ]
   },
@@ -1004,6 +1052,48 @@
       "url": "items/literacy/compound-word-workshop-game/index.html"
     },
     {
+      "id": "literacy/contraction-surgeon-lab-game",
+      "slug": "contraction-surgeon-lab-game",
+      "subject": "literacy",
+      "title": "Contraction Workshop Lab",
+      "description": "Playful word-workshop game where learners snip out letter tiles from two words, pop an apostrophe into the gap, fuse contractions like don't and they're, and fit tricky contractions into sentences.",
+      "type": "game",
+      "topics": [
+        "contractions",
+        "grammar",
+        "punctuation",
+        "sentences"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Forming common contractions with not, is, are, will, have, and am",
+        "Placing the apostrophe accurately where letters are omitted",
+        "Distinguishing irregular contractions such as won't, can't, and let's",
+        "Selecting the right contraction to complete a sentence in context"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.2.2.C",
+        "CCSS.ELA-LITERACY.L.3.2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/contraction-surgeon-lab-game/index.html"
+    },
+    {
       "id": "literacy/cvc-phonics-blending-game",
       "slug": "cvc-phonics-blending-game",
       "subject": "literacy",
@@ -1088,6 +1178,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/literacy/cvc-phonics-blending-worksheet/index.html"
+    },
+    {
+      "id": "literacy/cvc-word-slider-machine-game",
+      "slug": "cvc-word-slider-machine-game",
+      "subject": "literacy",
+      "title": "CVC Word Slider Machine",
+      "description": "Tactile phonics slider machine where learners spin beginning consonants, middle short vowels, or ending sounds into glowing word-family frames to blend and build illustrated CVC words.",
+      "type": "game",
+      "topics": [
+        "cvc-words",
+        "phonics",
+        "word-families",
+        "blending"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Blending consonant-vowel-consonant (CVC) sounds into whole words",
+        "Recognizing common short-vowel word families (-at, -op, -ig, -un, -en, -ug)",
+        "Isolating initial, medial vowel, and final sounds in spoken CVC words",
+        "Decoding regularly spelled one-syllable words"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.2.D",
+        "CCSS.ELA-LITERACY.RF.1.3.B"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/cvc-word-slider-machine-game/index.html"
     },
     {
       "id": "literacy/digraph-blend-train-game",
@@ -1293,6 +1425,47 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/literacy/letter-sound-safari-worksheet/index.html"
+    },
+    {
+      "id": "literacy/letter-trace-phonics-pad-game",
+      "slug": "letter-trace-phonics-pad-game",
+      "subject": "literacy",
+      "title": "Rainbow Letter Trace & Sound Pad",
+      "description": "Guided rainbow handwriting and phonics pad where learners trace uppercase and lowercase letters along numbered checkpoints and match each letter to its beginning sound picture.",
+      "type": "game",
+      "topics": [
+        "letters",
+        "phonics",
+        "handwriting",
+        "beginning-sounds"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Recognizing and naming uppercase and lowercase letters",
+        "Tracing letter strokes along guided checkpoints",
+        "Connecting letters to their primary beginning consonant and vowel sounds",
+        "Matching beginning phonics sounds to illustrated words"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.RF.K.1.D",
+        "CCSS.ELA-LITERACY.RF.K.3.A"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/letter-trace-phonics-pad-game/index.html"
     },
     {
       "id": "literacy/magic-e-word-transformer-game",
@@ -2443,6 +2616,46 @@
       "url": "items/math/clock-lab-time-worksheet/index.html"
     },
     {
+      "id": "math/coin-piggy-bank-builder-game",
+      "slug": "coin-piggy-bank-builder-game",
+      "subject": "math",
+      "title": "Piggy Bank Coin Builder",
+      "description": "Tactile piggy bank coin-combination lab where learners drop illustrated pennies, nickels, dimes, and quarters into a glass piggy bank to solve exact-value, coin-constraint, two-ways, and fewest-coins puzzles.",
+      "type": "game",
+      "topics": [
+        "money",
+        "coins",
+        "counting-money",
+        "place-value"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Counting combinations of pennies, nickels, dimes, and quarters",
+        "Building target money amounts under coin constraints",
+        "Representing the same cent value in two different coin combinations",
+        "Optimizing coin combinations using the fewest coins possible"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.C.8"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/coin-piggy-bank-builder-game/index.html"
+    },
+    {
       "id": "math/coin-shop-change-game",
       "slug": "coin-shop-change-game",
       "subject": "math",
@@ -3024,6 +3237,45 @@
       "url": "items/math/fractions-visual-bars-worksheet/index.html"
     },
     {
+      "id": "math/multiplication-area-garden-game",
+      "slug": "multiplication-area-garden-game",
+      "subject": "math",
+      "title": "Multiplication Area Garden",
+      "description": "Tap a vertical divider fence to split a tiled vegetable garden into two friendlier rectangular plots, see both partial products light up, and add them to find the total area.",
+      "type": "game",
+      "topics": [
+        "multiplication",
+        "area-model",
+        "distributive-property"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        7,
+        9
+      ],
+      "skills": [
+        "Using the distributive property to split multiplication facts",
+        "Finding rectangular area by tiling and summing partial plots",
+        "Multiplying single-digit and teen factors mentally"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.B.5",
+        "CCSS.MATH.3.MD.C.7"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/multiplication-area-garden-game/index.html"
+    },
+    {
       "id": "math/multiplication-arrays-game",
       "slug": "multiplication-arrays-game",
       "subject": "math",
@@ -3524,6 +3776,46 @@
       "url": "items/math/protractor-angle-lab-game/index.html"
     },
     {
+      "id": "math/regrouping-place-value-bank-game",
+      "slug": "regrouping-place-value-bank-game",
+      "subject": "math",
+      "title": "Base-Ten Regrouping Bank",
+      "description": "Use an interactive Tens and Ones bank mat with SVG ten-rods and unit cubes to trade 10 ones for 1 ten or break 1 ten into 10 ones while adding and subtracting two-digit numbers.",
+      "type": "game",
+      "topics": [
+        "place-value",
+        "regrouping",
+        "addition",
+        "subtraction"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Regrouping 10 ones into 1 ten for two-digit addition",
+        "Breaking 1 ten into 10 ones for two-digit subtraction",
+        "Representing two-digit numbers with tens and ones"
+      ],
+      "standards": [
+        "CCSS.MATH.1.NBT.C.4",
+        "CCSS.MATH.2.NBT.B.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/regrouping-place-value-bank-game/index.html"
+    },
+    {
       "id": "math/ruler-measurement-lab-game",
       "slug": "ruler-measurement-lab-game",
       "subject": "math",
@@ -3773,6 +4065,85 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/math/symmetry-mirror-studio-game/index.html"
+    },
+    {
+      "id": "math/tangram-shape-composer-game",
+      "slug": "tangram-shape-composer-game",
+      "subject": "math",
+      "title": "Pattern-Block Shape Composer",
+      "description": "Compose composite silhouettes like rockets, hexagons, houses, and boats by picking pattern-block triangles, squares, trapezoids, and rhombuses to fill each dashed region.",
+      "type": "game",
+      "topics": [
+        "shapes",
+        "geometry",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Composing larger shapes from simple 2D shapes",
+        "Recognizing triangles, squares, trapezoids, and rhombuses",
+        "Developing spatial reasoning and shape-part relationships"
+      ],
+      "standards": [
+        "CCSS.MATH.K.G.B.6",
+        "CCSS.MATH.1.G.A.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/tangram-shape-composer-game/index.html"
+    },
+    {
+      "id": "math/ten-frame-subitizing-race-game",
+      "slug": "ten-frame-subitizing-race-game",
+      "subject": "math",
+      "title": "Ten-Frame Subitizing Race",
+      "description": "Tap cells on a ten-frame or double ten-frame to place ladybug and star counters, build target numbers up to 20, and discover how many more make 10.",
+      "type": "game",
+      "topics": [
+        "counting",
+        "subitizing",
+        "ten-frames"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Subitizing quantities within 10",
+        "Counting and building numbers 1 to 20 on ten-frames",
+        "Finding how many more are needed to make 10"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.B.4",
+        "CCSS.MATH.K.CC.B.5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/ten-frame-subitizing-race-game/index.html"
     },
     {
       "id": "math/volume-cube-builder-game",
@@ -4294,6 +4665,51 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/science/food-chain-habitat-worksheet/index.html"
+    },
+    {
+      "id": "science/light-shadow-sound-lab-game",
+      "slug": "light-shadow-sound-lab-game",
+      "subject": "science",
+      "title": "Light, Shadow & Sound Wave Lab",
+      "description": "Interactive optics and acoustics bench where learners test transparent, translucent, and opaque blockers, slide a flashlight to cast target shadows, and tune a vibrating string to match sound wave pitch and amplitude.",
+      "type": "game",
+      "topics": [
+        "light",
+        "shadows",
+        "sound",
+        "waves",
+        "physical-science"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        6,
+        10
+      ],
+      "skills": [
+        "Classifying transparent, translucent, and opaque materials in a light beam",
+        "Predicting how flashlight distance changes shadow size",
+        "Relating string length and tension to sound wave frequency and pitch",
+        "Relating pluck energy to sound wave amplitude and volume"
+      ],
+      "standards": [
+        "NGSS.1-PS4-2",
+        "NGSS.1-PS4-3",
+        "NGSS.4-PS4-1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/science/light-shadow-sound-lab-game/index.html"
     },
     {
       "id": "science/magnet-polarity-lab-game",
@@ -4987,6 +5403,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-11",
       "url": "items/social-studies/economics-lemonade-stand-game/index.html"
+    },
+    {
+      "id": "social-studies/landform-compass-quest-game",
+      "slug": "landform-compass-quest-game",
+      "subject": "social-studies",
+      "title": "Landform Compass Quest",
+      "description": "Interactive explorer island map builder where learners read cartographer clues, use a compass rose and map key, and place illustrated landform tokens onto exact cardinal and intermediate map regions.",
+      "type": "game",
+      "topics": [
+        "landforms",
+        "maps",
+        "compass-rose",
+        "geography"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Identifying major landforms (mountains, valleys, islands, peninsulas, rivers)",
+        "Using a compass rose with cardinal directions (N, S, E, W)",
+        "Following relative direction clues and 8-point intermediate directions (NE, NW, SE, SW)",
+        "Interpreting simple map keys and map scale grids"
+      ],
+      "standards": [
+        "C3.D2.Geo.1.K-2",
+        "C3.D2.Geo.2.3-5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/social-studies/landform-compass-quest-game/index.html"
     },
     {
       "id": "social-studies/timeline-world-explorer-game",

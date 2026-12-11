@@ -1,0 +1,35 @@
+{
+  "id": "math/ten-frame-subitizing-race-game",
+  "slug": "ten-frame-subitizing-race-game",
+  "subject": "math",
+  "title": "Ten-Frame Subitizing Race",
+  "description": "Tap cells on a ten-frame or double ten-frame to place ladybug and star counters, build target numbers up to 20, and discover how many more make 10.",
+  "type": "game",
+  "topics": [
+    "counting",
+    "subitizing",
+    "ten-frames"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten"
+  ],
+  "ageRange": [4, 6],
+  "skills": [
+    "Subitizing quantities within 10",
+    "Counting and building numbers 1 to 20 on ten-frames",
+    "Finding how many more are needed to make 10"
+  ],
+  "standards": [
+    "CCSS.MATH.K.CC.B.4",
+    "CCSS.MATH.K.CC.B.5"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

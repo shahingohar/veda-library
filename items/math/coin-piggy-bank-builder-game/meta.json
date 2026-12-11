@@ -1,0 +1,26 @@
+{
+  "id": "math/coin-piggy-bank-builder-game",
+  "slug": "coin-piggy-bank-builder-game",
+  "subject": "math",
+  "title": "Piggy Bank Coin Builder",
+  "description": "Tactile piggy bank coin-combination lab where learners drop illustrated pennies, nickels, dimes, and quarters into a glass piggy bank to solve exact-value, coin-constraint, two-ways, and fewest-coins puzzles.",
+  "type": "game",
+  "topics": ["money", "coins", "counting-money", "place-value"],
+  "grades": ["grade-1", "grade-2"],
+  "ageRange": [6, 8],
+  "skills": [
+    "Counting combinations of pennies, nickels, dimes, and quarters",
+    "Building target money amounts under coin constraints",
+    "Representing the same cent value in two different coin combinations",
+    "Optimizing coin combinations using the fewest coins possible"
+  ],
+  "standards": ["CCSS.MATH.2.MD.C.8"],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

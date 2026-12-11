@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CVC Word Slider Machine — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .cvc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cvc-target-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 18px;
+      background: linear-gradient(135deg, #ecfeff, #fefce8);
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .cvc-pic-frame {
+      width: 102px;
+      height: 102px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      flex-shrink: 0;
+    }
+    .cvc-clue-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: 260px;
+      text-align: center;
+    }
+    .cvc-clue-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.35;
+    }
+    .cvc-machine {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid #334155;
+      border-radius: 22px;
+      padding: 14px 12px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+      color: #f8fafc;
+    }
+    .cvc-machine-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .cvc-window-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .cvc-drum-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .cvc-arrow-btn {
+      width: 68px;
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid #6366f1;
+      background: linear-gradient(180deg, #4f46e5, #4338ca);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #312e81;
+      transition: transform 80ms ease, filter 120ms ease;
+    }
+    .cvc-arrow-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .cvc-arrow-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .cvc-drum-window {
+      width: 78px;
+      height: 98px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 28%, #ffffff 72%, #e2e8f0 100%);
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25), inset 0 4px 10px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      overflow: hidden;
+    }
+    .cvc-drum-peek {
+      font-size: 16px;
+      font-weight: 800;
+      color: #94a3b8;
+      line-height: 1;
+      user-select: none;
+    }
+    .cvc-drum-active {
+      font-size: 40px;
+      font-weight: 900;
+      color: #1e1b4b;
+      line-height: 1;
+    }
+    .cvc-rime-frame {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 74px;
+      height: 98px;
+      padding: 0 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border: 3px solid #7dd3fc;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+    .cvc-rime-frame.is-single {
+      min-width: 66px;
+      padding: 0 10px;
+    }
+    .cvc-phoneme-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .cvc-blend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .cvc-blend-dot {
+      color: #fbbf24;
+    }
+    .cvc-tile-tray {
+      margin: 10px 0 12px;
+    }
+    .cvc-tray-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--g-muted);
+      margin-bottom: 6px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cvc-token-hint {
+      border-color: #f59e0b !important;
+      background: #fffbeb !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+    .cvc-lever-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 2.5px solid #047857;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 #065f46;
+      transition: transform 90ms ease;
+    }
+    .cvc-lever-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    @media (max-width: 400px) {
+      .cvc-drum-window {
+        width: 68px;
+        height: 88px;
+      }
+      .cvc-drum-active {
+        font-size: 34px;
+      }
+      .cvc-rime-frame {
+        height: 88px;
+        font-size: 34px;
+        min-width: 62px;
+        padding: 0 10px;
+      }
+      .cvc-rime-frame.is-single {
+        min-width: 56px;
+      }
+      .cvc-arrow-btn {
+        width: 60px;
+        height: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">CVC Word Slider Machine</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="cvc-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read word aloud">🔊 Hear Word</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, speakText, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/cvc-word-slider-machine-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Blending consonant-vowel-consonant (CVC) sounds into whole words',
+      'Recognizing common short-vowel word families (-at, -op, -ig, -un, -en, -ug)',
+      'Isolating initial, medial vowel, and final sounds in spoken CVC words',
+      'Decoding regularly spelled one-syllable words',
+    ];
+
+    const SVGS = {
+      cat: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Orange cat">
+        <polygon points="20,40 24,16 39,30" fill="#f97316" stroke="#9a3412" stroke-width="2.4"/>
+        <polygon points="70,40 66,16 51,30" fill="#f97316" stroke="#9a3412" stroke-width="2.4"/>
+        <circle cx="45" cy="50" r="24" fill="#fb923c" stroke="#9a3412" stroke-width="2.5"/>
+        <circle cx="36" cy="46" r="3" fill="#1e293b"/><circle cx="54" cy="46" r="3" fill="#1e293b"/>
+        <polygon points="45,52 40,57 50,57" fill="#ec4899"/>
+        <path d="M18 52 L32 53 M18 59 L32 58 M72 52 L58 53 M72 59 L58 58" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      hat: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Purple hat">
+        <path d="M24 58 L30 24 Q45 18 60 24 L66 58 Z" fill="#8b5cf6" stroke="#4c1d95" stroke-width="2.5"/>
+        <rect x="26" y="48" width="38" height="9" fill="#facc15"/>
+        <ellipse cx="45" cy="60" rx="34" ry="9" fill="#7c3aed" stroke="#4c1d95" stroke-width="2.5"/>
+      </svg>`,
+      mop: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Cleaning mop">
+        <line x1="45" y1="12" x2="45" y2="54" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+        <rect x="30" y="50" width="30" height="8" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+        <path d="M32 58 L22 78 M39 58 L34 80 M45 58 L45 81 M51 58 L56 80 M58 58 L68 78" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+      </svg>`,
+      top: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Spinning top toy">
+        <rect x="41" y="14" width="8" height="14" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+        <ellipse cx="45" cy="36" rx="28" ry="11" fill="#ef4444" stroke="#991b1b" stroke-width="2.4"/>
+        <polygon points="18,38 72,38 45,76" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.4"/>
+        <line x1="28" y1="50" x2="62" y2="50" stroke="#facc15" stroke-width="5"/>
+      </svg>`,
+      dog: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Friendly dog">
+        <ellipse cx="20" cy="46" rx="9" ry="18" transform="rotate(14 20 46)" fill="#92400e" stroke="#451a03" stroke-width="2.2"/>
+        <ellipse cx="70" cy="46" rx="9" ry="18" transform="rotate(-14 70 46)" fill="#92400e" stroke="#451a03" stroke-width="2.2"/>
+        <circle cx="45" cy="48" r="23" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>
+        <circle cx="36" cy="44" r="3" fill="#1e293b"/><circle cx="54" cy="44" r="3" fill="#1e293b"/>
+        <ellipse cx="45" cy="52" rx="5.5" ry="4" fill="#1e293b"/>
+        <path d="M39 59 Q45 64 51 59" fill="none" stroke="#451a03" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`,
+      log: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Wooden tree log">
+        <rect x="14" y="34" width="54" height="28" rx="6" fill="#92400e" stroke="#451a03" stroke-width="2.5"/>
+        <ellipse cx="68" cy="48" rx="10" ry="14" fill="#fde68a" stroke="#78350f" stroke-width="2.4"/>
+        <ellipse cx="68" cy="48" rx="5" ry="7" fill="none" stroke="#b45309" stroke-width="1.8"/>
+        <path d="M24 42 L48 42 M20 54 L52 54" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      pan: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Frying pan">
+        <rect x="52" y="42" width="30" height="8" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+        <circle cx="36" cy="46" r="24" fill="#475569" stroke="#1e293b" stroke-width="2.6"/>
+        <circle cx="36" cy="46" r="17" fill="#64748b"/>
+      </svg>`,
+      map: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Treasure map">
+        <polygon points="14,24 36,18 54,24 76,18 76,68 54,74 36,68 14,74" fill="#fef3c7" stroke="#b45309" stroke-width="2.4"/>
+        <line x1="36" y1="18" x2="36" y2="68" stroke="#d97706" stroke-width="1.8"/>
+        <line x1="54" y1="24" x2="54" y2="74" stroke="#d97706" stroke-width="1.8"/>
+        <path d="M22 58 Q40 42 58 46" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 4"/>
+        <path d="M60 40 L68 48 M68 40 L60 48" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      pig: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Pink pig">
+        <polygon points="20,34 24,18 38,26" fill="#f472b6" stroke="#be185d" stroke-width="2.2"/>
+        <polygon points="70,34 66,18 52,26" fill="#f472b6" stroke="#be185d" stroke-width="2.2"/>
+        <circle cx="45" cy="49" r="24" fill="#f9a8d4" stroke="#be185d" stroke-width="2.5"/>
+        <ellipse cx="45" cy="56" rx="11" ry="7.5" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+        <circle cx="41" cy="56" r="2.2" fill="#831843"/><circle cx="49" cy="56" r="2.2" fill="#831843"/>
+        <circle cx="35" cy="43" r="3" fill="#1e293b"/><circle cx="55" cy="43" r="3" fill="#1e293b"/>
+      </svg>`,
+      wig: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Curly hair wig">
+        <path d="M22 64 C16 42, 24 20, 45 20 C66 20, 74 42, 68 64 C62 66, 58 52, 56 42 C50 48, 40 48, 34 42 C32 52, 28 66, 22 64 Z" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5"/>
+        <circle cx="30" cy="34" r="6" fill="#c084fc"/><circle cx="60" cy="34" r="6" fill="#c084fc"/>
+        <circle cx="45" cy="26" r="7" fill="#c084fc"/>
+      </svg>`,
+      sun: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Bright sun">
+        <g stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round">
+          <line x1="45" y1="10" x2="45" y2="20"/><line x1="45" y1="70" x2="45" y2="80"/>
+          <line x1="10" y1="45" x2="20" y2="45"/><line x1="70" y1="45" x2="80" y2="45"/>
+          <line x1="20" y1="20" x2="27" y2="27"/><line x1="63" y1="63" x2="70" y2="70"/>
+          <line x1="70" y1="20" x2="63" y2="27"/><line x1="27" y1="63" x2="20" y2="70"/>
+        </g>
+        <circle cx="45" cy="45" r="20" fill="#facc15" stroke="#d97706" stroke-width="2.5"/>
+      </svg>`,
+      bun: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Warm bakery bun">
+        <path d="M16 58 C16 30, 74 30, 74 58 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+        <rect x="14" y="56" width="62" height="10" rx="5" fill="#d97706" stroke="#92400e" stroke-width="2.4"/>
+        <ellipse cx="34" cy="42" rx="3" ry="1.8" fill="#fef3c7"/><ellipse cx="48" cy="38" rx="3" ry="1.8" fill="#fef3c7"/><ellipse cx="58" cy="45" rx="3" ry="1.8" fill="#fef3c7"/>
+      </svg>`,
+      hen: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Farm hen">
+        <path d="M40 20 Q45 12 50 20 Q55 13 58 22" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+        <ellipse cx="44" cy="54" rx="24" ry="17" fill="#ffffff" stroke="#475569" stroke-width="2.5"/>
+        <circle cx="54" cy="33" r="13" fill="#ffffff" stroke="#475569" stroke-width="2.5"/>
+        <polygon points="66,32 76,36 66,40" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+        <circle cx="58" cy="31" r="2.5" fill="#0f172a"/>
+      </svg>`,
+      pen: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Blue writing pen">
+        <g transform="rotate(-38 45 45)">
+          <rect x="16" y="37" width="46" height="16" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.4"/>
+          <polygon points="62,37 78,45 62,53" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/>
+          <polygon points="73,42.5 78,45 73,47.5" fill="#0f172a"/>
+          <rect x="10" y="39" width="7" height="12" rx="2" fill="#1d4ed8"/>
+        </g>
+      </svg>`,
+      zip: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Jacket zipper">
+        <line x1="45" y1="14" x2="45" y2="76" stroke="#64748b" stroke-width="10" stroke-dasharray="5 4"/>
+        <rect x="37" y="34" width="16" height="16" rx="4" fill="#f59e0b" stroke="#92400e" stroke-width="2.4"/>
+        <rect x="40" y="50" width="10" height="18" rx="5" fill="#fbbf24" stroke="#92400e" stroke-width="2.2"/>
+      </svg>`,
+      bug: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Red ladybug">
+        <path d="M36 24 L28 14 M54 24 L62 14" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="30" r="11" fill="#1e293b"/>
+        <ellipse cx="45" cy="54" rx="22" ry="20" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+        <line x1="45" y1="34" x2="45" y2="74" stroke="#1e293b" stroke-width="2.5"/>
+        <circle cx="34" cy="48" r="3.5" fill="#1e293b"/><circle cx="56" cy="48" r="3.5" fill="#1e293b"/>
+        <circle cx="36" cy="62" r="3.5" fill="#1e293b"/><circle cx="54" cy="62" r="3.5" fill="#1e293b"/>
+      </svg>`,
+      mug: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Cocoa mug">
+        <path d="M62 36 C74 36, 74 58, 62 58" fill="none" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/>
+        <rect x="20" y="28" width="42" height="44" rx="8" fill="#14b8a6" stroke="#0f766e" stroke-width="2.6"/>
+        <path d="M32 20 Q35 12 32 8 M45 20 Q48 12 45 8" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
+      cup: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Drinking cup">
+        <polygon points="24,24 66,24 58,72 32,72" fill="#38bdf8" stroke="#0369a1" stroke-width="2.6" stroke-linejoin="round"/>
+        <ellipse cx="45" cy="24" rx="21" ry="5" fill="#bae6fd" stroke="#0369a1" stroke-width="2.2"/>
+        <line x1="27" y1="44" x2="63" y2="44" stroke="#facc15" stroke-width="5"/>
+      </svg>`,
+      bus: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="School bus">
+        <rect x="12" y="26" width="66" height="36" rx="8" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>
+        <rect x="18" y="32" width="14" height="12" rx="2" fill="#bae6fd"/>
+        <rect x="36" y="32" width="14" height="12" rx="2" fill="#bae6fd"/>
+        <rect x="54" y="32" width="18" height="12" rx="2" fill="#bae6fd"/>
+        <circle cx="26" cy="64" r="8" fill="#334155"/><circle cx="64" cy="64" r="8" fill="#334155"/>
+        <circle cx="26" cy="64" r="3" fill="#e2e8f0"/><circle cx="64" cy="64" r="3" fill="#e2e8f0"/>
+      </svg>`,
+      bed: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Cozy bed">
+        <rect x="14" y="28" width="8" height="44" rx="3" fill="#92400e"/>
+        <rect x="68" y="42" width="8" height="30" rx="3" fill="#92400e"/>
+        <rect x="22" y="46" width="46" height="16" rx="4" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2.2"/>
+        <rect x="24" y="38" width="16" height="9" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="14" y="58" width="62" height="7" fill="#78350f"/>
+      </svg>`,
+      box: `<svg viewBox="0 0 90 90" width="84" height="84" aria-label="Cardboard box">
+        <polygon points="45,16 74,30 45,44 16,30" fill="#fde68a" stroke="#92400e" stroke-width="2.4"/>
+        <polygon points="16,30 45,44 45,74 16,60" fill="#d97706" stroke="#78350f" stroke-width="2.4"/>
+        <polygon points="74,30 45,44 45,74 74,60" fill="#f59e0b" stroke="#78350f" stroke-width="2.4"/>
+      </svg>`,
+    };
+
+    // slotMode: 0 = slide onset (warmup/practice), 1 = slide middle vowel, 2 = slide ending consonant
+    const WORD_BANK = {
+      warmup: [
+        { word: 'cat', letters: ['c', 'a', 't'], slotIdx: 0, options: ['c', 'b', 'h', 'm', 's'], clue: 'A purring pet with whiskers', speech: 'cat. The orange cat likes to purr.' },
+        { word: 'hat', letters: ['h', 'a', 't'], slotIdx: 0, options: ['c', 'h', 'm', 'r', 's'], clue: 'Something you wear on your head', speech: 'hat. Put on your purple hat.' },
+        { word: 'mop', letters: ['m', 'o', 'p'], slotIdx: 0, options: ['h', 'm', 'p', 't', 'c'], clue: 'A tool used to wash the floor', speech: 'mop. Clean the floor with a mop.' },
+        { word: 'top', letters: ['t', 'o', 'p'], slotIdx: 0, options: ['h', 'm', 'p', 't', 'b'], clue: 'A toy that spins round and round', speech: 'top. Spin the colorful top.' },
+        { word: 'dog', letters: ['d', 'o', 'g'], slotIdx: 0, options: ['d', 'f', 'j', 'l', 'b'], clue: 'A friendly puppy that barks', speech: 'dog. The happy dog wags its tail.' },
+        { word: 'log', letters: ['l', 'o', 'g'], slotIdx: 0, options: ['d', 'f', 'h', 'l', 'j'], clue: 'A fallen piece of a wooden tree trunk', speech: 'log. A frog sits on a wooden log.' },
+        { word: 'pan', letters: ['p', 'a', 'n'], slotIdx: 0, options: ['c', 'f', 'm', 'p', 'v'], clue: 'Used on the stove to cook pancakes', speech: 'pan. Flip pancakes in the pan.' },
+        { word: 'map', letters: ['m', 'a', 'p'], slotIdx: 0, options: ['c', 'l', 'm', 'n', 't'], clue: 'Shows where to find the treasure X', speech: 'map. Follow the treasure map.' },
+      ],
+      practice: [
+        { word: 'pig', letters: ['p', 'i', 'g'], slotIdx: 0, options: ['b', 'd', 'f', 'p', 'w'], clue: 'A pink farm animal that says oink', speech: 'pig. The pink pig plays in the mud.' },
+        { word: 'wig', letters: ['w', 'i', 'g'], slotIdx: 0, options: ['b', 'd', 'p', 'w', 'j'], clue: 'Silly dress-up hair you wear on your head', speech: 'wig. Wear a funny purple wig.' },
+        { word: 'sun', letters: ['s', 'u', 'n'], slotIdx: 0, options: ['b', 'f', 'r', 's', 'n'], clue: 'Shines bright and warm in the daytime sky', speech: 'sun. The bright yellow sun shines.' },
+        { word: 'bun', letters: ['b', 'u', 'n'], slotIdx: 0, options: ['b', 'f', 'r', 's', 'g'], clue: 'A warm round bread roll from the bakery', speech: 'bun. Eat a warm bakery bun.' },
+        { word: 'hen', letters: ['h', 'e', 'n'], slotIdx: 0, options: ['d', 'h', 'm', 'p', 't'], clue: 'A mother chicken that lays eggs', speech: 'hen. The farm hen clucks.' },
+        { word: 'pen', letters: ['p', 'e', 'n'], slotIdx: 0, options: ['d', 'h', 'm', 'p', 't'], clue: 'Writes with ink on paper', speech: 'pen. Write your name with a blue pen.' },
+        { word: 'zip', letters: ['z', 'i', 'p'], slotIdx: 0, options: ['d', 'l', 'r', 't', 'z'], clue: 'Pull it up to close your jacket', speech: 'zip. Zip up your coat.' },
+        { word: 'bug', letters: ['b', 'u', 'g'], slotIdx: 0, options: ['b', 'h', 'j', 'm', 'r'], clue: 'A tiny red spotted insect', speech: 'bug. A little red bug crawls on a leaf.' },
+        { word: 'mug', letters: ['m', 'u', 'g'], slotIdx: 0, options: ['b', 'h', 'm', 'r', 't'], clue: 'A cup with a handle for warm cocoa', speech: 'mug. Sip hot cocoa from a mug.' },
+      ],
+      challenge: [
+        { word: 'cup', letters: ['c', 'u', 'p'], slotIdx: 1, options: ['a', 'e', 'i', 'o', 'u'], clue: 'Swap the middle vowel! Drink water from a ___', speech: 'cup. Drink water from a blue cup.' },
+        { word: 'pen', letters: ['p', 'e', 'n'], slotIdx: 1, options: ['a', 'e', 'i', 'o', 'u'], clue: 'Swap the middle vowel! Write with a blue ___', speech: 'pen. Write with a blue pen.' },
+        { word: 'pig', letters: ['p', 'i', 'g'], slotIdx: 1, options: ['a', 'e', 'i', 'o', 'u'], clue: 'Swap the middle vowel! A pink farm ___', speech: 'pig. A pink farm pig.' },
+        { word: 'bus', letters: ['b', 'u', 's'], slotIdx: 2, options: ['g', 'n', 's', 't', 'd'], clue: 'Swap the ending letter! Ride the yellow school ___', speech: 'bus. Ride the yellow school bus.' },
+        { word: 'bed', letters: ['b', 'e', 'd'], slotIdx: 2, options: ['d', 'g', 'n', 't', 's'], clue: 'Swap the ending letter! Sleep in a cozy ___', speech: 'bed. Sleep in a cozy bed.' },
+        { word: 'box', letters: ['b', 'o', 'x'], slotIdx: 2, options: ['b', 'g', 'p', 't', 'x'], clue: 'Swap the ending letter! Pack toys in a cardboard ___', speech: 'box. Pack toys in a cardboard box.' },
+        { word: 'dog', letters: ['d', 'o', 'g'], slotIdx: 2, options: ['g', 'm', 'n', 't', 'p'], clue: 'Swap the ending letter! A barking puppy ___', speech: 'dog. A friendly barking dog.' },
+        { word: 'hat', letters: ['h', 'a', 't'], slotIdx: 1, options: ['a', 'e', 'i', 'o', 'u'], clue: 'Swap the middle vowel! Wear a purple ___', speech: 'hat. Wear a purple hat.' },
+      ],
+    };
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '7202';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    // Round state
+    let wheelIndex = 0;
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let showHintGlow = false;
+
+    function buildRounds(roundSeed, diffLevel) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}:${diffLevel}`);
+      const pool = shuffle(rng, WORD_BANK[diffLevel] || WORD_BANK.warmup).slice(0, TOTAL_ROUNDS);
+      return pool.map((item) => {
+        const opts = [...item.options];
+        const targetChar = item.letters[item.slotIdx];
+        const targetPos = opts.indexOf(targetChar);
+        // Start on a non-target letter so learner actively slides the wheel
+        const nonTargetIndices = opts.map((_, i) => i).filter((i) => i !== targetPos);
+        const startIdx = shuffle(rng, nonTargetIndices)[0] ?? 0;
+        return { ...item, options: opts, targetChar, startIdx };
+      });
+    }
+
+    function getCurrentLetters() {
+      const r = rounds[currentIndex];
+      if (!r) return ['', '', ''];
+      const letters = [...r.letters];
+      letters[r.slotIdx] = r.options[wheelIndex];
+      return letters;
+    }
+
+    function getPromptSpeechText() {
+      if (currentIndex >= rounds.length) {
+        return `Great blending! You built ${score} out of ${rounds.length} CVC words!`;
+      }
+      const r = rounds[currentIndex];
+      return `Slide the letter wheel to spell: ${r.speech}`;
+    }
+
+    bindReadAloudButton(readBtn, getPromptSpeechText, () => muted);
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        startSession(seed);
+      },
+    });
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.classList.remove('is-empty');
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.classList.add('is-empty');
+        streakEl.textContent = '';
+      }
+    }
+
+    function spinWheel(delta) {
+      if (roundSolved) return;
+      const r = rounds[currentIndex];
+      const len = r.options.length;
+      wheelIndex = (wheelIndex + delta + len) % len;
+      playTone('pop', muted);
+      renderMachineAndTray();
+    }
+
+    function setWheelToIndex(idx) {
+      if (roundSolved) return;
+      wheelIndex = idx;
+      playTone('pop', muted);
+      renderMachineAndTray();
+    }
+
+    function renderDrumHtml(r) {
+      const len = r.options.length;
+      const prevChar = r.options[(wheelIndex - 1 + len) % len];
+      const currChar = r.options[wheelIndex];
+      const nextChar = r.options[(wheelIndex + 1) % len];
+      const dis = roundSolved ? 'disabled' : '';
+      return `
+        <div class="cvc-drum-col">
+          <button type="button" class="cvc-arrow-btn" id="spin-up-btn" aria-label="Previous letter" ${dis}>▲</button>
+          <div class="cvc-drum-window" id="drum-window" aria-live="polite" aria-label="Selected letter ${currChar}">
+            <span class="cvc-drum-peek" aria-hidden="true">${prevChar}</span>
+            <span class="cvc-drum-active">${currChar}</span>
+            <span class="cvc-drum-peek" aria-hidden="true">${nextChar}</span>
+          </div>
+          <button type="button" class="cvc-arrow-btn" id="spin-down-btn" aria-label="Next letter" ${dis}>▼</button>
+        </div>
+      `;
+    }
+
+    function renderMachineAndTray() {
+      const r = rounds[currentIndex];
+      if (!r) return;
+      const windowRow = document.getElementById('window-row');
+      const phonemeRow = document.getElementById('phoneme-row');
+      const trayWrap = document.getElementById('tile-tray-wrap');
+
+      const letters = getCurrentLetters();
+      const builtWord = letters.join('');
+
+      if (r.slotIdx === 0) {
+        windowRow.innerHTML = `
+          ${renderDrumHtml(r)}
+          <div class="cvc-rime-frame" aria-label="Word family -${r.letters[1]}${r.letters[2]}">${r.letters[1]}${r.letters[2]}</div>
+        `;
+      } else if (r.slotIdx === 1) {
+        windowRow.innerHTML = `
+          <div class="cvc-rime-frame is-single" aria-label="First letter ${r.letters[0]}">${r.letters[0]}</div>
+          ${renderDrumHtml(r)}
+          <div class="cvc-rime-frame is-single" aria-label="Last letter ${r.letters[2]}">${r.letters[2]}</div>
+        `;
+      } else {
+        windowRow.innerHTML = `
+          <div class="cvc-rime-frame" aria-label="Start letters ${r.letters[0]}${r.letters[1]}">${r.letters[0]}${r.letters[1]}</div>
+          ${renderDrumHtml(r)}
+        `;
+      }
+
+      phonemeRow.innerHTML = `
+        <span class="cvc-blend-pill">
+          <span>${letters[0]}</span><span class="cvc-blend-dot">•</span><span>${letters[1]}</span><span class="cvc-blend-dot">•</span><span>${letters[2]}</span>
+          <span>&rarr;</span>
+          <strong>${builtWord}</strong>
+        </span>
+        <button type="button" class="g-read-btn" id="blend-btn">🔊 Blend "${builtWord}"</button>
+      `;
+
+      document.getElementById('spin-up-btn').addEventListener('click', () => spinWheel(-1));
+      document.getElementById('spin-down-btn').addEventListener('click', () => spinWheel(1));
+      bindReadAloudButton(
+        document.getElementById('blend-btn'),
+        () => `${letters[0]}, ${letters[1]}, ${letters[2]}. ${builtWord}!`,
+        () => muted
+      );
+
+      const slotLabel =
+        r.slotIdx === 0 ? 'Beginning Letter' : r.slotIdx === 1 ? 'Middle Vowel' : 'Ending Letter';
+
+      trayWrap.innerHTML = `
+        <div class="cvc-tray-label">Or Tap a ${slotLabel} Tile</div>
+        <div class="g-manip-tray">
+          ${r.options
+            .map((ch, idx) => {
+              const isSelected = idx === wheelIndex;
+              const isHint = showHintGlow && !roundSolved && ch === r.targetChar;
+              return `<button type="button" class="g-token ${isSelected ? 'is-selected' : ''} ${isHint ? 'cvc-token-hint' : ''}" data-opt-idx="${idx}" aria-pressed="${isSelected}" ${roundSolved ? 'disabled' : ''}>${ch}</button>`;
+            })
+            .join('')}
+        </div>
+      `;
+
+      trayWrap.querySelectorAll('[data-opt-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setWheelToIndex(Number(btn.getAttribute('data-opt-idx')));
+        });
+      });
+    }
+
+    function handleCheck() {
+      if (roundSolved) return;
+      const r = rounds[currentIndex];
+      const builtWord = getCurrentLetters().join('');
+      const fb = document.getElementById('feedback');
+      const machineEl = document.getElementById('machine-box');
+      attemptsThisRound++;
+
+      if (builtWord === r.word) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(machineEl);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(machineEl, `🔥 ${streak}x Streak!`);
+        } else {
+          showFloatingBadge(machineEl, `✨ ${r.word.toUpperCase()}!`);
+        }
+
+        const msg = `Spot on! ${r.letters.join(' • ')} blends into "${r.word}"!`;
+        fb.className = 'g-feedback is-good';
+        fb.textContent = msg;
+        speakText(`${r.word}!`, { muted, rate: 0.88 });
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Blend CVC word ${r.word}`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        renderMachineAndTray();
+        showNextButton();
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      streak = 0;
+      updateHud();
+      shakeEl(machineEl);
+
+      const posName = r.slotIdx === 0 ? 'beginning' : r.slotIdx === 1 ? 'middle vowel' : 'ending';
+
+      if (attemptsThisRound === 1) {
+        showHintGlow = true;
+        playTone('hint', muted);
+        const hintMsg = `That spells "${builtWord}". Listen closely for the ${posName} sound in "${r.clue.toLowerCase()}" — try sliding the glowing tile!`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+        speakText(`That spells ${builtWord}. Try listening for the ${posName} sound.`, { muted, rate: 0.9 });
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Blend CVC word ${r.word}`,
+          hintText: hintMsg,
+        });
+        renderMachineAndTray();
+      } else {
+        // 2nd wrong attempt: slide to correct answer and explain warmly
+        roundSolved = true;
+        wheelIndex = r.options.indexOf(r.targetChar);
+        playTone('wrong', muted);
+        const explainMsg = `The word is "${r.word}" (${r.letters.join(' • ')})! The ${posName} letter "${r.targetChar}" completes "${r.word}".`;
+        fb.className = 'g-feedback is-bad';
+        fb.textContent = explainMsg;
+        speakText(`${r.letters[0]}, ${r.letters[1]}, ${r.letters[2]}. ${r.word}.`, { muted, rate: 0.88 });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Blend CVC word ${r.word}`,
+          hintText: explainMsg,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderMachineAndTray();
+        showNextButton();
+      }
+    }
+
+    function showNextButton() {
+      const actionRow = document.getElementById('action-row');
+      actionRow.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+        currentIndex + 1 >= rounds.length ? 'See My Results →' : 'Next Word →'
+      }</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      bridge.reportHeight();
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      wheelIndex = r.startIdx;
+      attemptsThisRound = 0;
+      roundSolved = false;
+      showHintGlow = false;
+
+      const familyText =
+        r.slotIdx === 0
+          ? `Word Family: -${r.letters[1]}${r.letters[2]}`
+          : r.slotIdx === 1
+          ? 'Challenge: Middle Vowel Slider'
+          : 'Challenge: Ending Sound Slider';
+
+      const promptText =
+        r.slotIdx === 0
+          ? 'Slide the beginning letter to match the picture, then pull Check Word!'
+          : r.slotIdx === 1
+          ? 'Slide the middle vowel to match the picture!'
+          : 'Slide the ending consonant to match the picture!';
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">${promptText}</p>
+        <div class="cvc-target-card">
+          <div class="cvc-pic-frame">${SVGS[r.word] || ''}</div>
+          <div class="cvc-clue-col">
+            <p class="cvc-clue-text">${r.clue}</p>
+            <button type="button" class="g-read-btn" id="say-target-btn">🔊 Say Target Word</button>
+          </div>
+        </div>
+
+        <div class="cvc-machine" id="machine-box">
+          <div class="cvc-machine-label">${familyText}</div>
+          <div class="cvc-window-row" id="window-row"></div>
+          <div class="cvc-phoneme-row" id="phoneme-row"></div>
+        </div>
+
+        <div class="cvc-tile-tray" id="tile-tray-wrap"></div>
+
+        <div class="g-actions" id="action-row">
+          <button type="button" class="cvc-lever-btn" id="check-btn">⚙️ Check Word!</button>
+        </div>
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">Use ▲ ▼ or tap a letter tile, then pull Check Word!</div>
+      `;
+
+      bindReadAloudButton(document.getElementById('say-target-btn'), () => r.speech, () => muted);
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+
+      renderMachineAndTray();
+      bridge.reportHeight();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Word Slider Champion!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Words)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

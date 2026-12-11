@@ -1,0 +1,29 @@
+{
+  "id": "literacy/contraction-surgeon-lab-game",
+  "slug": "contraction-surgeon-lab-game",
+  "subject": "literacy",
+  "title": "Contraction Workshop Lab",
+  "description": "Playful word-workshop game where learners snip out letter tiles from two words, pop an apostrophe into the gap, fuse contractions like don't and they're, and fit tricky contractions into sentences.",
+  "type": "game",
+  "topics": ["contractions", "grammar", "punctuation", "sentences"],
+  "grades": ["grade-1", "grade-2", "grade-3"],
+  "ageRange": [6, 9],
+  "skills": [
+    "Forming common contractions with not, is, are, will, have, and am",
+    "Placing the apostrophe accurately where letters are omitted",
+    "Distinguishing irregular contractions such as won't, can't, and let's",
+    "Selecting the right contraction to complete a sentence in context"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.L.2.2.C",
+    "CCSS.ELA-LITERACY.L.3.2"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

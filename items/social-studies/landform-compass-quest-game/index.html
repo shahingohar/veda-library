@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Landform Compass Quest — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .lf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lf-clue-card {
+      background: linear-gradient(135deg, #fffbeb, #ecfdf5);
+      border: 2px solid #fcd34d;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .lf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .lf-clue-title {
+      margin: 0;
+      font-size: clamp(16px, 4vw, 20px);
+      font-weight: 900;
+      color: var(--g-ink);
+      line-height: 1.3;
+    }
+    .lf-clue-sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #115e59;
+    }
+    .lf-map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+    .lf-map-board {
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, #38bdf8 0%, #0284c7 100%);
+      border: 3px solid #0369a1;
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: inset 0 0 24px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+    }
+    .lf-island-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .lf-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .lf-slot {
+      appearance: none;
+      position: relative;
+      min-height: 76px;
+      padding: 5px 4px;
+      border-radius: 13px;
+      border: 2px dashed rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.34);
+      color: #0f172a;
+      font: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease, border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+    }
+    .lf-slot:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.62);
+    }
+    .lf-slot.is-armed {
+      border-color: #fde047;
+      background: rgba(254, 249, 195, 0.52);
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45);
+    }
+    .lf-slot.is-over {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: rgba(224, 231, 255, 0.85);
+      transform: scale(1.03);
+    }
+    .lf-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
+    }
+    .lf-slot.is-anchor {
+      border-style: solid;
+      border-color: #0f766e;
+      background: rgba(236, 253, 245, 0.92);
+      cursor: default;
+    }
+    .lf-slot.is-correct {
+      border-style: solid;
+      border-color: var(--g-good);
+      background: var(--g-good-soft);
+    }
+    .lf-slot.is-hint-zone {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: rgba(254, 243, 199, 0.88);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.4);
+    }
+    .lf-zone-tag {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 0 4px;
+      border-radius: 5px;
+      line-height: 1.4;
+    }
+    .lf-anchor-pill {
+      font-size: 9px;
+      font-weight: 800;
+      color: #0f766e;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .lf-slot-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .lf-sidebar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+      border-radius: 16px;
+      padding: 8px;
+    }
+    .lf-compass-wrap {
+      width: 110px;
+      max-width: 100%;
+    }
+    .lf-compass-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .lf-scale-box {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.25;
+    }
+    .lf-scale-bar {
+      height: 6px;
+      margin: 4px auto 2px;
+      width: 72px;
+      background: repeating-linear-gradient(90deg, #0f172a 0 18px, #ffffff 18px 36px);
+      border: 1px solid #0f172a;
+      border-radius: 2px;
+    }
+    .lf-tray-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--g-muted);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .lf-tray {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lf-token {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 76px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      border: 2px solid var(--g-border);
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: grab;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .lf-token:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: #f8fafc;
+    }
+    .lf-token.is-selected {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+      transform: translateY(-2px);
+    }
+    .lf-token.is-hint-token {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+    .lf-token:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    @media (max-width: 560px) {
+      .lf-map-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lf-sidebar {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .lf-compass-wrap {
+        width: 96px;
+      }
+      .lf-scale-box {
+        width: auto;
+        min-width: 132px;
+      }
+      .lf-tray {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .lf-slot {
+        min-height: 68px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Landform Compass Quest</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="lf-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-btn-read" id="read-btn">Read Aloud</button>
+    </div>
+
+    <main id="game-root" class="g-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      createDifficultyBar,
+      createTapSlotController,
+    } from '../../../shared/components/manipulatives.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+
+    const ITEM_ID = 'social-studies/landform-compass-quest-game';
+    const SKILLS = [
+      'Identifying major landforms including mountains, valleys, peninsulas, islands, rivers, lakes, plateaus, canyons, and volcanoes',
+      'Using a compass rose with cardinal directions (N, S, E, W)',
+      'Following relative direction clues and 8-point intermediate directions (NE, NW, SE, SW)',
+      'Interpreting simple map keys and map scale grids',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const ZONES = [
+      { id: 'NW', label: 'NW' },
+      { id: 'N', label: 'N' },
+      { id: 'NE', label: 'NE' },
+      { id: 'W', label: 'W' },
+      { id: 'C', label: 'Center' },
+      { id: 'E', label: 'E' },
+      { id: 'SW', label: 'SW' },
+      { id: 'S', label: 'S' },
+      { id: 'SE', label: 'SE' },
+    ];
+
+    const LANDFORMS = {
+      mountain: {
+        id: 'mountain',
+        name: 'Mountain',
+        def: 'tall, steep rocky peak',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <polygon points="4,33 20,6 36,33" fill="#64748b"/>
+          <polygon points="18,33 32,11 45,33" fill="#475569"/>
+          <polygon points="20,6 15,15 20,13 25,15" fill="#f8fafc"/>
+          <polygon points="32,11 28,18 32,16 36,18" fill="#f8fafc"/>
+        </svg>`,
+      },
+      valley: {
+        id: 'valley',
+        name: 'Valley',
+        def: 'lowland between hills',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <path d="M 2 33 L 2 14 Q 14 14 24 27 Q 34 14 46 14 L 46 33 Z" fill="#16a34a"/>
+          <path d="M 20 27 Q 24 30 28 27 L 26 33 L 22 33 Z" fill="#38bdf8"/>
+        </svg>`,
+      },
+      island: {
+        id: 'island',
+        name: 'Island',
+        def: 'land surrounded by water on all sides',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <rect x="2" y="22" width="44" height="12" rx="4" fill="#0284c7"/>
+          <path d="M 10 25 Q 24 12 38 25 Z" fill="#eab308"/>
+          <path d="M 24 18 L 24 9" stroke="#78350f" stroke-width="2.5"/>
+          <path d="M 24 10 Q 17 7 15 12 M 24 10 Q 31 7 33 12" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+        </svg>`,
+      },
+      peninsula: {
+        id: 'peninsula',
+        name: 'Peninsula',
+        def: 'land jutting into water on 3 sides',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <rect x="2" y="4" width="44" height="28" rx="5" fill="#0284c7"/>
+          <path d="M 2 10 L 28 10 Q 38 18 28 26 L 2 26 Z" fill="#22c55e" stroke="#fde047" stroke-width="2"/>
+        </svg>`,
+      },
+      river: {
+        id: 'river',
+        name: 'River',
+        def: 'flowing stream of fresh water',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <rect x="2" y="4" width="44" height="28" rx="5" fill="#86efac"/>
+          <path d="M 14 4 C 24 12, 12 22, 32 32" fill="none" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 14 4 C 24 12, 12 22, 32 32" fill="none" stroke="#bae6fd" stroke-width="2" stroke-dasharray="4 4"/>
+        </svg>`,
+      },
+      lake: {
+        id: 'lake',
+        name: 'Lake',
+        def: 'water surrounded by land',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <rect x="2" y="4" width="44" height="28" rx="5" fill="#4ade80"/>
+          <ellipse cx="24" cy="18" rx="14" ry="9" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+        </svg>`,
+      },
+      volcano: {
+        id: 'volcano',
+        name: 'Volcano',
+        def: 'mountain with lava crater',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <polygon points="6,33 19,11 29,11 42,33" fill="#57534e"/>
+          <path d="M 20 11 Q 24 16 28 11 L 26 20 L 22 17 Z" fill="#ef4444"/>
+          <circle cx="24" cy="7" r="3.5" fill="#f97316"/>
+          <circle cx="29" cy="5" r="2.5" fill="#fbbf24"/>
+        </svg>`,
+      },
+      plateau: {
+        id: 'plateau',
+        name: 'Plateau',
+        def: 'high flat-topped landform',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <polygon points="4,33 12,12 36,12 44,33" fill="#d97706"/>
+          <rect x="12" y="10" width="24" height="4" rx="1.5" fill="#b45309"/>
+          <line x1="10" y1="22" x2="38" y2="22" stroke="#92400e" stroke-width="1.5"/>
+        </svg>`,
+      },
+      canyon: {
+        id: 'canyon',
+        name: 'Canyon',
+        def: 'deep steep-sided gorge',
+        svg: `<svg viewBox="0 0 48 36" width="40" height="30" aria-hidden="true">
+          <polygon points="2,8 17,8 22,33 2,33" fill="#c2410c"/>
+          <polygon points="46,8 31,8 26,33 46,33" fill="#ea580c"/>
+          <rect x="21" y="24" width="6" height="9" fill="#0284c7"/>
+        </svg>`,
+      },
+    };
+
+    const WARMUP_POOL = [
+      {
+        badge: 'Cardinal Compass',
+        prompt: 'Place the Peninsula on the EAST coast of the island.',
+        sub: 'Tap a landform token below, then tap the E zone on the map!',
+        targetLandform: 'peninsula',
+        targetZone: 'E',
+        compassDir: 'E',
+        choices: ['peninsula', 'island', 'mountain', 'lake'],
+        anchors: {},
+        explain: 'East (E) is on the right side of the compass rose, and a peninsula juts into the water on three sides!',
+      },
+      {
+        badge: 'Cardinal Compass',
+        prompt: 'Place the Mountain on the NORTH side of the island.',
+        sub: 'Find N (top) on the compass rose.',
+        targetLandform: 'mountain',
+        targetZone: 'N',
+        compassDir: 'N',
+        choices: ['mountain', 'valley', 'river', 'island'],
+        anchors: {},
+        explain: 'North (N) points to the top of the map!',
+      },
+      {
+        badge: 'Cardinal Compass',
+        prompt: 'Place the Island off the SOUTH coast.',
+        sub: 'Find S (bottom) on the compass rose.',
+        targetLandform: 'island',
+        targetZone: 'S',
+        compassDir: 'S',
+        choices: ['island', 'peninsula', 'lake', 'mountain'],
+        anchors: {},
+        explain: 'South (S) is at the bottom of the compass rose, and an island has water all around it.',
+      },
+      {
+        badge: 'Cardinal Compass',
+        prompt: 'Place the River on the WEST side of the island.',
+        sub: 'Find W (left) on the compass rose.',
+        targetLandform: 'river',
+        targetZone: 'W',
+        compassDir: 'W',
+        choices: ['river', 'lake', 'valley', 'mountain'],
+        anchors: {},
+        explain: 'West (W) is on the left side of the compass rose.',
+      },
+      {
+        badge: 'Cardinal Compass',
+        prompt: 'Place the Lake right in the CENTER of the island.',
+        sub: 'A lake is water surrounded by land!',
+        targetLandform: 'lake',
+        targetZone: 'C',
+        compassDir: 'C',
+        choices: ['lake', 'island', 'river', 'peninsula'],
+        anchors: {},
+        explain: 'The center square sits in the middle of the island, completely surrounded by land.',
+      },
+      {
+        badge: 'Cardinal Compass',
+        prompt: 'Place the Valley on the EAST side of the island.',
+        sub: 'Remember: N = up, S = down, E = right, W = left.',
+        targetLandform: 'valley',
+        targetZone: 'E',
+        compassDir: 'E',
+        choices: ['valley', 'mountain', 'river', 'lake'],
+        anchors: {},
+        explain: 'East (E) is to the right on the compass rose.',
+      },
+    ];
+
+    const PRACTICE_POOL = [
+      {
+        badge: 'Relative Direction',
+        prompt: 'Place the Mountain NORTH of the Valley.',
+        sub: 'Find the pinned Valley first, then move 1 square North (up)!',
+        targetLandform: 'mountain',
+        targetZone: 'N',
+        compassDir: 'N',
+        choices: ['mountain', 'volcano', 'plateau', 'canyon'],
+        anchors: { C: 'valley' },
+        explain: 'Moving North (up) from the Center Valley lands on the North (N) square!',
+      },
+      {
+        badge: 'Relative Direction',
+        prompt: 'Place the River WEST of the Lake.',
+        sub: 'Start at the Lake and step 1 square West (left).',
+        targetLandform: 'river',
+        targetZone: 'W',
+        compassDir: 'W',
+        choices: ['river', 'peninsula', 'island', 'valley'],
+        anchors: { C: 'lake' },
+        explain: 'West is to the left of the Center Lake, which is the W square!',
+      },
+      {
+        badge: 'Relative Direction',
+        prompt: 'Place the Volcano EAST of the Mountain.',
+        sub: 'Look where the Mountain is pinned, then step East (right).',
+        targetLandform: 'volcano',
+        targetZone: 'NE',
+        compassDir: 'E',
+        choices: ['volcano', 'canyon', 'plateau', 'valley'],
+        anchors: { N: 'mountain' },
+        explain: 'One step East (right) from the North Mountain is the Northeast (NE) square!',
+      },
+      {
+        badge: 'Relative Direction',
+        prompt: 'Place the Canyon SOUTH of the Plateau.',
+        sub: 'Find the Plateau, then move 1 square South (down).',
+        targetLandform: 'canyon',
+        targetZone: 'W',
+        compassDir: 'S',
+        choices: ['canyon', 'valley', 'river', 'mountain'],
+        anchors: { NW: 'plateau' },
+        explain: 'Moving South (down) from the Northwest Plateau brings you to the West (W) square!',
+      },
+      {
+        badge: 'Relative Direction',
+        prompt: 'Place the Peninsula SOUTH of the Center Lake.',
+        sub: 'Start at the Lake and step 1 square South (down).',
+        targetLandform: 'peninsula',
+        targetZone: 'S',
+        compassDir: 'S',
+        choices: ['peninsula', 'island', 'river', 'canyon'],
+        anchors: { C: 'lake' },
+        explain: 'South (down) of the Center Lake is the South (S) coast!',
+      },
+      {
+        badge: 'Relative Direction',
+        prompt: 'Place the Plateau EAST of the Canyon.',
+        sub: 'Find the Canyon on the South coast, then step East (right).',
+        targetLandform: 'plateau',
+        targetZone: 'SE',
+        compassDir: 'E',
+        choices: ['plateau', 'mountain', 'volcano', 'valley'],
+        anchors: { S: 'canyon' },
+        explain: 'One square East (right) of the South Canyon is the Southeast (SE) square!',
+      },
+    ];
+
+    const CHALLENGE_POOL = [
+      {
+        badge: '8-Point Compass + Scale',
+        prompt: 'Place the Volcano 10 miles NORTHEAST of the Lake.',
+        sub: 'Map Scale: 1 square = 10 miles. Check NE on the 8-point compass!',
+        targetLandform: 'volcano',
+        targetZone: 'NE',
+        compassDir: 'NE',
+        choices: ['volcano', 'mountain', 'canyon', 'plateau'],
+        anchors: { C: 'lake' },
+        explain: 'Northeast (NE) is between North and East — 1 square (10 miles) diagonally up-right from the Lake!',
+      },
+      {
+        badge: '8-Point Compass + Key',
+        prompt: 'Map Key clue: place the high flat-topped landform (Plateau) in the SOUTHWEST corner.',
+        sub: 'SW lies halfway between South and West!',
+        targetLandform: 'plateau',
+        targetZone: 'SW',
+        compassDir: 'SW',
+        choices: ['plateau', 'canyon', 'valley', 'mountain'],
+        anchors: { C: 'river' },
+        explain: 'A plateau is a flat-topped highland, and Southwest (SW) is the bottom-left corner!',
+      },
+      {
+        badge: '8-Point Compass + Scale',
+        prompt: 'Place the Island 10 miles SOUTHEAST of the Valley.',
+        sub: 'Map Scale: 1 square = 10 miles. Move diagonally toward SE.',
+        targetLandform: 'island',
+        targetZone: 'SE',
+        compassDir: 'SE',
+        choices: ['island', 'peninsula', 'lake', 'river'],
+        anchors: { C: 'valley' },
+        explain: 'Southeast (SE) is down and to the right from the Center Valley!',
+      },
+      {
+        badge: '8-Point Compass + Key',
+        prompt: 'Map Key clue: place the deep steep-sided gorge (Canyon) in the NORTHWEST corner.',
+        sub: 'NW lies halfway between North and West!',
+        targetLandform: 'canyon',
+        targetZone: 'NW',
+        compassDir: 'NW',
+        choices: ['canyon', 'plateau', 'volcano', 'valley'],
+        anchors: { C: 'mountain' },
+        explain: 'A canyon is a deep gorge carved by water, and Northwest (NW) is the top-left corner!',
+      },
+      {
+        badge: '8-Point Compass + Scale',
+        prompt: 'Place the Peninsula 20 miles EAST of the West River.',
+        sub: 'Map Scale: 1 square = 10 miles, so 20 miles = 2 squares East!',
+        targetLandform: 'peninsula',
+        targetZone: 'E',
+        compassDir: 'E',
+        choices: ['peninsula', 'island', 'lake', 'valley'],
+        anchors: { W: 'river' },
+        explain: 'Two squares (20 miles) East of the West River crosses Center and reaches the East (E) coast!',
+      },
+      {
+        badge: '8-Point Compass + Scale',
+        prompt: 'Place the Mountain 20 miles NORTH of the South Valley.',
+        sub: 'Map Scale: 1 square = 10 miles, so 20 miles = 2 squares North!',
+        targetLandform: 'mountain',
+        targetZone: 'N',
+        compassDir: 'N',
+        choices: ['mountain', 'plateau', 'canyon', 'volcano'],
+        anchors: { S: 'valley' },
+        explain: 'Two squares (20 miles) North of the South Valley reaches the North (N) region!',
+      },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const rootEl = document.getElementById('game-root');
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarContainer = document.getElementById('diff-bar');
+
+    let state = {
+      difficulty: 'practice',
+      seed: randomSeed(),
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      muted: false,
+      placedZone: null,
+      placedLandform: null,
+      attempts: 0,
+      locked: false,
+      feedbackType: '',
+      feedbackMsg: '',
+      hintZone: null,
+      hintLandform: null,
+      hintCompassDir: null,
+      finished: false,
+    };
+
+    function compassRoseSvg(show8Point, highlightDir) {
+      const hi = (dir) => (highlightDir === dir ? '#f59e0b' : '#0f172a');
+      const hiBg = (dir) => (highlightDir === dir ? '#fef3c7' : 'none');
+      return `<svg viewBox="0 0 120 120" role="img" aria-label="Compass rose showing ${show8Point ? '8 directions' : 'North, South, East, West'}">
+        <circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="3 3"/>
+        ${
+          show8Point
+            ? `
+          <!-- Intermediate diagonals -->
+          <polygon points="60,60 85,35 66,54" fill="#94a3b8"/>
+          <polygon points="60,60 35,35 54,54" fill="#94a3b8"/>
+          <polygon points="60,60 85,85 66,66" fill="#94a3b8"/>
+          <polygon points="60,60 35,85 54,66" fill="#94a3b8"/>
+          <text x="93" y="33" text-anchor="middle" font-size="9.5" font-weight="900" fill="${hi('NE')}" font-family="system-ui, sans-serif">NE</text>
+          <text x="27" y="33" text-anchor="middle" font-size="9.5" font-weight="900" fill="${hi('NW')}" font-family="system-ui, sans-serif">NW</text>
+          <text x="93" y="95" text-anchor="middle" font-size="9.5" font-weight="900" fill="${hi('SE')}" font-family="system-ui, sans-serif">SE</text>
+          <text x="27" y="95" text-anchor="middle" font-size="9.5" font-weight="900" fill="${hi('SW')}" font-family="system-ui, sans-serif">SW</text>
+        `
+            : ''
+        }
+        <!-- Main N/S/E/W star -->
+        <polygon points="60,20 67,53 60,60 53,53" fill="${highlightDir === 'N' ? '#f59e0b' : '#ef4444'}"/>
+        <polygon points="60,100 67,67 60,60 53,67" fill="${highlightDir === 'S' ? '#f59e0b' : '#334155'}"/>
+        <polygon points="100,60 67,53 60,60 67,67" fill="${highlightDir === 'E' ? '#f59e0b' : '#0f766e'}"/>
+        <polygon points="20,60 53,53 60,60 53,67" fill="${highlightDir === 'W' ? '#f59e0b' : '#0f766e'}"/>
+        <circle cx="60" cy="60" r="5" fill="#0f172a"/>
+        <!-- Cardinal labels -->
+        <circle cx="60" cy="12" r="9" fill="${hiBg('N')}"/>
+        <text x="60" y="16" text-anchor="middle" font-size="13" font-weight="900" fill="${highlightDir === 'N' ? '#b45309' : '#dc2626'}" font-family="system-ui, sans-serif">N</text>
+        <circle cx="60" cy="108" r="9" fill="${hiBg('S')}"/>
+        <text x="60" y="112" text-anchor="middle" font-size="12" font-weight="900" fill="${hi('S')}" font-family="system-ui, sans-serif">S</text>
+        <circle cx="108" cy="60" r="9" fill="${hiBg('E')}"/>
+        <text x="108" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="${hi('E')}" font-family="system-ui, sans-serif">E</text>
+        <circle cx="12" cy="60" r="9" fill="${hiBg('W')}"/>
+        <text x="12" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="${hi('W')}" font-family="system-ui, sans-serif">W</text>
+      </svg>`;
+    }
+
+    function islandBgSvg() {
+      return `<svg class="lf-island-bg" viewBox="0 0 360 270" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Ocean wave lines -->
+        <path d="M 18 28 Q 32 22 46 28 M 290 34 Q 306 28 322 34 M 26 242 Q 42 236 58 242 M 286 244 Q 304 238 322 244" stroke="#7dd3fc" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.65"/>
+        <!-- Sandy beach shore -->
+        <path d="M 76 48 Q 180 20 282 52 Q 326 135 280 218 Q 180 248 78 216 Q 36 135 76 48 Z" fill="#fde68a" opacity="0.88"/>
+        <!-- Green island landmass -->
+        <path d="M 90 60 Q 180 36 270 64 Q 306 135 266 204 Q 180 232 92 204 Q 56 135 90 60 Z" fill="#86efac" opacity="0.92"/>
+      </svg>`;
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rng = createRng(`${seed}:${difficulty}`);
+      const pool = difficulty === 'warmup' ? WARMUP_POOL : difficulty === 'challenge' ? CHALLENGE_POOL : PRACTICE_POOL;
+      return shuffle(rng, pool).slice(0, TOTAL_ROUNDS).map((r) => ({
+        ...r,
+        choices: shuffle(rng, r.choices),
+      }));
+    }
+
+    function currentRound() {
+      return state.rounds[state.roundIdx];
+    }
+
+    function getReadAloudText() {
+      if (state.finished) {
+        return `Way to navigate! You scored ${state.score} out of ${TOTAL_ROUNDS} in Landform Compass Quest.`;
+      }
+      const r = currentRound();
+      return r ? `${r.prompt} ${r.sub}` : '';
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(state.roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${state.score}`;
+      const pct = state.finished ? 100 : Math.round((state.roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        hudStreak.textContent = `${state.streak}x Streak!`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    let tapController = null;
+
+    function startSession(difficulty = state.difficulty, seed = randomSeed()) {
+      stopSpeech();
+      if (tapController) tapController.clearSelection();
+      state = {
+        ...state,
+        difficulty,
+        seed,
+        rounds: generateRounds(difficulty, seed),
+        roundIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        placedZone: null,
+        placedLandform: null,
+        attempts: 0,
+        locked: false,
+        feedbackType: '',
+        feedbackMsg: '',
+        hintZone: null,
+        hintLandform: null,
+        hintCompassDir: null,
+        finished: false,
+      };
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      updateHud();
+      render();
+    }
+
+    function handleCheck() {
+      if (state.locked || state.finished) return;
+      const r = currentRound();
+      if (!state.placedZone || !state.placedLandform) {
+        state.feedbackType = 'hint';
+        state.feedbackMsg = 'Tap a landform token below, then tap a square on the island map to place it!';
+        playTone('hint', state.muted);
+        render();
+        return;
+      }
+
+      const landformOk = state.placedLandform === r.targetLandform;
+      const zoneOk = state.placedZone === r.targetZone;
+
+      if (landformOk && zoneOk) {
+        state.locked = true;
+        state.score += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.hintZone = null;
+        state.hintLandform = null;
+        state.hintCompassDir = null;
+        state.feedbackType = 'good';
+        state.feedbackMsg = `Spot on, Explorer! ${r.explain}`;
+
+        const isHot = state.streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', state.muted);
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        updateHud();
+        render();
+
+        const mapEl = rootEl.querySelector('.lf-map-board');
+        popEl(mapEl);
+        showFloatingBadge(mapEl, isHot ? `${state.streak}x Streak!` : 'Mapped!');
+        if (isHot) launchConfetti(32);
+        return;
+      }
+
+      // 2-step visual scaffold
+      state.attempts += 1;
+      if (state.attempts === 1) {
+        state.hintCompassDir = r.compassDir;
+        let hintText = '';
+        if (!landformOk && !zoneOk) {
+          state.hintLandform = r.targetLandform;
+          state.hintZone = null;
+          hintText = `Check both! A ${LANDFORMS[r.targetLandform].name} is a ${LANDFORMS[r.targetLandform].def}, and look at the glowing direction on the compass rose.`;
+        } else if (!landformOk) {
+          state.hintLandform = r.targetLandform;
+          state.hintZone = null;
+          hintText = `Right spot on the map, but pick the ${LANDFORMS[r.targetLandform].name} (${LANDFORMS[r.targetLandform].def})!`;
+        } else {
+          state.hintLandform = null;
+          state.hintZone = r.targetZone;
+          hintText = `Right landform! Check the glowing direction on the compass rose and move it to the glowing map square.`;
+        }
+        state.feedbackType = 'hint';
+        state.feedbackMsg = `Navigator Hint: ${hintText}`;
+        playTone('hint', state.muted);
+        bridge.feedback({
+          kind: 'hint',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText,
+        });
+        render();
+        shakeEl(rootEl.querySelector('.lf-map-board'));
+      } else {
+        // 2nd miss -> reveal exact placement
+        state.placedZone = r.targetZone;
+        state.placedLandform = r.targetLandform;
+        state.locked = true;
+        state.streak = 0;
+        state.hintZone = null;
+        state.hintLandform = null;
+        state.hintCompassDir = r.compassDir;
+        state.feedbackType = 'bad';
+        state.feedbackMsg = `Here it is on the map: ${r.explain}`;
+        playTone('wrong', state.muted);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.explain,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        updateHud();
+        render();
+      }
+    }
+
+    function nextRound() {
+      stopSpeech();
+      if (tapController) tapController.clearSelection();
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        state.finished = true;
+        updateHud();
+        playTone('complete', state.muted);
+        launchConfetti(56);
+        bridge.complete({
+          score: state.score,
+          total: TOTAL_ROUNDS,
+          seed: state.seed,
+          details: { difficulty: state.difficulty, bestStreak: state.bestStreak },
+        });
+        render();
+        return;
+      }
+      state.roundIdx += 1;
+      state.placedZone = null;
+      state.placedLandform = null;
+      state.attempts = 0;
+      state.locked = false;
+      state.feedbackType = '';
+      state.feedbackMsg = '';
+      state.hintZone = null;
+      state.hintLandform = null;
+      state.hintCompassDir = null;
+      updateHud();
+      render();
+    }
+
+    function renderSummary() {
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      rootEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 class="g-prompt">Master Cartographer!</h2>
+          <p class="g-subtitle">You mapped <strong>${state.score}</strong> of <strong>${TOTAL_ROUNDS}</strong> landforms accurately (Best streak: ${state.bestStreak}).</p>
+          <div class="g-skills">
+            ${SKILLS.map((s) => `<span class="g-skill-tag">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      rootEl.querySelector('#play-again-btn').addEventListener('click', () => {
+        startSession(state.difficulty, randomSeed());
+      });
+    }
+
+    function render() {
+      if (state.finished) {
+        renderSummary();
+        return;
+      }
+
+      const r = currentRound();
+      const show8Point = state.difficulty === 'challenge';
+      const feedbackClass =
+        state.feedbackType === 'good'
+          ? 'is-good'
+          : state.feedbackType === 'bad'
+          ? 'is-bad'
+          : state.feedbackType === 'hint'
+          ? 'is-hint'
+          : '';
+
+      const slotsHtml = ZONES.map((z) => {
+        const anchorId = r.anchors[z.id];
+        const isPlaced = state.placedZone === z.id && state.placedLandform;
+        const isHint = state.hintZone === z.id;
+        if (anchorId) {
+          const lf = LANDFORMS[anchorId];
+          return `<div class="lf-slot is-anchor" aria-label="${z.label} landmark: ${lf.name}">
+            <span class="lf-zone-tag">${z.label}</span>
+            ${lf.svg}
+            <span class="lf-slot-name">${lf.name}</span>
+            <span class="lf-anchor-pill">Pinned</span>
+          </div>`;
+        }
+        const lf = isPlaced ? LANDFORMS[state.placedLandform] : null;
+        const classes = [
+          'lf-slot',
+          isPlaced ? 'is-filled' : '',
+          isHint ? 'is-hint-zone' : '',
+          state.locked && isPlaced ? 'is-correct' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
+        return `<button type="button" class="${classes}" data-zone="${z.id}" data-filled="${isPlaced ? 'true' : 'false'}" ${state.locked ? 'disabled' : ''} aria-label="Map zone ${z.label}${lf ? `, placed ${lf.name}` : ', empty'}">
+          <span class="lf-zone-tag">${z.label}</span>
+          ${lf ? `${lf.svg}<span class="lf-slot-name">${lf.name}</span>` : `<span class="lf-slot-name" style="opacity:0.75">Drop here</span>`}
+        </button>`;
+      }).join('');
+
+      const tokensHtml = r.choices
+        .map((id) => {
+          const lf = LANDFORMS[id];
+          const isHint = state.hintLandform === id;
+          return `<button type="button" class="lf-token ${isHint ? 'is-hint-token' : ''}" data-landform="${id}" draggable="true" ${state.locked ? 'disabled' : ''} aria-pressed="false" aria-label="${lf.name}: ${lf.def}">
+            ${lf.svg}
+            <span>${lf.name}</span>
+          </button>`;
+        })
+        .join('');
+
+      rootEl.innerHTML = `
+        <div class="lf-clue-card">
+          <div class="lf-badge">${r.badge}</div>
+          <h2 class="lf-clue-title">${r.prompt}</h2>
+          <p class="lf-clue-sub">${r.sub}</p>
+        </div>
+
+        <div class="lf-map-layout">
+          <div class="lf-map-board">
+            ${islandBgSvg()}
+            <div class="lf-grid" role="group" aria-label="Explorer Island 3 by 3 map grid">
+              ${slotsHtml}
+            </div>
+          </div>
+
+          <aside class="lf-sidebar" aria-label="Compass Rose and Map Scale">
+            <div class="lf-compass-wrap">${compassRoseSvg(show8Point, state.hintCompassDir)}</div>
+            <div class="lf-scale-box">
+              <div>Map Scale</div>
+              <div class="lf-scale-bar" aria-hidden="true"></div>
+              <div>1 square = 10 mi</div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="lf-tray-label">Tap (or drag) a Landform Token, then tap a Map Square:</div>
+        <div class="lf-tray" role="group" aria-label="Landform tokens">
+          ${tokensHtml}
+        </div>
+
+        <div class="g-feedback ${feedbackClass}" aria-live="polite">${state.feedbackMsg}</div>
+
+        <div class="g-actions">
+          ${
+            state.locked
+              ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results' : 'Next Clue →'}</button>`
+              : `<button type="button" class="g-btn g-btn-primary" id="check-btn">Check Map</button>`
+          }
+        </div>
+      `;
+
+      const checkBtn = rootEl.querySelector('#check-btn');
+      if (checkBtn) checkBtn.addEventListener('click', handleCheck);
+      const nextBtn = rootEl.querySelector('#next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', nextRound);
+    }
+
+    tapController = createTapSlotController({
+      sourceSelector: '.lf-token',
+      slotSelector: 'button.lf-slot',
+      container: rootEl,
+      onPlace(sourceEl, slotEl) {
+        if (state.locked || state.finished) return;
+        const landformId = sourceEl.dataset.landform;
+        const zoneId = slotEl.dataset.zone;
+        if (!landformId || !zoneId) return;
+        state.placedLandform = landformId;
+        state.placedZone = zoneId;
+        state.hintZone = null;
+        state.hintLandform = null;
+        playTone('pop', state.muted);
+        render();
+      },
+      onClear(slotEl) {
+        if (state.locked || state.finished) return;
+        if (slotEl.dataset.zone === state.placedZone) {
+          state.placedZone = null;
+          state.placedLandform = null;
+          playTone('tap', state.muted);
+          render();
+        }
+      },
+    });
+
+    createDifficultyBar({
+      container: diffBarContainer,
+      current: state.difficulty,
+      onChange(levelId) {
+        startSession(levelId, randomSeed());
+      },
+    });
+
+    bindReadAloudButton(readBtn, getReadAloudText, () => state.muted);
+
+    muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      muteBtn.textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      if (state.muted) stopSpeech();
+    });
+
+    bridge.ready();
+    startSession('practice', state.seed);
+  </script>
+</body>
+</html>

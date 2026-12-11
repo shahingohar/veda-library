@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multiplication Area Garden — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .prompt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .prompt-row .g-prompt {
+      margin: 0;
+    }
+    .garden-wrap {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      margin: 6px auto 10px;
+      max-width: 520px;
+    }
+    .garden-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: manipulation;
+    }
+    .divider-hit {
+      cursor: pointer;
+    }
+    .divider-hit:hover .divider-guide,
+    .divider-hit:focus-visible .divider-guide {
+      stroke: #f59e0b;
+      stroke-opacity: 0.9;
+      stroke-width: 4;
+    }
+    .split-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .split-chip {
+      min-width: 48px;
+      min-height: 44px;
+      padding: 6px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      border-radius: 10px;
+    }
+    .split-chip.is-active {
+      background: var(--g-accent);
+      border-color: var(--g-accent);
+      color: #ffffff;
+    }
+    .split-chip.is-friendly {
+      border-color: #f59e0b;
+    }
+    .eq-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #eef2ff;
+      border: 2px solid #c7d2fe;
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .eq-left {
+      color: #15803d;
+      background: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+    .eq-right {
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+    .choice-btn {
+      min-height: 58px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .choice-btn.is-correct {
+      background: var(--g-good-soft);
+      border-color: var(--g-good);
+      color: #166534;
+    }
+    .choice-btn.is-wrong {
+      background: var(--g-bad-soft);
+      border-color: var(--g-bad);
+      color: #991b1b;
+    }
+    @media (max-width: 400px) {
+      .eq-box {
+        font-size: 15px;
+      }
+      .split-chip {
+        min-width: 44px;
+        padding: 5px 8px;
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Multiplication Area Garden</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="top-controls">
+      <div id="diff-bar"></div>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/multiplication-area-garden-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Using the distributive property to split multiplication facts',
+      'Finding rectangular area by tiling and summing partial plots',
+      'Multiplying single-digit and teen factors mentally',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const diffBarContainer = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '7404';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attempts = 0;
+    let roundDone = false;
+    let splitCol = null; // integer 1..cols-1 or null
+    let wrongChoice = null;
+    let unbindSpeech = () => {};
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarContainer,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    function buildChoices(rng, rows, cols) {
+      const answer = rows * cols;
+      const set = new Set([answer]);
+      const candidates = [
+        answer + rows,
+        answer - rows,
+        answer + cols,
+        answer - cols,
+        answer + 2,
+        answer - 2,
+        answer + 10,
+        answer - 10,
+      ];
+      for (const c of shuffle(rng, candidates)) {
+        if (set.size < 4 && c > 0 && !set.has(c)) set.add(c);
+      }
+      let bump = 1;
+      while (set.size < 4) {
+        if (!set.has(answer + bump)) set.add(answer + bump);
+        bump++;
+      }
+      return shuffle(rng, Array.from(set));
+    }
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const pools = {
+        warmup: [
+          { rows: 3, cols: 4, friendly: 2 },
+          { rows: 3, cols: 5, friendly: 3 },
+          { rows: 3, cols: 6, friendly: 3 },
+          { rows: 4, cols: 5, friendly: 3 },
+          { rows: 4, cols: 6, friendly: 5 },
+          { rows: 5, cols: 6, friendly: 5 },
+        ],
+        practice: [
+          { rows: 6, cols: 7, friendly: 5 },
+          { rows: 7, cols: 8, friendly: 5 },
+          { rows: 6, cols: 8, friendly: 5 },
+          { rows: 7, cols: 9, friendly: 5 },
+          { rows: 8, cols: 9, friendly: 5 },
+          { rows: 6, cols: 9, friendly: 5 },
+        ],
+        challenge: [
+          { rows: 4, cols: 13, friendly: 10 },
+          { rows: 3, cols: 14, friendly: 10 },
+          { rows: 5, cols: 12, friendly: 10 },
+          { rows: 6, cols: 13, friendly: 10 },
+          { rows: 4, cols: 15, friendly: 10 },
+          { rows: 7, cols: 12, friendly: 10 },
+        ],
+      };
+      return shuffle(rng, pools[level]).slice(0, TOTAL_ROUNDS).map((item) => ({
+        ...item,
+        total: item.rows * item.cols,
+        choices: buildChoices(rng, item.rows, item.cols),
+      }));
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function getPromptSpeech(r) {
+      return `Find the area of the ${r.rows} by ${r.cols} vegetable garden! Tap a fence line to split it into two friendlier plots, then pick the total area.`;
+    }
+
+    function buildGardenSVG(r) {
+      const padLeft = 34;
+      const padTop = 34;
+      const padRight = 16;
+      const padBottom = 18;
+      const cell = Math.min(34, Math.floor(380 / r.cols));
+      const gridW = r.cols * cell;
+      const gridH = r.rows * cell;
+      const svgW = padLeft + gridW + padRight;
+      const svgH = padTop + gridH + padBottom;
+
+      let tiles = '';
+      for (let row = 0; row < r.rows; row++) {
+        for (let col = 0; col < r.cols; col++) {
+          const x = padLeft + col * cell;
+          const y = padTop + row * cell;
+          let fill = '#e2e8f0';
+          let stroke = '#94a3b8';
+          let dotColor = '#64748b';
+          if (splitCol !== null) {
+            if (col < splitCol) {
+              fill = '#bbf7d0';
+              stroke = '#22c55e';
+              dotColor = '#15803d';
+            } else {
+              fill = '#99f6e4';
+              stroke = '#14b8a6';
+              dotColor = '#0f766e';
+            }
+          }
+          tiles += `<rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>`;
+          // Tiny sprout dot inside each tile
+          tiles += `<circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="${Math.max(2.2, cell * 0.12)}" fill="${dotColor}" fill-opacity="0.55"/>`;
+        }
+      }
+
+      // Row dimension label
+      const rowLabel = `<text x="${padLeft - 14}" y="${padTop + gridH / 2 + 5}" text-anchor="middle" font-size="16" font-weight="900" fill="#1e293b" font-family="system-ui, sans-serif">${r.rows}</text>`;
+
+      // Top column dimension label(s)
+      let topLabels = '';
+      if (splitCol === null) {
+        topLabels = `<text x="${padLeft + gridW / 2}" y="${padTop - 12}" text-anchor="middle" font-size="16" font-weight="900" fill="#1e293b" font-family="system-ui, sans-serif">${r.cols}</text>`;
+      } else {
+        const leftMid = padLeft + (splitCol * cell) / 2;
+        const rightMid = padLeft + (splitCol * cell) + ((r.cols - splitCol) * cell) / 2;
+        topLabels = `
+          <text x="${leftMid}" y="${padTop - 12}" text-anchor="middle" font-size="15" font-weight="900" fill="#15803d" font-family="system-ui, sans-serif">${splitCol}</text>
+          <text x="${rightMid}" y="${padTop - 12}" text-anchor="middle" font-size="15" font-weight="900" fill="#0f766e" font-family="system-ui, sans-serif">${r.cols - splitCol}</text>
+        `;
+      }
+
+      // Interactive vertical fence dividers
+      let dividers = '';
+      if (!roundDone) {
+        for (let c = 1; c < r.cols; c++) {
+          const x = padLeft + c * cell;
+          const isSelected = splitCol === c;
+          dividers += `<g class="divider-hit" data-split="${c}" tabindex="0" role="button" aria-label="Split garden into ${c} and ${r.cols - c} columns">
+            <rect x="${x - 7}" y="${padTop - 4}" width="14" height="${gridH + 8}" fill="transparent"/>
+            <line class="divider-guide" x1="${x}" y1="${padTop - 2}" x2="${x}" y2="${padTop + gridH + 2}"
+              stroke="${isSelected ? '#f59e0b' : '#475569'}"
+              stroke-opacity="${isSelected ? '1' : '0.25'}"
+              stroke-width="${isSelected ? '5' : '2'}"
+              stroke-dasharray="${isSelected ? 'none' : '4 4'}"
+              stroke-linecap="round"/>
+          </g>`;
+        }
+      } else if (splitCol !== null) {
+        const x = padLeft + splitCol * cell;
+        dividers = `<line x1="${x}" y1="${padTop - 2}" x2="${x}" y2="${padTop + gridH + 2}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>`;
+      }
+
+      // Partial product badges overlaid on each split plot
+      let badges = '';
+      if (splitCol !== null) {
+        const leftMid = padLeft + (splitCol * cell) / 2;
+        const rightMid = padLeft + splitCol * cell + ((r.cols - splitCol) * cell) / 2;
+        const midY = padTop + gridH / 2;
+        const leftArea = r.rows * splitCol;
+        const rightArea = r.rows * (r.cols - splitCol);
+        badges = `
+          <rect x="${leftMid - 24}" y="${midY - 14}" width="48" height="28" rx="8" fill="#ffffff" fill-opacity="0.92" stroke="#15803d" stroke-width="2"/>
+          <text x="${leftMid}" y="${midY + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d" font-family="system-ui, sans-serif">${leftArea}</text>
+          <rect x="${rightMid - 24}" y="${midY - 14}" width="48" height="28" rx="8" fill="#ffffff" fill-opacity="0.92" stroke="#0f766e" stroke-width="2"/>
+          <text x="${rightMid}" y="${midY + 5}" text-anchor="middle" font-size="14" font-weight="900" fill="#0f766e" font-family="system-ui, sans-serif">${rightArea}</text>
+        `;
+      }
+
+      return `<svg class="garden-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="${r.rows} by ${r.cols} tiled garden">${tiles}${rowLabel}${topLabels}${dividers}${badges}</svg>`;
+    }
+
+    function renderRound(feedbackText = null, feedbackKind = 'is-empty') {
+      unbindSpeech();
+      stopSpeech();
+      updateHud();
+
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      const leftArea = splitCol !== null ? r.rows * splitCol : null;
+      const rightArea = splitCol !== null ? r.rows * (r.cols - splitCol) : null;
+
+      // Show curated split buttons (up to 6 evenly spaced + friendly split) so mobile stays compact
+      const splitOptions = [];
+      for (let c = 1; c < r.cols; c++) {
+        if (r.cols <= 7 || c === r.friendly || c === 2 || c === 5 || c === 10 || c === Math.floor(r.cols / 2)) {
+          if (!splitOptions.includes(c)) splitOptions.push(c);
+        }
+      }
+      splitOptions.sort((a, b) => a - b);
+
+      const eqHtml =
+        splitCol === null
+          ? `<span>${r.rows} × ${r.cols} = ?</span> <span style="font-size:13.5px;color:#475569;font-weight:700;">(Tap a fence to split!)</span>`
+          : `<span>${r.rows} × ${r.cols} =</span>
+             <span class="eq-left">${r.rows}×${splitCol} (${leftArea})</span>
+             <span>+</span>
+             <span class="eq-right">${r.rows}×${r.cols - splitCol} (${rightArea})</span>
+             <span>= <strong>${roundDone ? r.total : '?'}</strong></span>`;
+
+      const defaultFb =
+        splitCol === null
+          ? `Tap a vertical fence line (or a Split button) to break ${r.rows} × ${r.cols} into two easier plots!`
+          : `Nice split! Add ${leftArea} + ${rightArea} and pick the total area below.`;
+
+      cardEl.innerHTML = `
+        <div class="prompt-row">
+          <p class="g-prompt">Split the <strong>${r.rows} × ${r.cols}</strong> Garden!</p>
+          <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">🔊 Read</button>
+        </div>
+        <p class="g-subprompt">Tap a fence line to split into two friendlier rectangles, then add their areas.</p>
+        <div class="garden-wrap" id="garden-wrap">
+          ${buildGardenSVG(r)}
+        </div>
+        ${
+          roundDone
+            ? ''
+            : `<div class="split-bar" role="group" aria-label="Quick split column options">
+                ${splitOptions
+                  .map(
+                    (c) => `<button type="button" class="g-btn split-chip ${splitCol === c ? 'is-active' : ''} ${
+                      c === r.friendly ? 'is-friendly' : ''
+                    }" data-split-btn="${c}">Split ${c} | ${r.cols - c}${c === r.friendly ? ' ★' : ''}</button>`
+                  )
+                  .join('')}
+              </div>`
+        }
+        <div class="eq-box" id="eq-box" aria-live="polite">${eqHtml}</div>
+        <div class="choices-grid" role="group" aria-label="Total area choices">
+          ${r.choices
+            .map((val) => {
+              let cls = '';
+              if (roundDone && val === r.total) cls = 'is-correct';
+              else if (wrongChoice === val) cls = 'is-wrong';
+              return `<button type="button" class="g-btn choice-btn ${cls}" data-choice="${val}" ${
+                roundDone ? 'disabled' : ''
+              }>${val}</button>`;
+            })
+            .join('')}
+        </div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText ?? defaultFb}</div>
+        <div class="g-actions">
+          ${
+            roundDone
+              ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${
+                  currentIndex + 1 < rounds.length ? 'Next Garden →' : 'See My Stars ★'
+                }</button>`
+              : ''
+          }
+        </div>
+      `;
+
+      unbindSpeech = bindReadAloudButton(
+        document.getElementById('read-btn'),
+        () => getPromptSpeech(r),
+        () => muted
+      );
+
+      if (roundDone) {
+        document.getElementById('next-btn').addEventListener('click', () => {
+          currentIndex++;
+          attempts = 0;
+          roundDone = false;
+          splitCol = null;
+          wrongChoice = null;
+          renderRound();
+        });
+        return;
+      }
+
+      const applySplit = (c) => {
+        splitCol = c;
+        wrongChoice = null;
+        playTone('pop', muted);
+        renderRound();
+        popEl(document.getElementById('eq-box'));
+      };
+
+      cardEl.querySelectorAll('.divider-hit').forEach((g) => {
+        const c = Number(g.getAttribute('data-split'));
+        g.addEventListener('click', () => applySplit(c));
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            applySplit(c);
+          }
+        });
+      });
+
+      cardEl.querySelectorAll('[data-split-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => applySplit(Number(btn.dataset.splitBtn)));
+      });
+
+      cardEl.querySelectorAll('[data-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => handleChoice(r, Number(btn.dataset.choice)));
+      });
+    }
+
+    function handleChoice(r, chosen) {
+      if (splitCol === null) {
+        // Encourage splitting first so the distributive model is experienced!
+        splitCol = r.friendly;
+      }
+
+      if (chosen === r.total) {
+        roundDone = true;
+        wrongChoice = null;
+        score++;
+        streak++;
+        const leftArea = r.rows * splitCol;
+        const rightArea = r.rows * (r.cols - splitCol);
+        if (streak >= 3) {
+          playTone('streak', muted);
+          launchConfetti(36);
+          bridge.feedback({
+            kind: 'streak',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: `${r.rows} × ${r.cols}`,
+          });
+        } else {
+          playTone('correct', muted);
+          bridge.feedback({
+            kind: 'correct',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: `${r.rows} × ${r.cols}`,
+          });
+        }
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(`Awesome harvest! ${leftArea} + ${rightArea} = ${r.total}!`, 'is-good');
+        const eq = document.getElementById('eq-box');
+        popEl(eq);
+        showFloatingBadge(eq, streak >= 3 ? `${streak}x Streak!` : `+1 ★`);
+        return;
+      }
+
+      attempts++;
+      streak = 0;
+      wrongChoice = chosen;
+
+      if (attempts === 1) {
+        // 2-step scaffold Step 1: snap to friendliest split & show partial sum hint
+        splitCol = r.friendly;
+        const leftArea = r.rows * splitCol;
+        const rightArea = r.rows * (r.cols - splitCol);
+        const hintText = `Try this friendly split: (${r.rows} × ${splitCol}) + (${r.rows} × ${r.cols - splitCol}) = ${leftArea} + ${rightArea}. Add those two numbers!`;
+        playTone('hint', muted);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `${r.rows} × ${r.cols}`,
+          hintText,
+        });
+        renderRound(`Hint: ${hintText}`, 'is-hint');
+        shakeEl(document.getElementById('garden-wrap'));
+      } else {
+        // 2-step scaffold Step 2: reveal friendly split & full equation
+        roundDone = true;
+        splitCol = r.friendly;
+        const leftArea = r.rows * splitCol;
+        const rightArea = r.rows * (r.cols - splitCol);
+        const explain = `Splitting ${r.rows} × ${r.cols} into ${leftArea} + ${rightArea} gives a total area of ${r.total}!`;
+        playTone('wrong', muted);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `${r.rows} × ${r.cols}`,
+          hintText: explain,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(explain, 'is-bad');
+        popEl(document.getElementById('eq-box'));
+      }
+    }
+
+    function renderSummary() {
+      unbindSpeech();
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <div class="g-summary-score">${score} / ${rounds.length}</div>
+          <p class="g-prompt">${stars === 3 ? 'Master Area Gardener!' : stars === 2 ? 'Great Distributive Thinking!' : 'Nice Practice — Grow Another Garden!'}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      attempts = 0;
+      roundDone = false;
+      splitCol = null;
+      wrongChoice = null;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

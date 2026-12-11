@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 40,
+  "totalItems": 45,
   "items": [
     {
       "id": "math/area-perimeter-angles-worksheet",
@@ -248,6 +248,46 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/math/clock-lab-time-worksheet/index.html"
+    },
+    {
+      "id": "math/coin-piggy-bank-builder-game",
+      "slug": "coin-piggy-bank-builder-game",
+      "subject": "math",
+      "title": "Piggy Bank Coin Builder",
+      "description": "Tactile piggy bank coin-combination lab where learners drop illustrated pennies, nickels, dimes, and quarters into a glass piggy bank to solve exact-value, coin-constraint, two-ways, and fewest-coins puzzles.",
+      "type": "game",
+      "topics": [
+        "money",
+        "coins",
+        "counting-money",
+        "place-value"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Counting combinations of pennies, nickels, dimes, and quarters",
+        "Building target money amounts under coin constraints",
+        "Representing the same cent value in two different coin combinations",
+        "Optimizing coin combinations using the fewest coins possible"
+      ],
+      "standards": [
+        "CCSS.MATH.2.MD.C.8"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/coin-piggy-bank-builder-game/index.html"
     },
     {
       "id": "math/coin-shop-change-game",
@@ -831,6 +871,45 @@
       "url": "items/math/fractions-visual-bars-worksheet/index.html"
     },
     {
+      "id": "math/multiplication-area-garden-game",
+      "slug": "multiplication-area-garden-game",
+      "subject": "math",
+      "title": "Multiplication Area Garden",
+      "description": "Tap a vertical divider fence to split a tiled vegetable garden into two friendlier rectangular plots, see both partial products light up, and add them to find the total area.",
+      "type": "game",
+      "topics": [
+        "multiplication",
+        "area-model",
+        "distributive-property"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        7,
+        9
+      ],
+      "skills": [
+        "Using the distributive property to split multiplication facts",
+        "Finding rectangular area by tiling and summing partial plots",
+        "Multiplying single-digit and teen factors mentally"
+      ],
+      "standards": [
+        "CCSS.MATH.3.OA.B.5",
+        "CCSS.MATH.3.MD.C.7"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/multiplication-area-garden-game/index.html"
+    },
+    {
       "id": "math/multiplication-arrays-game",
       "slug": "multiplication-arrays-game",
       "subject": "math",
@@ -1331,6 +1410,46 @@
       "url": "items/math/protractor-angle-lab-game/index.html"
     },
     {
+      "id": "math/regrouping-place-value-bank-game",
+      "slug": "regrouping-place-value-bank-game",
+      "subject": "math",
+      "title": "Base-Ten Regrouping Bank",
+      "description": "Use an interactive Tens and Ones bank mat with SVG ten-rods and unit cubes to trade 10 ones for 1 ten or break 1 ten into 10 ones while adding and subtracting two-digit numbers.",
+      "type": "game",
+      "topics": [
+        "place-value",
+        "regrouping",
+        "addition",
+        "subtraction"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        6,
+        8
+      ],
+      "skills": [
+        "Regrouping 10 ones into 1 ten for two-digit addition",
+        "Breaking 1 ten into 10 ones for two-digit subtraction",
+        "Representing two-digit numbers with tens and ones"
+      ],
+      "standards": [
+        "CCSS.MATH.1.NBT.C.4",
+        "CCSS.MATH.2.NBT.B.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/regrouping-place-value-bank-game/index.html"
+    },
+    {
       "id": "math/ruler-measurement-lab-game",
       "slug": "ruler-measurement-lab-game",
       "subject": "math",
@@ -1580,6 +1699,85 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/math/symmetry-mirror-studio-game/index.html"
+    },
+    {
+      "id": "math/tangram-shape-composer-game",
+      "slug": "tangram-shape-composer-game",
+      "subject": "math",
+      "title": "Pattern-Block Shape Composer",
+      "description": "Compose composite silhouettes like rockets, hexagons, houses, and boats by picking pattern-block triangles, squares, trapezoids, and rhombuses to fill each dashed region.",
+      "type": "game",
+      "topics": [
+        "shapes",
+        "geometry",
+        "spatial-reasoning"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
+      "ageRange": [
+        4,
+        7
+      ],
+      "skills": [
+        "Composing larger shapes from simple 2D shapes",
+        "Recognizing triangles, squares, trapezoids, and rhombuses",
+        "Developing spatial reasoning and shape-part relationships"
+      ],
+      "standards": [
+        "CCSS.MATH.K.G.B.6",
+        "CCSS.MATH.1.G.A.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/tangram-shape-composer-game/index.html"
+    },
+    {
+      "id": "math/ten-frame-subitizing-race-game",
+      "slug": "ten-frame-subitizing-race-game",
+      "subject": "math",
+      "title": "Ten-Frame Subitizing Race",
+      "description": "Tap cells on a ten-frame or double ten-frame to place ladybug and star counters, build target numbers up to 20, and discover how many more make 10.",
+      "type": "game",
+      "topics": [
+        "counting",
+        "subitizing",
+        "ten-frames"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
+      "ageRange": [
+        4,
+        6
+      ],
+      "skills": [
+        "Subitizing quantities within 10",
+        "Counting and building numbers 1 to 20 on ten-frames",
+        "Finding how many more are needed to make 10"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.B.4",
+        "CCSS.MATH.K.CC.B.5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/ten-frame-subitizing-race-game/index.html"
     },
     {
       "id": "math/volume-cube-builder-game",

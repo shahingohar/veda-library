@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piggy Bank Coin Builder — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pb-mission-card {
+      background: linear-gradient(135deg, #fdf2f8, #eef2ff);
+      border: 2px solid #f9a8d4;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .pb-mission-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #db2777;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .pb-mission-title {
+      margin: 0;
+      font-size: clamp(17px, 4.2vw, 22px);
+      font-weight: 900;
+      color: var(--g-ink);
+      line-height: 1.25;
+    }
+    .pb-mission-sub {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #6b21a8;
+    }
+    .pb-way1-banner {
+      margin-top: 8px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .pb-stage {
+      position: relative;
+      background: linear-gradient(180deg, #f0f9ff 0%, #f8fafc 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .pb-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .pb-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--g-ink);
+      font-variant-numeric: tabular-nums;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .pb-counter-pill.is-match {
+      border-color: var(--g-good);
+      background: var(--g-good-soft);
+      color: #166534;
+    }
+    .pb-counter-pill.is-over {
+      border-color: var(--g-bad);
+      background: var(--g-bad-soft);
+      color: #991b1b;
+    }
+    .pb-bank-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .pb-piggy-svg-wrap {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    .pb-piggy-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .pb-chamber {
+      width: 100%;
+      min-height: 76px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px dashed #f472b6;
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .pb-chamber.is-solved {
+      border-style: solid;
+      border-color: var(--g-good);
+      background: var(--g-good-soft);
+    }
+    .pb-chamber-empty {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #64748b;
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .pb-placed-coin {
+      appearance: none;
+      border: 2px solid transparent;
+      background: transparent;
+      padding: 2px;
+      border-radius: 999px;
+      min-width: 48px;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 90ms ease;
+    }
+    .pb-placed-coin:hover {
+      transform: translateY(-2px) scale(1.06);
+    }
+    .pb-placed-coin:active {
+      transform: scale(0.92);
+    }
+    .pb-placed-coin.is-suggest-remove {
+      outline: 3.5px solid #f59e0b;
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.28);
+      animation: g-pop 550ms ease infinite;
+    }
+    .pb-chain-box {
+      width: 100%;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 12px;
+      padding: 7px 12px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #92400e;
+      word-break: break-word;
+    }
+    .pb-wallet {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pb-coin-btn {
+      appearance: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 88px;
+      padding: 8px 4px;
+      border-radius: 15px;
+      border: 2px solid var(--g-border);
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .pb-coin-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: #f8fafc;
+    }
+    .pb-coin-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .pb-coin-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .pb-coin-btn.is-forbidden {
+      border-style: dashed;
+      border-color: #fda4af;
+      background: #fff1f2;
+    }
+    .pb-coin-btn.is-suggest {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.3);
+    }
+    .pb-suggest-tag {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pb-forbid-tag {
+      position: absolute;
+      top: -9px;
+      right: 6px;
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pb-coin-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .pb-coin-val {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--g-muted);
+    }
+    @media (max-width: 420px) {
+      .pb-wallet {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pb-counter-pill {
+        font-size: 13.5px;
+        padding: 4px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Piggy Bank Coin Builder</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="pb-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-btn-read" id="read-btn">Read Aloud</button>
+    </div>
+
+    <main id="game-root" class="g-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+
+    const ITEM_ID = 'math/coin-piggy-bank-builder-game';
+    const SKILLS = [
+      'Counting combinations of pennies, nickels, dimes, and quarters',
+      'Building target money amounts under coin constraints',
+      'Representing the same cent value in two different coin combinations',
+      'Optimizing coin combinations using the fewest coins possible',
+    ];
+    const TOTAL_ROUNDS = 6;
+    const MAX_COINS = 18;
+
+    const COINS = [
+      { id: 'quarter', name: 'Quarter', value: 25, size: 46, fill: '#e2e8f0', rim: '#64748b', inner: '#f8fafc', text: '#1e293b', short: '25¢' },
+      { id: 'dime', name: 'Dime', value: 10, size: 36, fill: '#dbeafe', rim: '#475569', inner: '#eff6ff', text: '#1e3a8a', short: '10¢' },
+      { id: 'nickel', name: 'Nickel', value: 5, size: 42, fill: '#e5e7eb', rim: '#6b7280', inner: '#f9fafb', text: '#1f2937', short: '5¢' },
+      { id: 'penny', name: 'Penny', value: 1, size: 38, fill: '#f59e0b', rim: '#92400e', inner: '#fde68a', text: '#78350f', short: '1¢' },
+    ];
+    const COIN_BY_ID = Object.fromEntries(COINS.map((c) => [c.id, c]));
+
+    const WARMUP_POOL = [
+      { target: 12, mode: 'any', badge: 'Build Target', prompt: 'Drop coins to build 12¢ in the piggy bank.', sub: 'Use any coins you like!' },
+      { target: 16, mode: 'any', badge: 'Build Target', prompt: 'Drop coins to build 16¢ in the piggy bank.', sub: 'Try a dime, nickel, and penny!' },
+      { target: 20, mode: 'any', badge: 'Build Target', prompt: 'Drop coins to build 20¢ in the piggy bank.', sub: 'Can you skip-count by 10s or 5s?' },
+      { target: 25, mode: 'any', badge: 'Build Target', prompt: 'Drop coins to build 25¢ in the piggy bank.', sub: 'Use a quarter or smaller coins!' },
+      { target: 28, mode: 'any', badge: 'Build Target', prompt: 'Drop coins to build 28¢ in the piggy bank.', sub: 'Start with a quarter, then count on!' },
+      { target: 30, mode: 'any', badge: 'Build Target', prompt: 'Drop coins to build 30¢ in the piggy bank.', sub: 'Mix any coins to reach 30¢.' },
+      { target: 18, mode: 'any', badge: 'Build Target', prompt: 'Drop coins to build 18¢ in the piggy bank.', sub: 'Use any coins to make 18¢.' },
+      { target: 23, mode: 'any', badge: 'Build Target', prompt: 'Drop coins to build 23¢ in the piggy bank.', sub: 'Dimes, nickels, and pennies all work!' },
+    ];
+
+    const PRACTICE_POOL = [
+      { target: 35, mode: 'allowed', allowed: ['dime', 'nickel'], badge: 'Coin Rule', prompt: 'Build 35¢ using ONLY dimes and nickels.', sub: 'No quarters and no pennies!' },
+      { target: 25, mode: 'twoWays', badge: 'Two Ways', prompt: 'Build 25¢ TWO different ways!', sub: 'First make 25¢ one way, then build a new combination.' },
+      { target: 40, mode: 'exactCount', exactCount: 4, badge: 'Exact Coins', prompt: 'Build 40¢ using EXACTLY 4 coins.', sub: 'Watch the coin counter!' },
+      { target: 30, mode: 'allowed', allowed: ['quarter', 'nickel'], badge: 'Coin Rule', prompt: 'Build 30¢ using ONLY quarters and nickels.', sub: 'No dimes and no pennies!' },
+      { target: 20, mode: 'twoWays', badge: 'Two Ways', prompt: 'Build 20¢ TWO different ways!', sub: 'Show two different coin sets that equal 20¢.' },
+      { target: 45, mode: 'allowed', allowed: ['quarter', 'dime', 'nickel'], badge: 'No Pennies', prompt: 'Build 45¢ with NO pennies.', sub: 'Use quarters, dimes, or nickels.' },
+      { target: 36, mode: 'exactCount', exactCount: 3, badge: 'Exact Coins', prompt: 'Build 36¢ using EXACTLY 3 coins.', sub: 'Think: 25¢ + 10¢ + 1¢!' },
+      { target: 50, mode: 'exactCount', exactCount: 2, badge: 'Exact Coins', prompt: 'Build 50¢ using EXACTLY 2 coins.', sub: 'Which two big coins make 50¢?' },
+    ];
+
+    const CHALLENGE_POOL = [
+      { target: 42, mode: 'fewest', badge: 'Fewest Coins', prompt: 'Build 42¢ using the FEWEST coins possible.', sub: 'Start with the largest coin that fits!' },
+      { target: 67, mode: 'fewest', badge: 'Fewest Coins', prompt: 'Build 67¢ using the FEWEST coins possible.', sub: 'Use quarters first, then dimes, nickels, pennies.' },
+      { target: 78, mode: 'fewest', badge: 'Fewest Coins', prompt: 'Build 78¢ using the FEWEST coins possible.', sub: 'How many quarters fit in 78¢?' },
+      { target: 84, mode: 'fewest', badge: 'Fewest Coins', prompt: 'Build 84¢ using the FEWEST coins possible.', sub: 'Trade smaller coins for bigger ones!' },
+      { target: 91, mode: 'fewest', badge: 'Fewest Coins', prompt: 'Build 91¢ using the FEWEST coins possible.', sub: 'Count by 25s first!' },
+      { target: 56, mode: 'fewest', badge: 'Fewest Coins', prompt: 'Build 56¢ using the FEWEST coins possible.', sub: 'Find the shortest coin combination.' },
+      { target: 99, mode: 'fewest', badge: 'Fewest Coins', prompt: 'Build 99¢ using the FEWEST coins possible.', sub: 'Ultimate piggy bank challenge!' },
+      { target: 63, mode: 'fewest', badge: 'Fewest Coins', prompt: 'Build 63¢ using the FEWEST coins possible.', sub: 'Keep your coin count as small as possible.' },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const rootEl = document.getElementById('game-root');
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarContainer = document.getElementById('diff-bar');
+
+    let state = {
+      difficulty: 'practice',
+      seed: randomSeed(),
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      muted: false,
+      placed: [],
+      way1Signature: null,
+      way1Label: '',
+      attempts: 0,
+      locked: false,
+      feedbackType: '',
+      feedbackMsg: '',
+      hintCoinId: null,
+      hintRemoveIdx: -1,
+      showChain: false,
+      finished: false,
+    };
+
+    function coinSvg(coinId, sizeOverride) {
+      const c = COIN_BY_ID[coinId];
+      const s = sizeOverride || c.size;
+      const fontSize = s >= 42 ? 12.5 : 11;
+      return `<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">
+        <circle cx="24" cy="24" r="21" fill="${c.fill}" stroke="${c.rim}" stroke-width="3"/>
+        <circle cx="24" cy="24" r="16.5" fill="${c.inner}" stroke="${c.rim}" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <text x="24" y="28.5" text-anchor="middle" font-size="${fontSize}" font-weight="900" fill="${c.text}" font-family="system-ui, sans-serif">${c.short}</text>
+      </svg>`;
+    }
+
+    function piggyBankSvg(total, target, coinCount) {
+      const pct = Math.min(1, target > 0 ? total / target : 0);
+      const fillHeight = Math.round(pct * 68);
+      const fillY = 122 - fillHeight;
+      const meterColor = total === target ? '#22c55e' : total > target ? '#ef4444' : '#f472b6';
+      return `<svg viewBox="0 0 320 158" role="img" aria-label="Glass piggy bank holding ${total} cents with ${coinCount} coins">
+        <defs>
+          <clipPath id="pig-body-clip">
+            <ellipse cx="160" cy="88" rx="96" ry="52"/>
+          </clipPath>
+          <linearGradient id="pig-glass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fdf2f8" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#fbcfe8" stop-opacity="0.72"/>
+          </linearGradient>
+        </defs>
+        <!-- Shadow -->
+        <ellipse cx="160" cy="146" rx="88" ry="8" fill="#cbd5e1" opacity="0.6"/>
+        <!-- Back legs -->
+        <rect x="108" y="122" width="18" height="22" rx="7" fill="#ec4899"/>
+        <rect x="192" y="122" width="18" height="22" rx="7" fill="#ec4899"/>
+        <!-- Curly tail -->
+        <path d="M 65 82 C 44 74, 44 96, 56 96 C 65 96, 62 84, 53 86" fill="none" stroke="#db2777" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Ear -->
+        <path d="M 205 46 L 222 24 L 234 52 Z" fill="#f472b6" stroke="#db2777" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Glass Body -->
+        <ellipse cx="160" cy="88" rx="96" ry="52" fill="url(#pig-glass)" stroke="#db2777" stroke-width="3.5"/>
+        <!-- Rising coin-value liquid/glow fill -->
+        <g clip-path="url(#pig-body-clip)">
+          <rect x="60" y="${fillY}" width="200" height="${fillHeight + 25}" fill="${meterColor}" opacity="0.22"/>
+          <line x1="60" y1="${fillY}" x2="260" y2="${fillY}" stroke="${meterColor}" stroke-width="2" stroke-dasharray="5 4" opacity="0.7"/>
+        </g>
+        <!-- Coin slot on top -->
+        <rect x="136" y="34" width="48" height="8" rx="4" fill="#831843"/>
+        <rect x="140" y="36" width="40" height="4" rx="2" fill="#1e293b"/>
+        <!-- Snout -->
+        <ellipse cx="258" cy="88" rx="16" ry="20" fill="#f9a8d4" stroke="#db2777" stroke-width="3"/>
+        <ellipse cx="254" cy="84" rx="3" ry="5" fill="#9d174d"/>
+        <ellipse cx="263" cy="84" rx="3" ry="5" fill="#9d174d"/>
+        <!-- Eye -->
+        <circle cx="228" cy="70" r="5" fill="#1e293b"/>
+        <circle cx="229.8" cy="68.3" r="1.8" fill="#ffffff"/>
+        <!-- Front legs -->
+        <rect x="122" y="126" width="20" height="22" rx="7" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/>
+        <rect x="180" y="126" width="20" height="22" rx="7" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/>
+        <!-- Glass shine -->
+        <path d="M 96 64 Q 124 48 164 50" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+        <!-- Live center readout inside glass -->
+        <text x="155" y="90" text-anchor="middle" font-size="30" font-weight="900" fill="#831843" font-family="system-ui, sans-serif">${total}¢</text>
+        <text x="155" y="109" text-anchor="middle" font-size="12" font-weight="800" fill="#9d174d" font-family="system-ui, sans-serif">Goal: ${target}¢</text>
+      </svg>`;
+    }
+
+    function solveGreedy(target, allowedIds = ['quarter', 'dime', 'nickel', 'penny']) {
+      const usable = COINS.filter((c) => allowedIds.includes(c.id)).sort((a, b) => b.value - a.value);
+      // Use small BFS/DP so even restricted coin sets (like dimes & nickels) always find a valid solution.
+      const dp = Array(target + 1).fill(null);
+      dp[0] = [];
+      for (let amt = 1; amt <= target; amt++) {
+        for (const coin of usable) {
+          if (amt >= coin.value && dp[amt - coin.value] !== null) {
+            const candidate = [...dp[amt - coin.value], coin.id];
+            if (dp[amt] === null || candidate.length < dp[amt].length) {
+              dp[amt] = candidate;
+            }
+          }
+        }
+      }
+      return dp[target] || [];
+    }
+
+    function solveExactCount(target, exactCount, allowedIds = ['quarter', 'dime', 'nickel', 'penny']) {
+      const usable = COINS.filter((c) => allowedIds.includes(c.id)).sort((a, b) => b.value - a.value);
+      let result = null;
+      function dfs(remAmt, remCoins, idx, acc) {
+        if (result) return;
+        if (remCoins === 0) {
+          if (remAmt === 0) result = [...acc];
+          return;
+        }
+        if (remAmt <= 0 || idx >= usable.length) return;
+        const maxPossible = usable[idx].value * remCoins;
+        if (remAmt > maxPossible) return;
+        for (let i = idx; i < usable.length; i++) {
+          if (usable[i].value <= remAmt) {
+            acc.push(usable[i].id);
+            dfs(remAmt - usable[i].value, remCoins - 1, i, acc);
+            acc.pop();
+            if (result) return;
+          }
+        }
+      }
+      dfs(target, exactCount, 0, []);
+      return result || solveGreedy(target, allowedIds);
+    }
+
+    function solveAlternateWay(target, avoidSignature) {
+      const candidates = [];
+      const usable = COINS;
+      function dfs(rem, idx, acc) {
+        if (candidates.length >= 12) return;
+        if (rem === 0) {
+          if (signatureOf(acc) !== avoidSignature) candidates.push([...acc]);
+          return;
+        }
+        if (acc.length >= 8) return;
+        for (let i = idx; i < usable.length; i++) {
+          if (usable[i].value <= rem) {
+            acc.push(usable[i].id);
+            dfs(rem - usable[i].value, i, acc);
+            acc.pop();
+          }
+        }
+      }
+      dfs(target, 0, []);
+      candidates.sort((a, b) => a.length - b.length);
+      return candidates[0] || solveGreedy(target);
+    }
+
+    function signatureOf(coinIds) {
+      const counts = { quarter: 0, dime: 0, nickel: 0, penny: 0 };
+      coinIds.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+      return `${counts.quarter}Q-${counts.dime}D-${counts.nickel}N-${counts.penny}P`;
+    }
+
+    function describeCoins(coinIds) {
+      const sorted = [...coinIds].sort((a, b) => COIN_BY_ID[b].value - COIN_BY_ID[a].value);
+      return sorted.map((id) => COIN_BY_ID[id].short).join(' + ');
+    }
+
+    function totalOf(coinIds) {
+      return coinIds.reduce((sum, id) => sum + COIN_BY_ID[id].value, 0);
+    }
+
+    function buildSkipChain(coinIds) {
+      if (!coinIds.length) return '';
+      const sorted = [...coinIds].sort((a, b) => COIN_BY_ID[b].value - COIN_BY_ID[a].value);
+      let running = 0;
+      const steps = sorted.map((id) => {
+        running += COIN_BY_ID[id].value;
+        return `${running}¢`;
+      });
+      return `Skip-count: ${steps.join(' → ')} (Total: ${running}¢)`;
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rng = createRng(`${seed}:${difficulty}`);
+      const pool = difficulty === 'warmup' ? WARMUP_POOL : difficulty === 'challenge' ? CHALLENGE_POOL : PRACTICE_POOL;
+      return shuffle(rng, pool).slice(0, TOTAL_ROUNDS).map((r) => ({ ...r }));
+    }
+
+    function currentRound() {
+      return state.rounds[state.roundIdx];
+    }
+
+    function getReadAloudText() {
+      if (state.finished) {
+        return `Great job! You scored ${state.score} out of ${TOTAL_ROUNDS} in Piggy Bank Coin Builder.`;
+      }
+      const r = currentRound();
+      if (!r) return '';
+      return `${r.prompt} ${r.sub}`;
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(state.roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${state.score}`;
+      const pct = state.finished ? 100 : Math.round((state.roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        hudStreak.textContent = `${state.streak}x Streak!`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function startSession(difficulty = state.difficulty, seed = randomSeed()) {
+      stopSpeech();
+      state = {
+        ...state,
+        difficulty,
+        seed,
+        rounds: generateRounds(difficulty, seed),
+        roundIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        placed: [],
+        way1Signature: null,
+        way1Label: '',
+        attempts: 0,
+        locked: false,
+        feedbackType: '',
+        feedbackMsg: '',
+        hintCoinId: null,
+        hintRemoveIdx: -1,
+        showChain: false,
+        finished: false,
+      };
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      updateHud();
+      render();
+    }
+
+    function addCoin(coinId) {
+      if (state.locked || state.finished) return;
+      if (state.placed.length >= MAX_COINS) {
+        playTone('wrong', state.muted);
+        state.feedbackType = 'hint';
+        state.feedbackMsg = 'The piggy bank is full! Tap a coin inside to take it out.';
+        render();
+        return;
+      }
+      state.placed.push(coinId);
+      state.hintCoinId = null;
+      state.hintRemoveIdx = -1;
+      playTone('pop', state.muted);
+      render();
+    }
+
+    function removeCoin(idx) {
+      if (state.locked || state.finished) return;
+      if (idx < 0 || idx >= state.placed.length) return;
+      state.placed.splice(idx, 1);
+      state.hintCoinId = null;
+      state.hintRemoveIdx = -1;
+      playTone('tap', state.muted);
+      render();
+    }
+
+    function clearBank() {
+      if (state.locked || state.finished) return;
+      state.placed = [];
+      state.hintCoinId = null;
+      state.hintRemoveIdx = -1;
+      playTone('tap', state.muted);
+      render();
+    }
+
+    function evaluateSubmission() {
+      const r = currentRound();
+      const total = totalOf(state.placed);
+      const count = state.placed.length;
+
+      // Check disallowed coins first
+      if (r.mode === 'allowed' && r.allowed) {
+        const badIdx = state.placed.findIndex((id) => !r.allowed.includes(id));
+        if (badIdx !== -1) {
+          const allowedNames = r.allowed.map((id) => COIN_BY_ID[id].name + 's').join(' and ');
+          return {
+            ok: false,
+            reason: `Only ${allowedNames} are allowed! Tap the glowing coin to remove it.`,
+            hintRemoveIdx: badIdx,
+            hintCoinId: null,
+          };
+        }
+      }
+
+      if (total < r.target) {
+        const diff = r.target - total;
+        const allowed = r.allowed || ['quarter', 'dime', 'nickel', 'penny'];
+        const nextCoin = COINS.find((c) => allowed.includes(c.id) && c.value <= diff);
+        return {
+          ok: false,
+          reason: `You have ${total}¢ — you need ${diff}¢ more to reach ${r.target}¢!`,
+          hintCoinId: nextCoin ? nextCoin.id : null,
+          hintRemoveIdx: -1,
+        };
+      }
+
+      if (total > r.target) {
+        const over = total - r.target;
+        return {
+          ok: false,
+          reason: `You have ${total}¢, which is ${over}¢ too much. Tap a coin inside the bank to remove it!`,
+          hintCoinId: null,
+          hintRemoveIdx: state.placed.length - 1,
+        };
+      }
+
+      // Value matches! Now check constraint modes.
+      if (r.mode === 'exactCount' && count !== r.exactCount) {
+        const dir = count > r.exactCount ? 'fewer' : 'more';
+        return {
+          ok: false,
+          reason: `You made ${r.target}¢ with ${count} coins, but we need EXACTLY ${r.exactCount} coins. Try trading for ${dir} coins!`,
+          hintCoinId: null,
+          hintRemoveIdx: count > r.exactCount ? state.placed.length - 1 : -1,
+        };
+      }
+
+      if (r.mode === 'fewest') {
+        const optimal = solveGreedy(r.target);
+        if (count > optimal.length) {
+          return {
+            ok: false,
+            reason: `Nice ${r.target}¢! You used ${count} coins, but you can do it in ${optimal.length} coins using bigger coins first.`,
+            hintCoinId: optimal[0],
+            hintRemoveIdx: state.placed.length - 1,
+          };
+        }
+      }
+
+      if (r.mode === 'twoWays') {
+        const sig = signatureOf(state.placed);
+        if (!state.way1Signature) {
+          return { ok: 'way1', sig };
+        }
+        if (sig === state.way1Signature) {
+          return {
+            ok: false,
+            reason: `That is the same coin set as Way #1! Trade a coin to build ${r.target}¢ a DIFFERENT way.`,
+            hintCoinId: null,
+            hintRemoveIdx: 0,
+          };
+        }
+      }
+
+      return { ok: true };
+    }
+
+    function getSolutionForRound(r) {
+      if (r.mode === 'allowed') return solveGreedy(r.target, r.allowed);
+      if (r.mode === 'exactCount') return solveExactCount(r.target, r.exactCount);
+      if (r.mode === 'twoWays' && state.way1Signature) return solveAlternateWay(r.target, state.way1Signature);
+      return solveGreedy(r.target);
+    }
+
+    function handleCheck() {
+      if (state.locked || state.finished) return;
+      const r = currentRound();
+      const res = evaluateSubmission();
+
+      if (res.ok === 'way1') {
+        state.way1Signature = res.sig;
+        state.way1Label = describeCoins(state.placed);
+        state.placed = [];
+        state.hintCoinId = null;
+        state.hintRemoveIdx = -1;
+        state.feedbackType = 'good';
+        state.feedbackMsg = `Way #1 saved (${state.way1Label})! Now build ${r.target}¢ a SECOND different way.`;
+        playTone('correct', state.muted);
+        const bankEl = rootEl.querySelector('.pb-stage');
+        popEl(bankEl);
+        showFloatingBadge(bankEl, 'Way #1 Done!');
+        render();
+        return;
+      }
+
+      if (res.ok === true) {
+        state.locked = true;
+        state.score += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.showChain = true;
+        state.hintCoinId = null;
+        state.hintRemoveIdx = -1;
+        state.feedbackType = 'good';
+        state.feedbackMsg = `Awesome! ${describeCoins(state.placed)} = ${r.target}¢ (${state.placed.length} ${state.placed.length === 1 ? 'coin' : 'coins'}).`;
+
+        const isHotStreak = state.streak >= 3;
+        playTone(isHotStreak ? 'streak' : 'correct', state.muted);
+        bridge.feedback({
+          kind: isHotStreak ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        updateHud();
+        render();
+
+        const stageEl = rootEl.querySelector('.pb-stage');
+        popEl(stageEl);
+        showFloatingBadge(stageEl, isHotStreak ? `${state.streak}x Streak!` : `+1 (${r.target}¢)`);
+        if (isHotStreak) launchConfetti(32);
+        return;
+      }
+
+      // Wrong attempt -> 2-step visual scaffold
+      state.attempts += 1;
+      state.showChain = true;
+      if (state.attempts === 1) {
+        state.hintCoinId = res.hintCoinId;
+        state.hintRemoveIdx = res.hintRemoveIdx;
+        state.feedbackType = 'hint';
+        state.feedbackMsg = `Hint: ${res.reason}`;
+        playTone('hint', state.muted);
+        bridge.feedback({
+          kind: 'hint',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: res.reason,
+        });
+        render();
+        shakeEl(rootEl.querySelector('.pb-stage'));
+      } else {
+        // 2nd wrong attempt -> reveal exact model clearly
+        const sol = getSolutionForRound(r);
+        state.placed = sol;
+        state.locked = true;
+        state.streak = 0;
+        state.hintCoinId = null;
+        state.hintRemoveIdx = -1;
+        state.feedbackType = 'bad';
+        state.feedbackMsg = `Here is a winning model: ${describeCoins(sol)} = ${r.target}¢ (${sol.length} ${sol.length === 1 ? 'coin' : 'coins'}).`;
+        playTone('wrong', state.muted);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: state.feedbackMsg,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        updateHud();
+        render();
+      }
+    }
+
+    function nextRound() {
+      stopSpeech();
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        state.finished = true;
+        updateHud();
+        playTone('complete', state.muted);
+        launchConfetti(56);
+        bridge.complete({
+          score: state.score,
+          total: TOTAL_ROUNDS,
+          seed: state.seed,
+          details: { difficulty: state.difficulty, bestStreak: state.bestStreak },
+        });
+        render();
+        return;
+      }
+      state.roundIdx += 1;
+      state.placed = [];
+      state.way1Signature = null;
+      state.way1Label = '';
+      state.attempts = 0;
+      state.locked = false;
+      state.feedbackType = '';
+      state.feedbackMsg = '';
+      state.hintCoinId = null;
+      state.hintRemoveIdx = -1;
+      state.showChain = false;
+      updateHud();
+      render();
+    }
+
+    function renderSummary() {
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      rootEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 class="g-prompt">Piggy Bank Master!</h2>
+          <p class="g-subtitle">You solved <strong>${state.score}</strong> of <strong>${TOTAL_ROUNDS}</strong> coin puzzles (Best streak: ${state.bestStreak}).</p>
+          <div class="g-skills">
+            ${SKILLS.map((s) => `<span class="g-skill-tag">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      rootEl.querySelector('#play-again-btn').addEventListener('click', () => {
+        startSession(state.difficulty, randomSeed());
+      });
+    }
+
+    function render() {
+      if (state.finished) {
+        renderSummary();
+        return;
+      }
+
+      const r = currentRound();
+      const total = totalOf(state.placed);
+      const count = state.placed.length;
+      const counterClass = total === r.target ? 'is-match' : total > r.target ? 'is-over' : '';
+      const countRuleText =
+        r.mode === 'exactCount'
+          ? `Coins: ${count} / ${r.exactCount}`
+          : r.mode === 'fewest'
+          ? `Coins used: ${count}`
+          : `Coins: ${count}`;
+
+      const chamberHtml = state.placed.length
+        ? state.placed
+            .map((id, idx) => {
+              const c = COIN_BY_ID[id];
+              const suggestRemove = idx === state.hintRemoveIdx ? 'is-suggest-remove' : '';
+              return `<button type="button" class="pb-placed-coin ${suggestRemove}" data-remove-idx="${idx}" aria-label="Remove ${c.name} (${c.short})" ${state.locked ? 'disabled' : ''}>${coinSvg(id, 42)}</button>`;
+            })
+            .join('')
+        : `<span class="pb-chamber-empty">Tap coins below to drop them into your piggy bank. Tap any placed coin to remove it.</span>`;
+
+      const walletHtml = COINS.map((c) => {
+        const forbidden = r.mode === 'allowed' && r.allowed && !r.allowed.includes(c.id);
+        const isSuggest = state.hintCoinId === c.id;
+        return `<button type="button" class="pb-coin-btn ${forbidden ? 'is-forbidden' : ''} ${isSuggest ? 'is-suggest' : ''}" data-add-coin="${c.id}" ${state.locked ? 'disabled' : ''} aria-label="Add ${c.name}, ${c.value} cents">
+          ${isSuggest ? '<span class="pb-suggest-tag">Try me!</span>' : ''}
+          ${forbidden ? '<span class="pb-forbid-tag">Not allowed</span>' : ''}
+          ${coinSvg(c.id, c.size)}
+          <span class="pb-coin-name">${c.name}</span>
+          <span class="pb-coin-val">${c.short}</span>
+        </button>`;
+      }).join('');
+
+      const feedbackClass =
+        state.feedbackType === 'good'
+          ? 'is-good'
+          : state.feedbackType === 'bad'
+          ? 'is-bad'
+          : state.feedbackType === 'hint'
+          ? 'is-hint'
+          : '';
+
+      rootEl.innerHTML = `
+        <div class="pb-mission-card">
+          <div class="pb-mission-badge">${r.badge}</div>
+          <h2 class="pb-mission-title">${r.prompt}</h2>
+          <p class="pb-mission-sub">${r.sub}</p>
+          ${state.way1Signature ? `<div class="pb-way1-banner">✓ Way #1 saved: ${state.way1Label} = ${r.target}¢ — Now build Way #2!</div>` : ''}
+        </div>
+
+        <div class="pb-stage">
+          <div class="pb-stats-row">
+            <span class="pb-counter-pill ${counterClass}">In Bank: ${total}¢ / ${r.target}¢</span>
+            <span class="pb-counter-pill">${countRuleText}</span>
+          </div>
+          <div class="pb-bank-visual">
+            <div class="pb-piggy-svg-wrap">${piggyBankSvg(total, r.target, count)}</div>
+            <div class="pb-chamber ${state.locked && state.feedbackType === 'good' ? 'is-solved' : ''}" aria-label="Coins inside piggy bank">
+              ${chamberHtml}
+            </div>
+            ${state.showChain && state.placed.length ? `<div class="pb-chain-box">${buildSkipChain(state.placed)}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="pb-wallet" role="group" aria-label="Coin wallet">
+          ${walletHtml}
+        </div>
+
+        <div class="g-feedback ${feedbackClass}" aria-live="polite">${state.feedbackMsg}</div>
+
+        <div class="g-actions">
+          ${
+            state.locked
+              ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results' : 'Next Puzzle →'}</button>`
+              : `<button type="button" class="g-btn g-btn-secondary" id="clear-btn" ${state.placed.length === 0 ? 'disabled' : ''}>Empty Bank</button>
+                 <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Piggy Bank</button>`
+          }
+        </div>
+      `;
+
+      rootEl.querySelectorAll('[data-add-coin]').forEach((btn) => {
+        btn.addEventListener('click', () => addCoin(btn.dataset.addCoin));
+      });
+      rootEl.querySelectorAll('[data-remove-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => removeCoin(Number(btn.dataset.removeIdx)));
+      });
+      const clearBtn = rootEl.querySelector('#clear-btn');
+      if (clearBtn) clearBtn.addEventListener('click', clearBank);
+      const checkBtn = rootEl.querySelector('#check-btn');
+      if (checkBtn) checkBtn.addEventListener('click', handleCheck);
+      const nextBtn = rootEl.querySelector('#next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', nextRound);
+    }
+
+    createDifficultyBar({
+      container: diffBarContainer,
+      current: state.difficulty,
+      onChange(levelId) {
+        startSession(levelId, randomSeed());
+      },
+    });
+
+    bindReadAloudButton(readBtn, getReadAloudText, () => state.muted);
+
+    muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      muteBtn.textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      if (state.muted) stopSpeech();
+    });
+
+    bridge.ready();
+    startSession('practice', state.seed);
+  </script>
+</body>
+</html>

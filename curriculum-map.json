@@ -15,7 +15,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/counting-subitizing-pond-game",
-        "math/counting-subitizing-pond-worksheet"
+        "math/counting-subitizing-pond-worksheet",
+        "math/ten-frame-subitizing-race-game"
       ],
       "plannedWave": "done"
     },
@@ -32,7 +33,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/shape-explorer-builder-game",
-        "math/shape-explorer-builder-worksheet"
+        "math/shape-explorer-builder-worksheet",
+        "math/tangram-shape-composer-game"
       ],
       "plannedWave": "done"
     },
@@ -82,7 +84,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/place-value-blocks-game",
-        "math/place-value-blocks-worksheet"
+        "math/place-value-blocks-worksheet",
+        "math/regrouping-place-value-bank-game"
       ],
       "plannedWave": "done"
     },
@@ -148,7 +151,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/coin-shop-change-game",
-        "math/coin-shop-change-worksheet"
+        "math/coin-shop-change-worksheet",
+        "math/coin-piggy-bank-builder-game"
       ],
       "plannedWave": "done"
     },
@@ -181,7 +185,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/multiplication-arrays-game",
-        "math/multiplication-arrays-worksheet"
+        "math/multiplication-arrays-worksheet",
+        "math/multiplication-area-garden-game"
       ],
       "plannedWave": "done"
     },
@@ -285,7 +290,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/letter-sound-safari-game",
-        "literacy/letter-sound-safari-worksheet"
+        "literacy/letter-sound-safari-worksheet",
+        "literacy/letter-trace-phonics-pad-game"
       ],
       "plannedWave": "done"
     },
@@ -320,7 +326,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/cvc-phonics-blending-game",
-        "literacy/cvc-phonics-blending-worksheet"
+        "literacy/cvc-phonics-blending-worksheet",
+        "literacy/cvc-word-slider-machine-game"
       ],
       "plannedWave": "done"
     },
@@ -389,7 +396,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/sentence-builder-studio-game",
-        "literacy/sentence-builder-studio-worksheet"
+        "literacy/sentence-builder-studio-worksheet",
+        "literacy/contraction-surgeon-lab-game"
       ],
       "plannedWave": "done"
     },
@@ -513,7 +521,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "science/states-of-matter-lab-game",
-        "science/states-of-matter-lab-worksheet"
+        "science/states-of-matter-lab-worksheet",
+        "science/light-shadow-sound-lab-game"
       ],
       "plannedWave": "done"
     },
@@ -644,7 +653,8 @@
       "targetWorksheets": 1,
       "matchItemIds": [
         "social-studies/compass-map-explorer-game",
-        "social-studies/compass-map-explorer-worksheet"
+        "social-studies/compass-map-explorer-worksheet",
+        "social-studies/landform-compass-quest-game"
       ],
       "plannedWave": "done"
     },

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 100,
+  "totalItems": 110,
   "facets": {
     "subjects": [
       {
@@ -9,7 +9,7 @@
       },
       {
         "value": "literacy",
-        "count": 22
+        "count": 25
       },
       {
         "value": "logic",
@@ -17,7 +17,7 @@
       },
       {
         "value": "math",
-        "count": 40
+        "count": 45
       },
       {
         "value": "music",
@@ -25,11 +25,11 @@
       },
       {
         "value": "science",
-        "count": 18
+        "count": 19
       },
       {
         "value": "social-studies",
-        "count": 7
+        "count": 8
       }
     ],
     "topics": [
@@ -39,7 +39,7 @@
       },
       {
         "value": "addition",
-        "count": 7
+        "count": 8
       },
       {
         "value": "algebraic-thinking",
@@ -68,6 +68,10 @@
       {
         "value": "area",
         "count": 2
+      },
+      {
+        "value": "area-model",
+        "count": 1
       },
       {
         "value": "area-models",
@@ -102,8 +106,16 @@
         "count": 2
       },
       {
+        "value": "beginning-sounds",
+        "count": 1
+      },
+      {
         "value": "biology",
         "count": 6
+      },
+      {
+        "value": "blending",
+        "count": 1
       },
       {
         "value": "blends",
@@ -135,7 +147,7 @@
       },
       {
         "value": "coins",
-        "count": 2
+        "count": 3
       },
       {
         "value": "color-mixing",
@@ -166,6 +178,10 @@
         "count": 2
       },
       {
+        "value": "compass-rose",
+        "count": 1
+      },
+      {
         "value": "compound-words",
         "count": 1
       },
@@ -178,6 +194,10 @@
         "count": 2
       },
       {
+        "value": "contractions",
+        "count": 1
+      },
+      {
         "value": "coordinate-plane",
         "count": 2
       },
@@ -187,15 +207,19 @@
       },
       {
         "value": "counting",
-        "count": 2
+        "count": 3
       },
       {
         "value": "counting-by-tens",
         "count": 2
       },
       {
+        "value": "counting-money",
+        "count": 1
+      },
+      {
         "value": "cvc-words",
-        "count": 2
+        "count": 3
       },
       {
         "value": "data",
@@ -219,7 +243,7 @@
       },
       {
         "value": "distributive-property",
-        "count": 2
+        "count": 3
       },
       {
         "value": "division",
@@ -315,7 +339,7 @@
       },
       {
         "value": "geography",
-        "count": 2
+        "count": 3
       },
       {
         "value": "geology",
@@ -323,11 +347,11 @@
       },
       {
         "value": "geometry",
-        "count": 8
+        "count": 9
       },
       {
         "value": "grammar",
-        "count": 2
+        "count": 3
       },
       {
         "value": "graphs",
@@ -336,6 +360,10 @@
       {
         "value": "habitats",
         "count": 3
+      },
+      {
+        "value": "handwriting",
+        "count": 1
       },
       {
         "value": "high-frequency-words",
@@ -363,7 +391,7 @@
       },
       {
         "value": "landforms",
-        "count": 1
+        "count": 2
       },
       {
         "value": "length",
@@ -374,11 +402,19 @@
         "count": 2
       },
       {
+        "value": "letters",
+        "count": 1
+      },
+      {
         "value": "life-cycles",
         "count": 2
       },
       {
         "value": "life-science",
+        "count": 1
+      },
+      {
+        "value": "light",
         "count": 1
       },
       {
@@ -419,7 +455,7 @@
       },
       {
         "value": "maps",
-        "count": 2
+        "count": 3
       },
       {
         "value": "mass",
@@ -439,7 +475,7 @@
       },
       {
         "value": "money",
-        "count": 2
+        "count": 3
       },
       {
         "value": "moon-phases",
@@ -451,7 +487,7 @@
       },
       {
         "value": "multiplication",
-        "count": 9
+        "count": 10
       },
       {
         "value": "music",
@@ -519,11 +555,11 @@
       },
       {
         "value": "phonics",
-        "count": 12
+        "count": 14
       },
       {
         "value": "physical-science",
-        "count": 4
+        "count": 5
       },
       {
         "value": "physics",
@@ -543,7 +579,7 @@
       },
       {
         "value": "place-value",
-        "count": 4
+        "count": 6
       },
       {
         "value": "planets",
@@ -571,7 +607,7 @@
       },
       {
         "value": "punctuation",
-        "count": 2
+        "count": 3
       },
       {
         "value": "reading",
@@ -591,7 +627,7 @@
       },
       {
         "value": "regrouping",
-        "count": 2
+        "count": 3
       },
       {
         "value": "remainders",
@@ -623,15 +659,19 @@
       },
       {
         "value": "sentences",
-        "count": 2
+        "count": 3
       },
       {
         "value": "sequencing",
         "count": 5
       },
       {
+        "value": "shadows",
+        "count": 1
+      },
+      {
         "value": "shapes",
-        "count": 2
+        "count": 3
       },
       {
         "value": "sight-words",
@@ -654,8 +694,12 @@
         "count": 4
       },
       {
+        "value": "sound",
+        "count": 1
+      },
+      {
         "value": "spatial-reasoning",
-        "count": 6
+        "count": 7
       },
       {
         "value": "spelling",
@@ -675,11 +719,11 @@
       },
       {
         "value": "subitizing",
-        "count": 2
+        "count": 3
       },
       {
         "value": "subtraction",
-        "count": 2
+        "count": 3
       },
       {
         "value": "suffixes",
@@ -711,7 +755,7 @@
       },
       {
         "value": "ten-frames",
-        "count": 4
+        "count": 5
       },
       {
         "value": "tenths",
@@ -750,6 +794,10 @@
         "count": 2
       },
       {
+        "value": "waves",
+        "count": 1
+      },
+      {
         "value": "weather",
         "count": 2
       },
@@ -763,7 +811,7 @@
       },
       {
         "value": "word-families",
-        "count": 2
+        "count": 3
       },
       {
         "value": "word-problems",
@@ -781,27 +829,27 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 21
+        "count": 25
       },
       {
         "value": "kindergarten",
-        "count": 41
+        "count": 45
       },
       {
         "value": "grade-1",
-        "count": 63
+        "count": 70
       },
       {
         "value": "grade-2",
-        "count": 64
+        "count": 70
       },
       {
         "value": "grade-3",
-        "count": 53
+        "count": 57
       },
       {
         "value": "grade-4",
-        "count": 42
+        "count": 43
       },
       {
         "value": "grade-5",
@@ -811,7 +859,7 @@
     "types": [
       {
         "value": "game",
-        "count": 60
+        "count": 70
       },
       {
         "value": "worksheet",
@@ -821,11 +869,11 @@
     "difficulties": [
       {
         "value": "beginner",
-        "count": 59
+        "count": 65
       },
       {
         "value": "intermediate",
-        "count": 41
+        "count": 45
       }
     ]
   }

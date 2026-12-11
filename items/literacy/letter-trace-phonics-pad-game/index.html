@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rainbow Letter Trace &amp; Sound Pad — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .lt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lt-stage-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .lt-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1.5px solid #e2e8f0;
+    }
+    .lt-step-pill.is-active {
+      background: #eef2ff;
+      color: #3730a3;
+      border-color: #818cf8;
+    }
+    .lt-step-pill.is-done {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #4ade80;
+    }
+    .lt-pad-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .lt-pad-frame {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+      border: 3px solid #c7d2fe;
+      border-radius: 22px;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.08);
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+    }
+    .lt-pad-frame.is-complete {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+    }
+    .lt-pad-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .lt-checkpoint-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .lt-checkpoint-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      border: 2.5px solid #94a3b8;
+      background: #ffffff;
+      color: #475569;
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+      pointer-events: none;
+    }
+    .lt-checkpoint-btn.is-next .lt-checkpoint-dot {
+      border-color: #4f46e5;
+      background: #4f46e5;
+      color: #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.22);
+    }
+    .lt-checkpoint-btn.is-done .lt-checkpoint-dot {
+      border-color: #16a34a;
+      background: #22c55e;
+      color: #ffffff;
+      transform: scale(0.86);
+    }
+    .lt-trace-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      align-items: center;
+    }
+    .lt-sound-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #fefce8, #eef2ff);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .lt-sound-banner.is-hint-glow {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+    }
+    .lt-big-letter {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6, #10b981);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding: 0 4px;
+    }
+    .lt-sound-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+    .lt-pic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 8px 0 12px;
+    }
+    .lt-pic-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 124px;
+      padding: 10px 6px;
+      border-radius: 18px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      font: inherit;
+      color: #0f172a;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 110ms ease, border-color 140ms ease, background 140ms ease, opacity 140ms ease;
+    }
+    .lt-pic-card:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: #f8fafc;
+    }
+    .lt-pic-card:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .lt-pic-card.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+    }
+    .lt-pic-card.is-wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      opacity: 0.55;
+    }
+    .lt-pic-card.is-suggest {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28);
+    }
+    .lt-pic-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.2;
+    }
+    .lt-pic-label strong {
+      color: #4f46e5;
+      text-decoration: underline;
+    }
+    @media (max-width: 400px) {
+      .lt-pad-frame {
+        max-width: 248px;
+      }
+      .lt-pic-grid {
+        gap: 7px;
+      }
+      .lt-pic-card {
+        min-height: 110px;
+        padding: 8px 4px;
+      }
+      .lt-pic-card svg {
+        width: 64px;
+        height: 64px;
+      }
+      .lt-pic-label {
+        font-size: 13.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Rainbow Letter Trace &amp; Sound Pad</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="lt-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">🔊 Hear Sound</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, speakText, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/letter-trace-phonics-pad-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Recognizing and naming uppercase and lowercase letters',
+      'Tracing letter strokes along guided checkpoints',
+      'Connecting letters to their primary beginning consonant and vowel sounds',
+      'Matching beginning phonics sounds to illustrated words',
+    ];
+
+    // Crisp inline SVG icons for beginning sounds
+    const ICONS = {
+      apple: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <path d="M40 20 C41 13, 45 10, 49 10" fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="48" cy="17" rx="8" ry="4.5" transform="rotate(-22 48 17)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+        <path d="M40 25 C26 19, 15 30, 17 47 C19 63, 30 69, 38 66 C40 65, 40 65, 42 66 C50 69, 61 63, 63 47 C65 30, 54 19, 40 25 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.4"/>
+        <ellipse cx="29" cy="36" rx="4" ry="8" transform="rotate(-15 29 36)" fill="#fca5a5" opacity="0.55"/>
+      </svg>`,
+      bear: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <circle cx="22" cy="24" r="9.5" fill="#b45309" stroke="#78350f" stroke-width="2.2"/>
+        <circle cx="58" cy="24" r="9.5" fill="#b45309" stroke="#78350f" stroke-width="2.2"/>
+        <circle cx="22" cy="24" r="4.5" fill="#fde68a"/>
+        <circle cx="58" cy="24" r="4.5" fill="#fde68a"/>
+        <circle cx="40" cy="45" r="22" fill="#d97706" stroke="#78350f" stroke-width="2.4"/>
+        <ellipse cx="40" cy="52" rx="10" ry="7.5" fill="#fef3c7"/>
+        <circle cx="32" cy="41" r="2.8" fill="#1e293b"/>
+        <circle cx="48" cy="41" r="2.8" fill="#1e293b"/>
+        <ellipse cx="40" cy="49" rx="4.5" ry="3" fill="#451a03"/>
+      </svg>`,
+      cat: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <polygon points="18,36 22,14 36,28" fill="#f97316" stroke="#9a3412" stroke-width="2.2"/>
+        <polygon points="62,36 58,14 44,28" fill="#f97316" stroke="#9a3412" stroke-width="2.2"/>
+        <circle cx="40" cy="45" r="21" fill="#fb923c" stroke="#9a3412" stroke-width="2.4"/>
+        <circle cx="32" cy="42" r="2.8" fill="#1e293b"/>
+        <circle cx="48" cy="42" r="2.8" fill="#1e293b"/>
+        <polygon points="40,48 36,52 44,52" fill="#ec4899"/>
+        <path d="M16 48 L28 49 M16 54 L28 53 M64 48 L52 49 M64 54 L52 53" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+      duck: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <ellipse cx="38" cy="52" rx="22" ry="14" fill="#facc15" stroke="#a16207" stroke-width="2.4"/>
+        <circle cx="50" cy="31" r="13" fill="#facc15" stroke="#a16207" stroke-width="2.4"/>
+        <path d="M60 30 L72 33 L60 37 Z" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+        <circle cx="53" cy="28" r="2.4" fill="#1e293b"/>
+        <path d="M26 52 Q36 44 46 53" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`,
+      fish: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <polygon points="18,40 8,26 8,54" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.2"/>
+        <ellipse cx="44" cy="40" rx="24" ry="16" fill="#38bdf8" stroke="#0369a1" stroke-width="2.4"/>
+        <path d="M38 24 Q46 14 52 24" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>
+        <circle cx="56" cy="36" r="3" fill="#0f172a"/>
+        <path d="M40 31 Q35 40 40 49 M32 33 Q28 40 32 47" fill="none" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      hat: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <path d="M22 50 L27 22 Q40 16 53 22 L58 50 Z" fill="#8b5cf6" stroke="#4c1d95" stroke-width="2.4"/>
+        <rect x="24" y="42" width="32" height="8" fill="#facc15"/>
+        <ellipse cx="40" cy="52" rx="30" ry="8" fill="#7c3aed" stroke="#4c1d95" stroke-width="2.4"/>
+      </svg>`,
+      leaf: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <path d="M18 62 C18 32, 38 14, 64 16 C64 44, 46 62, 18 62 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+        <path d="M14 66 L54 26" fill="none" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M32 48 L32 34 M42 38 L52 38" fill="none" stroke="#86efac" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      moon: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <path d="M52 16 A26 26 0 1 0 64 56 A20 20 0 1 1 52 16 Z" fill="#facc15" stroke="#b45309" stroke-width="2.4"/>
+        <polygon points="56,24 58,29 63,29.5 59,33 60,38 56,35 52,38 53,33 49,29.5 54,29" fill="#fef08a" stroke="#ca8a04" stroke-width="1.4"/>
+      </svg>`,
+      nest: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <ellipse cx="32" cy="40" rx="8" ry="10" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <ellipse cx="48" cy="40" rx="8" ry="10" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+        <path d="M14 44 C14 62, 66 62, 66 44 Z" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
+        <path d="M18 50 Q40 58 62 50 M22 56 Q40 62 58 56" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+      octopus: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <path d="M22 48 Q16 62 24 66 M32 52 Q30 64 36 66 M48 52 Q50 64 44 66 M58 48 Q64 62 56 66" fill="none" stroke="#a855f7" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="40" cy="34" r="20" fill="#c084fc" stroke="#6b21a8" stroke-width="2.4"/>
+        <circle cx="33" cy="34" r="3" fill="#0f172a"/>
+        <circle cx="47" cy="34" r="3" fill="#0f172a"/>
+        <path d="M35 42 Q40 46 45 42" fill="none" stroke="#4c1d95" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      pig: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <polygon points="18,30 22,16 34,24" fill="#f472b6" stroke="#be185d" stroke-width="2.2"/>
+        <polygon points="62,30 58,16 46,24" fill="#f472b6" stroke="#be185d" stroke-width="2.2"/>
+        <circle cx="40" cy="44" r="22" fill="#f9a8d4" stroke="#be185d" stroke-width="2.4"/>
+        <ellipse cx="40" cy="50" rx="10" ry="7" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+        <circle cx="36.5" cy="50" r="2" fill="#831843"/>
+        <circle cx="43.5" cy="50" r="2" fill="#831843"/>
+        <circle cx="31" cy="38" r="2.8" fill="#1e293b"/>
+        <circle cx="49" cy="38" r="2.8" fill="#1e293b"/>
+      </svg>`,
+      rocket: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <path d="M40 10 C52 22, 54 38, 52 54 L28 54 C26 38, 28 22, 40 10 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.4"/>
+        <path d="M40 10 C46 16, 49 22, 50 26 L30 26 C31 22, 34 16, 40 10 Z" fill="#ef4444"/>
+        <circle cx="40" cy="38" r="7" fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"/>
+        <polygon points="28,44 16,58 28,54" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+        <polygon points="52,44 64,58 52,54" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+        <polygon points="34,54 46,54 40,70" fill="#f59e0b"/>
+      </svg>`,
+      sun: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+          <line x1="40" y1="8" x2="40" y2="17"/><line x1="40" y1="63" x2="40" y2="72"/>
+          <line x1="8" y1="40" x2="17" y2="40"/><line x1="63" y1="40" x2="72" y2="40"/>
+          <line x1="17" y1="17" x2="23" y2="23"/><line x1="57" y1="57" x2="63" y2="63"/>
+          <line x1="63" y1="17" x2="57" y2="23"/><line x1="23" y1="57" x2="17" y2="63"/>
+        </g>
+        <circle cx="40" cy="40" r="18" fill="#facc15" stroke="#d97706" stroke-width="2.4"/>
+      </svg>`,
+      turtle: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <circle cx="62" cy="46" r="9" fill="#4ade80" stroke="#15803d" stroke-width="2.2"/>
+        <circle cx="65" cy="44" r="2" fill="#0f172a"/>
+        <path d="M16 52 C16 28, 56 28, 56 52 Z" fill="#16a34a" stroke="#14532d" stroke-width="2.5"/>
+        <path d="M26 52 L32 36 L44 36 L48 52" fill="none" stroke="#86efac" stroke-width="2"/>
+        <rect x="20" y="52" width="10" height="10" rx="4" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+        <rect x="44" y="52" width="10" height="10" rx="4" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+      </svg>`,
+      van: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <path d="M12 52 L12 30 Q12 24 20 24 L48 24 L64 36 L68 52 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.4"/>
+        <rect x="18" y="30" width="14" height="10" rx="2" fill="#bae6fd"/>
+        <polygon points="36,30 48,30 57,38 36,38" fill="#bae6fd"/>
+        <circle cx="24" cy="54" r="8" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="56" cy="54" r="8" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="24" cy="54" r="3" fill="#cbd5e1"/><circle cx="56" cy="54" r="3" fill="#cbd5e1"/>
+      </svg>`,
+      zebra: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <rect x="20" y="32" width="38" height="22" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2.4"/>
+        <rect x="24" y="52" width="6" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+        <rect x="48" y="52" width="6" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="56" cy="28" r="11" fill="#ffffff" stroke="#1e293b" stroke-width="2.4"/>
+        <path d="M28 32 L28 54 M36 32 L36 54 M44 32 L44 54" stroke="#0f172a" stroke-width="3.5"/>
+        <circle cx="60" cy="26" r="2.2" fill="#0f172a"/>
+      </svg>`,
+      goat: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <path d="M30 22 Q24 12 32 10 M50 22 Q56 12 48 10" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="40" cy="44" rx="18" ry="20" fill="#f1f5f9" stroke="#475569" stroke-width="2.4"/>
+        <polygon points="35,62 45,62 40,72" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+        <circle cx="33" cy="39" r="2.6" fill="#0f172a"/>
+        <circle cx="47" cy="39" r="2.6" fill="#0f172a"/>
+        <ellipse cx="40" cy="52" rx="6" ry="3.5" fill="#fda4af"/>
+      </svg>`,
+      queen: `<svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+        <polygon points="14,56 18,24 32,40 40,18 48,40 62,24 66,56" fill="#facc15" stroke="#a16207" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="14" y="54" width="52" height="9" rx="3" fill="#eab308" stroke="#a16207" stroke-width="2.2"/>
+        <circle cx="40" cy="46" r="4" fill="#ec4899"/>
+        <circle cx="26" cy="48" r="3" fill="#38bdf8"/>
+        <circle cx="54" cy="48" r="3" fill="#38bdf8"/>
+      </svg>`,
+    };
+
+    // Each letter item has guided stroke paths in a 240x240 coordinate space
+    // strokes: array of point-arrays [[x, y], ...]. Each stroke connects sequentially.
+    const LETTER_BANK = {
+      warmup: [
+        {
+          char: 'A', name: 'Uppercase A', sound: '/a/', soundSpoken: 'a, as in apple',
+          word: 'apple', icon: 'apple',
+          strokes: [[[120, 44], [84, 118], [52, 192]], [[120, 44], [156, 118], [188, 192]], [[78, 140], [162, 140]]],
+        },
+        {
+          char: 'B', name: 'Uppercase B', sound: '/b/', soundSpoken: 'buh, as in bear',
+          word: 'bear', icon: 'bear',
+          strokes: [[[74, 46], [74, 120], [74, 192]], [[74, 46], [148, 56], [148, 102], [74, 116]], [[74, 116], [160, 134], [156, 184], [74, 192]]],
+        },
+        {
+          char: 'C', name: 'Uppercase C', sound: '/k/', soundSpoken: 'kuh, as in cat',
+          word: 'cat', icon: 'cat',
+          strokes: [[[172, 68], [122, 46], [72, 78], [66, 120], [76, 166], [124, 192], [174, 172]]],
+        },
+        {
+          char: 'D', name: 'Uppercase D', sound: '/d/', soundSpoken: 'duh, as in duck',
+          word: 'duck', icon: 'duck',
+          strokes: [[[72, 46], [72, 120], [72, 192]], [[72, 46], [144, 62], [172, 120], [144, 178], [72, 192]]],
+        },
+        {
+          char: 'F', name: 'Uppercase F', sound: '/f/', soundSpoken: 'fff, as in fish',
+          word: 'fish', icon: 'fish',
+          strokes: [[[76, 46], [76, 120], [76, 192]], [[76, 46], [168, 46]], [[76, 118], [152, 118]]],
+        },
+        {
+          char: 'H', name: 'Uppercase H', sound: '/h/', soundSpoken: 'huh, as in hat',
+          word: 'hat', icon: 'hat',
+          strokes: [[[68, 46], [68, 192]], [[172, 46], [172, 192]], [[68, 118], [172, 118]]],
+        },
+        {
+          char: 'L', name: 'Uppercase L', sound: '/l/', soundSpoken: 'lll, as in leaf',
+          word: 'leaf', icon: 'leaf',
+          strokes: [[[74, 46], [74, 120], [74, 192], [172, 192]]],
+        },
+        {
+          char: 'M', name: 'Uppercase M', sound: '/m/', soundSpoken: 'mmm, as in moon',
+          word: 'moon', icon: 'moon',
+          strokes: [[[52, 192], [52, 46], [120, 134], [188, 46], [188, 192]]],
+        },
+      ],
+      practice: [
+        {
+          char: 'N', name: 'Uppercase N', sound: '/n/', soundSpoken: 'nnn, as in nest',
+          word: 'nest', icon: 'nest',
+          strokes: [[[64, 192], [64, 46], [176, 192], [176, 46]]],
+        },
+        {
+          char: 'O', name: 'Uppercase O', sound: '/o/', soundSpoken: 'ah, as in octopus',
+          word: 'octopus', icon: 'octopus',
+          strokes: [[[120, 46], [66, 78], [60, 122], [72, 170], [120, 192], [168, 170], [180, 122], [170, 72], [120, 46]]],
+        },
+        {
+          char: 'P', name: 'Uppercase P', sound: '/p/', soundSpoken: 'puh, as in pig',
+          word: 'pig', icon: 'pig',
+          strokes: [[[74, 46], [74, 120], [74, 192]], [[74, 46], [154, 54], [164, 92], [148, 122], [74, 124]]],
+        },
+        {
+          char: 'R', name: 'Uppercase R', sound: '/r/', soundSpoken: 'rrr, as in rocket',
+          word: 'rocket', icon: 'rocket',
+          strokes: [[[74, 46], [74, 192]], [[74, 46], [152, 54], [158, 94], [74, 122]], [[112, 120], [172, 192]]],
+        },
+        {
+          char: 'S', name: 'Uppercase S', sound: '/s/', soundSpoken: 'sss, as in sun',
+          word: 'sun', icon: 'sun',
+          strokes: [[[166, 66], [120, 46], [74, 68], [86, 108], [156, 134], [168, 174], [120, 192], [72, 174]]],
+        },
+        {
+          char: 'T', name: 'Uppercase T', sound: '/t/', soundSpoken: 'tuh, as in turtle',
+          word: 'turtle', icon: 'turtle',
+          strokes: [[[54, 46], [120, 46], [186, 46]], [[120, 46], [120, 120], [120, 192]]],
+        },
+        {
+          char: 'V', name: 'Uppercase V', sound: '/v/', soundSpoken: 'vvv, as in van',
+          word: 'van', icon: 'van',
+          strokes: [[[58, 46], [120, 192], [182, 46]]],
+        },
+        {
+          char: 'Z', name: 'Uppercase Z', sound: '/z/', soundSpoken: 'zzz, as in zebra',
+          word: 'zebra', icon: 'zebra',
+          strokes: [[[62, 50], [178, 50], [62, 190], [178, 190]]],
+        },
+      ],
+      challenge: [
+        {
+          char: 'a', name: 'Lowercase a', sound: '/a/', soundSpoken: 'a, as in apple',
+          word: 'apple', icon: 'apple',
+          strokes: [[[156, 114], [116, 98], [76, 124], [80, 172], [120, 192], [156, 168]], [[156, 104], [156, 192]]],
+        },
+        {
+          char: 'b', name: 'Lowercase b', sound: '/b/', soundSpoken: 'buh, as in bear',
+          word: 'bear', icon: 'bear',
+          strokes: [[[76, 46], [76, 120], [76, 192]], [[76, 124], [124, 104], [166, 134], [156, 180], [114, 192], [76, 176]]],
+        },
+        {
+          char: 'd', name: 'Lowercase d', sound: '/d/', soundSpoken: 'duh, as in duck',
+          word: 'duck', icon: 'duck',
+          strokes: [[[158, 124], [116, 104], [74, 134], [84, 180], [124, 192], [158, 174]], [[158, 46], [158, 192]]],
+        },
+        {
+          char: 'g', name: 'Lowercase g', sound: '/g/', soundSpoken: 'guh, as in goat',
+          word: 'goat', icon: 'goat',
+          strokes: [[[156, 116], [114, 98], [76, 126], [84, 166], [122, 176], [156, 156]], [[156, 104], [156, 196], [124, 218], [84, 208]]],
+        },
+        {
+          char: 'p', name: 'Lowercase p', sound: '/p/', soundSpoken: 'puh, as in pig',
+          word: 'pig', icon: 'pig',
+          strokes: [[[80, 104], [80, 166], [80, 218]], [[80, 120], [124, 104], [164, 132], [154, 176], [114, 186], [80, 170]]],
+        },
+        {
+          char: 'q', name: 'Lowercase q', sound: '/kw/', soundSpoken: 'kwuh, as in queen',
+          word: 'queen', icon: 'queen',
+          strokes: [[[154, 120], [114, 104], [76, 134], [86, 176], [122, 186], [154, 170]], [[154, 104], [154, 218], [178, 206]]],
+        },
+        {
+          char: 's', name: 'Lowercase s', sound: '/s/', soundSpoken: 'sss, as in sun',
+          word: 'sun', icon: 'sun',
+          strokes: [[[158, 114], [120, 98], [82, 116], [96, 146], [154, 162], [148, 188], [108, 194], [78, 180]]],
+        },
+        {
+          char: 't', name: 'Lowercase t', sound: '/t/', soundSpoken: 'tuh, as in turtle',
+          word: 'turtle', icon: 'turtle',
+          strokes: [[[118, 56], [118, 128], [118, 188], [152, 190]], [[82, 106], [156, 106]]],
+        },
+      ],
+    };
+
+    const ALL_WORDS = [
+      { word: 'apple', letter: 'a', icon: 'apple' },
+      { word: 'bear', letter: 'b', icon: 'bear' },
+      { word: 'cat', letter: 'c', icon: 'cat' },
+      { word: 'duck', letter: 'd', icon: 'duck' },
+      { word: 'fish', letter: 'f', icon: 'fish' },
+      { word: 'goat', letter: 'g', icon: 'goat' },
+      { word: 'hat', letter: 'h', icon: 'hat' },
+      { word: 'leaf', letter: 'l', icon: 'leaf' },
+      { word: 'moon', letter: 'm', icon: 'moon' },
+      { word: 'nest', letter: 'n', icon: 'nest' },
+      { word: 'octopus', letter: 'o', icon: 'octopus' },
+      { word: 'pig', letter: 'p', icon: 'pig' },
+      { word: 'queen', letter: 'q', icon: 'queen' },
+      { word: 'rocket', letter: 'r', icon: 'rocket' },
+      { word: 'sun', letter: 's', icon: 'sun' },
+      { word: 'turtle', letter: 't', icon: 'turtle' },
+      { word: 'van', letter: 'v', icon: 'van' },
+      { word: 'zebra', letter: 'z', icon: 'zebra' },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '7101';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    // Per-round state
+    let stage = 'trace'; // 'trace' | 'sound'
+    let flatCheckpoints = [];
+    let tracedCount = 0;
+    let isPointerDown = false;
+    let soundAttempts = 0;
+    let wrongPicks = new Set();
+    let roundSolved = false;
+    let showSoundHint = false;
+
+    function flattenCheckpoints(strokes) {
+      const pts = [];
+      strokes.forEach((stroke, sIdx) => {
+        stroke.forEach((pt, pIdx) => {
+          pts.push({
+            index: pts.length,
+            strokeIdx: sIdx,
+            ptIdx: pIdx,
+            x: pt[0],
+            y: pt[1],
+          });
+        });
+      });
+      return pts;
+    }
+
+    function buildRounds(roundSeed, diffLevel) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}:${diffLevel}`);
+      const pool = shuffle(rng, LETTER_BANK[diffLevel] || LETTER_BANK.warmup);
+      return pool.slice(0, TOTAL_ROUNDS).map((item) => {
+        const targetLower = item.char.toLowerCase();
+        const distractors = shuffle(
+          rng,
+          ALL_WORDS.filter((w) => w.letter !== targetLower)
+        ).slice(0, 2);
+        const choices = shuffle(rng, [
+          { word: item.word, letter: targetLower, icon: item.icon, isTarget: true },
+          ...distractors.map((d) => ({ ...d, isTarget: false })),
+        ]);
+        return { ...item, choices };
+      });
+    }
+
+    function getPromptSpeechText() {
+      if (currentIndex >= rounds.length) {
+        return `Wonderful job! You traced and matched ${score} out of ${rounds.length} letters!`;
+      }
+      const r = rounds[currentIndex];
+      if (stage === 'trace') {
+        return `Trace ${r.name} by following the numbered dots in order.`;
+      }
+      return `Which picture starts with ${r.name}? ${r.char} says ${r.soundSpoken}.`;
+    }
+
+    bindReadAloudButton(readBtn, getPromptSpeechText, () => muted);
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        startSession(seed);
+      },
+    });
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.classList.remove('is-empty');
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.classList.add('is-empty');
+        streakEl.textContent = '';
+      }
+    }
+
+    function buildStrokePathD(points) {
+      if (!points.length) return '';
+      return points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+    }
+
+    function buildTracedSegmentsSvg(strokes, count) {
+      let seen = 0;
+      const parts = [];
+      strokes.forEach((stroke) => {
+        const strokePts = [];
+        for (let i = 0; i < stroke.length; i++) {
+          if (seen < count) {
+            strokePts.push(stroke[i]);
+          }
+          seen++;
+        }
+        if (strokePts.length >= 2) {
+          parts.push(`<path d="${buildStrokePathD(strokePts)}" fill="none" stroke="url(#rainbow-ink)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`);
+        } else if (strokePts.length === 1) {
+          parts.push(`<circle cx="${strokePts[0][0]}" cy="${strokePts[0][1]}" r="12" fill="url(#rainbow-ink)"/>`);
+        }
+      });
+      return parts.join('');
+    }
+
+    function renderTracePad() {
+      const r = rounds[currentIndex];
+      const padFrame = document.getElementById('pad-frame');
+      if (!padFrame || !r) return;
+
+      const isDone = tracedCount >= flatCheckpoints.length;
+      padFrame.classList.toggle('is-complete', isDone);
+
+      const guidePaths = r.strokes
+        .map(
+          (st) =>
+            `<path d="${buildStrokePathD(st)}" fill="none" stroke="#e2e8f0" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+             <path d="${buildStrokePathD(st)}" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" stroke-linejoin="round"/>`
+        )
+        .join('');
+
+      const paintedSvg = buildTracedSegmentsSvg(r.strokes, tracedCount);
+
+      const checkpointsHtml = flatCheckpoints
+        .map((cp) => {
+          const isReached = cp.index < tracedCount;
+          const isNext = cp.index === tracedCount;
+          const leftPct = (cp.x / 240) * 100;
+          const topPct = (cp.y / 240) * 100;
+          const cls = `lt-checkpoint-btn ${isReached ? 'is-done' : ''} ${isNext ? 'is-next' : ''}`;
+          return `<button type="button" class="${cls}" style="left:${leftPct}%;top:${topPct}%;" data-cp-idx="${cp.index}" aria-label="Checkpoint ${cp.index + 1} of ${flatCheckpoints.length}">${
+            `<span class="lt-checkpoint-dot">${isReached ? '✓' : cp.index + 1}</span>`
+          }</button>`;
+        })
+        .join('');
+
+      padFrame.innerHTML = `
+        <svg class="lt-pad-svg" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="rainbow-ink" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f43f5e"/>
+              <stop offset="28%" stop-color="#f59e0b"/>
+              <stop offset="56%" stop-color="#10b981"/>
+              <stop offset="80%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <line x1="16" y1="46" x2="224" y2="46" stroke="#bae6fd" stroke-width="2"/>
+          <line x1="16" y1="118" x2="224" y2="118" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>
+          <line x1="16" y1="192" x2="224" y2="192" stroke="#86efac" stroke-width="2.5"/>
+          ${guidePaths}
+          ${paintedSvg}
+        </svg>
+        ${checkpointsHtml}
+      `;
+
+      padFrame.querySelectorAll('[data-cp-idx]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.getAttribute('data-cp-idx'));
+          tryAdvanceCheckpoint(idx);
+        });
+      });
+    }
+
+    function tryAdvanceCheckpoint(idx) {
+      if (stage !== 'trace') return;
+      if (idx !== tracedCount) return;
+
+      tracedCount++;
+      playTone('pop', muted);
+      renderTracePad();
+
+      if (tracedCount >= flatCheckpoints.length) {
+        const r = rounds[currentIndex];
+        const padFrame = document.getElementById('pad-frame');
+        if (padFrame) {
+          popEl(padFrame);
+          showFloatingBadge(padFrame, `🌈 ${r.char}!`);
+        }
+        playTone('correct', muted);
+        speakText(`${r.name}! ${r.char} says ${r.soundSpoken.split(',')[0]}.`, { muted, rate: 0.88 });
+        stage = 'sound';
+        setTimeout(() => {
+          if (currentIndex < rounds.length && stage === 'sound') {
+            renderRoundView();
+          }
+        }, 520);
+      }
+    }
+
+    function handlePadPointer(clientX, clientY) {
+      if (stage !== 'trace' || tracedCount >= flatCheckpoints.length) return;
+      const padFrame = document.getElementById('pad-frame');
+      if (!padFrame) return;
+      const rect = padFrame.getBoundingClientRect();
+      const svgX = ((clientX - rect.left) / rect.width) * 240;
+      const svgY = ((clientY - rect.top) / rect.height) * 240;
+
+      const target = flatCheckpoints[tracedCount];
+      if (!target) return;
+      const dist = Math.hypot(svgX - target.x, svgY - target.y);
+      if (dist <= 30) {
+        tryAdvanceCheckpoint(tracedCount);
+      }
+    }
+
+    function attachPadPointerListeners() {
+      const padFrame = document.getElementById('pad-frame');
+      if (!padFrame) return;
+
+      padFrame.addEventListener('pointerdown', (e) => {
+        isPointerDown = true;
+        handlePadPointer(e.clientX, e.clientY);
+      });
+      padFrame.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        handlePadPointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        isPointerDown = false;
+      });
+    }
+
+    function handlePicturePick(choiceIndex, btnEl) {
+      if (roundSolved) return;
+      const r = rounds[currentIndex];
+      const picked = r.choices[choiceIndex];
+      if (!picked || wrongPicks.has(choiceIndex)) return;
+
+      const fb = document.getElementById('feedback');
+      soundAttempts++;
+
+      if (picked.isTarget) {
+        roundSolved = true;
+        if (soundAttempts === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(btnEl);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(btnEl, `🔥 ${streak}x Streak!`);
+        } else {
+          showFloatingBadge(btnEl, `✨ ${r.char} is for ${r.word}!`);
+        }
+
+        const msg = `Awesome! "${r.word}" starts with ${r.char} (${r.sound})!`;
+        fb.className = 'g-feedback is-good';
+        fb.textContent = msg;
+        speakText(`${r.char} is for ${r.word}!`, { muted, rate: 0.9 });
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Trace ${r.char} and find beginning sound ${r.word}`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        renderSoundSection();
+        return;
+      }
+
+      // Wrong picture pick — 2-step visual scaffold
+      wrongPicks.add(choiceIndex);
+      streak = 0;
+      updateHud();
+      shakeEl(btnEl);
+
+      if (soundAttempts === 1) {
+        showSoundHint = true;
+        playTone('hint', muted);
+        const hintMsg = `"${picked.word}" starts with "${picked.letter.toUpperCase()}". Listen for ${r.char} (${r.sound}) — try another picture!`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+        speakText(`Listen for ${r.char}. Try another picture.`, { muted, rate: 0.9 });
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Beginning sound for ${r.char}`,
+          hintText: hintMsg,
+        });
+        renderSoundSection();
+      } else {
+        // 2nd wrong attempt: reveal & explain warmly
+        roundSolved = true;
+        playTone('wrong', muted);
+        const explainMsg = `"${r.word}" starts with ${r.char} (${r.sound})! Notice the "${r.word[0].toUpperCase()}" at the start of ${r.word}.`;
+        fb.className = 'g-feedback is-bad';
+        fb.textContent = explainMsg;
+        speakText(`${r.char} is for ${r.word}.`, { muted, rate: 0.9 });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Beginning sound for ${r.char}`,
+          hintText: explainMsg,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderSoundSection();
+      }
+    }
+
+    function renderSoundSection() {
+      const r = rounds[currentIndex];
+      const soundWrap = document.getElementById('sound-stage-wrap');
+      if (!soundWrap || !r) return;
+
+      const bannerCls = `lt-sound-banner ${showSoundHint && !roundSolved ? 'is-hint-glow' : ''}`;
+      const cardsHtml = r.choices
+        .map((c, idx) => {
+          const isWrong = wrongPicks.has(idx);
+          const isCorrectShown = roundSolved && c.isTarget;
+          const isSuggest = showSoundHint && !roundSolved && !isWrong && c.isTarget && soundAttempts >= 1;
+          const cls = [
+            'lt-pic-card',
+            isCorrectShown ? 'is-correct' : '',
+            isWrong ? 'is-wrong' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          const showLabel = roundSolved || isWrong;
+          const labelHtml = showLabel
+            ? `<span class="lt-pic-label"><strong>${c.word[0].toUpperCase()}</strong>${c.word.slice(1)}</span>`
+            : `<span class="lt-pic-label">${c.word}</span>`;
+          return `<button type="button" class="${cls}" data-pic-idx="${idx}" aria-label="Picture: ${c.word}" ${roundSolved || isWrong ? 'disabled' : ''}>
+            ${ICONS[c.icon] || ''}
+            ${labelHtml}
+          </button>`;
+        })
+        .join('');
+
+      const nextBtnHtml = roundSolved
+        ? `<div class="g-actions">
+            <button type="button" class="g-btn g-btn-accent" id="next-btn">${
+              currentIndex + 1 >= rounds.length ? 'See My Results →' : 'Next Letter →'
+            }</button>
+          </div>`
+        : '';
+
+      soundWrap.innerHTML = `
+        <div class="${bannerCls}">
+          <span class="lt-big-letter">${r.char}</span>
+          <span class="lt-sound-text">${r.name} says <strong>${r.sound}</strong></span>
+          <button type="button" class="g-read-btn" id="say-letter-btn">🔊 Hear Letter</button>
+        </div>
+        <div class="lt-pic-grid">${cardsHtml}</div>
+        ${nextBtnHtml}
+      `;
+
+      const sayLetterBtn = document.getElementById('say-letter-btn');
+      bindReadAloudButton(sayLetterBtn, () => `${r.name}. ${r.char} says ${r.soundSpoken.split(',')[0]}.`, () => muted);
+
+      soundWrap.querySelectorAll('[data-pic-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          handlePicturePick(Number(btn.getAttribute('data-pic-idx')), btn);
+        });
+      });
+
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          stopSpeech();
+          currentIndex++;
+          initRoundState();
+          renderRoundView();
+        });
+      }
+      bridge.reportHeight();
+    }
+
+    function initRoundState() {
+      const r = rounds[currentIndex];
+      stage = 'trace';
+      flatCheckpoints = r ? flattenCheckpoints(r.strokes) : [];
+      tracedCount = 0;
+      isPointerDown = false;
+      soundAttempts = 0;
+      wrongPicks = new Set();
+      roundSolved = false;
+      showSoundHint = false;
+    }
+
+    function renderRoundView() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      const traceStepCls = `lt-step-pill ${stage === 'trace' ? 'is-active' : 'is-done'}`;
+      const soundStepCls = `lt-step-pill ${stage === 'sound' ? 'is-active' : ''}`;
+
+      if (stage === 'trace') {
+        cardEl.innerHTML = `
+          <div class="lt-stage-bar">
+            <span class="${traceStepCls}">1. Trace ${r.char}</span>
+            <span class="${soundStepCls}">2. Pick Sound</span>
+          </div>
+          <p class="g-prompt">Drag across or tap dots 1 to ${flatCheckpoints.length} to paint <strong>${r.name}</strong> in rainbow ink!</p>
+          <div class="lt-pad-wrap">
+            <div class="lt-pad-frame" id="pad-frame" role="region" aria-label="Letter tracing pad for ${r.name}"></div>
+            <div class="lt-trace-controls">
+              <button type="button" class="g-btn g-btn-ghost" id="reset-trace-btn">↺ Clear Ink</button>
+              <button type="button" class="g-btn g-btn-primary" id="tap-next-btn">Tap Next Dot (${tracedCount + 1})</button>
+            </div>
+          </div>
+          <div class="g-feedback is-empty" id="feedback" aria-live="polite">Start at glowing dot #1!</div>
+        `;
+
+        renderTracePad();
+        attachPadPointerListeners();
+
+        document.getElementById('reset-trace-btn').addEventListener('click', () => {
+          tracedCount = 0;
+          playTone('tap', muted);
+          renderTracePad();
+          const tapBtn = document.getElementById('tap-next-btn');
+          if (tapBtn) tapBtn.textContent = `Tap Next Dot (1)`;
+        });
+
+        document.getElementById('tap-next-btn').addEventListener('click', () => {
+          tryAdvanceCheckpoint(tracedCount);
+          const tapBtn = document.getElementById('tap-next-btn');
+          if (tapBtn && tracedCount < flatCheckpoints.length) {
+            tapBtn.textContent = `Tap Next Dot (${tracedCount + 1})`;
+          }
+        });
+      } else {
+        cardEl.innerHTML = `
+          <div class="lt-stage-bar">
+            <span class="${traceStepCls}">✓ 1. Traced ${r.char}</span>
+            <span class="${soundStepCls}">2. Pick Sound</span>
+          </div>
+          <p class="g-prompt">Which picture starts with the letter <strong>${r.char}</strong>?</p>
+          <div id="sound-stage-wrap"></div>
+          <div class="g-feedback is-empty" id="feedback" aria-live="polite">Tap the picture that starts with ${r.char}!</div>
+        `;
+        renderSoundSection();
+      }
+
+      bridge.reportHeight();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Rainbow Letter Artist!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Letters)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      initRoundState();
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRoundView();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

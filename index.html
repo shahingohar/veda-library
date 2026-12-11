@@ -271,11 +271,86 @@
       color: var(--muted);
     }
 
-    /* Cards Grid */
+    /* Subject & Topic Groups */
     .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .subject-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .subject-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+    .subject-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .subject-meta {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .topic-group {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .topic-group > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      user-select: none;
+    }
+    .topic-group > summary::-webkit-details-marker { display: none; }
+    .topic-group > summary:hover { background: var(--surface-soft); }
+    .topic-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .topic-caret {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 140ms ease;
+    }
+    .topic-group[open] .topic-caret { transform: rotate(90deg); }
+    .topic-summary-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .topic-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
     }
     .card {
       background: var(--surface);
@@ -706,8 +781,11 @@ window.addEventListener('message', (event) =&gt; {
 
     const formatGrade = (g) => GRADE_LABELS[g] || titleCase(g);
 
+    const SUBJECT_ORDER = ['math', 'literacy', 'science', 'logic', 'social-studies', 'art', 'music'];
+
     const state = {
       catalog: null,
+      coverage: null,
       search: '',
       type: 'all',
       subject: 'all',
@@ -752,9 +830,15 @@ window.addEventListener('message', (event) =&gt; {
     const apiEndpointsBox = document.getElementById('api-endpoints-box');
 
     function populateFacets(facets) {
+      const sortedSubjects = [...facets.subjects].sort((a, b) => {
+        const ia = SUBJECT_ORDER.indexOf(a.value);
+        const ib = SUBJECT_ORDER.indexOf(b.value);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.value.localeCompare(b.value);
+      });
+
       subjectSelect.innerHTML =
         '<option value="all">All Subjects</option>' +
-        facets.subjects
+        sortedSubjects
           .map((s) => `<option value="${s.value}">${titleCase(s.value)} (${s.count})</option>`)
           .join('');
 
@@ -769,12 +853,12 @@ window.addEventListener('message', (event) =&gt; {
           .join('');
 
       topicChipsEl.innerHTML =
-        '<span class="chip-label">Topic:</span>' +
-        `<button type="button" class="chip is-topic ${state.topic === 'all' ? 'is-active' : ''}" data-topic="all">All</button>` +
-        facets.topics
+        '<span class="chip-label">Subject:</span>' +
+        `<button type="button" class="chip is-topic ${state.subject === 'all' ? 'is-active' : ''}" data-subject-chip="all">All Subjects</button>` +
+        sortedSubjects
           .map(
-            (t) =>
-              `<button type="button" class="chip is-topic ${state.topic === t.value ? 'is-active' : ''}" data-topic="${t.value}">#${t.value} (${t.count})</button>`
+            (s) =>
+              `<button type="button" class="chip is-topic ${state.subject === s.value ? 'is-active' : ''}" data-subject-chip="${s.value}">${titleCase(s.value)} (${s.count})</button>`
           )
           .join('');
 
@@ -784,9 +868,9 @@ window.addEventListener('message', (event) =&gt; {
           render();
         });
       });
-      topicChipsEl.querySelectorAll('[data-topic]').forEach((btn) => {
+      topicChipsEl.querySelectorAll('[data-subject-chip]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.topic = btn.getAttribute('data-topic');
+          state.subject = btn.getAttribute('data-subject-chip');
           render();
         });
       });
@@ -794,7 +878,13 @@ window.addEventListener('message', (event) =&gt; {
 
     function getFilteredItems() {
       if (!state.catalog) return [];
-      const q = state.search.trim().toLowerCase();
+      const q = state.search.trim().toLowerCase().replace(/^#/, '');
+      const topicTitleById = new Map();
+      if (state.coverage && Array.isArray(state.coverage.topics)) {
+        for (const t of state.coverage.topics) {
+          for (const id of t.matchedItemIds || []) topicTitleById.set(id, t.title);
+        }
+      }
       return state.catalog.items.filter((item) => {
         if (state.type !== 'all' && item.type !== state.type) return false;
         if (state.subject !== 'all' && item.subject !== state.subject) return false;
@@ -805,6 +895,7 @@ window.addEventListener('message', (event) =&gt; {
             item.title,
             item.description,
             item.subject,
+            topicTitleById.get(item.id) || '',
             ...item.topics,
             ...item.grades,
             ...item.skills,
@@ -818,6 +909,85 @@ window.addEventListener('message', (event) =&gt; {
       });
     }
 
+    function renderCardHtml(item) {
+      const isGame = item.type === 'game';
+      const gradesLabel = item.grades.map(formatGrade).join(' &bull; ');
+      const itemUrl = `./${item.url}`;
+      return `
+        <article class="card">
+          <div class="card-badges">
+            <span class="badge ${isGame ? 'badge-game' : 'badge-worksheet'}">${isGame ? 'Interactive Game' : 'Printable Worksheet'}</span>
+            <span class="badge badge-neutral">${gradesLabel}</span>
+            <span class="badge badge-neutral">~${item.estimatedMinutes} min</span>
+          </div>
+          <h2>${escapeHtml(item.title)}</h2>
+          <p>${escapeHtml(item.description)}</p>
+          <div class="topic-list">
+            ${item.topics.slice(0, 3).map((t) => `<span class="topic-tag">#${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <div class="card-footer">
+            ${
+              isGame
+                ? `<button type="button" class="btn btn-accent" data-play="${escapeHtml(item.id)}">Play Interactive Game</button>`
+                : `<a class="btn btn-primary" href="${escapeHtml(itemUrl)}" target="_blank" rel="noopener">Open &amp; Print</a>
+                   <button type="button" class="btn" data-play="${escapeHtml(item.id)}">Preview</button>`
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function groupItemsBySubjectAndTopic(items) {
+      const byId = new Map(items.map((i) => [i.id, i]));
+      const assigned = new Set();
+      const subjectMap = new Map();
+      const sortTopicItems = (arr) =>
+        [...arr].sort((a, b) => (a.type !== b.type ? (a.type === 'game' ? -1 : 1) : a.title.localeCompare(b.title)));
+
+      if (state.coverage && Array.isArray(state.coverage.topics)) {
+        for (const t of state.coverage.topics) {
+          const matched = [];
+          for (const id of t.matchedItemIds || []) {
+            const found = byId.get(id);
+            if (found) {
+              matched.push(found);
+              assigned.add(id);
+            }
+          }
+          if (!matched.length) continue;
+          const list = subjectMap.get(t.subject) || [];
+          list.push({ id: t.id, title: t.title, grades: t.grades || [], items: sortTopicItems(matched) });
+          subjectMap.set(t.subject, list);
+        }
+      }
+
+      const unmapped = new Map();
+      for (const item of items) {
+        if (assigned.has(item.id)) continue;
+        const list = unmapped.get(item.subject) || [];
+        list.push(item);
+        unmapped.set(item.subject, list);
+      }
+      for (const [subj, list] of unmapped.entries()) {
+        const existing = subjectMap.get(subj) || [];
+        existing.push({
+          id: `${subj}-more`,
+          title: existing.length ? 'More Activities' : 'All Activities',
+          grades: [],
+          items: sortTopicItems(list),
+        });
+        subjectMap.set(subj, existing);
+      }
+
+      return [...subjectMap.keys()]
+        .sort((a, b) => {
+          const ia = SUBJECT_ORDER.indexOf(a);
+          const ib = SUBJECT_ORDER.indexOf(b);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+        })
+        .map((subj) => ({ subject: subj, topics: subjectMap.get(subj) }));
+    }
+
     function render() {
       if (!state.catalog) return;
 
@@ -825,8 +995,8 @@ window.addEventListener('message', (event) =&gt; {
       gradeChipsEl.querySelectorAll('[data-grade]').forEach((b) =>
         b.classList.toggle('is-active', b.getAttribute('data-grade') === state.grade)
       );
-      topicChipsEl.querySelectorAll('[data-topic]').forEach((b) =>
-        b.classList.toggle('is-active', b.getAttribute('data-topic') === state.topic)
+      topicChipsEl.querySelectorAll('[data-subject-chip]').forEach((b) =>
+        b.classList.toggle('is-active', b.getAttribute('data-subject-chip') === state.subject)
       );
       document.querySelectorAll('[data-type]').forEach((b) =>
         b.classList.toggle('is-active', b.getAttribute('data-type') === state.type)
@@ -838,11 +1008,13 @@ window.addEventListener('message', (event) =&gt; {
       clearFiltersBtn.style.display = hasFilters ? 'inline-flex' : 'none';
 
       const items = getFilteredItems();
-      resultsCountEl.textContent = `Showing ${items.length} of ${state.catalog.totalItems} learning activities`;
+      const grouped = groupItemsBySubjectAndTopic(items);
+      const totalTopics = grouped.reduce((sum, g) => sum + g.topics.length, 0);
+      resultsCountEl.textContent = `Showing ${items.length} of ${state.catalog.totalItems} learning activities across ${totalTopics} topic${totalTopics === 1 ? '' : 's'}`;
 
       if (items.length === 0) {
         gridEl.innerHTML = `
-          <div class="empty-state" style="grid-column: 1 / -1">
+          <div class="empty-state">
             <h3 style="margin:0 0 6px;color:var(--ink)">No matching activities</h3>
             <p style="margin:0">Try clearing one of your topic or grade filters.</p>
           </div>
@@ -850,33 +1022,47 @@ window.addEventListener('message', (event) =&gt; {
         return;
       }
 
-      gridEl.innerHTML = items
-        .map((item) => {
-          const isGame = item.type === 'game';
-          const gradesLabel = item.grades.map(formatGrade).join(' &bull; ');
-          const itemUrl = `./${item.url}`;
+      const expandAll = Boolean(state.search.trim() || state.subject !== 'all' || state.grade !== 'all');
+      gridEl.innerHTML = grouped
+        .map((sg) => {
+          const subjItems = sg.topics.reduce((s, t) => s + t.items.length, 0);
           return `
-            <article class="card">
-              <div class="card-badges">
-                <span class="badge ${isGame ? 'badge-game' : 'badge-worksheet'}">${isGame ? 'Interactive Game' : 'Printable Worksheet'}</span>
-                <span class="badge badge-neutral">${titleCase(item.subject)}</span>
-                <span class="badge badge-neutral">${gradesLabel}</span>
-                <span class="badge badge-neutral">~${item.estimatedMinutes} min</span>
+            <section class="subject-section">
+              <div class="subject-header">
+                <h2>${escapeHtml(titleCase(sg.subject))}</h2>
+                <span class="subject-meta">${sg.topics.length} topic${sg.topics.length === 1 ? '' : 's'} &middot; ${subjItems} activities</span>
               </div>
-              <h2>${item.title}</h2>
-              <p>${item.description}</p>
-              <div class="topic-list">
-                ${item.topics.map((t) => `<span class="topic-tag">#${t}</span>`).join('')}
-              </div>
-              <div class="card-footer">
-                ${
-                  isGame
-                    ? `<button type="button" class="btn btn-accent" data-play="${item.id}">Play Interactive Game</button>`
-                    : `<a class="btn btn-primary" href="${itemUrl}" target="_blank" rel="noopener">Open &amp; Print</a>
-                       <button type="button" class="btn" data-play="${item.id}">Preview</button>`
-                }
-              </div>
-            </article>
+              ${sg.topics
+                .map((tg, idx) => {
+                  const games = tg.items.filter((i) => i.type === 'game').length;
+                  const sheets = tg.items.length - games;
+                  const openAttr = expandAll || idx === 0 ? ' open' : '';
+                  const gradeRange = tg.grades.length > 1
+                    ? `${formatGrade(tg.grades[0])} – ${formatGrade(tg.grades[tg.grades.length - 1])}`
+                    : tg.grades.length === 1
+                      ? formatGrade(tg.grades[0])
+                      : '';
+                  return `
+                    <details class="topic-group"${openAttr}>
+                      <summary>
+                        <span class="topic-summary-left">
+                          <span class="topic-caret">&#9654;</span>
+                          <span>${escapeHtml(tg.title)}</span>
+                        </span>
+                        <span class="topic-summary-meta">
+                          ${gradeRange ? `<span class="badge badge-neutral">${escapeHtml(gradeRange)}</span>` : ''}
+                          ${games ? `<span class="badge badge-game">${games} ${games === 1 ? 'game' : 'games'}</span>` : ''}
+                          ${sheets ? `<span class="badge badge-worksheet">${sheets} ${sheets === 1 ? 'sheet' : 'sheets'}</span>` : ''}
+                        </span>
+                      </summary>
+                      <div class="topic-cards-grid">
+                        ${tg.items.map(renderCardHtml).join('')}
+                      </div>
+                    </details>
+                  `;
+                })
+                .join('')}
+            </section>
           `;
         })
         .join('');
@@ -1064,14 +1250,16 @@ GET ${base}api/coverage.json`;
       ]);
       if (!catalogRes.ok) throw new Error(`HTTP ${catalogRes.status}`);
       state.catalog = await catalogRes.json();
+      if (coverageRes && coverageRes.ok) {
+        try {
+          state.coverage = await coverageRes.json();
+        } catch {}
+      }
       apiStatusEl.textContent = `API v${state.catalog.schemaVersion} • ${state.catalog.totalItems} items`;
       populateFacets(state.catalog.facets);
       render();
-      if (coverageRes && coverageRes.ok) {
-        try {
-          const cov = await coverageRes.json();
-          renderCoverage(cov);
-        } catch {}
+      if (state.coverage) {
+        renderCoverage(state.coverage);
       }
     } catch (err) {
       apiStatusEl.textContent = 'API load failed';

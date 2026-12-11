@@ -1,0 +1,29 @@
+{
+  "id": "literacy/letter-trace-phonics-pad-game",
+  "slug": "letter-trace-phonics-pad-game",
+  "subject": "literacy",
+  "title": "Rainbow Letter Trace & Sound Pad",
+  "description": "Guided rainbow handwriting and phonics pad where learners trace uppercase and lowercase letters along numbered checkpoints and match each letter to its beginning sound picture.",
+  "type": "game",
+  "topics": ["letters", "phonics", "handwriting", "beginning-sounds"],
+  "grades": ["pre-k", "kindergarten"],
+  "ageRange": [4, 6],
+  "skills": [
+    "Recognizing and naming uppercase and lowercase letters",
+    "Tracing letter strokes along guided checkpoints",
+    "Connecting letters to their primary beginning consonant and vowel sounds",
+    "Matching beginning phonics sounds to illustrated words"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.RF.K.1.D",
+    "CCSS.ELA-LITERACY.RF.K.3.A"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

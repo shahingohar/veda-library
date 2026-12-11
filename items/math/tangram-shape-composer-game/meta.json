@@ -1,0 +1,36 @@
+{
+  "id": "math/tangram-shape-composer-game",
+  "slug": "tangram-shape-composer-game",
+  "subject": "math",
+  "title": "Pattern-Block Shape Composer",
+  "description": "Compose composite silhouettes like rockets, hexagons, houses, and boats by picking pattern-block triangles, squares, trapezoids, and rhombuses to fill each dashed region.",
+  "type": "game",
+  "topics": [
+    "shapes",
+    "geometry",
+    "spatial-reasoning"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1"
+  ],
+  "ageRange": [4, 7],
+  "skills": [
+    "Composing larger shapes from simple 2D shapes",
+    "Recognizing triangles, squares, trapezoids, and rhombuses",
+    "Developing spatial reasoning and shape-part relationships"
+  ],
+  "standards": [
+    "CCSS.MATH.K.G.B.6",
+    "CCSS.MATH.1.G.A.2"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

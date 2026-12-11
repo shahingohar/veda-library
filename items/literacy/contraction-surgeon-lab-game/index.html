@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contraction Workshop Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .cw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cw-sentence-banner {
+      background: linear-gradient(135deg, #f0f9ff, #fefce8);
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .cw-sentence-text {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+    .cw-blank {
+      display: inline-block;
+      min-width: 72px;
+      padding: 1px 10px;
+      margin: 0 2px;
+      border-radius: 8px;
+      background: #e0e7ff;
+      border: 2px dashed #6366f1;
+      color: #3730a3;
+      font-weight: 900;
+    }
+    .cw-blank.is-filled {
+      background: #dcfce7;
+      border-style: solid;
+      border-color: #16a34a;
+      color: #166534;
+    }
+    .cw-meaning-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .cw-bench {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 16px 10px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .cw-bench.is-fused {
+      background: linear-gradient(180deg, #f0fdf4 0%, #fefce8 100%);
+      border-color: #22c55e;
+    }
+    .cw-bench-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+    .cw-words-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .cw-word-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+    }
+    .cw-word-group.is-hint-word {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+    .cw-plus {
+      font-size: 22px;
+      font-weight: 900;
+      color: #6366f1;
+    }
+    .cw-tile {
+      position: relative;
+      min-width: 44px;
+      height: 52px;
+      padding: 0 6px;
+      border-radius: 12px;
+      border: 2.5px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.1);
+      transition: transform 110ms ease, background 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+    .cw-tile:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+    .cw-tile:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+    .cw-tile.is-snipped {
+      border-style: dashed;
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #dc2626;
+      text-decoration: line-through;
+      opacity: 0.72;
+      transform: translateY(-4px) rotate(-4deg);
+    }
+    .cw-tile.is-snipped::after {
+      content: '✂️';
+      position: absolute;
+      top: -11px;
+      right: -7px;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .cw-tile.is-hint-tile {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+    .cw-preview-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 54px;
+      padding: 8px 18px;
+      border-radius: 16px;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .cw-apostrophe-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 32px;
+      margin: 0 1px;
+      border-radius: 8px;
+      background: #facc15;
+      color: #78350f;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+    }
+    .cw-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .cw-choice-btn {
+      min-height: 58px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 21px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 100ms ease, border-color 140ms ease, background 140ms ease;
+    }
+    .cw-choice-btn:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+    .cw-choice-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .cw-choice-btn.is-wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #b91c1c;
+      opacity: 0.58;
+    }
+    @media (max-width: 400px) {
+      .cw-tile {
+        min-width: 36px;
+        height: 48px;
+        font-size: 21px;
+        padding: 0 4px;
+      }
+      .cw-word-group {
+        gap: 3px;
+        padding: 5px 6px;
+      }
+      .cw-words-row {
+        gap: 6px 8px;
+      }
+      .cw-choice-btn {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Contraction Workshop Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="cw-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read aloud">🔊 Hear Sentence</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, speakText, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/contraction-surgeon-lab-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Forming common contractions with not, is, are, will, have, and am',
+      'Placing the apostrophe accurately where letters are omitted',
+      "Distinguishing irregular contractions such as won't, can't, and let's",
+      'Selecting the right contraction to complete a sentence in context',
+    ];
+
+    // Tile-snipping workshop items:
+    // snipKeys: array of valid target sets (each key is '1-<idx>' or '2-<idx>')
+    const SNIP_BANK = {
+      warmup: [
+        {
+          mode: 'snip', w1: 'do', w2: 'not', contraction: "don't",
+          snipSets: [['2-1']],
+          sentence: 'I ___ want to miss the science show!',
+          fullSpoken: "do plus not becomes don't. I don't want to miss the science show!",
+          explain: `Snip the "o" in "not" and pop in an apostrophe to make "don't"!`,
+        },
+        {
+          mode: 'snip', w1: 'is', w2: 'not', contraction: "isn't",
+          snipSets: [['2-1']],
+          sentence: 'It ___ raining anymore, so we can play outside.',
+          fullSpoken: "is plus not becomes isn't. It isn't raining anymore.",
+          explain: `Snip the "o" in "not" and place the apostrophe there: "isn't"!`,
+        },
+        {
+          mode: 'snip', w1: 'did', w2: 'not', contraction: "didn't",
+          snipSets: [['2-1']],
+          sentence: 'Maya ___ forget her library book today.',
+          fullSpoken: "did plus not becomes didn't. Maya didn't forget her library book.",
+          explain: `Snip the "o" in "not" and pop in the apostrophe: "didn't"!`,
+        },
+        {
+          mode: 'snip', w1: 'was', w2: 'not', contraction: "wasn't",
+          snipSets: [['2-1']],
+          sentence: 'The puzzle ___ too hard after all!',
+          fullSpoken: "was plus not becomes wasn't. The puzzle wasn't too hard.",
+          explain: `Snip the "o" in "not" to fuse "was" and "not" into "wasn't"!`,
+        },
+        {
+          mode: 'snip', w1: 'she', w2: 'is', contraction: "she's",
+          snipSets: [['2-0']],
+          sentence: '___ building a tall tower of blocks.',
+          fullSpoken: "she plus is becomes she's. She's building a tall tower.",
+          explain: `Snip the "i" in "is" and add an apostrophe to get "she's"!`,
+        },
+        {
+          mode: 'snip', w1: 'he', w2: 'is', contraction: "he's",
+          snipSets: [['2-0']],
+          sentence: '___ riding his bright blue bike.',
+          fullSpoken: "he plus is becomes he's. He's riding his bright blue bike.",
+          explain: `Snip the "i" in "is" and pop in the apostrophe: "he's"!`,
+        },
+        {
+          mode: 'snip', w1: 'it', w2: 'is', contraction: "it's",
+          snipSets: [['2-0']],
+          sentence: 'Look outside — ___ a sunny morning!',
+          fullSpoken: "it plus is becomes it's. It's a sunny morning!",
+          explain: `Snip the "i" in "is" and replace it with an apostrophe: "it's"!`,
+        },
+        {
+          mode: 'snip', w1: 'that', w2: 'is', contraction: "that's",
+          snipSets: [['2-0']],
+          sentence: '___ the biggest pumpkin in the patch!',
+          fullSpoken: "that plus is becomes that's. That's the biggest pumpkin!",
+          explain: `Snip the "i" in "is" and pop in an apostrophe: "that's"!`,
+        },
+      ],
+      practice: [
+        {
+          mode: 'snip', w1: 'they', w2: 'are', contraction: "they're",
+          snipSets: [['2-0']],
+          sentence: '___ painting a giant rainbow mural.',
+          fullSpoken: "they plus are becomes they're. They're painting a rainbow mural.",
+          explain: `Snip the "a" in "are" and replace it with an apostrophe: "they're"!`,
+        },
+        {
+          mode: 'snip', w1: 'we', w2: 'are', contraction: "we're",
+          snipSets: [['2-0']],
+          sentence: '___ going on a nature hike after lunch.',
+          fullSpoken: "we plus are becomes we're. We're going on a nature hike.",
+          explain: `Snip the "a" in "are" to fuse "we" + "are" into "we're"!`,
+        },
+        {
+          mode: 'snip', w1: 'you', w2: 'are', contraction: "you're",
+          snipSets: [['2-0']],
+          sentence: '___ doing a fantastic job today!',
+          fullSpoken: "you plus are becomes you're. You're doing a fantastic job!",
+          explain: `Snip the "a" in "are" and pop in the apostrophe: "you're"!`,
+        },
+        {
+          mode: 'snip', w1: 'I', w2: 'will', contraction: "I'll",
+          snipSets: [['2-0', '2-1']],
+          sentence: '___ help you carry the art supplies.',
+          fullSpoken: "I plus will becomes I'll. I'll help you carry the art supplies.",
+          explain: `Snip "w" and "i" in "will" and pop in an apostrophe to make "I'll"!`,
+        },
+        {
+          mode: 'snip', w1: 'she', w2: 'will', contraction: "she'll",
+          snipSets: [['2-0', '2-1']],
+          sentence: '___ read the next chapter aloud.',
+          fullSpoken: "she plus will becomes she'll. She'll read the next chapter.",
+          explain: `Snip "w" and "i" in "will" and add an apostrophe: "she'll"!`,
+        },
+        {
+          mode: 'snip', w1: 'we', w2: 'have', contraction: "we've",
+          snipSets: [['2-0', '2-1']],
+          sentence: '___ visited the science museum twice.',
+          fullSpoken: "we plus have becomes we've. We've visited the science museum.",
+          explain: `Snip "h" and "a" in "have" and pop in an apostrophe: "we've"!`,
+        },
+        {
+          mode: 'snip', w1: 'they', w2: 'have', contraction: "they've",
+          snipSets: [['2-0', '2-1']],
+          sentence: '___ planted sunflower seeds in the garden.',
+          fullSpoken: "they plus have becomes they've. They've planted sunflower seeds.",
+          explain: `Snip "h" and "a" in "have" to fuse into "they've"!`,
+        },
+        {
+          mode: 'snip', w1: 'would', w2: 'not', contraction: "wouldn't",
+          snipSets: [['2-1']],
+          sentence: 'The sleepy cat ___ get off the warm blanket.',
+          fullSpoken: "would plus not becomes wouldn't. The sleepy cat wouldn't move.",
+          explain: `Snip the "o" in "not" and place the apostrophe there: "wouldn't"!`,
+        },
+      ],
+      challengeSnip: [
+        {
+          mode: 'snip', w1: 'can', w2: 'not', contraction: "can't",
+          snipSets: [['2-0', '2-1'], ['1-2', '2-1']],
+          sentence: 'Penguins ___ fly, but they swim super fast!',
+          fullSpoken: "can plus not becomes can't. Penguins can't fly, but they swim fast!",
+          explain: `"Can" + "not" snips one "n" and the "o" to become "can't"!`,
+        },
+        {
+          mode: 'snip', w1: 'let', w2: 'us', contraction: "let's",
+          snipSets: [['2-0']],
+          sentence: '___ build a cardboard rocket ship together!',
+          fullSpoken: "let plus us becomes let's. Let's build a cardboard rocket ship!",
+          explain: `Snip the "u" in "us" and pop in an apostrophe to make "let's"!`,
+        },
+        {
+          mode: 'snip', w1: 'I', w2: 'am', contraction: "I'm",
+          snipSets: [['2-0']],
+          sentence: '___ excited to learn how contractions work!',
+          fullSpoken: "I plus am becomes I'm. I'm excited to learn!",
+          explain: `Snip the "a" in "am" and pop in an apostrophe: "I'm"!`,
+        },
+        {
+          mode: 'snip', w1: 'could', w2: 'not', contraction: "couldn't",
+          snipSets: [['2-1']],
+          sentence: 'Leo ___ stop giggling at the silly joke.',
+          fullSpoken: "could plus not becomes couldn't. Leo couldn't stop giggling.",
+          explain: `Snip the "o" in "not" and pop in the apostrophe: "couldn't"!`,
+        },
+      ],
+      challengeSentence: [
+        {
+          mode: 'sentence',
+          w1: 'will', w2: 'not', contraction: "won't",
+          choices: ["won't", "willn't", "wasn't"],
+          sentence: 'The stubborn zipper ___ budge until we wiggle it!',
+          fullSpoken: "will plus not becomes won't. The stubborn zipper won't budge.",
+          explain: `"Will + not" is a special rule-breaker contraction: it transforms into "won't"!`,
+        },
+        {
+          mode: 'sentence',
+          w1: 'can', w2: 'not', contraction: "can't",
+          choices: ["can't", "cann't", "could't"],
+          sentence: 'Without a flashlight, we ___ see inside the tent.',
+          fullSpoken: "can plus not becomes can't. We can't see inside the tent.",
+          explain: `"Can + not" drops one "n" and the "o" to become "can't"!`,
+        },
+        {
+          mode: 'sentence',
+          w1: 'let', w2: 'us', contraction: "let's",
+          choices: ["let's", "lets'", "le'ts"],
+          sentence: '___ pack our snacks before the bus arrives!',
+          fullSpoken: "let plus us becomes let's. Let's pack our snacks!",
+          explain: `"Let + us" drops the "u" and puts the apostrophe right there: "let's"!`,
+        },
+        {
+          mode: 'sentence',
+          w1: 'they', w2: 'are', contraction: "they're",
+          choices: ["they're", "there's", "they've"],
+          sentence: 'Look at the puppies — ___ chasing butterflies!',
+          fullSpoken: "they plus are becomes they're. They're chasing butterflies!",
+          explain: `"They + are" drops the "a" to form "they're"!`,
+        },
+      ],
+    };
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '7303';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+
+    // Per-round state
+    let snippedKeys = new Set();
+    let wrongChoiceSet = new Set();
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let showHintVisual = false;
+
+    function buildRounds(roundSeed, diffLevel) {
+      const rng = createRng(`${ITEM_ID}:${roundSeed}:${diffLevel}`);
+      if (diffLevel === 'challenge') {
+        const snips = shuffle(rng, SNIP_BANK.challengeSnip).slice(0, 3);
+        const sents = shuffle(rng, SNIP_BANK.challengeSentence)
+          .slice(0, 3)
+          .map((item) => ({ ...item, choices: shuffle(rng, item.choices) }));
+        return shuffle(rng, [...snips, ...sents]);
+      }
+      const pool = SNIP_BANK[diffLevel] || SNIP_BANK.warmup;
+      return shuffle(rng, pool).slice(0, TOTAL_ROUNDS);
+    }
+
+    function getPromptSpeechText() {
+      if (currentIndex >= rounds.length) {
+        return `Contraction master! You completed ${score} out of ${rounds.length} rounds!`;
+      }
+      const r = rounds[currentIndex];
+      const spokenSentence = r.sentence.replace('___', `${r.w1} ${r.w2}`);
+      return `Make a contraction for ${r.w1} plus ${r.w2}. ${spokenSentence}`;
+    }
+
+    bindReadAloudButton(readBtn, getPromptSpeechText, () => muted);
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (muted) stopSpeech();
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    });
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: level,
+      onChange(nextLevel) {
+        level = nextLevel;
+        startSession(seed);
+      },
+    });
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.classList.remove('is-empty');
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.classList.add('is-empty');
+        streakEl.textContent = '';
+      }
+    }
+
+    function buildPreviewHtml(r) {
+      const tokens = [];
+      const w1Chars = [...r.w1];
+      const w2Chars = [...r.w2];
+
+      let insertedApostrophe = false;
+      const emitChar = (ch, key) => {
+        if (snippedKeys.has(key)) {
+          if (!insertedApostrophe) {
+            tokens.push(`<span class="cw-apostrophe-badge" aria-label="apostrophe">'</span>`);
+            insertedApostrophe = true;
+          }
+        } else {
+          tokens.push(`<span>${ch}</span>`);
+        }
+      };
+
+      w1Chars.forEach((ch, i) => emitChar(ch, `1-${i}`));
+      if (snippedKeys.size === 0) {
+        tokens.push(`<span style="width:12px;display:inline-block;"></span>`);
+      }
+      w2Chars.forEach((ch, i) => emitChar(ch, `2-${i}`));
+      return tokens.join('');
+    }
+
+    function isSnipMatch(r) {
+      return r.snipSets.some((validArr) => {
+        if (validArr.length !== snippedKeys.size) return false;
+        return validArr.every((k) => snippedKeys.has(k));
+      });
+    }
+
+    function renderSnipWorkshop() {
+      const r = rounds[currentIndex];
+      const bench = document.getElementById('bench-box');
+      const wordsRow = document.getElementById('words-row');
+      const previewEl = document.getElementById('preview-box');
+      const sentenceEl = document.getElementById('sentence-text');
+      if (!bench || !wordsRow || !previewEl) return;
+
+      bench.classList.toggle('is-fused', roundSolved);
+
+      const primaryTargetKeys = new Set(r.snipSets[0]);
+      const renderWordTiles = (word, prefix) =>
+        [...word]
+          .map((ch, i) => {
+            const key = `${prefix}-${i}`;
+            const snipped = snippedKeys.has(key);
+            const isHint = showHintVisual && !roundSolved && primaryTargetKeys.has(key) && !snipped;
+            const cls = ['cw-tile', snipped ? 'is-snipped' : '', isHint ? 'is-hint-tile' : '']
+              .filter(Boolean)
+              .join(' ');
+            return `<button type="button" class="${cls}" data-tile-key="${key}" aria-pressed="${snipped}" aria-label="Letter ${ch}${snipped ? ', snipped out' : ''}" ${roundSolved ? 'disabled' : ''}>${ch}</button>`;
+          })
+          .join('');
+
+      const w2HintClass = showHintVisual && !roundSolved ? 'is-hint-word' : '';
+      wordsRow.innerHTML = `
+        <div class="cw-word-group" aria-label="First word ${r.w1}">${renderWordTiles(r.w1, '1')}</div>
+        <span class="cw-plus" aria-hidden="true">+</span>
+        <div class="cw-word-group ${w2HintClass}" aria-label="Second word ${r.w2}">${renderWordTiles(r.w2, '2')}</div>
+      `;
+
+      previewEl.innerHTML = buildPreviewHtml(r);
+
+      const blankText = roundSolved ? r.contraction : '___';
+      sentenceEl.innerHTML = r.sentence.replace(
+        '___',
+        `<span class="cw-blank ${roundSolved ? 'is-filled' : ''}">${blankText}</span>`
+      );
+
+      wordsRow.querySelectorAll('[data-tile-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundSolved) return;
+          const key = btn.getAttribute('data-tile-key');
+          if (snippedKeys.has(key)) {
+            snippedKeys.delete(key);
+            playTone('tap', muted);
+          } else {
+            snippedKeys.add(key);
+            playTone('pop', muted);
+          }
+          renderSnipWorkshop();
+        });
+      });
+    }
+
+    function handleFuseCheck() {
+      if (roundSolved) return;
+      const r = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      const bench = document.getElementById('bench-box');
+
+      if (snippedKeys.size === 0) {
+        playTone('wrong', muted);
+        shakeEl(bench);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = 'Tap at least one letter tile to snip it out first, then fuse!';
+        return;
+      }
+
+      attemptsThisRound++;
+
+      if (isSnipMatch(r)) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(bench);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(bench, `🔥 ${streak}x Streak!`);
+        } else {
+          showFloatingBadge(bench, `✨ ${r.contraction}!`);
+        }
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = r.explain;
+        speakText(r.fullSpoken, { muted, rate: 0.9 });
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Fuse ${r.w1} + ${r.w2} into ${r.contraction}`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        renderSnipWorkshop();
+        showNextButton();
+        return;
+      }
+
+      // Wrong snip — 2-step visual scaffold
+      streak = 0;
+      updateHud();
+      shakeEl(bench);
+
+      const neededCount = r.snipSets[0].length;
+      if (attemptsThisRound === 1) {
+        showHintVisual = true;
+        playTone('hint', muted);
+        const hintMsg = `Not quite! Snip out ${neededCount} glowing letter${neededCount > 1 ? 's' : ''} in "${r.w2}" where the apostrophe belongs!`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Fuse ${r.w1} + ${r.w2}`,
+          hintText: hintMsg,
+        });
+        renderSnipWorkshop();
+      } else {
+        // 2nd wrong attempt: animate & reveal exact snipped letters
+        roundSolved = true;
+        snippedKeys = new Set(r.snipSets[0]);
+        playTone('wrong', muted);
+        fb.className = 'g-feedback is-bad';
+        fb.textContent = r.explain;
+        speakText(r.fullSpoken, { muted, rate: 0.9 });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Fuse ${r.w1} + ${r.w2}`,
+          hintText: r.explain,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderSnipWorkshop();
+        showNextButton();
+      }
+    }
+
+    function handleSentenceChoice(choice, btnEl) {
+      if (roundSolved || wrongChoiceSet.has(choice)) return;
+      const r = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      attemptsThisRound++;
+
+      if (choice === r.contraction) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(btnEl);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(btnEl, `🔥 ${streak}x Streak!`);
+        } else {
+          showFloatingBadge(btnEl, `✨ ${r.contraction}!`);
+        }
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = r.explain;
+        speakText(r.fullSpoken, { muted, rate: 0.9 });
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Choose contraction for ${r.w1} + ${r.w2}`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        renderSentenceChoices();
+        showNextButton();
+        return;
+      }
+
+      wrongChoiceSet.add(choice);
+      streak = 0;
+      updateHud();
+      shakeEl(btnEl);
+
+      if (attemptsThisRound === 1) {
+        playTone('hint', muted);
+        const hintMsg = `"${choice}" isn't the right contraction for "${r.w1} + ${r.w2}". Check where the apostrophe replaces missing letters and try again!`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Choose contraction for ${r.w1} + ${r.w2}`,
+          hintText: hintMsg,
+        });
+        renderSentenceChoices();
+      } else {
+        roundSolved = true;
+        playTone('wrong', muted);
+        fb.className = 'g-feedback is-bad';
+        fb.textContent = r.explain;
+        speakText(r.fullSpoken, { muted, rate: 0.9 });
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Choose contraction for ${r.w1} + ${r.w2}`,
+          hintText: r.explain,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderSentenceChoices();
+        showNextButton();
+      }
+    }
+
+    function renderSentenceChoices() {
+      const r = rounds[currentIndex];
+      const grid = document.getElementById('choice-grid');
+      const sentenceEl = document.getElementById('sentence-text');
+      if (!grid || !sentenceEl) return;
+
+      const blankText = roundSolved ? r.contraction : '___';
+      sentenceEl.innerHTML = r.sentence.replace(
+        '___',
+        `<span class="cw-blank ${roundSolved ? 'is-filled' : ''}">${blankText}</span>`
+      );
+
+      grid.innerHTML = r.choices
+        .map((c) => {
+          const isWrong = wrongChoiceSet.has(c);
+          const isCorrectShown = roundSolved && c === r.contraction;
+          const cls = ['cw-choice-btn', isCorrectShown ? 'is-correct' : '', isWrong ? 'is-wrong' : '']
+            .filter(Boolean)
+            .join(' ');
+          return `<button type="button" class="${cls}" data-choice="${c}" ${roundSolved || isWrong ? 'disabled' : ''}>${c}</button>`;
+        })
+        .join('');
+
+      grid.querySelectorAll('[data-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          handleSentenceChoice(btn.getAttribute('data-choice'), btn);
+        });
+      });
+    }
+
+    function showNextButton() {
+      const actionRow = document.getElementById('action-row');
+      actionRow.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+        currentIndex + 1 >= rounds.length ? 'See My Results →' : 'Next Contraction →'
+      }</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      bridge.reportHeight();
+    }
+
+    function renderRound() {
+      updateHud();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      snippedKeys = new Set();
+      wrongChoiceSet = new Set();
+      attemptsThisRound = 0;
+      roundSolved = false;
+      showHintVisual = false;
+
+      if (r.mode === 'snip') {
+        cardEl.innerHTML = `
+          <p class="g-prompt">Tap the letter tile(s) to <strong>snip out</strong>, pop in the apostrophe, and fuse the contraction!</p>
+          <div class="cw-sentence-banner">
+            <p class="cw-sentence-text" id="sentence-text"></p>
+            <span class="cw-meaning-pill">Target: <strong>${r.w1} + ${r.w2}</strong></span>
+          </div>
+
+          <div class="cw-bench" id="bench-box">
+            <div class="cw-bench-label">Word Workshop Bench — Tap Letters to Snip ✂️</div>
+            <div class="cw-words-row" id="words-row"></div>
+            <div class="cw-preview-box" id="preview-box" aria-live="polite"></div>
+          </div>
+
+          <div class="g-actions" id="action-row">
+            <button type="button" class="g-btn g-btn-primary" id="fuse-btn">⚡ Fuse Contraction!</button>
+          </div>
+          <div class="g-feedback is-empty" id="feedback" aria-live="polite">Snip the missing letter(s) so the apostrophe pops into the right spot!</div>
+        `;
+
+        document.getElementById('fuse-btn').addEventListener('click', handleFuseCheck);
+        renderSnipWorkshop();
+      } else {
+        cardEl.innerHTML = `
+          <p class="g-prompt">Challenge Sentence Workshop: Pick the right contraction for <strong>${r.w1} + ${r.w2}</strong>!</p>
+          <div class="cw-sentence-banner">
+            <p class="cw-sentence-text" id="sentence-text"></p>
+            <span class="cw-meaning-pill">Combine: <strong>${r.w1} + ${r.w2}</strong></span>
+          </div>
+
+          <div class="cw-choice-grid" id="choice-grid"></div>
+
+          <div class="g-actions" id="action-row"></div>
+          <div class="g-feedback is-empty" id="feedback" aria-live="polite">Choose the contraction with the apostrophe in the exact right place!</div>
+        `;
+
+        renderSentenceChoices();
+      }
+
+      bridge.reportHeight();
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Contraction Workshop Master!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Words)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

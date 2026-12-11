@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pattern-Block Shape Composer — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .prompt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .prompt-row .g-prompt {
+      margin: 0;
+    }
+    .board-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 8px auto 12px;
+      max-width: 340px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 10px;
+    }
+    .composer-svg {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      display: block;
+      touch-action: manipulation;
+    }
+    .pb-slot {
+      cursor: pointer;
+      outline: none;
+    }
+    .pb-slot polygon {
+      fill: #e2e8f0;
+      fill-opacity: 0.55;
+      stroke: #475569;
+      stroke-width: 2.8;
+      stroke-dasharray: 6 4;
+      transition: fill 140ms ease, stroke 140ms ease, stroke-width 140ms ease;
+    }
+    .pb-slot.is-armed polygon,
+    .pb-slot.is-over polygon {
+      fill: #eef2ff;
+      fill-opacity: 0.9;
+      stroke: #4f46e5;
+      stroke-width: 3.6;
+    }
+    .pb-slot.is-filled polygon {
+      fill-opacity: 0.92;
+      stroke-dasharray: none;
+      stroke-width: 3;
+    }
+    .pb-slot.is-hint polygon {
+      stroke: #f59e0b;
+      stroke-width: 4.5;
+      stroke-dasharray: 5 3;
+      fill: #fef3c7;
+      fill-opacity: 0.85;
+    }
+    .pb-slot.is-wrong polygon {
+      stroke: #dc2626;
+      stroke-width: 4;
+    }
+    .pb-slot.is-correct polygon {
+      stroke: #15803d;
+      stroke-width: 3.2;
+    }
+    .pb-slot:focus-visible polygon {
+      stroke: #f59e0b;
+      stroke-width: 4.5;
+    }
+    .pb-slot-label {
+      pointer-events: none;
+      font-size: 11px;
+      font-weight: 800;
+      fill: #334155;
+      font-family: system-ui, sans-serif;
+    }
+    .pb-tray {
+      gap: 8px;
+    }
+    .pb-token {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 78px;
+      min-height: 68px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .pb-token svg {
+      width: 36px;
+      height: 30px;
+      display: block;
+      pointer-events: none;
+    }
+    .pb-token span {
+      pointer-events: none;
+    }
+    @media (max-width: 400px) {
+      .pb-token {
+        min-width: 70px;
+        min-height: 62px;
+        padding: 5px 7px;
+        font-size: 11.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Pattern-Block Shape Composer</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="top-controls">
+      <div id="diff-bar"></div>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar, createTapSlotController } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/tangram-shape-composer-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Composing larger shapes from simple 2D shapes',
+      'Recognizing triangles, squares, trapezoids, and rhombuses',
+      'Developing spatial reasoning and shape-part relationships',
+    ];
+
+    const SHAPES = {
+      triangle: {
+        name: 'Triangle',
+        fill: '#22c55e',
+        stroke: '#15803d',
+        clue: '3 straight sides and 3 pointy corners',
+        icon: '<polygon points="18,3 33,27 3,27" fill="#22c55e" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>',
+      },
+      square: {
+        name: 'Square',
+        fill: '#f97316',
+        stroke: '#c2410c',
+        clue: '4 equal sides and 4 square corners',
+        icon: '<rect x="6" y="3" width="24" height="24" rx="1" fill="#f97316" stroke="#c2410c" stroke-width="2.2"/>',
+      },
+      trapezoid: {
+        name: 'Trapezoid',
+        fill: '#ef4444',
+        stroke: '#b91c1c',
+        clue: '1 wide flat side and 1 shorter top side',
+        icon: '<polygon points="10,5 26,5 34,26 2,26" fill="#ef4444" stroke="#b91c1c" stroke-width="2.2" stroke-linejoin="round"/>',
+      },
+      rhombus: {
+        name: 'Rhombus',
+        fill: '#3b82f6',
+        stroke: '#1d4ed8',
+        clue: 'a slanted diamond with 4 equal sides',
+        icon: '<polygon points="13,5 33,5 23,26 3,26" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round"/>',
+      },
+    };
+
+    // Exact geometric composite puzzles (viewBox 0 0 260 220)
+    const PUZZLES = {
+      warmup: [
+        {
+          id: 'hexagon-2',
+          name: 'Hexagon',
+          slots: [
+            { id: 's1', shape: 'trapezoid', pts: '80,40 180,40 230,110 30,110', cx: 130, cy: 78 },
+            { id: 's2', shape: 'trapezoid', pts: '30,110 230,110 180,180 80,180', cx: 130, cy: 148 },
+          ],
+        },
+        {
+          id: 'house-2',
+          name: 'Cozy House',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '130,26 205,105 55,105', cx: 130, cy: 80 },
+            { id: 's2', shape: 'square', pts: '80,105 180,105 180,195 80,195', cx: 130, cy: 152 },
+          ],
+        },
+        {
+          id: 'diamond-2',
+          name: 'Sparkly Diamond',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '130,22 200,110 60,110', cx: 130, cy: 82 },
+            { id: 's2', shape: 'triangle', pts: '60,110 200,110 130,198', cx: 130, cy: 145 },
+          ],
+        },
+        {
+          id: 'boat-2',
+          name: 'Sailboat',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '130,28 190,118 70,118', cx: 130, cy: 90 },
+            { id: 's2', shape: 'trapezoid', pts: '45,122 215,122 185,188 75,188', cx: 130, cy: 158 },
+          ],
+        },
+        {
+          id: 'arrow-2',
+          name: 'Up Arrow',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '130,24 205,112 55,112', cx: 130, cy: 84 },
+            { id: 's2', shape: 'square', pts: '92,112 168,112 168,194 92,194', cx: 130, cy: 156 },
+          ],
+        },
+        {
+          id: 'gem-2',
+          name: 'Double Rhombus',
+          slots: [
+            { id: 's1', shape: 'rhombus', pts: '60,60 150,60 120,160 30,160', cx: 90, cy: 112 },
+            { id: 's2', shape: 'rhombus', pts: '150,60 240,60 210,160 120,160', cx: 180, cy: 112 },
+          ],
+        },
+      ],
+      practice: [
+        {
+          id: 'rocket-3',
+          name: 'Space Rocket',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '130,16 176,76 84,76', cx: 130, cy: 58 },
+            { id: 's2', shape: 'square', pts: '84,76 176,76 176,148 84,148', cx: 130, cy: 114 },
+            { id: 's3', shape: 'trapezoid', pts: '84,148 176,148 208,200 52,200', cx: 130, cy: 178 },
+          ],
+        },
+        {
+          id: 'hexagon-3',
+          name: 'Mixed Hexagon',
+          slots: [
+            { id: 's1', shape: 'trapezoid', pts: '85,36 175,36 220,110 40,110', cx: 130, cy: 76 },
+            { id: 's2', shape: 'rhombus', pts: '40,110 130,110 175,184 85,184', cx: 108, cy: 148 },
+            { id: 's3', shape: 'triangle', pts: '130,110 220,110 175,184', cx: 175, cy: 138 },
+          ],
+        },
+        {
+          id: 'fish-3',
+          name: 'Swimming Fish',
+          slots: [
+            { id: 's1', shape: 'rhombus', pts: '115,44 215,110 115,176 45,110', cx: 122, cy: 112 },
+            { id: 's2', shape: 'triangle', pts: '45,110 12,68 12,152', cx: 26, cy: 112 },
+            { id: 's3', shape: 'triangle', pts: '122,48 164,20 166,76', cx: 150, cy: 48 },
+          ],
+        },
+        {
+          id: 'crown-3',
+          name: 'Royal Crown',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '58,118 92,48 126,118', cx: 92, cy: 96 },
+            { id: 's2', shape: 'triangle', pts: '134,118 168,48 202,118', cx: 168, cy: 96 },
+            { id: 's3', shape: 'trapezoid', pts: '58,118 202,118 224,186 36,186', cx: 130, cy: 155 },
+          ],
+        },
+        {
+          id: 'hex-rhomb-3',
+          name: '3D Cube Hexagon',
+          slots: [
+            { id: 's1', shape: 'rhombus', pts: '130,26 206,70 130,114 54,70', cx: 130, cy: 72 },
+            { id: 's2', shape: 'rhombus', pts: '54,70 130,114 130,198 54,154', cx: 92, cy: 136 },
+            { id: 's3', shape: 'rhombus', pts: '206,70 206,154 130,198 130,114', cx: 168, cy: 136 },
+          ],
+        },
+        {
+          id: 'tree-3',
+          name: 'Pine Tree',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '130,18 184,84 76,84', cx: 130, cy: 62 },
+            { id: 's2', shape: 'trapezoid', pts: '86,84 174,84 206,144 54,144', cx: 130, cy: 118 },
+            { id: 's3', shape: 'square', pts: '104,144 156,144 156,200 104,200', cx: 130, cy: 175 },
+          ],
+        },
+      ],
+      challenge: [
+        {
+          id: 'hex-4',
+          name: 'Pattern Hexagon',
+          slots: [
+            { id: 's1', shape: 'trapezoid', pts: '85,36 175,36 220,110 40,110', cx: 130, cy: 76 },
+            { id: 's2', shape: 'triangle', pts: '40,110 130,110 85,184', cx: 85, cy: 138 },
+            { id: 's3', shape: 'triangle', pts: '130,110 85,184 175,184', cx: 130, cy: 162 },
+            { id: 's4', shape: 'triangle', pts: '130,110 220,110 175,184', cx: 175, cy: 138 },
+          ],
+          distractors: ['square'],
+        },
+        {
+          id: 'tall-rocket-4',
+          name: 'Mega Rocket',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '130,12 168,62 92,62', cx: 130, cy: 46 },
+            { id: 's2', shape: 'square', pts: '92,62 168,62 168,116 92,116', cx: 130, cy: 92 },
+            { id: 's3', shape: 'square', pts: '92,116 168,116 168,166 92,166', cx: 130, cy: 143 },
+            { id: 's4', shape: 'trapezoid', pts: '92,166 168,166 202,208 58,208', cx: 130, cy: 190 },
+          ],
+          distractors: ['rhombus'],
+        },
+        {
+          id: 'cat-4',
+          name: 'Playful Cat',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '78,76 96,26 122,76', cx: 98, cy: 60 },
+            { id: 's2', shape: 'triangle', pts: '138,76 164,26 182,76', cx: 162, cy: 60 },
+            { id: 's3', shape: 'square', pts: '78,76 182,76 182,150 78,150', cx: 130, cy: 116 },
+            { id: 's4', shape: 'trapezoid', pts: '78,150 182,150 208,202 52,202', cx: 130, cy: 178 },
+          ],
+          distractors: ['rhombus'],
+        },
+        {
+          id: 'train-4',
+          name: 'Steam Train',
+          slots: [
+            { id: 's1', shape: 'trapezoid', pts: '32,54 102,54 114,104 20,104', cx: 67, cy: 82 },
+            { id: 's2', shape: 'square', pts: '28,104 108,104 108,180 28,180', cx: 68, cy: 144 },
+            { id: 's3', shape: 'square', pts: '108,104 188,104 188,180 108,180', cx: 148, cy: 144 },
+            { id: 's4', shape: 'triangle', pts: '188,118 242,180 188,180', cx: 206, cy: 162 },
+          ],
+          distractors: ['rhombus'],
+        },
+        {
+          id: 'butterfly-4',
+          name: 'Butterfly',
+          slots: [
+            { id: 's1', shape: 'rhombus', pts: '126,108 58,36 22,94 82,130', cx: 72, cy: 92 },
+            { id: 's2', shape: 'rhombus', pts: '134,108 202,36 238,94 178,130', cx: 188, cy: 92 },
+            { id: 's3', shape: 'triangle', pts: '126,114 48,144 96,196', cx: 92, cy: 156 },
+            { id: 's4', shape: 'triangle', pts: '134,114 212,144 164,196', cx: 168, cy: 156 },
+          ],
+          distractors: ['square', 'trapezoid'],
+        },
+        {
+          id: 'lighthouse-4',
+          name: 'Lighthouse',
+          slots: [
+            { id: 's1', shape: 'triangle', pts: '130,16 170,60 90,60', cx: 130, cy: 46 },
+            { id: 's2', shape: 'square', pts: '94,60 166,60 166,110 94,110', cx: 130, cy: 88 },
+            { id: 's3', shape: 'square', pts: '94,110 166,110 166,160 94,160', cx: 130, cy: 138 },
+            { id: 's4', shape: 'trapezoid', pts: '86,160 174,160 212,206 48,206', cx: 130, cy: 186 },
+          ],
+          distractors: ['rhombus'],
+        },
+      ],
+    };
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const diffBarContainer = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '7202';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attempts = 0;
+    let roundDone = false;
+    let placements = {}; // slotId -> { tokenId, shape }
+    let hintSlotIds = new Set();
+    let controller = null;
+    let unbindSpeech = () => {};
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarContainer,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const pool = shuffle(rng, PUZZLES[level]).slice(0, TOTAL_ROUNDS);
+      return pool.map((p) => {
+        const pieceShapes = [
+          ...p.slots.map((s) => s.shape),
+          ...(p.distractors || []),
+        ];
+        const tokens = shuffle(
+          rng,
+          pieceShapes.map((shape, idx) => ({ id: `tok-${idx}`, shape }))
+        );
+        return { ...p, tokens };
+      });
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function getPromptSpeech(r) {
+      return `Build the ${r.name}! Tap a pattern block from the tray, then tap a dashed spot inside the shape to place it.`;
+    }
+
+    function renderRound(feedbackText = null, feedbackKind = 'is-empty') {
+      if (controller) {
+        controller.destroy();
+        controller = null;
+      }
+      unbindSpeech();
+      stopSpeech();
+      updateHud();
+
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      const usedTokenIds = new Set(Object.values(placements).map((p) => p.tokenId));
+
+      const slotsSvg = r.slots
+        .map((slot, idx) => {
+          const placed = placements[slot.id];
+          const isHint = hintSlotIds.has(slot.id);
+          const classes = ['pb-slot'];
+          if (placed) classes.push('is-filled');
+          if (isHint) classes.push('is-hint');
+          if (roundDone && placed && placed.shape === slot.shape) classes.push('is-correct');
+          const fillStyle = placed ? `style="fill:${SHAPES[placed.shape].fill};stroke:${SHAPES[placed.shape].stroke}"` : '';
+          const label = placed ? SHAPES[placed.shape].name : `${idx + 1}`;
+          const ariaLabel = placed
+            ? `Region ${idx + 1}: ${SHAPES[placed.shape].name} placed. Tap to remove.`
+            : `Region ${idx + 1}: empty shape slot. Tap to place selected block.`;
+          return `<g class="${classes.join(' ')}" data-slot="${slot.id}" data-filled="${placed ? 'true' : 'false'}"
+            tabindex="${roundDone ? '-1' : '0'}" role="button" aria-label="${ariaLabel}">
+            <polygon points="${slot.pts}" ${fillStyle}/>
+            <text class="pb-slot-label" x="${slot.cx}" y="${slot.cy}" text-anchor="middle" dominant-baseline="middle">${label}</text>
+          </g>`;
+        })
+        .join('');
+
+      const tokensHtml = r.tokens
+        .map((tok) => {
+          const info = SHAPES[tok.shape];
+          const used = usedTokenIds.has(tok.id);
+          return `<button type="button" class="g-token pb-token ${used ? 'is-used' : ''}"
+            data-token="${tok.id}" data-shape="${tok.shape}" aria-pressed="false" ${used || roundDone ? 'disabled' : ''}>
+            <svg viewBox="0 0 36 30" aria-hidden="true">${info.icon}</svg>
+            <span>${info.name}</span>
+          </button>`;
+        })
+        .join('');
+
+      const defaultFb = `Tap a pattern block below, then tap a dashed region to build the ${r.name}!`;
+
+      cardEl.innerHTML = `
+        <div class="prompt-row">
+          <p class="g-prompt">Compose the <strong>${r.name}</strong>!</p>
+          <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">🔊 Read</button>
+        </div>
+        <p class="g-subprompt">Tap (or drag) a shape block into each dashed region. Tap a filled spot to clear it.</p>
+        <div class="board-wrap" id="board-wrap">
+          <svg class="composer-svg" viewBox="0 0 260 220" role="group" aria-label="${r.name} silhouette">
+            ${slotsSvg}
+          </svg>
+        </div>
+        <div class="g-manip-tray pb-tray" id="pb-tray" aria-label="Pattern block tray">
+          ${tokensHtml}
+        </div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText ?? defaultFb}</div>
+        <div class="g-actions">
+          ${
+            roundDone
+              ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${
+                  currentIndex + 1 < rounds.length ? 'Next Shape →' : 'See My Stars ★'
+                }</button>`
+              : `<button type="button" class="g-btn" id="reset-btn">Clear</button>
+                 <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Shape!</button>`
+          }
+        </div>
+      `;
+
+      unbindSpeech = bindReadAloudButton(
+        document.getElementById('read-btn'),
+        () => getPromptSpeech(r),
+        () => muted
+      );
+
+      if (roundDone) {
+        document.getElementById('next-btn').addEventListener('click', () => {
+          currentIndex++;
+          attempts = 0;
+          roundDone = false;
+          placements = {};
+          hintSlotIds = new Set();
+          renderRound();
+        });
+        return;
+      }
+
+      controller = createTapSlotController({
+        container: cardEl,
+        sourceSelector: '.pb-token',
+        slotSelector: '.pb-slot',
+        onPlace(sourceEl, slotEl) {
+          const slotId = slotEl.getAttribute('data-slot');
+          const tokenId = sourceEl.getAttribute('data-token');
+          const shape = sourceEl.getAttribute('data-shape');
+          placements[slotId] = { tokenId, shape };
+          hintSlotIds.delete(slotId);
+          playTone('pop', muted);
+          renderRound(`Placed ${SHAPES[shape].name}!`, 'is-empty');
+        },
+        onClear(slotEl) {
+          const slotId = slotEl.getAttribute('data-slot');
+          if (placements[slotId]) {
+            delete placements[slotId];
+            playTone('tap', muted);
+            renderRound('Block returned to tray.', 'is-empty');
+          }
+        },
+      });
+
+      // Keyboard activation for SVG slots
+      cardEl.querySelectorAll('.pb-slot').forEach((slotEl) => {
+        slotEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            slotEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }
+        });
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        placements = {};
+        hintSlotIds = new Set();
+        playTone('tap', muted);
+        renderRound('Cleared! Pick a block to start again.', 'is-empty');
+      });
+
+      document.getElementById('check-btn').addEventListener('click', () => handleCheck(r));
+    }
+
+    function summarizeComposition(r) {
+      const counts = {};
+      r.slots.forEach((s) => {
+        counts[s.shape] = (counts[s.shape] || 0) + 1;
+      });
+      return Object.entries(counts)
+        .map(([shape, n]) => `${n} ${SHAPES[shape].name}${n > 1 ? 's' : ''}`)
+        .join(' + ');
+    }
+
+    function handleCheck(r) {
+      const wrongSlots = r.slots.filter((s) => !placements[s.id] || placements[s.id].shape !== s.shape);
+      if (wrongSlots.length === 0) {
+        roundDone = true;
+        hintSlotIds = new Set();
+        score++;
+        streak++;
+        if (streak >= 3) {
+          playTone('streak', muted);
+          launchConfetti(36);
+          bridge.feedback({
+            kind: 'streak',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: getPromptSpeech(r),
+          });
+        } else {
+          playTone('correct', muted);
+          bridge.feedback({
+            kind: 'correct',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: getPromptSpeech(r),
+          });
+        }
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(`Beautiful! ${r.name} = ${summarizeComposition(r)}!`, 'is-good');
+        const board = document.getElementById('board-wrap');
+        popEl(board);
+        showFloatingBadge(board, streak >= 3 ? `${streak}x Streak!` : 'Perfect Fit!');
+        return;
+      }
+
+      attempts++;
+      streak = 0;
+
+      if (attempts === 1) {
+        // 2-step scaffold Step 1: highlight mismatched/empty slots & give geometric clue
+        hintSlotIds = new Set(wrongSlots.map((s) => s.id));
+        const firstWrong = wrongSlots[0];
+        const targetInfo = SHAPES[firstWrong.shape];
+        const slotNum = r.slots.findIndex((s) => s.id === firstWrong.id) + 1;
+        const hintText = `Check glowing spot #${slotNum}: look for a shape with ${targetInfo.clue} (${targetInfo.name})!`;
+        playTone('hint', muted);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: getPromptSpeech(r),
+          hintText,
+        });
+        renderRound(`Hint: ${hintText}`, 'is-hint');
+        shakeEl(document.getElementById('board-wrap'));
+      } else {
+        // 2-step scaffold Step 2: snap exact blocks in place + warm explanation
+        roundDone = true;
+        hintSlotIds = new Set();
+        placements = {};
+        const used = new Set();
+        r.slots.forEach((slot) => {
+          const match = r.tokens.find((t) => t.shape === slot.shape && !used.has(t.id));
+          if (match) {
+            used.add(match.id);
+            placements[slot.id] = { tokenId: match.id, shape: slot.shape };
+          }
+        });
+        const explain = `Here is the ${r.name}: ${summarizeComposition(r)} fit right together!`;
+        playTone('wrong', muted);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: getPromptSpeech(r),
+          hintText: explain,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(explain, 'is-bad');
+        popEl(document.getElementById('board-wrap'));
+      }
+    }
+
+    function renderSummary() {
+      if (controller) {
+        controller.destroy();
+        controller = null;
+      }
+      unbindSpeech();
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <div class="g-summary-score">${score} / ${rounds.length}</div>
+          <p class="g-prompt">${stars === 3 ? 'Master Shape Builder!' : stars === 2 ? 'Awesome Spatial Thinking!' : 'Great Exploring — Try Another Round!'}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      attempts = 0;
+      roundDone = false;
+      placements = {};
+      hintSlotIds = new Set();
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

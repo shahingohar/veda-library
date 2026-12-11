@@ -1,0 +1,35 @@
+{
+  "id": "math/multiplication-area-garden-game",
+  "slug": "multiplication-area-garden-game",
+  "subject": "math",
+  "title": "Multiplication Area Garden",
+  "description": "Tap a vertical divider fence to split a tiled vegetable garden into two friendlier rectangular plots, see both partial products light up, and add them to find the total area.",
+  "type": "game",
+  "topics": [
+    "multiplication",
+    "area-model",
+    "distributive-property"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [7, 9],
+  "skills": [
+    "Using the distributive property to split multiplication facts",
+    "Finding rectangular area by tiling and summing partial plots",
+    "Multiplying single-digit and teen factors mentally"
+  ],
+  "standards": [
+    "CCSS.MATH.3.OA.B.5",
+    "CCSS.MATH.3.MD.C.7"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

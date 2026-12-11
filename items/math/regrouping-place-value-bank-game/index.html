@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Base-Ten Regrouping Bank — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .prompt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .prompt-row .g-prompt {
+      margin: 0;
+    }
+    .equation-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 16px;
+      background: var(--g-primary-soft);
+      border: 2px solid #c7d2fe;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--g-ink);
+      margin: 4px auto 12px;
+    }
+    .stage-center {
+      text-align: center;
+    }
+    .bank-mat {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bank-col {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 170px;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+    .bank-col.col-tens {
+      border-color: #a5b4fc;
+      background: #eef2ff;
+    }
+    .bank-col.col-ones {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+    }
+    .bank-col.is-hint-col {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+    .bank-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px dashed rgba(15, 23, 42, 0.14);
+    }
+    .bank-col-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--g-ink);
+    }
+    .bank-col-count {
+      font-size: 16px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+    }
+    .bank-col-count.is-overflow {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .rods-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 6px;
+      width: 100%;
+      min-height: 104px;
+      padding: 4px 0;
+    }
+    .ones-wrap {
+      display: grid;
+      grid-template-columns: repeat(5, 22px);
+      gap: 5px;
+      justify-content: center;
+      align-content: start;
+      width: 100%;
+      min-height: 104px;
+      padding: 4px 0;
+    }
+    .block-svg {
+      display: block;
+      animation: block-in 240ms ease-out;
+    }
+    @keyframes block-in {
+      from { transform: scale(0.5); opacity: 0.2; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .bank-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .trade-btn {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .trade-btn:hover:not(:disabled) {
+      background: #d97706;
+      border-color: #b45309;
+      color: #ffffff;
+    }
+    .trade-btn.is-pulsing {
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.35);
+    }
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .stepper-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .stepper-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--g-muted);
+    }
+    .stepper-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0;
+      font-size: 22px;
+      font-weight: 900;
+      border-radius: 12px;
+    }
+    .step-val {
+      min-width: 38px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--g-primary);
+    }
+    .answer-preview {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--g-ink);
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid #c7d2fe;
+    }
+    @media (max-width: 420px) {
+      .bank-mat {
+        gap: 6px;
+      }
+      .bank-col {
+        padding: 7px;
+      }
+      .ones-wrap {
+        grid-template-columns: repeat(5, 20px);
+        gap: 4px;
+      }
+      .step-btn {
+        min-width: 44px;
+        min-height: 48px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .block-svg { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Base-Ten Regrouping Bank</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="top-controls">
+      <div id="diff-bar"></div>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/regrouping-place-value-bank-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Regrouping 10 ones into 1 ten for two-digit addition',
+      'Breaking 1 ten into 10 ones for two-digit subtraction',
+      'Representing two-digit numbers with tens and ones',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const diffBarContainer = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '7303';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attempts = 0;
+    let roundDone = false;
+
+    // Live mat state for current round
+    let matTens = 0;
+    let matOnes = 0;
+    let regrouped = false;
+    let subtracted = false;
+    let ansTens = 0;
+    let ansOnes = 0;
+    let hintTarget = null; // 'trade' | 'subtract' | 'tens' | 'ones' | null
+    let unbindSpeech = () => {};
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarContainer,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    function tenRodSVG(isNew = false) {
+      const fill = isNew ? '#f59e0b' : '#4f46e5';
+      const stroke = isNew ? '#b45309' : '#312e81';
+      let lines = '';
+      for (let i = 1; i < 10; i++) {
+        lines += `<line x1="2" y1="${i * 9 + 1}" x2="16" y2="${i * 9 + 1}" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1"/>`;
+      }
+      return `<svg class="block-svg" width="18" height="92" viewBox="0 0 18 92" aria-hidden="true">
+        <rect x="1.5" y="1" width="15" height="90" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+        ${lines}
+      </svg>`;
+    }
+
+    function oneCubeSVG(isNew = false) {
+      const fill = isNew ? '#f59e0b' : '#0d9488';
+      const stroke = isNew ? '#b45309' : '#115e59';
+      return `<svg class="block-svg" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="2" y="2" width="16" height="16" rx="3.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      </svg>`;
+    }
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const pools = {
+        warmup: [
+          { op: '+', a: 27, b: 6 },
+          { op: '+', a: 38, b: 5 },
+          { op: '+', a: 46, b: 8 },
+          { op: '+', a: 19, b: 4 },
+          { op: '+', a: 55, b: 7 },
+          { op: '+', a: 64, b: 9 },
+          { op: '+', a: 28, b: 7 },
+          { op: '+', a: 36, b: 6 },
+        ],
+        practice: [
+          { op: '+', a: 28, b: 15 },
+          { op: '+', a: 36, b: 27 },
+          { op: '+', a: 49, b: 14 },
+          { op: '+', a: 57, b: 26 },
+          { op: '+', a: 35, b: 18 },
+          { op: '+', a: 44, b: 29 },
+          { op: '+', a: 26, b: 38 },
+          { op: '+', a: 19, b: 25 },
+        ],
+        challenge: [
+          { op: '-', a: 42, b: 17 },
+          { op: '-', a: 53, b: 26 },
+          { op: '-', a: 61, b: 24 },
+          { op: '-', a: 74, b: 38 },
+          { op: '-', a: 50, b: 16 },
+          { op: '-', a: 82, b: 35 },
+          { op: '-', a: 63, b: 28 },
+          { op: '-', a: 71, b: 19 },
+        ],
+      };
+      return shuffle(rng, pools[level]).slice(0, TOTAL_ROUNDS).map((item) => {
+        const answer = item.op === '+' ? item.a + item.b : item.a - item.b;
+        return {
+          ...item,
+          answer,
+          ansT: Math.floor(answer / 10),
+          ansO: answer % 10,
+        };
+      });
+    }
+
+    function initRoundState(r) {
+      attempts = 0;
+      roundDone = false;
+      regrouped = false;
+      subtracted = false;
+      ansTens = 0;
+      ansOnes = 0;
+      hintTarget = null;
+      if (r.op === '+') {
+        matTens = Math.floor(r.a / 10) + Math.floor(r.b / 10);
+        matOnes = (r.a % 10) + (r.b % 10);
+      } else {
+        matTens = Math.floor(r.a / 10);
+        matOnes = r.a % 10;
+      }
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function getPromptSpeech(r) {
+      if (r.op === '+') {
+        return `Solve ${r.a} plus ${r.b}. Trade 10 ones for 1 ten on the bank mat, then enter the final tens and ones!`;
+      }
+      return `Solve ${r.a} minus ${r.b}. First break 1 ten into 10 ones, then take away ${r.b}, and enter the remaining tens and ones!`;
+    }
+
+    function renderRound(feedbackText = null, feedbackKind = 'is-empty') {
+      unbindSpeech();
+      stopSpeech();
+      updateHud();
+
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      const rodsHtml = Array.from({ length: matTens }, (_, idx) =>
+        tenRodSVG(r.op === '+' && regrouped && idx === matTens - 1)
+      ).join('');
+      const onesHtml = Array.from({ length: matOnes }, (_, idx) =>
+        oneCubeSVG(r.op === '-' && regrouped && !subtracted && idx >= matOnes - 10)
+      ).join('');
+
+      const needsTrade = r.op === '+' && matOnes >= 10;
+      const needsBreak = r.op === '-' && !regrouped;
+      const needsSubtract = r.op === '-' && regrouped && !subtracted;
+      const readyToAnswer = (r.op === '+' && !needsTrade) || (r.op === '-' && subtracted);
+
+      let bankActionHtml = '';
+      if (!roundDone) {
+        if (needsTrade) {
+          bankActionHtml = `<button type="button" class="g-btn trade-btn ${hintTarget === 'trade' ? 'is-pulsing' : ''}" id="trade-btn">
+            Trade 10 Ones → 1 Ten
+          </button>`;
+        } else if (needsBreak) {
+          bankActionHtml = `<button type="button" class="g-btn trade-btn ${hintTarget === 'trade' ? 'is-pulsing' : ''}" id="break-btn">
+            Break 1 Ten → 10 Ones
+          </button>`;
+        } else if (needsSubtract) {
+          bankActionHtml = `<button type="button" class="g-btn g-btn-accent ${hintTarget === 'subtract' ? 'is-pulsing' : ''}" id="sub-btn">
+            Take Away ${r.b} (${Math.floor(r.b / 10)} Ten, ${r.b % 10} Ones)
+          </button>`;
+        }
+      }
+
+      const defaultFb = needsTrade
+        ? `You have ${matOnes} ones — too many for the Ones column! Tap "Trade 10 Ones → 1 Ten".`
+        : needsBreak
+          ? `We need to take away ${r.b % 10} ones, but only have ${matOnes}. Tap "Break 1 Ten → 10 Ones"!`
+          : needsSubtract
+            ? `Awesome! Now we have ${matOnes} ones. Tap "Take Away ${r.b}" to subtract!`
+            : `Count your Tens and Ones on the mat, set the digits below, and press Check!`;
+
+      const enteredVal = ansTens * 10 + ansOnes;
+
+      cardEl.innerHTML = `
+        <div class="prompt-row">
+          <p class="g-prompt">${r.op === '+' ? 'Add with Regrouping' : 'Subtract with Borrowing'}</p>
+          <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">🔊 Read</button>
+        </div>
+        <div class="stage-center">
+          <div class="equation-pill" id="eq-pill">${r.a} ${r.op} ${r.b} = ?</div>
+        </div>
+        <div class="bank-mat" id="bank-mat">
+          <div class="bank-col col-tens ${hintTarget === 'tens' ? 'is-hint-col' : ''}">
+            <div class="bank-col-head">
+              <span class="bank-col-title">Tens</span>
+              <span class="bank-col-count">${matTens}</span>
+            </div>
+            <div class="rods-wrap" aria-label="${matTens} ten rods">${rodsHtml}</div>
+          </div>
+          <div class="bank-col col-ones ${hintTarget === 'ones' ? 'is-hint-col' : ''}">
+            <div class="bank-col-head">
+              <span class="bank-col-title">Ones</span>
+              <span class="bank-col-count ${matOnes >= 10 ? 'is-overflow' : ''}">${matOnes}</span>
+            </div>
+            <div class="ones-wrap" aria-label="${matOnes} unit cubes">${onesHtml}</div>
+          </div>
+        </div>
+        ${bankActionHtml ? `<div class="bank-action-bar">${bankActionHtml}</div>` : ''}
+        <div class="answer-row" aria-label="Final answer controls">
+          <div class="stepper-group">
+            <span class="stepper-label">Tens</span>
+            <div class="stepper-ctrl">
+              <button type="button" class="g-btn step-btn" id="tens-minus" aria-label="Decrease tens" ${roundDone ? 'disabled' : ''}>−</button>
+              <span class="step-val" id="tens-val">${ansTens}</span>
+              <button type="button" class="g-btn step-btn" id="tens-plus" aria-label="Increase tens" ${roundDone ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+          <div class="stepper-group">
+            <span class="stepper-label">Ones</span>
+            <div class="stepper-ctrl">
+              <button type="button" class="g-btn step-btn" id="ones-minus" aria-label="Decrease ones" ${roundDone ? 'disabled' : ''}>−</button>
+              <span class="step-val" id="ones-val">${ansOnes}</span>
+              <button type="button" class="g-btn step-btn" id="ones-plus" aria-label="Increase ones" ${roundDone ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+          <div class="answer-preview" aria-live="polite">Answer: ${enteredVal}</div>
+        </div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText ?? defaultFb}</div>
+        <div class="g-actions">
+          ${
+            roundDone
+              ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${
+                  currentIndex + 1 < rounds.length ? 'Next Problem →' : 'See My Stars ★'
+                }</button>`
+              : `<button type="button" class="g-btn g-btn-primary" id="check-btn">Check Answer!</button>`
+          }
+        </div>
+      `;
+
+      unbindSpeech = bindReadAloudButton(
+        document.getElementById('read-btn'),
+        () => getPromptSpeech(r),
+        () => muted
+      );
+
+      if (roundDone) {
+        document.getElementById('next-btn').addEventListener('click', () => {
+          currentIndex++;
+          if (currentIndex < rounds.length) initRoundState(rounds[currentIndex]);
+          renderRound();
+        });
+        return;
+      }
+
+      const tradeBtn = document.getElementById('trade-btn');
+      if (tradeBtn) {
+        tradeBtn.addEventListener('click', () => {
+          matOnes -= 10;
+          matTens += 1;
+          regrouped = true;
+          hintTarget = null;
+          playTone('pop', muted);
+          renderRound(`Traded 10 ones for 1 new ten-rod! Now count your Tens and Ones.`, 'is-empty');
+          popEl(document.getElementById('bank-mat'));
+        });
+      }
+
+      const breakBtn = document.getElementById('break-btn');
+      if (breakBtn) {
+        breakBtn.addEventListener('click', () => {
+          matTens -= 1;
+          matOnes += 10;
+          regrouped = true;
+          hintTarget = null;
+          playTone('pop', muted);
+          renderRound(`Broke 1 ten-rod into 10 unit cubes! Now tap "Take Away ${r.b}".`, 'is-empty');
+          popEl(document.getElementById('bank-mat'));
+        });
+      }
+
+      const subBtn = document.getElementById('sub-btn');
+      if (subBtn) {
+        subBtn.addEventListener('click', () => {
+          matTens -= Math.floor(r.b / 10);
+          matOnes -= r.b % 10;
+          subtracted = true;
+          hintTarget = null;
+          playTone('pop', muted);
+          renderRound(`Subtracted ${r.b}! Count the remaining Tens and Ones and enter your answer.`, 'is-empty');
+          popEl(document.getElementById('bank-mat'));
+        });
+      }
+
+      document.getElementById('tens-minus').addEventListener('click', () => {
+        ansTens = (ansTens + 9) % 10;
+        playTone('tap', muted);
+        renderRound();
+      });
+      document.getElementById('tens-plus').addEventListener('click', () => {
+        ansTens = (ansTens + 1) % 10;
+        playTone('tap', muted);
+        renderRound();
+      });
+      document.getElementById('ones-minus').addEventListener('click', () => {
+        ansOnes = (ansOnes + 9) % 10;
+        playTone('tap', muted);
+        renderRound();
+      });
+      document.getElementById('ones-plus').addEventListener('click', () => {
+        ansOnes = (ansOnes + 1) % 10;
+        playTone('tap', muted);
+        renderRound();
+      });
+
+      document.getElementById('check-btn').addEventListener('click', () => handleCheck(r, readyToAnswer));
+    }
+
+    function handleCheck(r, readyToAnswer) {
+      const entered = ansTens * 10 + ansOnes;
+
+      if (readyToAnswer && entered === r.answer) {
+        roundDone = true;
+        hintTarget = null;
+        score++;
+        streak++;
+        if (streak >= 3) {
+          playTone('streak', muted);
+          launchConfetti(36);
+          bridge.feedback({
+            kind: 'streak',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: `${r.a} ${r.op} ${r.b}`,
+          });
+        } else {
+          playTone('correct', muted);
+          bridge.feedback({
+            kind: 'correct',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: `${r.a} ${r.op} ${r.b}`,
+          });
+        }
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(`Spot on! ${r.a} ${r.op} ${r.b} = ${r.answer} (${r.ansT} tens, ${r.ansO} ones)!`, 'is-good');
+        const eqPill = document.getElementById('eq-pill');
+        popEl(eqPill);
+        showFloatingBadge(eqPill, streak >= 3 ? `${streak}x Streak!` : `+1 ★`);
+        return;
+      }
+
+      attempts++;
+      streak = 0;
+
+      if (attempts === 1) {
+        // 2-step scaffold Step 1: guide regrouping or highlight mismatched column
+        let hintText = '';
+        if (r.op === '+' && matOnes >= 10) {
+          hintTarget = 'trade';
+          hintText = `Tap "Trade 10 Ones → 1 Ten" first so the Ones column has fewer than 10 cubes!`;
+        } else if (r.op === '-' && !regrouped) {
+          hintTarget = 'trade';
+          hintText = `Tap "Break 1 Ten → 10 Ones" first so you have enough ones to subtract ${r.b % 10}!`;
+        } else if (r.op === '-' && !subtracted) {
+          hintTarget = 'subtract';
+          hintText = `Tap "Take Away ${r.b}" on the mat to see how many blocks are left!`;
+        } else if (ansTens !== r.ansT) {
+          hintTarget = 'tens';
+          hintText = `Count the highlighted Tens column carefully — there are ${r.ansT} ten-rods!`;
+        } else {
+          hintTarget = 'ones';
+          hintText = `Count the highlighted Ones column carefully — there are ${r.ansO} unit cubes!`;
+        }
+        playTone('hint', muted);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `${r.a} ${r.op} ${r.b}`,
+          hintText,
+        });
+        renderRound(`Hint: ${hintText}`, 'is-hint');
+        shakeEl(document.getElementById('bank-mat'));
+      } else {
+        // 2-step scaffold Step 2: complete regrouping & show exact blocks + explanation
+        roundDone = true;
+        hintTarget = null;
+        regrouped = true;
+        subtracted = true;
+        matTens = r.ansT;
+        matOnes = r.ansO;
+        ansTens = r.ansT;
+        ansOnes = r.ansO;
+        const explain =
+          r.op === '+'
+            ? `After trading 10 ones for 1 ten, ${r.a} + ${r.b} = ${r.answer} (${r.ansT} tens and ${r.ansO} ones).`
+            : `After breaking 1 ten into 10 ones and taking away ${r.b}, ${r.a} − ${r.b} = ${r.answer} (${r.ansT} tens and ${r.ansO} ones).`;
+        playTone('wrong', muted);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `${r.a} ${r.op} ${r.b}`,
+          hintText: explain,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(explain, 'is-bad');
+        popEl(document.getElementById('bank-mat'));
+      }
+    }
+
+    function renderSummary() {
+      unbindSpeech();
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <div class="g-summary-score">${score} / ${rounds.length}</div>
+          <p class="g-prompt">${stars === 3 ? 'Place-Value Banker Pro!' : stars === 2 ? 'Super Regrouping Skills!' : 'Nice Practice — Try Another Round!'}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      initRoundState(rounds[0]);
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

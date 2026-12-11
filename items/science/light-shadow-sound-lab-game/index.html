@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light, Shadow &amp; Sound Wave Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .ls-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ls-mission {
+      background: linear-gradient(135deg, #eef2ff, #ecfeff);
+      border: 2px solid #a5b4fc;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .ls-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .ls-mission-title {
+      margin: 0;
+      font-size: clamp(16.5px, 4.1vw, 21px);
+      font-weight: 900;
+      color: var(--g-ink);
+      line-height: 1.28;
+    }
+    .ls-mission-sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4338ca;
+    }
+    .ls-bench {
+      background: #0f172a;
+      border: 2.5px solid #334155;
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .ls-bench svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .ls-controls {
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ls-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #ffffff;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .ls-control-group.is-hint {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+    .ls-control-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--g-ink);
+    }
+    .ls-control-val {
+      color: var(--g-primary);
+      font-weight: 900;
+    }
+    .ls-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ls-mat-btn {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 64px;
+      padding: 8px 6px;
+      border-radius: 13px;
+      border: 2px solid var(--g-border);
+      background: #ffffff;
+      color: var(--g-ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 120ms ease, background 120ms ease, transform 90ms ease;
+    }
+    .ls-mat-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+    }
+    .ls-mat-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .ls-mat-btn.is-active {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+      color: var(--g-primary-dark);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+    }
+    .ls-mat-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .ls-mat-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--g-muted);
+    }
+    .ls-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ls-step-btn {
+      appearance: none;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid var(--g-border);
+      background: #ffffff;
+      color: var(--g-ink);
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+    .ls-step-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+    }
+    .ls-step-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .ls-range {
+      width: 100%;
+      height: 36px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+    .ls-pluck-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ls-btn-pluck {
+      background: #0d9488;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #115e59;
+    }
+    .ls-btn-pluck:hover:not(:disabled) {
+      background: #0f766e;
+    }
+    .ls-readout-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .ls-chip {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+    @media (max-width: 420px) {
+      .ls-btn-row {
+        gap: 6px;
+      }
+      .ls-mat-btn {
+        font-size: 12px;
+        padding: 6px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Light, Shadow &amp; Sound Wave Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="ls-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-btn-read" id="read-btn">Read Aloud</button>
+    </div>
+
+    <main id="game-root" class="g-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import {
+      launchConfetti,
+      shakeEl,
+      popEl,
+      showFloatingBadge,
+    } from '../../../shared/components/juice.js';
+    import {
+      createDifficultyBar,
+    } from '../../../shared/components/manipulatives.js';
+    import {
+      bindReadAloudButton,
+      stopSpeech,
+    } from '../../../shared/components/speech.js';
+
+    const ITEM_ID = 'science/light-shadow-sound-lab-game';
+    const SKILLS = [
+      'Classifying transparent, translucent, and opaque materials in a light beam',
+      'Predicting how flashlight distance changes shadow size',
+      'Relating string length and tension to sound wave frequency and pitch',
+      'Relating pluck energy to sound wave amplitude and volume',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const MATERIALS = [
+      { id: 'glass', name: 'Clear Glass', kind: 'Transparent', shadowOpacity: 0.04, beamAfter: 0.92, fill: '#bae6fd', stroke: '#38bdf8' },
+      { id: 'frosted', name: 'Frosted Paper', kind: 'Translucent', shadowOpacity: 0.42, beamAfter: 0.48, fill: '#e2e8f0', stroke: '#94a3b8' },
+      { id: 'wood', name: 'Wooden Block', kind: 'Opaque', shadowOpacity: 0.92, beamAfter: 0.0, fill: '#b45309', stroke: '#78350f' },
+    ];
+    const MAT_BY_ID = Object.fromEntries(MATERIALS.map((m) => [m.id, m]));
+
+    // Distance steps 1 (Closest -> Biggest shadow) .. 5 (Farthest -> Smallest shadow)
+    const DIST_LABELS = {
+      1: 'Very Close (Huge Shadow)',
+      2: 'Close (Large Shadow)',
+      3: 'Medium',
+      4: 'Far (Small Shadow)',
+      5: 'Very Far (Tiny Shadow)',
+    };
+
+    const PITCH_LABELS = { 1: 'Low Pitch (Long String)', 2: 'Medium Pitch', 3: 'High Pitch (Short String)' };
+    const VOL_LABELS = { 1: 'Soft (Small Wave)', 2: 'Medium', 3: 'Loud (Tall Wave)' };
+    const PITCH_HZ = { 1: 196, 2: 330, 3: 523.25 };
+
+    const WARMUP_POOL = [
+      {
+        mode: 'optics',
+        badge: 'Light & Materials',
+        prompt: 'Place a TRANSPARENT material so almost all light passes straight through!',
+        sub: 'Watch the light beam and projection wall as you test each blocker.',
+        targetMaterial: 'glass',
+        lockDistance: 3,
+        explain: 'Clear glass is transparent — light travels right through it without making a dark shadow.',
+      },
+      {
+        mode: 'optics',
+        badge: 'Light & Materials',
+        prompt: 'Place an OPAQUE blocker to cast a dark, solid shadow on the wall!',
+        sub: 'Which material blocks all the light rays?',
+        targetMaterial: 'wood',
+        lockDistance: 3,
+        explain: 'A wooden block is opaque — it blocks all light rays and casts a dark shadow.',
+      },
+      {
+        mode: 'optics',
+        badge: 'Light & Materials',
+        prompt: 'Place a TRANSLUCENT material so some soft light passes through!',
+        sub: 'Look for a faint, misty shadow on the wall.',
+        targetMaterial: 'frosted',
+        lockDistance: 3,
+        explain: 'Frosted paper is translucent — it scatters some light and makes a soft, pale shadow.',
+      },
+      {
+        mode: 'optics',
+        badge: 'Light & Materials',
+        prompt: 'A greenhouse window needs full sunlight inside. Choose the best material!',
+        sub: 'Test which material lets the bright beam shine through.',
+        targetMaterial: 'glass',
+        lockDistance: 3,
+        explain: 'Clear glass is transparent and lets sunlight stream right into the greenhouse.',
+      },
+      {
+        mode: 'optics',
+        badge: 'Light & Materials',
+        prompt: 'A shadow-puppet theater needs a crisp, dark puppet shadow. Pick the material!',
+        sub: 'Watch the wall on the right for the darkest shadow.',
+        targetMaterial: 'wood',
+        lockDistance: 3,
+        explain: 'Opaque wood stops every light ray so the shadow puppet stands out sharply.',
+      },
+      {
+        mode: 'optics',
+        badge: 'Light & Materials',
+        prompt: 'A glowing night-light shade softens the beam without blocking it completely. Pick it!',
+        sub: 'Find the material that makes a gentle glow and faint shadow.',
+        targetMaterial: 'frosted',
+        lockDistance: 3,
+        explain: 'Translucent frosted paper diffuses light softly instead of blocking it all.',
+      },
+    ];
+
+    const PRACTICE_POOL = [
+      {
+        mode: 'shadow',
+        badge: 'Shadow Size Lab',
+        prompt: 'Move the flashlight to cast a HUGE shadow matching the green target bracket!',
+        sub: 'Slide the flashlight closer or farther and watch the light rays spread.',
+        targetMaterial: 'wood',
+        targetDistance: 1,
+        requireMaterialChoice: false,
+        explain: 'Moving the flashlight very close spreads the blocked rays wider, creating a huge shadow!',
+      },
+      {
+        mode: 'shadow',
+        badge: 'Shadow Size Lab',
+        prompt: 'Move the flashlight to cast a TINY shadow matching the green target bracket!',
+        sub: 'Does a farther flashlight make a bigger or smaller shadow?',
+        targetMaterial: 'wood',
+        targetDistance: 5,
+        requireMaterialChoice: false,
+        explain: 'Moving the flashlight far away makes the rays narrower past the block, casting a smaller shadow.',
+      },
+      {
+        mode: 'shadow',
+        badge: 'Shadow Size Lab',
+        prompt: 'Adjust the flashlight to match the MEDIUM shadow target on the wall!',
+        sub: 'Line up the dark shadow edges with the green target markers.',
+        targetMaterial: 'wood',
+        targetDistance: 3,
+        requireMaterialChoice: false,
+        explain: 'At medium distance, the shadow height matches the middle target bracket.',
+      },
+      {
+        mode: 'shadow',
+        badge: 'Shadow + Material',
+        prompt: 'Pick the OPAQUE block AND move the flashlight to cast a LARGE shadow!',
+        sub: 'Check both the material and the flashlight position.',
+        targetMaterial: 'wood',
+        targetDistance: 2,
+        requireMaterialChoice: true,
+        explain: 'Opaque wood blocks the light, and placing the flashlight close creates a large shadow.',
+      },
+      {
+        mode: 'shadow',
+        badge: 'Shadow + Material',
+        prompt: 'Pick the TRANSLUCENT frosted paper AND make a SMALL faint shadow!',
+        sub: 'Combine frosted paper with a farther flashlight position.',
+        targetMaterial: 'frosted',
+        targetDistance: 4,
+        requireMaterialChoice: true,
+        explain: 'Frosted paper makes a soft translucent shadow, and moving the light farther shrinks it.',
+      },
+      {
+        mode: 'shadow',
+        badge: 'Shadow Size Lab',
+        prompt: 'Move the flashlight so the shadow shrinks to the SMALL target bracket!',
+        sub: 'Watch the shadow edges line up with the green markers.',
+        targetMaterial: 'wood',
+        targetDistance: 4,
+        requireMaterialChoice: false,
+        explain: 'Stepping the flashlight farther from the object shrinks the shadow on the screen.',
+      },
+    ];
+
+    const CHALLENGE_POOL = [
+      {
+        mode: 'sound',
+        badge: 'Sound Wave Lab',
+        prompt: 'Tune the string for a HIGH pitch and LOUD volume! Pluck to test.',
+        sub: 'Short/tight string = fast waves (high pitch). Strong pluck = tall waves (loud).',
+        targetPitch: 3,
+        targetVol: 3,
+        explain: 'High pitch means fast, close-together waves (high frequency), and loud means tall wave peaks (large amplitude)!',
+      },
+      {
+        mode: 'sound',
+        badge: 'Sound Wave Lab',
+        prompt: 'Match the green target wave: LOW pitch and SOFT volume!',
+        sub: 'Use a longer string for slower waves and a gentle pluck for shorter peaks.',
+        targetPitch: 1,
+        targetVol: 1,
+        explain: 'A long, loose string vibrates slowly (low pitch), and a gentle pluck makes small waves (soft sound).',
+      },
+      {
+        mode: 'sound',
+        badge: 'Sound Wave Lab',
+        prompt: 'Create a LOW pitch, LOUD booming sound to match the target wave!',
+        sub: 'Low frequency (wide waves) + high amplitude (tall peaks).',
+        targetPitch: 1,
+        targetVol: 3,
+        explain: 'Low pitch has fewer waves across the screen, while loud volume stretches the wave height tall.',
+      },
+      {
+        mode: 'sound',
+        badge: 'Sound Wave Lab',
+        prompt: 'Create a HIGH pitch, SOFT whisper tone matching the target wave!',
+        sub: 'Many tight waves (high frequency) with short peaks (low amplitude).',
+        targetPitch: 3,
+        targetVol: 1,
+        explain: 'Short, tight strings vibrate rapidly for a high pitch, while a soft pluck keeps the wave amplitude small.',
+      },
+      {
+        mode: 'sound',
+        badge: 'Sound Wave Lab',
+        prompt: 'Match the green target wave: MEDIUM pitch and LOUD volume!',
+        sub: 'Check both the wave spacing (pitch) and wave height (volume).',
+        targetPitch: 2,
+        targetVol: 3,
+        explain: 'Medium string length gives medium frequency, and strong pluck energy creates tall, loud waves.',
+      },
+      {
+        mode: 'sound',
+        badge: 'Sound Wave Lab',
+        prompt: 'Match the green target wave: MEDIUM pitch and MEDIUM volume!',
+        sub: 'Pluck the string and compare your cyan wave to the green dashed wave.',
+        targetPitch: 2,
+        targetVol: 2,
+        explain: 'Matching both frequency (spacing) and amplitude (height) aligns the sound waves perfectly!',
+      },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const rootEl = document.getElementById('game-root');
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const progressFill = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarContainer = document.getElementById('diff-bar');
+
+    let customAudioCtx = null;
+
+    function playPluckSound(pitchLevel, volLevel, muted) {
+      if (muted || typeof window === 'undefined') return;
+      try {
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return;
+        if (!customAudioCtx) customAudioCtx = new Ctor();
+        if (customAudioCtx.state === 'suspended') customAudioCtx.resume();
+
+        const now = customAudioCtx.currentTime;
+        const osc = customAudioCtx.createOscillator();
+        const gain = customAudioCtx.createGain();
+        const freq = PITCH_HZ[pitchLevel] || 330;
+        const peak = volLevel === 3 ? 0.24 : volLevel === 2 ? 0.13 : 0.055;
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.992, now + 0.45);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+        osc.connect(gain);
+        gain.connect(customAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.58);
+      } catch {
+        // Ignore audio errors in restricted sandboxes.
+      }
+    }
+
+    let state = {
+      difficulty: 'practice',
+      seed: randomSeed(),
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      muted: false,
+      material: 'glass',
+      distance: 3,
+      pitch: 2,
+      vol: 2,
+      pluckedAnim: false,
+      attempts: 0,
+      locked: false,
+      feedbackType: '',
+      feedbackMsg: '',
+      hintGroup: '',
+      finished: false,
+    };
+
+    function shadowHalfHeightForDistance(distStep) {
+      // Geometry: flashlight x moves from 148 (step 1, very close to blocker at x=206) to 46 (step 5, far)
+      // Blocker height = 56 (half = 28), wall at x = 352.
+      const fx = 148 - (distStep - 1) * 25;
+      const bx = 206;
+      const wx = 352;
+      const blockerHalf = 26;
+      const dxObj = Math.max(24, bx - fx);
+      const dxWall = wx - fx;
+      const projHalf = blockerHalf * (dxWall / dxObj);
+      return { fx, shadowHalf: Math.min(82, Math.max(28, projHalf)) };
+    }
+
+    function opticsBenchSvg(r) {
+      const mat = MAT_BY_ID[state.material];
+      const dist = r.lockDistance || state.distance;
+      const { fx, shadowHalf } = shadowHalfHeightForDistance(dist);
+      const cy = 100;
+      const bx = 206;
+      const wx = 352;
+      const bHalf = 26;
+
+      // Target bracket on wall for shadow-distance rounds
+      let targetMarker = '';
+      if (r.mode === 'shadow') {
+        const tgt = shadowHalfHeightForDistance(r.targetDistance);
+        const ty1 = (cy - tgt.shadowHalf).toFixed(1);
+        const ty2 = (cy + tgt.shadowHalf).toFixed(1);
+        targetMarker = `
+          <line x1="${wx + 8}" y1="${ty1}" x2="${wx + 20}" y2="${ty1}" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+          <line x1="${wx + 8}" y1="${ty2}" x2="${wx + 20}" y2="${ty2}" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+          <line x1="${wx + 16}" y1="${ty1}" x2="${wx + 16}" y2="${ty2}" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <text x="${wx + 24}" y="${cy + 4}" font-size="10.5" font-weight="800" fill="#4ade80" font-family="system-ui, sans-serif">Goal</text>
+        `;
+      }
+
+      const topY = (cy - shadowHalf).toFixed(1);
+      const botY = (cy + shadowHalf).toFixed(1);
+
+      return `<svg viewBox="0 0 410 200" role="img" aria-label="Optics bench with flashlight, ${mat.name} blocker, and shadow wall">
+        <defs>
+          <linearGradient id="beam-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#fde047" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#fef08a" stop-opacity="0.22"/>
+          </linearGradient>
+        </defs>
+        <!-- Lab table -->
+        <rect x="0" y="176" width="410" height="24" fill="#1e293b"/>
+        <line x1="0" y1="176" x2="410" y2="176" stroke="#475569" stroke-width="2"/>
+        <!-- Light cone from flashlight to blocker -->
+        <polygon points="${fx + 18},${cy - 8} ${bx - 6},${cy - bHalf - 16} ${bx - 6},${cy + bHalf + 16} ${fx + 18},${cy + 8}" fill="url(#beam-grad)"/>
+        <!-- Outer light passing above and below blocker to wall -->
+        <polygon points="${bx + 6},${cy - bHalf - 16} ${wx},${Math.max(10, cy - shadowHalf - 22)} ${wx},${topY} ${bx + 6},${cy - bHalf}" fill="#fef08a" opacity="0.25"/>
+        <polygon points="${bx + 6},${cy + bHalf} ${wx},${botY} ${wx},${Math.min(174, cy + shadowHalf + 22)} ${bx + 6},${cy + bHalf + 16}" fill="#fef08a" opacity="0.25"/>
+        <!-- Light passing THROUGH material (transparent / translucent) -->
+        ${mat.beamAfter > 0 ? `<polygon points="${bx + 6},${cy - bHalf} ${wx},${topY} ${wx},${botY} ${bx + 6},${cy + bHalf}" fill="#fef08a" opacity="${(mat.beamAfter * 0.42).toFixed(2)}"/>` : ''}
+        <!-- Guide ray lines -->
+        <line x1="${fx + 18}" y1="${cy}" x2="${wx}" y2="${topY}" stroke="#fde047" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.65"/>
+        <line x1="${fx + 18}" y1="${cy}" x2="${wx}" y2="${botY}" stroke="#fde047" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.65"/>
+        <!-- Projection Screen / Wall -->
+        <rect x="${wx - 4}" y="14" width="12" height="162" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <!-- Lit patch on wall -->
+        <rect x="${wx - 3}" y="16" width="8" height="158" rx="2" fill="#fef9c3" opacity="0.55"/>
+        <!-- Cast Shadow on wall -->
+        <rect x="${wx - 3}" y="${topY}" width="9" height="${(shadowHalf * 2).toFixed(1)}" rx="2" fill="#0f172a" opacity="${mat.shadowOpacity}"/>
+        ${targetMarker}
+        <!-- Blocker Stand & Material -->
+        <rect x="${bx - 12}" y="166" width="24" height="10" rx="3" fill="#64748b"/>
+        <rect x="${bx - 3}" y="${cy + bHalf}" width="6" height="${166 - (cy + bHalf)}" fill="#94a3b8"/>
+        <rect x="${bx - 8}" y="${cy - bHalf}" width="16" height="${bHalf * 2}" rx="3" fill="${mat.fill}" stroke="${mat.stroke}" stroke-width="2.5" opacity="${mat.id === 'glass' ? '0.45' : mat.id === 'frosted' ? '0.78' : '1'}"/>
+        <text x="${bx}" y="191" text-anchor="middle" font-size="10.5" font-weight="800" fill="#cbd5e1" font-family="system-ui, sans-serif">${mat.name}</text>
+        <!-- Flashlight -->
+        <g transform="translate(${fx - 26}, ${cy - 14})">
+          <rect x="0" y="5" width="32" height="18" rx="5" fill="#4f46e5" stroke="#a5b4fc" stroke-width="2"/>
+          <polygon points="32,3 44,0 44,28 32,25" fill="#6366f1" stroke="#c7d2fe" stroke-width="2"/>
+          <rect x="42" y="2" width="4" height="24" rx="1.5" fill="#fef08a"/>
+          <circle cx="14" cy="14" r="3" fill="#fbbf24"/>
+        </g>
+        <text x="${fx - 4}" y="191" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fde047" font-family="system-ui, sans-serif">Flashlight</text>
+        <text x="${wx}" y="191" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e2e8f0" font-family="system-ui, sans-serif">Wall</text>
+      </svg>`;
+    }
+
+    function buildWavePath(cycles, ampPx, xStart = 28, xEnd = 382, cy = 86) {
+      const pts = [];
+      const steps = 96;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = xStart + t * (xEnd - xStart);
+        const y = cy - Math.sin(t * cycles * Math.PI * 2) * ampPx;
+        pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+      }
+      return pts.join(' ');
+    }
+
+    function soundBenchSvg(r) {
+      const cyclesMap = { 1: 2, 2: 4, 3: 7 };
+      const ampMap = { 1: 14, 2: 28, 3: 44 };
+      const targetPath = buildWavePath(cyclesMap[r.targetPitch], ampMap[r.targetVol]);
+      const userPath = buildWavePath(cyclesMap[state.pitch], ampMap[state.vol]);
+
+      // String visual: shorter length for higher pitch
+      const stringRight = state.pitch === 3 ? 250 : state.pitch === 2 ? 310 : 372;
+      const pluckDip = state.pluckedAnim ? (state.vol === 3 ? 16 : state.vol === 2 ? 10 : 5) : 0;
+
+      return `<svg viewBox="0 0 410 205" role="img" aria-label="Sound wave oscilloscope and vibrating string lab">
+        <!-- Oscilloscope grid -->
+        <rect x="20" y="16" width="370" height="132" rx="12" fill="#020617" stroke="#334155" stroke-width="2"/>
+        <line x1="20" y1="86" x2="390" y2="86" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="112" y1="16" x2="112" y2="148" stroke="#1e293b" stroke-width="1"/>
+        <line x1="205" y1="16" x2="205" y2="148" stroke="#1e293b" stroke-width="1"/>
+        <line x1="298" y1="16" x2="298" y2="148" stroke="#1e293b" stroke-width="1"/>
+        <!-- Legend -->
+        <text x="32" y="32" font-size="10.5" font-weight="800" fill="#4ade80" font-family="system-ui, sans-serif">--- Target Wave</text>
+        <text x="148" y="32" font-size="10.5" font-weight="800" fill="#38bdf8" font-family="system-ui, sans-serif">━━ Your Sound Wave</text>
+        <!-- Target Ghost Wave -->
+        <path d="${targetPath}" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="6 5" opacity="0.85"/>
+        <!-- User Live Wave -->
+        <path d="${userPath}" fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round"/>
+        <!-- Vibrating String Board -->
+        <rect x="26" y="162" width="358" height="30" rx="8" fill="#78350f" stroke="#b45309" stroke-width="2"/>
+        <!-- Left & movable right bridge pegs -->
+        <circle cx="44" cy="177" r="6" fill="#fbbf24"/>
+        <rect x="${stringRight - 4}" y="164" width="8" height="26" rx="3" fill="#fbbf24"/>
+        <!-- Vibrating string -->
+        <path d="M 44 177 Q ${Math.round((44 + stringRight) / 2)} ${177 - pluckDip} ${stringRight} 177" fill="none" stroke="#f8fafc" stroke-width="3"/>
+        ${pluckDip > 0 ? `<path d="M 44 177 Q ${Math.round((44 + stringRight) / 2)} ${177 + pluckDip} ${stringRight} 177" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>` : ''}
+      </svg>`;
+    }
+
+    function generateRounds(difficulty, seed) {
+      const rng = createRng(`${seed}:${difficulty}`);
+      const pool = difficulty === 'warmup' ? WARMUP_POOL : difficulty === 'challenge' ? CHALLENGE_POOL : PRACTICE_POOL;
+      return shuffle(rng, pool).slice(0, TOTAL_ROUNDS).map((r) => ({ ...r }));
+    }
+
+    function currentRound() {
+      return state.rounds[state.roundIdx];
+    }
+
+    function resetControlsForRound(r) {
+      if (!r) return;
+      if (r.mode === 'optics') {
+        // Start with a non-target material so learner actively tests
+        state.material = r.targetMaterial === 'glass' ? 'wood' : 'glass';
+        state.distance = r.lockDistance || 3;
+      } else if (r.mode === 'shadow') {
+        state.material = r.requireMaterialChoice ? 'glass' : r.targetMaterial;
+        state.distance = r.targetDistance === 3 ? 1 : 3;
+      } else {
+        state.pitch = r.targetPitch === 2 ? 1 : 2;
+        state.vol = r.targetVol === 2 ? 1 : 2;
+      }
+      state.pluckedAnim = false;
+    }
+
+    function getReadAloudText() {
+      if (state.finished) {
+        return `Awesome science work! You scored ${state.score} out of ${TOTAL_ROUNDS} in the Light, Shadow, and Sound Wave Lab.`;
+      }
+      const r = currentRound();
+      return r ? `${r.prompt} ${r.sub}` : '';
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Round ${Math.min(state.roundIdx + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${state.score}`;
+      const pct = state.finished ? 100 : Math.round((state.roundIdx / TOTAL_ROUNDS) * 100);
+      progressFill.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        hudStreak.textContent = `${state.streak}x Streak!`;
+        hudStreak.classList.remove('is-empty');
+      } else {
+        hudStreak.textContent = '';
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function startSession(difficulty = state.difficulty, seed = randomSeed()) {
+      stopSpeech();
+      const rounds = generateRounds(difficulty, seed);
+      state = {
+        ...state,
+        difficulty,
+        seed,
+        rounds,
+        roundIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        attempts: 0,
+        locked: false,
+        feedbackType: '',
+        feedbackMsg: '',
+        hintGroup: '',
+        finished: false,
+      };
+      resetControlsForRound(rounds[0]);
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      updateHud();
+      render();
+    }
+
+    function evaluateRound() {
+      const r = currentRound();
+      if (r.mode === 'optics') {
+        if (state.material === r.targetMaterial) return { ok: true };
+        const chosen = MAT_BY_ID[state.material];
+        return {
+          ok: false,
+          hintGroup: 'material',
+          hintText: `${chosen.name} is ${chosen.kind.toLowerCase()}. Try a different material and watch how much light reaches the wall!`,
+        };
+      }
+      if (r.mode === 'shadow') {
+        const matOk = !r.requireMaterialChoice || state.material === r.targetMaterial;
+        const distOk = state.distance === r.targetDistance;
+        if (matOk && distOk) return { ok: true };
+        if (!matOk) {
+          return {
+            ok: false,
+            hintGroup: 'material',
+            hintText: `Check your blocker material first! Look for ${MAT_BY_ID[r.targetMaterial].kind.toLowerCase()} light behavior.`,
+          };
+        }
+        const needCloser = r.targetDistance < state.distance;
+        return {
+          ok: false,
+          hintGroup: 'distance',
+          hintText: needCloser
+            ? 'Your shadow is too small! Move the flashlight CLOSER to make the shadow grow.'
+            : 'Your shadow is too big! Move the flashlight FARTHER to make the shadow shrink.',
+        };
+      }
+      // sound mode
+      const pitchOk = state.pitch === r.targetPitch;
+      const volOk = state.vol === r.targetVol;
+      if (pitchOk && volOk) return { ok: true };
+      if (!pitchOk) {
+        const needHigher = r.targetPitch > state.pitch;
+        return {
+          ok: false,
+          hintGroup: 'pitch',
+          hintText: needHigher
+            ? 'Your wave needs MORE peaks (higher frequency)! Shorten/tighten the string for a higher pitch.'
+            : 'Your wave has too many peaks! Lengthen/loosen the string for a lower pitch.',
+        };
+      }
+      const needLouder = r.targetVol > state.vol;
+      return {
+        ok: false,
+        hintGroup: 'vol',
+        hintText: needLouder
+          ? 'Your wave peaks are too short! Increase pluck strength for taller amplitude (louder sound).'
+          : 'Your wave peaks are too tall! Lower pluck strength for smaller amplitude (softer sound).',
+      };
+    }
+
+    function handleCheck() {
+      if (state.locked || state.finished) return;
+      const r = currentRound();
+      const res = evaluateRound();
+
+      if (res.ok) {
+        state.locked = true;
+        state.score += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.hintGroup = '';
+        state.feedbackType = 'good';
+        state.feedbackMsg = `Exact match! ${r.explain}`;
+
+        const isHot = state.streak >= 3;
+        playTone(isHot ? 'streak' : 'correct', state.muted);
+        bridge.feedback({
+          kind: isHot ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        updateHud();
+        render();
+
+        const benchEl = rootEl.querySelector('.ls-bench');
+        popEl(benchEl);
+        showFloatingBadge(benchEl, isHot ? `${state.streak}x Streak!` : 'Lab Match!');
+        if (isHot) launchConfetti(32);
+        return;
+      }
+
+      // 2-step visual scaffold
+      state.attempts += 1;
+      if (state.attempts === 1) {
+        state.hintGroup = res.hintGroup;
+        state.feedbackType = 'hint';
+        state.feedbackMsg = `Lab Hint: ${res.hintText}`;
+        playTone('hint', state.muted);
+        bridge.feedback({
+          kind: 'hint',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: res.hintText,
+        });
+        render();
+        shakeEl(rootEl.querySelector('.ls-bench'));
+      } else {
+        // 2nd miss -> snap lab to exact model and explain
+        if (r.mode === 'optics') {
+          state.material = r.targetMaterial;
+        } else if (r.mode === 'shadow') {
+          state.material = r.targetMaterial;
+          state.distance = r.targetDistance;
+        } else {
+          state.pitch = r.targetPitch;
+          state.vol = r.targetVol;
+        }
+        state.locked = true;
+        state.streak = 0;
+        state.hintGroup = '';
+        state.feedbackType = 'bad';
+        state.feedbackMsg = `Look at the matching setup above: ${r.explain}`;
+        playTone('wrong', state.muted);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+          hintText: r.explain,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        updateHud();
+        render();
+      }
+    }
+
+    function nextRound() {
+      stopSpeech();
+      if (state.roundIdx + 1 >= TOTAL_ROUNDS) {
+        state.finished = true;
+        updateHud();
+        playTone('complete', state.muted);
+        launchConfetti(56);
+        bridge.complete({
+          score: state.score,
+          total: TOTAL_ROUNDS,
+          seed: state.seed,
+          details: { difficulty: state.difficulty, bestStreak: state.bestStreak },
+        });
+        render();
+        return;
+      }
+      state.roundIdx += 1;
+      state.attempts = 0;
+      state.locked = false;
+      state.feedbackType = '';
+      state.feedbackMsg = '';
+      state.hintGroup = '';
+      resetControlsForRound(currentRound());
+      updateHud();
+      render();
+    }
+
+    function renderSummary() {
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      rootEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <h2 class="g-prompt">Optics &amp; Acoustics Scientist!</h2>
+          <p class="g-subtitle">You solved <strong>${state.score}</strong> of <strong>${TOTAL_ROUNDS}</strong> light &amp; sound experiments (Best streak: ${state.bestStreak}).</p>
+          <div class="g-skills">
+            ${SKILLS.map((s) => `<span class="g-skill-tag">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+      rootEl.querySelector('#play-again-btn').addEventListener('click', () => {
+        startSession(state.difficulty, randomSeed());
+      });
+    }
+
+    function render() {
+      if (state.finished) {
+        renderSummary();
+        return;
+      }
+
+      const r = currentRound();
+      const feedbackClass =
+        state.feedbackType === 'good'
+          ? 'is-good'
+          : state.feedbackType === 'bad'
+          ? 'is-bad'
+          : state.feedbackType === 'hint'
+          ? 'is-hint'
+          : '';
+
+      let benchHtml = '';
+      let controlsHtml = '';
+
+      if (r.mode === 'optics' || r.mode === 'shadow') {
+        const mat = MAT_BY_ID[state.material];
+        benchHtml = `
+          ${opticsBenchSvg(r)}
+          <div class="ls-readout-row">
+            <span class="ls-chip">Material: ${mat.name} (${mat.kind})</span>
+            ${r.mode === 'shadow' ? `<span class="ls-chip">Distance: ${DIST_LABELS[state.distance]}</span>` : ''}
+          </div>
+        `;
+
+        const showMaterialPicker = r.mode === 'optics' || r.requireMaterialChoice;
+        const showDistanceSlider = r.mode === 'shadow';
+
+        controlsHtml = `
+          ${
+            showMaterialPicker
+              ? `<div class="ls-control-group ${state.hintGroup === 'material' ? 'is-hint' : ''}">
+                  <div class="ls-control-head">
+                    <span>Blocker Material</span>
+                    <span class="ls-control-val">${mat.name}</span>
+                  </div>
+                  <div class="ls-btn-row" role="group" aria-label="Choose blocker material">
+                    ${MATERIALS.map(
+                      (m) => `<button type="button" class="ls-mat-btn ${state.material === m.id ? 'is-active' : ''}" data-mat="${m.id}" ${state.locked ? 'disabled' : ''}>
+                        <span>${m.name}</span>
+                        <span class="ls-mat-sub">${m.kind}</span>
+                      </button>`
+                    ).join('')}
+                  </div>
+                </div>`
+              : ''
+          }
+          ${
+            showDistanceSlider
+              ? `<div class="ls-control-group ${state.hintGroup === 'distance' ? 'is-hint' : ''}">
+                  <div class="ls-control-head">
+                    <span>Flashlight Distance</span>
+                    <span class="ls-control-val">${DIST_LABELS[state.distance]}</span>
+                  </div>
+                  <div class="ls-slider-row">
+                    <button type="button" class="ls-step-btn" id="dist-closer" aria-label="Move flashlight closer" ${state.locked || state.distance <= 1 ? 'disabled' : ''}>&minus;</button>
+                    <input type="range" class="ls-range" id="dist-range" min="1" max="5" step="1" value="${state.distance}" aria-label="Flashlight distance from 1 very close to 5 very far" ${state.locked ? 'disabled' : ''}>
+                    <button type="button" class="ls-step-btn" id="dist-farther" aria-label="Move flashlight farther" ${state.locked || state.distance >= 5 ? 'disabled' : ''}>+</button>
+                  </div>
+                </div>`
+              : ''
+          }
+        `;
+      } else {
+        benchHtml = `
+          ${soundBenchSvg(r)}
+          <div class="ls-readout-row">
+            <span class="ls-chip">Pitch: ${PITCH_LABELS[state.pitch]}</span>
+            <span class="ls-chip">Volume: ${VOL_LABELS[state.vol]}</span>
+          </div>
+        `;
+        controlsHtml = `
+          <div class="ls-control-group ${state.hintGroup === 'pitch' ? 'is-hint' : ''}">
+            <div class="ls-control-head">
+              <span>String Length / Pitch (Frequency)</span>
+              <span class="ls-control-val">${PITCH_LABELS[state.pitch]}</span>
+            </div>
+            <div class="ls-btn-row" role="group" aria-label="String pitch level">
+              ${[1, 2, 3]
+                .map(
+                  (lvl) => `<button type="button" class="ls-mat-btn ${state.pitch === lvl ? 'is-active' : ''}" data-pitch="${lvl}" ${state.locked ? 'disabled' : ''}>
+                    <span>${lvl === 1 ? 'Low' : lvl === 2 ? 'Medium' : 'High'}</span>
+                    <span class="ls-mat-sub">${lvl === 1 ? 'Long string' : lvl === 2 ? 'Mid string' : 'Short string'}</span>
+                  </button>`
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="ls-control-group ${state.hintGroup === 'vol' ? 'is-hint' : ''}">
+            <div class="ls-control-head">
+              <span>Pluck Strength / Volume (Amplitude)</span>
+              <span class="ls-control-val">${VOL_LABELS[state.vol]}</span>
+            </div>
+            <div class="ls-btn-row" role="group" aria-label="Pluck volume level">
+              ${[1, 2, 3]
+                .map(
+                  (lvl) => `<button type="button" class="ls-mat-btn ${state.vol === lvl ? 'is-active' : ''}" data-vol="${lvl}" ${state.locked ? 'disabled' : ''}>
+                    <span>${lvl === 1 ? 'Soft' : lvl === 2 ? 'Medium' : 'Loud'}</span>
+                    <span class="ls-mat-sub">${lvl === 1 ? 'Small wave' : lvl === 2 ? 'Mid wave' : 'Tall wave'}</span>
+                  </button>`
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="ls-pluck-bar">
+            <button type="button" class="g-btn ls-btn-pluck" id="pluck-btn">Pluck String &amp; Listen</button>
+          </div>
+        `;
+      }
+
+      rootEl.innerHTML = `
+        <div class="ls-mission">
+          <div class="ls-badge">${r.badge}</div>
+          <h2 class="ls-mission-title">${r.prompt}</h2>
+          <p class="ls-mission-sub">${r.sub}</p>
+        </div>
+
+        <div class="ls-bench">${benchHtml}</div>
+
+        <div class="ls-controls">${controlsHtml}</div>
+
+        <div class="g-feedback ${feedbackClass}" aria-live="polite">${state.feedbackMsg}</div>
+
+        <div class="g-actions">
+          ${
+            state.locked
+              ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${state.roundIdx + 1 >= TOTAL_ROUNDS ? 'See Results' : 'Next Experiment →'}</button>`
+              : `<button type="button" class="g-btn g-btn-primary" id="check-btn">Test Result</button>`
+          }
+        </div>
+      `;
+
+      rootEl.querySelectorAll('[data-mat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.material = btn.dataset.mat;
+          state.hintGroup = '';
+          playTone('pop', state.muted);
+          render();
+        });
+      });
+
+      const distRange = rootEl.querySelector('#dist-range');
+      if (distRange) {
+        distRange.addEventListener('input', () => {
+          state.distance = Number(distRange.value);
+          state.hintGroup = '';
+          render();
+        });
+      }
+      const closerBtn = rootEl.querySelector('#dist-closer');
+      if (closerBtn) {
+        closerBtn.addEventListener('click', () => {
+          state.distance = Math.max(1, state.distance - 1);
+          state.hintGroup = '';
+          playTone('tap', state.muted);
+          render();
+        });
+      }
+      const fartherBtn = rootEl.querySelector('#dist-farther');
+      if (fartherBtn) {
+        fartherBtn.addEventListener('click', () => {
+          state.distance = Math.min(5, state.distance + 1);
+          state.hintGroup = '';
+          playTone('tap', state.muted);
+          render();
+        });
+      }
+
+      rootEl.querySelectorAll('[data-pitch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.pitch = Number(btn.dataset.pitch);
+          state.hintGroup = '';
+          state.pluckedAnim = true;
+          playPluckSound(state.pitch, state.vol, state.muted);
+          render();
+        });
+      });
+
+      rootEl.querySelectorAll('[data-vol]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.vol = Number(btn.dataset.vol);
+          state.hintGroup = '';
+          state.pluckedAnim = true;
+          playPluckSound(state.pitch, state.vol, state.muted);
+          render();
+        });
+      });
+
+      const pluckBtn = rootEl.querySelector('#pluck-btn');
+      if (pluckBtn) {
+        pluckBtn.addEventListener('click', () => {
+          state.pluckedAnim = true;
+          playPluckSound(state.pitch, state.vol, state.muted);
+          render();
+          setTimeout(() => {
+            state.pluckedAnim = false;
+            if (!state.finished && currentRound()?.mode === 'sound') render();
+          }, 360);
+        });
+      }
+
+      const checkBtn = rootEl.querySelector('#check-btn');
+      if (checkBtn) checkBtn.addEventListener('click', handleCheck);
+      const nextBtn = rootEl.querySelector('#next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', nextRound);
+    }
+
+    createDifficultyBar({
+      container: diffBarContainer,
+      current: state.difficulty,
+      onChange(levelId) {
+        startSession(levelId, randomSeed());
+      },
+    });
+
+    bindReadAloudButton(readBtn, getReadAloudText, () => state.muted);
+
+    muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      muteBtn.textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      if (state.muted) stopSpeech();
+    });
+
+    bridge.ready();
+    startSession('practice', state.seed);
+  </script>
+</body>
+</html>

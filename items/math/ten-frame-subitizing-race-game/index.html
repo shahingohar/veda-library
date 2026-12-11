@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ten-Frame Subitizing Race — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .prompt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .prompt-row .g-prompt {
+      margin: 0;
+    }
+    .target-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px auto 12px;
+      padding: 8px 18px;
+      border-radius: 16px;
+      background: var(--g-primary-soft);
+      border: 2px solid #c7d2fe;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--g-primary);
+    }
+    .target-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 42px;
+      padding: 0 10px;
+      border-radius: 12px;
+      background: var(--g-primary);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .frames-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 6px 0 12px;
+    }
+    .frame-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      margin-bottom: -6px;
+    }
+    .ten-frame {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(50px, 60px));
+      border: 3.5px solid #1e293b;
+      border-radius: 14px;
+      background: #1e293b;
+      overflow: hidden;
+      touch-action: manipulation;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .tf-cell {
+      aspect-ratio: 1;
+      min-width: 50px;
+      min-height: 50px;
+      border: 1.5px solid #334155;
+      background: #ffffff;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 110ms ease, box-shadow 110ms ease;
+    }
+    .tf-cell:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+    .tf-cell:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: -3px;
+      z-index: 2;
+    }
+    .tf-cell:disabled {
+      cursor: default;
+    }
+    .tf-cell.is-locked {
+      background: #f8fafc;
+    }
+    .tf-cell.is-hint-need {
+      background: #fef3c7;
+      box-shadow: inset 0 0 0 3px #f59e0b;
+      animation: tf-pulse 900ms ease-in-out infinite;
+    }
+    .tf-cell.is-hint-extra {
+      background: #fee2e2;
+      box-shadow: inset 0 0 0 3px #ef4444;
+      animation: tf-pulse 900ms ease-in-out infinite;
+    }
+    .tf-cell.is-solved-cell {
+      background: #f0fdf4;
+    }
+    @keyframes tf-pulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(0.92); }
+    }
+    .counter-svg {
+      width: 86%;
+      height: 86%;
+      display: block;
+      animation: counter-pop 180ms ease-out;
+    }
+    @keyframes counter-pop {
+      from { transform: scale(0.45); opacity: 0.4; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--g-ink);
+    }
+    .live-badge .num-accent {
+      color: var(--g-accent);
+      font-size: 19px;
+    }
+    .live-badge .num-primary {
+      color: var(--g-primary);
+      font-size: 19px;
+    }
+    .stage-center {
+      text-align: center;
+    }
+    @media (max-width: 400px) {
+      .ten-frame {
+        grid-template-columns: repeat(5, minmax(48px, 56px));
+      }
+      .tf-cell {
+        min-width: 48px;
+        min-height: 48px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .counter-svg, .tf-cell.is-hint-need, .tf-cell.is-hint-extra {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Ten-Frame Subitizing Race</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="top-controls">
+      <div id="diff-bar"></div>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/ten-frame-subitizing-race-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Subitizing quantities within 10',
+      'Counting and building numbers 1 to 20 on ten-frames',
+      'Finding how many more are needed to make 10',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const diffBarContainer = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '7101';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attempts = 0;
+    let roundDone = false;
+    let placed = new Set();
+    let hintMode = null; // 'need' | 'extra' | null
+    let unbindSpeech = () => {};
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarContainer,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    function ladybugSVG(variant = 'red') {
+      const shell = variant === 'teal' ? '#0d9488' : '#ef4444';
+      const dark = variant === 'teal' ? '#115e59' : '#991b1b';
+      return `<svg class="counter-svg" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="27" r="15" fill="${shell}" stroke="${dark}" stroke-width="2.5"/>
+        <path d="M16 15 C16 8 32 8 32 15 Z" fill="#1e293b"/>
+        <line x1="24" y1="13" x2="24" y2="42" stroke="#1e293b" stroke-width="2.2"/>
+        <circle cx="18" cy="24" r="2.6" fill="#1e293b"/>
+        <circle cx="30" cy="24" r="2.6" fill="#1e293b"/>
+        <circle cx="19" cy="33" r="2.4" fill="#1e293b"/>
+        <circle cx="29" cy="33" r="2.4" fill="#1e293b"/>
+        <circle cx="21" cy="12" r="1.4" fill="#ffffff"/>
+        <circle cx="27" cy="12" r="1.4" fill="#ffffff"/>
+      </svg>`;
+    }
+
+    function starSVG(variant = 'gold') {
+      const fill = variant === 'indigo' ? '#4f46e5' : '#f59e0b';
+      const stroke = variant === 'indigo' ? '#312e81' : '#b45309';
+      return `<svg class="counter-svg" viewBox="0 0 48 48" aria-hidden="true">
+        <polygon points="24,5 29.8,17.2 43,19 33.4,28.2 35.8,41.4 24,35 12.2,41.4 14.6,28.2 5,19 18.2,17.2"
+          fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function renderCounter(theme, isLocked) {
+      if (theme === 'ladybug') return ladybugSVG(isLocked ? 'red' : 'teal');
+      return starSVG(isLocked ? 'indigo' : 'gold');
+    }
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const list = [];
+      if (level === 'warmup') {
+        const targets = shuffle(rng, [2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, TOTAL_ROUNDS);
+        targets.forEach((target, idx) => {
+          list.push({
+            mode: 'build',
+            frames: 1,
+            target,
+            locked: 0,
+            theme: idx % 2 === 0 ? 'ladybug' : 'star',
+          });
+        });
+      } else if (level === 'practice') {
+        const starts = shuffle(rng, [2, 3, 4, 5, 6, 7, 8]).slice(0, TOTAL_ROUNDS);
+        starts.forEach((locked, idx) => {
+          list.push({
+            mode: 'make10',
+            frames: 1,
+            target: 10,
+            locked,
+            need: 10 - locked,
+            theme: idx % 2 === 0 ? 'ladybug' : 'star',
+          });
+        });
+      } else {
+        const targets = shuffle(rng, [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]).slice(0, TOTAL_ROUNDS);
+        targets.forEach((target, idx) => {
+          list.push({
+            mode: 'double',
+            frames: 2,
+            target,
+            locked: 0,
+            theme: idx % 2 === 0 ? 'star' : 'ladybug',
+          });
+        });
+      }
+      return list;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function getPromptSpeech(r) {
+      const noun = r.theme === 'ladybug' ? 'ladybugs' : 'stars';
+      if (r.mode === 'make10') {
+        return `There are ${r.locked} ${noun} already in the ten-frame. Tap empty boxes to make 10!`;
+      }
+      if (r.mode === 'double') {
+        return `Build ${r.target} using the double ten-frame. Fill the top ten-frame with 10, then add ${r.target - 10} more ${noun}!`;
+      }
+      return `Build ${r.target}! Tap boxes on the ten-frame to place ${r.target} ${noun}.`;
+    }
+
+    function buildFrameGrid(r, frameIndex) {
+      const offset = frameIndex * 10;
+      const totalCurrent = r.locked + placed.size;
+      const diff = r.target - totalCurrent;
+      let html = '';
+      for (let local = 0; local < 10; local++) {
+        const i = offset + local;
+        const isLocked = i < r.locked;
+        const isPlaced = placed.has(i);
+        let hintClass = '';
+        if (hintMode === 'need' && !isLocked && !isPlaced && i < r.target) {
+          hintClass = 'is-hint-need';
+        } else if (hintMode === 'extra' && isPlaced && totalCurrent > r.target) {
+          // Highlight the last `totalCurrent - r.target` placed cells
+          const sortedPlaced = Array.from(placed).sort((a, b) => a - b);
+          const extraSet = new Set(sortedPlaced.slice(sortedPlaced.length - Math.abs(diff)));
+          if (extraSet.has(i)) hintClass = 'is-hint-extra';
+        }
+        const solvedClass = roundDone && (isLocked || isPlaced) ? 'is-solved-cell' : '';
+        const label = isLocked
+          ? `Box ${i + 1}: starting counter`
+          : isPlaced
+            ? `Box ${i + 1}: counter placed, tap to remove`
+            : `Box ${i + 1}: empty, tap to place counter`;
+        html += `<button type="button" class="tf-cell ${isLocked ? 'is-locked' : ''} ${hintClass} ${solvedClass}"
+          data-cell="${i}" aria-label="${label}" ${isLocked || roundDone ? 'disabled' : ''}>
+          ${isLocked ? renderCounter(r.theme, true) : isPlaced ? renderCounter(r.theme, false) : ''}
+        </button>`;
+      }
+      return html;
+    }
+
+    function renderRound(feedbackText = null, feedbackKind = 'is-empty') {
+      unbindSpeech();
+      stopSpeech();
+      updateHud();
+
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      const noun = r.theme === 'ladybug' ? 'ladybugs' : 'stars';
+      const total = r.locked + placed.size;
+
+      let promptHtml = '';
+      let subprompt = '';
+      if (r.mode === 'make10') {
+        promptHtml = `How many more to make <strong>10</strong>?`;
+        subprompt = `Start with ${r.locked} ${noun} and tap empty boxes until all 10 are full.`;
+      } else if (r.mode === 'double') {
+        promptHtml = `Build <strong>${r.target}</strong> on the Double Ten-Frame!`;
+        subprompt = `Fill 10 in the top frame, then add ${r.target - 10} more in the bottom frame.`;
+      } else {
+        promptHtml = `Show <strong>${r.target}</strong> ${noun} on the Ten-Frame!`;
+        subprompt = `Tap boxes to place or remove ${noun}, then press Check.`;
+      }
+
+      let liveBadgeHtml = '';
+      if (r.mode === 'make10') {
+        liveBadgeHtml = `<span class="num-primary">${r.locked}</span> + <span class="num-accent">${placed.size}</span> = <strong>${total}</strong>`;
+      } else if (r.mode === 'double') {
+        let topCount = 0;
+        let botCount = 0;
+        placed.forEach((idx) => {
+          if (idx < 10) topCount++;
+          else botCount++;
+        });
+        liveBadgeHtml = `Top: <span class="num-primary">${topCount}</span> &nbsp;+&nbsp; Bottom: <span class="num-accent">${botCount}</span> &nbsp;=&nbsp; <strong>${total}</strong>`;
+      } else {
+        liveBadgeHtml = `Counters on mat: <span class="num-primary">${total}</span>`;
+      }
+
+      const defaultFb =
+        r.mode === 'make10'
+          ? `Tap the empty boxes to fill the ten-frame up to 10.`
+          : `Tap boxes to build ${r.target}, then tap Check!`;
+
+      cardEl.innerHTML = `
+        <div class="prompt-row">
+          <p class="g-prompt">${promptHtml}</p>
+          <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">🔊 Read</button>
+        </div>
+        <p class="g-subprompt">${subprompt}</p>
+        <div class="stage-center">
+          <div class="target-banner" id="target-banner">
+            <span>Target:</span>
+            <span class="target-num">${r.target}</span>
+          </div>
+        </div>
+        <div class="frames-stage" id="frames-stage">
+          ${r.frames === 2 ? '<div class="frame-label">Top Ten-Frame (10)</div>' : ''}
+          <div class="ten-frame" role="group" aria-label="Ten-frame 1">${buildFrameGrid(r, 0)}</div>
+          ${
+            r.frames === 2
+              ? `<div class="frame-label">Bottom Ten-Frame (Ones)</div>
+                 <div class="ten-frame" role="group" aria-label="Ten-frame 2">${buildFrameGrid(r, 1)}</div>`
+              : ''
+          }
+          <div class="live-badge" id="live-badge" aria-live="polite">${liveBadgeHtml}</div>
+        </div>
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText ?? defaultFb}</div>
+        <div class="g-actions" id="actions-row">
+          ${
+            roundDone
+              ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${
+                  currentIndex + 1 < rounds.length ? 'Next Round →' : 'See My Stars ★'
+                }</button>`
+              : `<button type="button" class="g-btn" id="clear-btn">Clear</button>
+                 <button type="button" class="g-btn g-btn-primary" id="check-btn">Check!</button>`
+          }
+        </div>
+      `;
+
+      const readBtn = document.getElementById('read-btn');
+      unbindSpeech = bindReadAloudButton(readBtn, () => getPromptSpeech(r), () => muted);
+
+      if (roundDone) {
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.addEventListener('click', () => {
+          currentIndex++;
+          attempts = 0;
+          roundDone = false;
+          placed = new Set();
+          hintMode = null;
+          renderRound();
+        });
+        return;
+      }
+
+      cardEl.querySelectorAll('.tf-cell:not(:disabled)').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          const i = Number(cell.dataset.cell);
+          if (placed.has(i)) placed.delete(i);
+          else placed.add(i);
+          hintMode = null;
+          playTone('pop', muted);
+          renderRound();
+          const ref = cardEl.querySelector(`.tf-cell[data-cell="${i}"]`);
+          if (ref && !ref.disabled) ref.focus();
+        });
+      });
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        placed = new Set();
+        hintMode = null;
+        playTone('tap', muted);
+        renderRound('Cleared! Tap boxes to place your counters.', 'is-empty');
+      });
+
+      document.getElementById('check-btn').addEventListener('click', () => handleCheck(r));
+    }
+
+    function handleCheck(r) {
+      const total = r.locked + placed.size;
+      const stageEl = document.getElementById('frames-stage');
+      if (total === r.target) {
+        roundDone = true;
+        hintMode = null;
+        const firstTry = attempts === 0;
+        score++;
+        streak++;
+        if (streak >= 3) {
+          playTone('streak', muted);
+          launchConfetti(32);
+          bridge.feedback({
+            kind: 'streak',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: getPromptSpeech(r),
+          });
+        } else {
+          playTone('correct', muted);
+          bridge.feedback({
+            kind: 'correct',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: getPromptSpeech(r),
+          });
+        }
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        const winMsg =
+          r.mode === 'make10'
+            ? `Awesome! ${r.locked} + ${r.need} = 10!`
+            : r.mode === 'double'
+              ? `Spot on! 10 + ${r.target - 10} = ${r.target}!`
+              : `Great counting! You built ${r.target}!`;
+        renderRound(winMsg, 'is-good');
+        const badgeAnchor = document.getElementById('target-banner');
+        popEl(badgeAnchor);
+        showFloatingBadge(badgeAnchor, streak >= 3 ? `${streak}x Streak!` : firstTry ? '+1 ★' : 'Got it!');
+        return;
+      }
+
+      attempts++;
+      streak = 0;
+
+      if (attempts === 1) {
+        // 2-step scaffold Step 1: visual highlight + gentle hint
+        const diff = r.target - total;
+        hintMode = diff > 0 ? 'need' : 'extra';
+        const hintText =
+          diff > 0
+            ? `You have ${total}. Tap ${diff} more highlighted box${diff === 1 ? '' : 'es'} to reach ${r.target}!`
+            : `You have ${total}, which is ${Math.abs(diff)} too many. Tap ${Math.abs(diff)} red-outlined counter${Math.abs(diff) === 1 ? '' : 's'} to take ${Math.abs(diff) === 1 ? 'it' : 'them'} off!`;
+        playTone('hint', muted);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: getPromptSpeech(r),
+          hintText,
+        });
+        renderRound(`Hint: ${hintText}`, 'is-hint');
+        shakeEl(document.getElementById('frames-stage'));
+      } else {
+        // 2-step scaffold Step 2: reveal exact counters + warm explanation
+        roundDone = true;
+        hintMode = null;
+        placed = new Set();
+        for (let i = r.locked; i < r.target; i++) {
+          placed.add(i);
+        }
+        playTone('wrong', muted);
+        const explain =
+          r.mode === 'make10'
+            ? `Let's look together: ${r.locked} plus ${r.need} more fills all 10 boxes!`
+            : r.mode === 'double'
+              ? `Here is ${r.target}: 1 full ten-frame (10) plus ${r.target - 10} more.`
+              : `Here is ${r.target} on the ten-frame — ${r.target <= 5 ? `${r.target} in the top row` : `5 in the top row and ${r.target - 5} in the bottom row`}.`;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: getPromptSpeech(r),
+          hintText: explain,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(explain, 'is-bad');
+        popEl(document.getElementById('frames-stage'));
+      }
+    }
+
+    function renderSummary() {
+      unbindSpeech();
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <div class="g-summary-score">${score} / ${rounds.length}</div>
+          <p class="g-prompt">${stars === 3 ? 'Ten-Frame Superstar!' : stars === 2 ? 'Great Counting Work!' : 'Nice Practice — Keep Counting!'}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      attempts = 0;
+      roundDone = false;
+      placed = new Set();
+      hintMode = null;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "id": "math/regrouping-place-value-bank-game",
+  "slug": "regrouping-place-value-bank-game",
+  "subject": "math",
+  "title": "Base-Ten Regrouping Bank",
+  "description": "Use an interactive Tens and Ones bank mat with SVG ten-rods and unit cubes to trade 10 ones for 1 ten or break 1 ten into 10 ones while adding and subtracting two-digit numbers.",
+  "type": "game",
+  "topics": [
+    "place-value",
+    "regrouping",
+    "addition",
+    "subtraction"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [6, 8],
+  "skills": [
+    "Regrouping 10 ones into 1 ten for two-digit addition",
+    "Breaking 1 ten into 10 ones for two-digit subtraction",
+    "Representing two-digit numbers with tens and ones"
+  ],
+  "standards": [
+    "CCSS.MATH.1.NBT.C.4",
+    "CCSS.MATH.2.NBT.B.5"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

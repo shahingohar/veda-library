@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "social-studies",
-  "totalItems": 7,
+  "totalItems": 8,
   "items": [
     {
       "id": "social-studies/community-helpers-town-game",
@@ -217,6 +217,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-11",
       "url": "items/social-studies/economics-lemonade-stand-game/index.html"
+    },
+    {
+      "id": "social-studies/landform-compass-quest-game",
+      "slug": "landform-compass-quest-game",
+      "subject": "social-studies",
+      "title": "Landform Compass Quest",
+      "description": "Interactive explorer island map builder where learners read cartographer clues, use a compass rose and map key, and place illustrated landform tokens onto exact cardinal and intermediate map regions.",
+      "type": "game",
+      "topics": [
+        "landforms",
+        "maps",
+        "compass-rose",
+        "geography"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        6,
+        9
+      ],
+      "skills": [
+        "Identifying major landforms (mountains, valleys, islands, peninsulas, rivers)",
+        "Using a compass rose with cardinal directions (N, S, E, W)",
+        "Following relative direction clues and 8-point intermediate directions (NE, NW, SE, SW)",
+        "Interpreting simple map keys and map scale grids"
+      ],
+      "standards": [
+        "C3.D2.Geo.1.K-2",
+        "C3.D2.Geo.2.3-5"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/social-studies/landform-compass-quest-game/index.html"
     },
     {
       "id": "social-studies/timeline-world-explorer-game",

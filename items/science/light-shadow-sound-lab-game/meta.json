@@ -1,0 +1,26 @@
+{
+  "id": "science/light-shadow-sound-lab-game",
+  "slug": "light-shadow-sound-lab-game",
+  "subject": "science",
+  "title": "Light, Shadow & Sound Wave Lab",
+  "description": "Interactive optics and acoustics bench where learners test transparent, translucent, and opaque blockers, slide a flashlight to cast target shadows, and tune a vibrating string to match sound wave pitch and amplitude.",
+  "type": "game",
+  "topics": ["light", "shadows", "sound", "waves", "physical-science"],
+  "grades": ["grade-1", "grade-2", "grade-3", "grade-4"],
+  "ageRange": [6, 10],
+  "skills": [
+    "Classifying transparent, translucent, and opaque materials in a light beam",
+    "Predicting how flashlight distance changes shadow size",
+    "Relating string length and tension to sound wave frequency and pitch",
+    "Relating pluck energy to sound wave amplitude and volume"
+  ],
+  "standards": ["NGSS.1-PS4-2", "NGSS.1-PS4-3", "NGSS.4-PS4-1"],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

@@ -9,9 +9,9 @@
     "topicsWithWorksheetPct": 100,
     "topicsTwoPlus": 40,
     "topicsTwoPlusPct": 100,
-    "totalGames": 60,
+    "totalGames": 70,
     "totalWorksheets": 40,
-    "totalItems": 100
+    "totalItems": 110
   },
   "bySubject": {
     "math": {
@@ -23,9 +23,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 16,
       "topicsTwoPlusPct": 100,
-      "totalGames": 24,
+      "totalGames": 29,
       "totalWorksheets": 16,
-      "totalItems": 40
+      "totalItems": 45
     },
     "literacy": {
       "label": "Literacy & Language Arts",
@@ -36,9 +36,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 9,
       "topicsTwoPlusPct": 100,
-      "totalGames": 13,
+      "totalGames": 16,
       "totalWorksheets": 9,
-      "totalItems": 22
+      "totalItems": 25
     },
     "science": {
       "label": "Science & Engineering",
@@ -49,9 +49,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 7,
       "topicsTwoPlusPct": 100,
-      "totalGames": 11,
+      "totalGames": 12,
       "totalWorksheets": 7,
-      "totalItems": 18
+      "totalItems": 19
     },
     "logic": {
       "label": "Logic & Computational Thinking",
@@ -75,9 +75,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 3,
       "topicsTwoPlusPct": 100,
-      "totalGames": 4,
+      "totalGames": 5,
       "totalWorksheets": 3,
-      "totalItems": 7
+      "totalItems": 8
     },
     "art": {
       "label": "Visual Arts",
@@ -108,33 +108,33 @@
   },
   "byGrade": {
     "pre-k": {
-      "totalItems": 21,
-      "gamesCount": 11,
+      "totalItems": 25,
+      "gamesCount": 15,
       "worksheetsCount": 10
     },
     "kindergarten": {
-      "totalItems": 41,
-      "gamesCount": 23,
+      "totalItems": 45,
+      "gamesCount": 27,
       "worksheetsCount": 18
     },
     "grade-1": {
-      "totalItems": 63,
-      "gamesCount": 36,
+      "totalItems": 70,
+      "gamesCount": 43,
       "worksheetsCount": 27
     },
     "grade-2": {
-      "totalItems": 64,
-      "gamesCount": 38,
+      "totalItems": 70,
+      "gamesCount": 44,
       "worksheetsCount": 26
     },
     "grade-3": {
-      "totalItems": 53,
-      "gamesCount": 33,
+      "totalItems": 57,
+      "gamesCount": 37,
       "worksheetsCount": 20
     },
     "grade-4": {
-      "totalItems": 42,
-      "gamesCount": 27,
+      "totalItems": 43,
+      "gamesCount": 28,
       "worksheetsCount": 15
     },
     "grade-5": {
@@ -155,16 +155,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/counting-subitizing-pond-game",
-        "math/counting-subitizing-pond-worksheet"
+        "math/counting-subitizing-pond-worksheet",
+        "math/ten-frame-subitizing-race-game"
       ],
       "missingItemIds": []
     },
@@ -180,16 +181,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/shape-explorer-builder-game",
-        "math/shape-explorer-builder-worksheet"
+        "math/shape-explorer-builder-worksheet",
+        "math/tangram-shape-composer-game"
       ],
       "missingItemIds": []
     },
@@ -254,16 +256,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/place-value-blocks-game",
-        "math/place-value-blocks-worksheet"
+        "math/place-value-blocks-worksheet",
+        "math/regrouping-place-value-bank-game"
       ],
       "missingItemIds": []
     },
@@ -352,16 +355,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/coin-shop-change-game",
-        "math/coin-shop-change-worksheet"
+        "math/coin-shop-change-worksheet",
+        "math/coin-piggy-bank-builder-game"
       ],
       "missingItemIds": []
     },
@@ -401,16 +405,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/multiplication-arrays-game",
-        "math/multiplication-arrays-worksheet"
+        "math/multiplication-arrays-worksheet",
+        "math/multiplication-area-garden-game"
       ],
       "missingItemIds": []
     },
@@ -553,16 +558,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "literacy/letter-sound-safari-game",
-        "literacy/letter-sound-safari-worksheet"
+        "literacy/letter-sound-safari-worksheet",
+        "literacy/letter-trace-phonics-pad-game"
       ],
       "missingItemIds": []
     },
@@ -604,16 +610,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "literacy/cvc-phonics-blending-game",
-        "literacy/cvc-phonics-blending-worksheet"
+        "literacy/cvc-phonics-blending-worksheet",
+        "literacy/cvc-word-slider-machine-game"
       ],
       "missingItemIds": []
     },
@@ -705,16 +712,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "literacy/sentence-builder-studio-game",
-        "literacy/sentence-builder-studio-worksheet"
+        "literacy/sentence-builder-studio-worksheet",
+        "literacy/contraction-surgeon-lab-game"
       ],
       "missingItemIds": []
     },
@@ -885,16 +893,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "science/states-of-matter-lab-game",
-        "science/states-of-matter-lab-worksheet"
+        "science/states-of-matter-lab-worksheet",
+        "science/light-shadow-sound-lab-game"
       ],
       "missingItemIds": []
     },
@@ -1072,16 +1081,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "social-studies/compass-map-explorer-game",
-        "social-studies/compass-map-explorer-worksheet"
+        "social-studies/compass-map-explorer-worksheet",
+        "social-studies/landform-compass-quest-game"
       ],
       "missingItemIds": []
     },
