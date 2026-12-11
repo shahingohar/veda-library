@@ -1,45 +1,49 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 89,
+  "totalItems": 100,
   "facets": {
     "subjects": [
       {
         "value": "art",
-        "count": 1
+        "count": 3
       },
       {
         "value": "literacy",
-        "count": 20
+        "count": 22
       },
       {
         "value": "logic",
-        "count": 6
+        "count": 7
       },
       {
         "value": "math",
-        "count": 38
+        "count": 40
       },
       {
         "value": "music",
-        "count": 1
+        "count": 3
       },
       {
         "value": "science",
-        "count": 17
+        "count": 18
       },
       {
         "value": "social-studies",
-        "count": 6
+        "count": 7
       }
     ],
     "topics": [
       {
+        "value": "3d-shapes",
+        "count": 1
+      },
+      {
         "value": "addition",
-        "count": 6
+        "count": 7
       },
       {
         "value": "algebraic-thinking",
-        "count": 3
+        "count": 4
       },
       {
         "value": "algorithms",
@@ -52,6 +56,10 @@
       {
         "value": "angles",
         "count": 2
+      },
+      {
+        "value": "animal-classification",
+        "count": 1
       },
       {
         "value": "animals",
@@ -91,7 +99,7 @@
       },
       {
         "value": "beats",
-        "count": 1
+        "count": 2
       },
       {
         "value": "biology",
@@ -100,6 +108,10 @@
       {
         "value": "blends",
         "count": 2
+      },
+      {
+        "value": "budgeting",
+        "count": 1
       },
       {
         "value": "circuits",
@@ -127,6 +139,10 @@
       },
       {
         "value": "color-mixing",
+        "count": 3
+      },
+      {
+        "value": "color-wheel",
         "count": 1
       },
       {
@@ -150,6 +166,10 @@
         "count": 2
       },
       {
+        "value": "compound-words",
+        "count": 1
+      },
+      {
         "value": "conductors",
         "count": 2
       },
@@ -160,6 +180,10 @@
       {
         "value": "coordinate-plane",
         "count": 2
+      },
+      {
+        "value": "coordinates-volume",
+        "count": 1
       },
       {
         "value": "counting",
@@ -202,6 +226,10 @@
         "count": 3
       },
       {
+        "value": "ear-training",
+        "count": 1
+      },
+      {
         "value": "earth-science",
         "count": 6
       },
@@ -211,7 +239,7 @@
       },
       {
         "value": "economics",
-        "count": 2
+        "count": 3
       },
       {
         "value": "ecosystems",
@@ -250,8 +278,16 @@
         "count": 1
       },
       {
+        "value": "expressions",
+        "count": 1
+      },
+      {
         "value": "fact-fluency",
         "count": 3
+      },
+      {
+        "value": "figurative-language",
+        "count": 1
       },
       {
         "value": "five-senses",
@@ -272,6 +308,10 @@
       {
         "value": "fractions",
         "count": 5
+      },
+      {
+        "value": "functions",
+        "count": 1
       },
       {
         "value": "geography",
@@ -295,7 +335,7 @@
       },
       {
         "value": "habitats",
-        "count": 2
+        "count": 3
       },
       {
         "value": "high-frequency-words",
@@ -318,6 +358,10 @@
         "count": 2
       },
       {
+        "value": "input-output",
+        "count": 1
+      },
+      {
         "value": "landforms",
         "count": 1
       },
@@ -334,12 +378,16 @@
         "count": 2
       },
       {
+        "value": "life-science",
+        "count": 1
+      },
+      {
         "value": "listening",
         "count": 1
       },
       {
         "value": "living-things",
-        "count": 2
+        "count": 3
       },
       {
         "value": "logic",
@@ -386,6 +434,10 @@
         "count": 10
       },
       {
+        "value": "melody",
+        "count": 1
+      },
+      {
         "value": "money",
         "count": 2
       },
@@ -399,15 +451,23 @@
       },
       {
         "value": "multiplication",
-        "count": 7
+        "count": 9
       },
       {
         "value": "music",
         "count": 1
       },
       {
+        "value": "music-notation",
+        "count": 1
+      },
+      {
         "value": "needs-and-wants",
         "count": 2
+      },
+      {
+        "value": "needs-wants",
+        "count": 1
       },
       {
         "value": "number-bonds",
@@ -424,6 +484,10 @@
       {
         "value": "oceans",
         "count": 2
+      },
+      {
+        "value": "order-of-operations",
+        "count": 1
       },
       {
         "value": "ordered-pairs",
@@ -443,7 +507,7 @@
       },
       {
         "value": "patterns",
-        "count": 4
+        "count": 5
       },
       {
         "value": "perimeter",
@@ -455,7 +519,7 @@
       },
       {
         "value": "phonics",
-        "count": 11
+        "count": 12
       },
       {
         "value": "physical-science",
@@ -468,6 +532,14 @@
       {
         "value": "picture-graphs",
         "count": 2
+      },
+      {
+        "value": "pitch",
+        "count": 1
+      },
+      {
+        "value": "pixel-art",
+        "count": 1
       },
       {
         "value": "place-value",
@@ -507,7 +579,7 @@
       },
       {
         "value": "reading-comprehension",
-        "count": 2
+        "count": 3
       },
       {
         "value": "rectangular-prisms",
@@ -531,7 +603,7 @@
       },
       {
         "value": "rhythm",
-        "count": 1
+        "count": 3
       },
       {
         "value": "rock-cycle",
@@ -583,7 +655,7 @@
       },
       {
         "value": "spatial-reasoning",
-        "count": 5
+        "count": 6
       },
       {
         "value": "spelling",
@@ -614,12 +686,16 @@
         "count": 2
       },
       {
+        "value": "supply-demand",
+        "count": 1
+      },
+      {
         "value": "syllables",
         "count": 3
       },
       {
         "value": "symmetry",
-        "count": 1
+        "count": 2
       },
       {
         "value": "tape-diagrams",
@@ -655,14 +731,18 @@
       },
       {
         "value": "vocabulary",
-        "count": 2
+        "count": 4
       },
       {
         "value": "volume",
-        "count": 2
+        "count": 3
       },
       {
         "value": "vowel-teams",
+        "count": 1
+      },
+      {
+        "value": "warm-cool-colors",
         "count": 1
       },
       {
@@ -675,6 +755,10 @@
       },
       {
         "value": "weather-instruments",
+        "count": 1
+      },
+      {
+        "value": "word-building",
         "count": 1
       },
       {
@@ -697,51 +781,51 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 18
+        "count": 21
       },
       {
         "value": "kindergarten",
-        "count": 35
+        "count": 41
       },
       {
         "value": "grade-1",
-        "count": 56
+        "count": 63
       },
       {
         "value": "grade-2",
-        "count": 56
+        "count": 64
       },
       {
         "value": "grade-3",
-        "count": 45
+        "count": 53
       },
       {
         "value": "grade-4",
-        "count": 35
+        "count": 42
       },
       {
         "value": "grade-5",
-        "count": 18
+        "count": 24
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 51
+        "count": 60
       },
       {
         "value": "worksheet",
-        "count": 38
+        "count": 40
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 53
+        "count": 59
       },
       {
         "value": "intermediate",
-        "count": 36
+        "count": 41
       }
     ]
   }

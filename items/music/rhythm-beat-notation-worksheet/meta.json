@@ -1,0 +1,41 @@
+{
+  "id": "music/rhythm-beat-notation-worksheet",
+  "slug": "rhythm-beat-notation-worksheet",
+  "subject": "music",
+  "title": "Rhythm & 4/4 Beat Notation Practice",
+  "description": "Learn quarter notes, beamed eighth-note pairs, half notes, and quarter rests, count and clap 4-beat measures on a rhythm staff, and draw the missing beat to complete 4/4 time. Seeded sheets with answer key.",
+  "type": "worksheet",
+  "topics": [
+    "rhythm",
+    "beats",
+    "music-notation"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    5,
+    11
+  ],
+  "skills": [
+    "Identifying quarter notes, beamed eighth-note pairs, half notes, and quarter rests",
+    "Counting and clapping 4-beat rhythm patterns in 4/4 time",
+    "Completing 4/4 measures by finding the missing note or rest value"
+  ],
+  "standards": [
+    "NCAS.MU:Pr4.2"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 10,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

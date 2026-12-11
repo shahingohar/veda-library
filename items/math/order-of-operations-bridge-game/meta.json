@@ -1,0 +1,39 @@
+{
+  "id": "math/order-of-operations-bridge-game",
+  "slug": "order-of-operations-bridge-game",
+  "subject": "math",
+  "title": "Order of Operations Bridge",
+  "description": "Reduce multi-step math expressions step by step using PEMDAS to drop wooden planks across a canyon bridge, choosing which operation comes next and evaluating each piece live.",
+  "type": "game",
+  "topics": [
+    "order-of-operations",
+    "expressions",
+    "multiplication",
+    "addition"
+  ],
+  "grades": [
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    9,
+    11
+  ],
+  "skills": [
+    "Evaluating expressions with parentheses first",
+    "Applying multiplication and division before addition and subtraction",
+    "Evaluating same-priority operations from left to right"
+  ],
+  "standards": [
+    "CCSS.MATH.5.OA.A.1",
+    "CCSS.MATH.5.OA.A.2"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

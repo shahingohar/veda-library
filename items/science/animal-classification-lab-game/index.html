@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animal Classification Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .ac-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ac-specimen-card {
+      background: linear-gradient(160deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 2px solid #99f6e4;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .ac-specimen-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .ac-specimen-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .ac-habitat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+    }
+    .ac-stage {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+    .ac-svg-frame {
+      width: 168px;
+      height: 142px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .ac-svg-frame svg {
+      width: 152px;
+      height: 128px;
+      display: block;
+    }
+    .ac-scan-beam {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(13, 148, 136, 0.25) 50%, transparent 100%);
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+    .ac-scan-beam.is-scanning {
+      animation: ac-scan 520ms ease-out forwards;
+    }
+    @keyframes ac-scan {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    .ac-scanners {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ac-scanner-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #0f766e;
+      margin: 0;
+    }
+    .ac-scanner-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px dashed #5eead4;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 140ms ease, border-color 140ms ease, transform 90ms ease;
+    }
+    .ac-scanner-btn:hover:not(:disabled) {
+      background: #f0fdfa;
+      border-color: #0d9488;
+    }
+    .ac-scanner-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .ac-scanner-btn.is-revealed {
+      border-style: solid;
+      border-color: #0d9488;
+      background: #f0fdfa;
+      cursor: default;
+    }
+    .ac-scanner-btn.is-clue {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+    .ac-scan-key {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f766e;
+      white-space: nowrap;
+    }
+    .ac-scan-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: right;
+      line-height: 1.25;
+    }
+    .ac-scan-tap {
+      font-size: 12px;
+      font-weight: 800;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ac-bins-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+      margin: 0 0 8px;
+    }
+    .ac-bins-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ac-bin-btn {
+      min-height: 76px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2.5px solid var(--g-border);
+      background: #ffffff;
+      color: var(--g-ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease;
+    }
+    .ac-bin-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+      transform: translateY(-1px);
+    }
+    .ac-bin-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .ac-bin-btn:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+    .ac-bin-btn.is-correct {
+      border-color: var(--g-good);
+      background: var(--g-good-soft);
+      color: #14532d;
+      opacity: 1;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    }
+    .ac-bin-btn.is-wrong {
+      border-color: var(--g-bad);
+      background: var(--g-bad-soft);
+      color: #991b1b;
+    }
+    .ac-bin-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .ac-bin-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .ac-bin-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--g-muted);
+      line-height: 1.15;
+    }
+    @media (max-width: 560px) {
+      .ac-stage {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .ac-svg-frame {
+        width: 160px;
+        height: 132px;
+      }
+      .ac-bins-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ac-scanner-btn {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+      .ac-scan-val {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Animal Classification Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="ac-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read specimen clues aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/animal-classification-lab-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Observing physical traits such as body covering, backbone, and legs',
+      'Classifying animals into mammals, birds, fish, reptiles, amphibians, and insects',
+      'Distinguishing tricky exceptions like bats, whales, dolphins, and penguins using scientific evidence',
+      'Connecting animal traits to habitats and life cycles',
+    ];
+
+    const GROUPS = {
+      mammals: { id: 'mammals', name: 'Mammals', icon: '🐾', sub: 'Warm-blooded · Milk' },
+      birds: { id: 'birds', name: 'Birds', icon: '🪶', sub: 'Feathers · Beak & eggs' },
+      fish: { id: 'fish', name: 'Fish', icon: '🐟', sub: 'Gills · Fins & scales' },
+      reptiles: { id: 'reptiles', name: 'Reptiles', icon: '🦎', sub: 'Dry scales · Cold-blooded' },
+      insects: { id: 'insects', name: 'Insects', icon: '🦋', sub: '6 legs · No backbone' },
+      amphibians: { id: 'amphibians', name: 'Amphibians', icon: '🐸', sub: 'Moist skin · Land & water' },
+    };
+
+    const SCANNERS = [
+      { key: 'covering', icon: '🔍', label: 'Covering' },
+      { key: 'bloodBabies', icon: '🩺', label: 'Blood & Babies' },
+      { key: 'backboneLegs', icon: '🦴', label: 'Backbone & Limbs' },
+    ];
+
+    const ANIMALS = {
+      elephant: {
+        id: 'elephant', name: 'Elephant', group: 'mammals', habitat: 'Savanna',
+        covering: 'Thick gray skin with coarse hairs',
+        bloodBabies: 'Warm-blooded · Live babies & drinks milk',
+        backboneLegs: 'Has backbone · 4 sturdy legs & trunk',
+        clueScanner: 'bloodBabies',
+        fact: 'Elephants are mammals: they are warm-blooded, have hair, and feed milk to their calves.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#fefce8"/>
+          <rect y="98" width="160" height="32" fill="#fde68a"/>
+          <ellipse cx="78" cy="72" rx="38" ry="26" fill="#94a3b8"/>
+          <rect x="48" y="88" width="14" height="24" rx="5" fill="#64748b"/>
+          <rect x="68" y="90" width="14" height="22" rx="5" fill="#64748b"/>
+          <rect x="92" y="88" width="14" height="24" rx="5" fill="#64748b"/>
+          <circle cx="114" cy="58" r="20" fill="#94a3b8"/>
+          <ellipse cx="101" cy="58" rx="14" ry="18" fill="#cbd5e1"/>
+          <path d="M128 64 Q144 74 138 96 Q135 102 128 96" fill="none" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/>
+          <path d="M124 68 Q132 72 135 66" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="121" cy="53" r="3" fill="#0f172a"/>
+          <path d="M40 70 Q30 76 34 86" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+      },
+      bear: {
+        id: 'bear', name: 'Brown Bear', group: 'mammals', habitat: 'Forest',
+        covering: 'Thick brown fur coat',
+        bloodBabies: 'Warm-blooded · Live cubs & feeds milk',
+        backboneLegs: 'Has backbone · 4 strong paws',
+        clueScanner: 'covering',
+        fact: 'Brown bears are mammals covered in warm fur, and mother bears nurse their cubs with milk.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#ecfdf5"/>
+          <rect y="96" width="160" height="34" fill="#bbf7d0"/>
+          <ellipse cx="74" cy="76" rx="38" ry="24" fill="#92400e"/>
+          <rect x="46" y="88" width="15" height="22" rx="6" fill="#78350f"/>
+          <rect x="88" y="88" width="15" height="22" rx="6" fill="#78350f"/>
+          <circle cx="112" cy="56" r="19" fill="#92400e"/>
+          <circle cx="102" cy="40" r="7" fill="#78350f"/>
+          <circle cx="122" cy="40" r="7" fill="#78350f"/>
+          <ellipse cx="122" cy="61" rx="9" ry="7" fill="#d97706"/>
+          <circle cx="126" cy="59" r="3.5" fill="#1e293b"/>
+          <circle cx="114" cy="52" r="2.8" fill="#0f172a"/>
+        </svg>`,
+      },
+      owl: {
+        id: 'owl', name: 'Barn Owl', group: 'birds', habitat: 'Woodland',
+        covering: 'Soft speckled feathers',
+        bloodBabies: 'Warm-blooded · Lays hard-shelled eggs',
+        backboneLegs: 'Has backbone · 2 wings & 2 talons',
+        clueScanner: 'covering',
+        fact: 'Owls are birds — every animal with feathers and a beak belongs to the bird group!',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#eef2ff"/>
+          <rect x="20" y="102" width="120" height="10" rx="5" fill="#78350f"/>
+          <ellipse cx="80" cy="70" rx="28" ry="34" fill="#b45309"/>
+          <ellipse cx="80" cy="78" rx="18" ry="22" fill="#fef3c7"/>
+          <ellipse cx="52" cy="72" rx="10" ry="22" fill="#92400e"/>
+          <ellipse cx="108" cy="72" rx="10" ry="22" fill="#92400e"/>
+          <circle cx="80" cy="44" r="21" fill="#d97706"/>
+          <circle cx="72" cy="43" r="8" fill="#ffffff"/>
+          <circle cx="88" cy="43" r="8" fill="#ffffff"/>
+          <circle cx="72" cy="43" r="4" fill="#0f172a"/>
+          <circle cx="88" cy="43" r="4" fill="#0f172a"/>
+          <polygon points="80,47 75,56 85,56" fill="#f59e0b"/>
+          <path d="M70 100 L66 108 M74 100 L74 108 M86 100 L86 108 M90 100 L94 108" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+      },
+      duck: {
+        id: 'duck', name: 'Mallard Duck', group: 'birds', habitat: 'Pond',
+        covering: 'Waterproof feathers',
+        bloodBabies: 'Warm-blooded · Lays eggs in a nest',
+        backboneLegs: 'Has backbone · 2 wings & webbed feet',
+        clueScanner: 'covering',
+        fact: 'Ducks are birds with waterproof feathers, a flat bill, and wings for flying.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#e0f2fe"/>
+          <rect y="88" width="160" height="42" fill="#38bdf8"/>
+          <ellipse cx="74" cy="80" rx="34" ry="20" fill="#94a3b8"/>
+          <path d="M40 74 Q32 62 46 68" fill="#64748b"/>
+          <circle cx="106" cy="52" r="16" fill="#15803d"/>
+          <rect x="98" y="64" width="14" height="5" fill="#ffffff"/>
+          <ellipse cx="125" cy="55" rx="13" ry="5.5" fill="#f59e0b"/>
+          <circle cx="111" cy="48" r="2.8" fill="#0f172a"/>
+          <path d="M62 78 Q78 70 92 80 Q76 88 62 78Z" fill="#cbd5e1"/>
+        </svg>`,
+      },
+      clownfish: {
+        id: 'clownfish', name: 'Clownfish', group: 'fish', habitat: 'Coral Reef',
+        covering: 'Wet overlapping scales',
+        bloodBabies: 'Cold-blooded · Lays tiny eggs in water',
+        backboneLegs: 'Has backbone · Gills & swimming fins',
+        clueScanner: 'backboneLegs',
+        fact: 'Clownfish are fish: they breathe underwater with gills, swim with fins, and have wet scales.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#cffafe"/>
+          <circle cx="30" cy="28" r="5" fill="#ffffff" opacity="0.7"/>
+          <circle cx="42" cy="18" r="3.5" fill="#ffffff" opacity="0.7"/>
+          <polygon points="44,68 20,46 20,90" fill="#f97316"/>
+          <ellipse cx="86" cy="68" rx="44" ry="26" fill="#f97316"/>
+          <path d="M64 44 Q72 68 64 92" fill="none" stroke="#ffffff" stroke-width="10"/>
+          <path d="M96 43 Q104 68 96 93" fill="none" stroke="#ffffff" stroke-width="10"/>
+          <path d="M74 44 Q86 30 98 44" fill="#ea580c"/>
+          <circle cx="114" cy="62" r="4.5" fill="#ffffff"/>
+          <circle cx="115" cy="62" r="2.5" fill="#0f172a"/>
+          <path d="M126 72 Q120 75 116 72" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+      },
+      shark: {
+        id: 'shark', name: 'Great White Shark', group: 'fish', habitat: 'Ocean',
+        covering: 'Rough tooth-like scales',
+        bloodBabies: 'Cold-blooded · Lives fully underwater',
+        backboneLegs: 'Has backbone · 5 gill slits & fins',
+        clueScanner: 'backboneLegs',
+        fact: 'Sharks are fish! They breathe underwater through gills and have fins instead of legs.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#dbeafe"/>
+          <polygon points="38,70 16,44 26,70 16,96" fill="#64748b"/>
+          <polygon points="74,46 88,22 98,48" fill="#64748b"/>
+          <ellipse cx="88" cy="70" rx="50" ry="22" fill="#64748b"/>
+          <path d="M48 76 Q88 94 134 74 Q94 82 48 76Z" fill="#f8fafc"/>
+          <path d="M96 62 L96 74 M102 62 L102 74 M108 62 L108 74" stroke="#334155" stroke-width="2"/>
+          <circle cx="122" cy="63" r="3" fill="#0f172a"/>
+          <path d="M116 76 L128 76" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`,
+      },
+      seaturtle: {
+        id: 'seaturtle', name: 'Sea Turtle', group: 'reptiles', habitat: 'Ocean',
+        covering: 'Hard scaly shell & dry scaly skin',
+        bloodBabies: 'Cold-blooded · Lays leathery eggs on sand',
+        backboneLegs: 'Has backbone · Breathes air with lungs',
+        clueScanner: 'covering',
+        fact: 'Sea turtles are reptiles! Even though they swim in the ocean, they have scaly skin, breathe air, and lay eggs on land.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#e0f2fe"/>
+          <ellipse cx="76" cy="68" rx="36" ry="24" fill="#15803d"/>
+          <ellipse cx="76" cy="68" rx="26" ry="16" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+          <ellipse cx="122" cy="62" rx="15" ry="11" fill="#4ade80"/>
+          <circle cx="127" cy="59" r="3" fill="#0f172a"/>
+          <ellipse cx="96" cy="92" rx="16" ry="8" transform="rotate(24 96 92)" fill="#4ade80"/>
+          <ellipse cx="54" cy="90" rx="13" ry="7" transform="rotate(-20 54 90)" fill="#4ade80"/>
+          <ellipse cx="94" cy="44" rx="14" ry="7" transform="rotate(-24 94 44)" fill="#4ade80"/>
+        </svg>`,
+      },
+      lizard: {
+        id: 'lizard', name: 'Green Iguana', group: 'reptiles', habitat: 'Rainforest',
+        covering: 'Dry, bumpy scales',
+        bloodBabies: 'Cold-blooded · Lays leathery eggs',
+        backboneLegs: 'Has backbone · 4 clawed legs & long tail',
+        clueScanner: 'covering',
+        fact: 'Lizards are reptiles with dry scaly skin who warm up in the sunshine because they are cold-blooded.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#f0fdf4"/>
+          <rect x="14" y="96" width="132" height="12" rx="6" fill="#a16207"/>
+          <path d="M56 80 Q28 76 18 92" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="82" cy="80" rx="30" ry="13" fill="#16a34a"/>
+          <ellipse cx="118" cy="70" rx="16" ry="11" fill="#22c55e"/>
+          <polygon points="62,68 68,58 74,68 80,58 86,68 92,58 98,68" fill="#15803d"/>
+          <path d="M68 88 L62 100 M98 88 L104 100" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="123" cy="67" r="3" fill="#0f172a"/>
+        </svg>`,
+      },
+      crocodile: {
+        id: 'crocodile', name: 'Crocodile', group: 'reptiles', habitat: 'Riverbank',
+        covering: 'Armored dry scales',
+        bloodBabies: 'Cold-blooded · Lays eggs in mud nests',
+        backboneLegs: 'Has backbone · 4 short legs & strong jaw',
+        clueScanner: 'covering',
+        fact: 'Crocodiles are reptiles: they are cold-blooded, breathe air with lungs, and have tough dry scales.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#ecfeff"/>
+          <rect y="94" width="160" height="36" fill="#a5f3fc"/>
+          <path d="M18 84 Q42 74 64 80" fill="none" stroke="#15803d" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="82" cy="80" rx="34" ry="14" fill="#15803d"/>
+          <rect x="106" y="72" width="38" height="15" rx="6" fill="#16a34a"/>
+          <polygon points="116,87 120,82 124,87 128,82 132,87" fill="#ffffff"/>
+          <circle cx="114" cy="70" r="5" fill="#16a34a"/>
+          <circle cx="115" cy="70" r="2.5" fill="#0f172a"/>
+          <path d="M68 90 L64 100 M98 90 L102 100" stroke="#14532d" stroke-width="6" stroke-linecap="round"/>
+        </svg>`,
+      },
+      butterfly: {
+        id: 'butterfly', name: 'Monarch Butterfly', group: 'insects', habitat: 'Meadow',
+        covering: 'Hard outer shell (exoskeleton) & scaled wings',
+        bloodBabies: 'Cold-blooded · Egg -> Caterpillar -> Chrysalis',
+        backboneLegs: 'No backbone · 6 legs, 3 body parts & antennae',
+        clueScanner: 'backboneLegs',
+        fact: 'Butterflies are insects: they have no backbone, 6 jointed legs, 3 body sections, and 2 antennae.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#fdf4ff"/>
+          <ellipse cx="52" cy="54" rx="28" ry="22" fill="#f97316" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="108" cy="54" rx="28" ry="22" fill="#f97316" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="58" cy="84" rx="20" ry="16" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
+          <ellipse cx="102" cy="84" rx="20" ry="16" fill="#fb923c" stroke="#1e293b" stroke-width="3"/>
+          <rect x="75" y="42" width="10" height="52" rx="5" fill="#1e293b"/>
+          <path d="M77 44 Q68 26 62 28 M83 44 Q92 26 98 28" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="44" cy="50" r="4" fill="#ffffff"/>
+          <circle cx="116" cy="50" r="4" fill="#ffffff"/>
+        </svg>`,
+      },
+      honeybee: {
+        id: 'honeybee', name: 'Honeybee', group: 'insects', habitat: 'Garden',
+        covering: 'Fuzzy striped exoskeleton',
+        bloodBabies: 'Cold-blooded · Hatches from tiny hive eggs',
+        backboneLegs: 'No backbone · 6 legs, 3 body parts & wings',
+        clueScanner: 'backboneLegs',
+        fact: 'Honeybees are insects with 6 legs, 3 body parts (head, thorax, abdomen), and no backbone.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#fefce8"/>
+          <ellipse cx="74" cy="44" rx="18" ry="12" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>
+          <ellipse cx="94" cy="44" rx="16" ry="11" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>
+          <ellipse cx="82" cy="70" rx="34" ry="22" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
+          <line x1="68" y1="50" x2="68" y2="90" stroke="#1e293b" stroke-width="7"/>
+          <line x1="86" y1="49" x2="86" y2="91" stroke="#1e293b" stroke-width="7"/>
+          <circle cx="114" cy="66" r="13" fill="#1e293b"/>
+          <circle cx="118" cy="63" r="3" fill="#ffffff"/>
+          <path d="M120 55 Q128 42 134 44 M114 54 Q118 40 124 41" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M66 90 L62 102 M82 92 L82 104 M98 90 L102 102" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+      },
+      ladybug: {
+        id: 'ladybug', name: 'Ladybug', group: 'insects', habitat: 'Garden',
+        covering: 'Shiny red spotted exoskeleton',
+        bloodBabies: 'Cold-blooded · Lays tiny yellow eggs on leaves',
+        backboneLegs: 'No backbone · 6 legs & 2 antennae',
+        clueScanner: 'backboneLegs',
+        fact: 'Ladybugs are beetles, which are insects — count their 6 legs and hard outer shell!',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#f0fdf4"/>
+          <path d="M46 58 L32 48 M46 72 L30 72 M46 86 L34 98 M114 58 L128 48 M114 72 L130 72 M114 86 L126 98" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="80" cy="40" r="16" fill="#1e293b"/>
+          <ellipse cx="80" cy="74" rx="34" ry="30" fill="#ef4444" stroke="#1e293b" stroke-width="3"/>
+          <line x1="80" y1="44" x2="80" y2="104" stroke="#1e293b" stroke-width="3"/>
+          <circle cx="64" cy="64" r="6" fill="#1e293b"/>
+          <circle cx="96" cy="64" r="6" fill="#1e293b"/>
+          <circle cx="66" cy="84" r="5" fill="#1e293b"/>
+          <circle cx="94" cy="84" r="5" fill="#1e293b"/>
+          <path d="M72 28 Q64 16 58 20 M88 28 Q96 16 102 20" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+      },
+      frog: {
+        id: 'frog', name: 'Tree Frog', group: 'amphibians', habitat: 'Pond & Forest',
+        covering: 'Smooth, moist, scaleless skin',
+        bloodBabies: 'Cold-blooded · Water eggs -> tadpoles -> frog',
+        backboneLegs: 'Has backbone · 4 legs (strong jumpers)',
+        clueScanner: 'bloodBabies',
+        fact: 'Frogs are amphibians! They start life in water as tadpoles with gills and grow lungs and moist skin for land.',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#ecfdf5"/>
+          <ellipse cx="80" cy="106" rx="56" ry="12" fill="#4ade80"/>
+          <ellipse cx="80" cy="76" rx="32" ry="24" fill="#22c55e"/>
+          <ellipse cx="80" cy="82" rx="20" ry="14" fill="#bbf7d0"/>
+          <circle cx="64" cy="52" r="11" fill="#22c55e"/>
+          <circle cx="96" cy="52" r="11" fill="#22c55e"/>
+          <circle cx="64" cy="52" r="6" fill="#ffffff"/>
+          <circle cx="96" cy="52" r="6" fill="#ffffff"/>
+          <circle cx="64" cy="52" r="3" fill="#0f172a"/>
+          <circle cx="96" cy="52" r="3" fill="#0f172a"/>
+          <path d="M62 72 Q80 82 98 72" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="46" cy="92" rx="14" ry="8" fill="#16a34a"/>
+          <ellipse cx="114" cy="92" rx="14" ry="8" fill="#16a34a"/>
+        </svg>`,
+      },
+      salamander: {
+        id: 'salamander', name: 'Spotted Salamander', group: 'amphibians', habitat: 'Damp Woods',
+        covering: 'Smooth, moist skin (no scales)',
+        bloodBabies: 'Cold-blooded · Lays jelly eggs in ponds',
+        backboneLegs: 'Has backbone · 4 legs & long tail',
+        clueScanner: 'covering',
+        fact: 'Salamanders look a bit like lizards, but they are amphibians with smooth moist skin and jelly water eggs!',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#f0fdfa"/>
+          <path d="M20 84 Q42 70 64 78" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+          <ellipse cx="84" cy="78" rx="32" ry="12" fill="#334155"/>
+          <ellipse cx="120" cy="74" rx="15" ry="10" fill="#334155"/>
+          <circle cx="72" cy="76" r="4" fill="#facc15"/>
+          <circle cx="88" cy="75" r="4" fill="#facc15"/>
+          <circle cx="102" cy="77" r="4" fill="#facc15"/>
+          <circle cx="124" cy="71" r="2.8" fill="#ffffff"/>
+          <circle cx="124" cy="71" r="1.5" fill="#0f172a"/>
+          <path d="M68 88 L64 98 M100 88 L104 98" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+        </svg>`,
+      },
+      bat: {
+        id: 'bat', name: 'Fruit Bat', group: 'mammals', habitat: 'Cave & Forest',
+        covering: 'Soft brown fur (no feathers!)',
+        bloodBabies: 'Warm-blooded · Live pups & feeds milk',
+        backboneLegs: 'Has backbone · Winged arms (no beak)',
+        clueScanner: 'bloodBabies',
+        fact: 'Tricky case! Bats fly like birds, but they have fur, give birth to live pups, and feed milk — they are mammals!',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#ede9fe"/>
+          <path d="M80 62 Q48 34 18 52 Q30 74 44 76 Q56 66 68 78Z" fill="#4c1d95"/>
+          <path d="M80 62 Q112 34 142 52 Q130 74 116 76 Q104 66 92 78Z" fill="#4c1d95"/>
+          <ellipse cx="80" cy="68" rx="16" ry="22" fill="#5b21b6"/>
+          <polygon points="70,48 64,32 76,44" fill="#5b21b6"/>
+          <polygon points="90,48 96,32 84,44" fill="#5b21b6"/>
+          <circle cx="74" cy="58" r="3" fill="#fef08a"/>
+          <circle cx="86" cy="58" r="3" fill="#fef08a"/>
+          <path d="M76 66 Q80 69 84 66" fill="none" stroke="#ddd6fe" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      },
+      penguin: {
+        id: 'penguin', name: 'Emperor Penguin', group: 'birds', habitat: 'Antarctica',
+        covering: 'Dense waterproof feathers',
+        bloodBabies: 'Warm-blooded · Lays eggs & has a beak',
+        backboneLegs: 'Has backbone · Flipper-wings & 2 webbed feet',
+        clueScanner: 'covering',
+        fact: 'Tricky case! Penguins cannot fly, but they have feathers, beaks, and lay eggs — they are 100% birds!',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#e0f2fe"/>
+          <rect y="102" width="160" height="28" fill="#ffffff"/>
+          <ellipse cx="80" cy="70" rx="26" ry="36" fill="#0f172a"/>
+          <ellipse cx="80" cy="76" rx="17" ry="26" fill="#ffffff"/>
+          <ellipse cx="52" cy="72" rx="7" ry="20" transform="rotate(14 52 72)" fill="#0f172a"/>
+          <ellipse cx="108" cy="72" rx="7" ry="20" transform="rotate(-14 108 72)" fill="#0f172a"/>
+          <circle cx="80" cy="40" r="16" fill="#0f172a"/>
+          <circle cx="74" cy="38" r="2.8" fill="#ffffff"/>
+          <circle cx="86" cy="38" r="2.8" fill="#ffffff"/>
+          <polygon points="80,42 74,50 86,50" fill="#f97316"/>
+          <ellipse cx="68" cy="105" rx="9" ry="4" fill="#f97316"/>
+          <ellipse cx="92" cy="105" rx="9" ry="4" fill="#f97316"/>
+        </svg>`,
+      },
+      dolphin: {
+        id: 'dolphin', name: 'Bottlenose Dolphin', group: 'mammals', habitat: 'Ocean',
+        covering: 'Smooth skin (no scales)',
+        bloodBabies: 'Warm-blooded · Live calves & drinks milk',
+        backboneLegs: 'Has backbone · Breathes air through blowhole',
+        clueScanner: 'bloodBabies',
+        fact: 'Tricky case! Dolphins live in the ocean, but they breathe air with lungs, are warm-blooded, and nurse their babies — they are mammals!',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#e0f2fe"/>
+          <path d="M24 84 Q12 72 22 64 Q30 74 36 80 Q26 94 18 92Z" fill="#0284c7"/>
+          <path d="M32 78 Q72 44 124 68 Q138 72 146 76 Q130 82 118 82 Q76 92 32 78Z" fill="#38bdf8"/>
+          <path d="M74 56 Q82 36 94 56Z" fill="#0284c7"/>
+          <path d="M76 82 Q84 98 96 84Z" fill="#0284c7"/>
+          <circle cx="118" cy="68" r="3" fill="#0f172a"/>
+          <path d="M124 76 Q132 77 138 75" fill="none" stroke="#0369a1" stroke-width="2"/>
+        </svg>`,
+      },
+      whale: {
+        id: 'whale', name: 'Blue Whale', group: 'mammals', habitat: 'Ocean',
+        covering: 'Smooth skin & thick blubber',
+        bloodBabies: 'Warm-blooded · Live calves & feeds milk',
+        backboneLegs: 'Has backbone · Lungs & blowhole (no gills)',
+        clueScanner: 'backboneLegs',
+        fact: 'Tricky case! Whales are the largest mammals on Earth — they breathe air through a blowhole and feed milk to their calves!',
+        svg: () => `<svg viewBox="0 0 160 130" aria-hidden="true">
+          <rect width="160" height="130" fill="#dbeafe"/>
+          <path d="M84 34 Q80 20 70 24 M84 34 Q88 20 98 24" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          <path d="M26 74 Q12 58 20 50 Q30 62 38 70 Q28 84 18 84Z" fill="#1d4ed8"/>
+          <ellipse cx="86" cy="70" rx="52" ry="26" fill="#2563eb"/>
+          <path d="M52 82 Q92 98 134 78 Q94 86 52 82Z" fill="#bfdbfe"/>
+          <circle cx="118" cy="66" r="3.5" fill="#0f172a"/>
+        </svg>`,
+      },
+    };
+
+    const LEVELS = [
+      { id: 'warmup', label: 'Warm-up' },
+      { id: 'practice', label: 'Practice' },
+      { id: 'challenge', label: 'Challenge' },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = randomSeed();
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let attemptsThisRound = 0;
+    let roundDone = false;
+    let revealed = { covering: false, bloodBabies: false, backboneLegs: false };
+    let clueKey = null;
+    let wrongBins = new Set();
+
+    const diffBar = createDifficultyBar({
+      container: diffBarEl,
+      levels: LEVELS,
+      current: level,
+      onChange: (nextLevel) => {
+        level = nextLevel;
+        startSession(randomSeed());
+      },
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[currentIndex];
+        if (!r) return 'Animal Classification Lab complete!';
+        const a = r.animal;
+        const parts = [
+          `Specimen: ${a.name}, found in the ${a.habitat}.`,
+          'Tap the trait scanners to inspect clues, then sort it into the right animal group.',
+        ];
+        SCANNERS.forEach((sc) => {
+          if (revealed[sc.key]) parts.push(`${sc.label}: ${a[sc.key]}.`);
+        });
+        return parts.join(' ');
+      },
+      () => muted
+    );
+
+    function buildRounds(sessionSeed, tier) {
+      const rng = createRng(`${sessionSeed}:${tier}`);
+      let poolIds;
+      let binIds;
+      if (tier === 'warmup') {
+        binIds = ['mammals', 'birds', 'fish'];
+        poolIds = ['elephant', 'bear', 'owl', 'duck', 'clownfish', 'shark'];
+      } else if (tier === 'practice') {
+        binIds = ['mammals', 'birds', 'fish', 'reptiles', 'insects'];
+        poolIds = ['seaturtle', 'lizard', 'crocodile', 'butterfly', 'honeybee', 'ladybug', 'owl', 'clownfish', 'elephant'];
+      } else {
+        binIds = ['mammals', 'birds', 'fish', 'reptiles', 'insects', 'amphibians'];
+        poolIds = ['bat', 'penguin', 'dolphin', 'whale', 'frog', 'salamander', 'seaturtle', 'butterfly'];
+      }
+      const chosen = shuffle(rng, poolIds).slice(0, TOTAL_ROUNDS);
+      return chosen.map((id) => ({ animal: ANIMALS[id], binIds }));
+    }
+
+    function updateHud() {
+      const shownRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${shownRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.className = 'g-streak';
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.className = 'g-streak is-empty';
+        streakEl.textContent = '';
+      }
+    }
+
+    function renderRound() {
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      attemptsThisRound = 0;
+      roundDone = false;
+      revealed = { covering: false, bloodBabies: false, backboneLegs: false };
+      clueKey = null;
+      wrongBins = new Set();
+      updateHud();
+
+      const r = rounds[currentIndex];
+      const a = r.animal;
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">Inspect the specimen and sort it into the right animal group!</p>
+        <section class="ac-specimen-card" id="specimen-card">
+          <div class="ac-specimen-head">
+            <h2 class="ac-specimen-name">${a.name}</h2>
+            <span class="ac-habitat-tag">🌍 Habitat: ${a.habitat}</span>
+          </div>
+          <div class="ac-stage">
+            <div class="ac-svg-frame" id="svg-frame">
+              ${a.svg()}
+              <div class="ac-scan-beam" id="scan-beam"></div>
+            </div>
+            <div class="ac-scanners" id="scanners-list">
+              <p class="ac-scanner-label">🔬 Trait Scanners (Tap to Inspect)</p>
+              ${renderScannerButtons(a)}
+            </div>
+          </div>
+        </section>
+
+        <p class="ac-bins-title">Sort Into Biological Group</p>
+        <div class="ac-bins-grid" id="bins-grid">
+          ${renderBinButtons(r)}
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Tip: Tap any magnifying-glass scanner above to reveal scientific traits!
+        </div>
+        <div class="g-actions" id="action-row"></div>
+      `;
+
+      bindRoundHandlers();
+      bridge.reportHeight();
+    }
+
+    function renderScannerButtons(a) {
+      return SCANNERS.map((sc) => {
+        const isRev = revealed[sc.key];
+        const isClue = clueKey === sc.key;
+        const cls = `ac-scanner-btn${isRev ? ' is-revealed' : ''}${isClue ? ' is-clue' : ''}`;
+        return `
+          <button type="button" class="${cls}" data-scan="${sc.key}" ${isRev ? 'aria-expanded="true"' : 'aria-expanded="false"'}>
+            <span class="ac-scan-key">${sc.icon} ${sc.label}</span>
+            ${isRev
+              ? `<span class="ac-scan-val">${a[sc.key]}</span>`
+              : `<span class="ac-scan-tap">Scan</span>`}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderBinButtons(r) {
+      return r.binIds.map((gid) => {
+        const g = GROUPS[gid];
+        let cls = 'ac-bin-btn';
+        if (roundDone && gid === r.animal.group) cls += ' is-correct';
+        else if (wrongBins.has(gid)) cls += ' is-wrong';
+        const disabled = roundDone || wrongBins.has(gid);
+        return `
+          <button type="button" class="${cls}" data-group="${gid}" ${disabled ? 'disabled' : ''}>
+            <span class="ac-bin-icon" aria-hidden="true">${g.icon}</span>
+            <span class="ac-bin-name">${g.name}</span>
+            <span class="ac-bin-sub">${g.sub}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function refreshScannersAndBins() {
+      const r = rounds[currentIndex];
+      const scannersEl = document.getElementById('scanners-list');
+      const binsEl = document.getElementById('bins-grid');
+      if (scannersEl) {
+        scannersEl.innerHTML = `
+          <p class="ac-scanner-label">🔬 Trait Scanners (Tap to Inspect)</p>
+          ${renderScannerButtons(r.animal)}
+        `;
+      }
+      if (binsEl) {
+        binsEl.innerHTML = renderBinButtons(r);
+      }
+      bindRoundHandlers();
+    }
+
+    function triggerScanBeam() {
+      const beam = document.getElementById('scan-beam');
+      if (!beam) return;
+      beam.classList.remove('is-scanning');
+      void beam.offsetWidth;
+      beam.classList.add('is-scanning');
+    }
+
+    function bindRoundHandlers() {
+      document.querySelectorAll('[data-scan]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.scan;
+          if (revealed[key]) return;
+          revealed[key] = true;
+          playTone('pop', muted);
+          triggerScanBeam();
+          refreshScannersAndBins();
+          const newBtn = document.querySelector(`[data-scan="${key}"]`);
+          if (newBtn) popEl(newBtn);
+          bridge.reportHeight();
+        });
+      });
+
+      document.querySelectorAll('[data-group]').forEach((btn) => {
+        btn.addEventListener('click', () => handleSort(btn.dataset.group, btn));
+      });
+    }
+
+    function showNextButton() {
+      const actionRow = document.getElementById('action-row');
+      actionRow.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+        currentIndex + 1 >= rounds.length ? 'See Lab Results →' : 'Next Specimen →'
+      }</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      bridge.reportHeight();
+    }
+
+    function handleSort(chosenGroup, btnEl) {
+      if (roundDone) return;
+      const r = rounds[currentIndex];
+      const a = r.animal;
+      const fb = document.getElementById('feedback');
+      const specCard = document.getElementById('specimen-card');
+
+      attemptsThisRound++;
+
+      if (chosenGroup === a.group) {
+        roundDone = true;
+        revealed = { covering: true, bloodBabies: true, backboneLegs: true };
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(specCard);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(specCard, `🔥 ${streak}x Streak!`);
+        } else if (attemptsThisRound === 1) {
+          showFloatingBadge(specCard, `✅ ${GROUPS[a.group].name}!`);
+        }
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Spot on! ${a.fact}`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Classify ${a.name}`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        refreshScannersAndBins();
+        showNextButton();
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      streak = 0;
+      wrongBins.add(chosenGroup);
+      updateHud();
+      shakeEl(btnEl);
+
+      if (attemptsThisRound === 1) {
+        // Step 1: auto-unlock key trait scanner badge as a visual clue
+        clueKey = a.clueScanner;
+        revealed[clueKey] = true;
+        playTone('hint', muted);
+        triggerScanBeam();
+
+        const scannerMeta = SCANNERS.find((s) => s.key === clueKey);
+        const hintMsg = `Not ${GROUPS[chosenGroup].name}! Check the highlighted ${scannerMeta.label} clue: "${a[clueKey]}". Try another group!`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Classify ${a.name}`,
+          hintText: hintMsg,
+        });
+        refreshScannersAndBins();
+        const clueBtn = document.querySelector(`[data-scan="${clueKey}"]`);
+        if (clueBtn) popEl(clueBtn);
+        bridge.reportHeight();
+      } else {
+        // Step 2: reveal all traits, highlight correct group, warm scientific explanation
+        roundDone = true;
+        revealed = { covering: true, bloodBabies: true, backboneLegs: true };
+        playTone('wrong', muted);
+
+        const explainMsg = `${a.name} belongs to ${GROUPS[a.group].name}! ${a.fact}`;
+        fb.className = 'g-feedback is-bad';
+        fb.textContent = explainMsg;
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Classify ${a.name}`,
+          hintText: a.fact,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        refreshScannersAndBins();
+        showNextButton();
+      }
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Wildlife Inspector Complete!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Specimens)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      diffBar.setCurrent(level);
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

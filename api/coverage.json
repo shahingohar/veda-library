@@ -5,13 +5,13 @@
     "totalTopics": 40,
     "topicsWithGame": 40,
     "topicsWithGamePct": 100,
-    "topicsWithWorksheet": 38,
-    "topicsWithWorksheetPct": 95,
-    "topicsTwoPlus": 38,
-    "topicsTwoPlusPct": 95,
-    "totalGames": 51,
-    "totalWorksheets": 38,
-    "totalItems": 89
+    "topicsWithWorksheet": 40,
+    "topicsWithWorksheetPct": 100,
+    "topicsTwoPlus": 40,
+    "topicsTwoPlusPct": 100,
+    "totalGames": 60,
+    "totalWorksheets": 40,
+    "totalItems": 100
   },
   "bySubject": {
     "math": {
@@ -23,9 +23,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 16,
       "topicsTwoPlusPct": 100,
-      "totalGames": 22,
+      "totalGames": 24,
       "totalWorksheets": 16,
-      "totalItems": 38
+      "totalItems": 40
     },
     "literacy": {
       "label": "Literacy & Language Arts",
@@ -36,9 +36,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 9,
       "topicsTwoPlusPct": 100,
-      "totalGames": 11,
+      "totalGames": 13,
       "totalWorksheets": 9,
-      "totalItems": 20
+      "totalItems": 22
     },
     "science": {
       "label": "Science & Engineering",
@@ -49,9 +49,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 7,
       "topicsTwoPlusPct": 100,
-      "totalGames": 10,
+      "totalGames": 11,
       "totalWorksheets": 7,
-      "totalItems": 17
+      "totalItems": 18
     },
     "logic": {
       "label": "Logic & Computational Thinking",
@@ -62,9 +62,9 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 3,
       "topicsTwoPlusPct": 100,
-      "totalGames": 3,
+      "totalGames": 4,
       "totalWorksheets": 3,
-      "totalItems": 6
+      "totalItems": 7
     },
     "social-studies": {
       "label": "Social Studies & Geography",
@@ -75,72 +75,72 @@
       "topicsWithWorksheetPct": 100,
       "topicsTwoPlus": 3,
       "topicsTwoPlusPct": 100,
-      "totalGames": 3,
+      "totalGames": 4,
       "totalWorksheets": 3,
-      "totalItems": 6
+      "totalItems": 7
     },
     "art": {
       "label": "Visual Arts",
       "totalTopics": 1,
       "topicsWithGame": 1,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 0,
-      "topicsWithWorksheetPct": 0,
-      "topicsTwoPlus": 0,
-      "topicsTwoPlusPct": 0,
-      "totalGames": 1,
-      "totalWorksheets": 0,
-      "totalItems": 1
+      "topicsWithWorksheet": 1,
+      "topicsWithWorksheetPct": 100,
+      "topicsTwoPlus": 1,
+      "topicsTwoPlusPct": 100,
+      "totalGames": 2,
+      "totalWorksheets": 1,
+      "totalItems": 3
     },
     "music": {
       "label": "Music & Rhythm",
       "totalTopics": 1,
       "topicsWithGame": 1,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 0,
-      "topicsWithWorksheetPct": 0,
-      "topicsTwoPlus": 0,
-      "topicsTwoPlusPct": 0,
-      "totalGames": 1,
-      "totalWorksheets": 0,
-      "totalItems": 1
+      "topicsWithWorksheet": 1,
+      "topicsWithWorksheetPct": 100,
+      "topicsTwoPlus": 1,
+      "topicsTwoPlusPct": 100,
+      "totalGames": 2,
+      "totalWorksheets": 1,
+      "totalItems": 3
     }
   },
   "byGrade": {
     "pre-k": {
-      "totalItems": 18,
-      "gamesCount": 9,
-      "worksheetsCount": 9
+      "totalItems": 21,
+      "gamesCount": 11,
+      "worksheetsCount": 10
     },
     "kindergarten": {
-      "totalItems": 35,
-      "gamesCount": 19,
-      "worksheetsCount": 16
-    },
-    "grade-1": {
-      "totalItems": 56,
-      "gamesCount": 31,
-      "worksheetsCount": 25
-    },
-    "grade-2": {
-      "totalItems": 56,
-      "gamesCount": 32,
-      "worksheetsCount": 24
-    },
-    "grade-3": {
-      "totalItems": 45,
-      "gamesCount": 27,
+      "totalItems": 41,
+      "gamesCount": 23,
       "worksheetsCount": 18
     },
+    "grade-1": {
+      "totalItems": 63,
+      "gamesCount": 36,
+      "worksheetsCount": 27
+    },
+    "grade-2": {
+      "totalItems": 64,
+      "gamesCount": 38,
+      "worksheetsCount": 26
+    },
+    "grade-3": {
+      "totalItems": 53,
+      "gamesCount": 33,
+      "worksheetsCount": 20
+    },
     "grade-4": {
-      "totalItems": 35,
-      "gamesCount": 22,
-      "worksheetsCount": 13
+      "totalItems": 42,
+      "gamesCount": 27,
+      "worksheetsCount": 15
     },
     "grade-5": {
-      "totalItems": 18,
-      "gamesCount": 11,
-      "worksheetsCount": 7
+      "totalItems": 24,
+      "gamesCount": 16,
+      "worksheetsCount": 8
     }
   },
   "topics": [
@@ -425,9 +425,9 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 2,
+      "gamesCount": 3,
       "worksheetsCount": 1,
-      "totalCount": 3,
+      "totalCount": 4,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
@@ -435,7 +435,8 @@
       "matchedItemIds": [
         "math/division-fair-share-game",
         "math/division-fair-share-worksheet",
-        "math/word-problem-tape-diagram-game"
+        "math/word-problem-tape-diagram-game",
+        "math/order-of-operations-bridge-game"
       ],
       "missingItemIds": []
     },
@@ -527,16 +528,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "math/coordinate-treasure-map-game",
-        "math/coordinate-treasure-map-worksheet"
+        "math/coordinate-treasure-map-worksheet",
+        "math/volume-cube-builder-game"
       ],
       "missingItemIds": []
     },
@@ -651,16 +653,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "literacy/digraph-blend-train-game",
-        "literacy/digraph-blend-train-worksheet"
+        "literacy/digraph-blend-train-worksheet",
+        "literacy/compound-word-workshop-game"
       ],
       "missingItemIds": []
     },
@@ -728,16 +731,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "literacy/story-detective-comprehension-game",
-        "literacy/story-detective-comprehension-worksheet"
+        "literacy/story-detective-comprehension-worksheet",
+        "literacy/figurative-language-detective-game"
       ],
       "missingItemIds": []
     },
@@ -829,16 +833,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "science/food-chain-habitat-game",
-        "science/food-chain-habitat-worksheet"
+        "science/food-chain-habitat-worksheet",
+        "science/animal-classification-lab-game"
       ],
       "missingItemIds": []
     },
@@ -960,16 +965,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "logic/pattern-sequence-detective-game",
-        "logic/pattern-sequence-detective-worksheet"
+        "logic/pattern-sequence-detective-worksheet",
+        "logic/function-machine-robot-game"
       ],
       "missingItemIds": []
     },
@@ -1040,16 +1046,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
+      "gamesCount": 2,
       "worksheetsCount": 1,
-      "totalCount": 2,
+      "totalCount": 3,
       "hasGame": true,
       "hasWorksheet": true,
       "meetsTwoPlus": true,
       "pct": 100,
       "matchedItemIds": [
         "social-studies/community-helpers-town-game",
-        "social-studies/community-helpers-town-worksheet"
+        "social-studies/community-helpers-town-worksheet",
+        "social-studies/economics-lemonade-stand-game"
       ],
       "missingItemIds": []
     },
@@ -1119,15 +1126,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
-      "worksheetsCount": 0,
-      "totalCount": 1,
+      "gamesCount": 2,
+      "worksheetsCount": 1,
+      "totalCount": 3,
       "hasGame": true,
-      "hasWorksheet": false,
-      "meetsTwoPlus": false,
-      "pct": 50,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
       "matchedItemIds": [
-        "art/color-mixing-studio-game"
+        "art/color-mixing-studio-game",
+        "art/color-wheel-mixing-worksheet",
+        "art/pixel-mosaic-studio-game"
       ],
       "missingItemIds": []
     },
@@ -1146,15 +1155,17 @@
       "targetGames": 1,
       "targetWorksheets": 1,
       "plannedWave": "done",
-      "gamesCount": 1,
-      "worksheetsCount": 0,
-      "totalCount": 1,
+      "gamesCount": 2,
+      "worksheetsCount": 1,
+      "totalCount": 3,
       "hasGame": true,
-      "hasWorksheet": false,
-      "meetsTwoPlus": false,
-      "pct": 50,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
       "matchedItemIds": [
-        "music/rhythm-beat-maker-game"
+        "music/rhythm-beat-maker-game",
+        "music/rhythm-beat-notation-worksheet",
+        "music/pitch-melody-xylophone-game"
       ],
       "missingItemIds": []
     }

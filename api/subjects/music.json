@@ -1,8 +1,51 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "music",
-  "totalItems": 1,
+  "totalItems": 3,
   "items": [
+    {
+      "id": "music/pitch-melody-xylophone-game",
+      "slug": "pitch-melody-xylophone-game",
+      "subject": "music",
+      "title": "Rainbow Xylophone Melody Studio",
+      "description": "Listen and watch colorful melodies dance across an 8-bar C-major rainbow xylophone, then tap the bars to play back stepwise tunes, skips, and leaps with Web Audio sound and visual pitch contours.",
+      "type": "game",
+      "topics": [
+        "rhythm",
+        "pitch",
+        "melody",
+        "ear-training"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
+      "ageRange": [
+        4,
+        9
+      ],
+      "skills": [
+        "Distinguishing high and low pitches on an 8-note C-major scale",
+        "Listening to and reproducing short melodic patterns of steps and skips",
+        "Connecting visual pitch contour height to musical bar order"
+      ],
+      "standards": [
+        "NCAS.MU:Pr4.2",
+        "NCAS.MU:Cr1.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/music/pitch-melody-xylophone-game/index.html"
+    },
     {
       "id": "music/rhythm-beat-maker-game",
       "slug": "rhythm-beat-maker-game",
@@ -48,6 +91,48 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/music/rhythm-beat-maker-game/index.html"
+    },
+    {
+      "id": "music/rhythm-beat-notation-worksheet",
+      "slug": "rhythm-beat-notation-worksheet",
+      "subject": "music",
+      "title": "Rhythm & 4/4 Beat Notation Practice",
+      "description": "Learn quarter notes, beamed eighth-note pairs, half notes, and quarter rests, count and clap 4-beat measures on a rhythm staff, and draw the missing beat to complete 4/4 time. Seeded sheets with answer key.",
+      "type": "worksheet",
+      "topics": [
+        "rhythm",
+        "beats",
+        "music-notation"
+      ],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        5,
+        11
+      ],
+      "skills": [
+        "Identifying quarter notes, beamed eighth-note pairs, half notes, and quarter rests",
+        "Counting and clapping 4-beat rhythm patterns in 4/4 time",
+        "Completing 4/4 measures by finding the missing note or rest value"
+      ],
+      "standards": [
+        "NCAS.MU:Pr4.2"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/music/rhythm-beat-notation-worksheet/index.html"
     }
   ]
 }

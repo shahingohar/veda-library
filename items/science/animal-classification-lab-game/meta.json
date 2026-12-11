@@ -1,0 +1,42 @@
+{
+  "id": "science/animal-classification-lab-game",
+  "slug": "animal-classification-lab-game",
+  "subject": "science",
+  "title": "Animal Classification Lab",
+  "description": "Use magnifying-glass trait scanners to inspect body covering, blood and babies, and backbone clues on illustrated wildlife specimens, then sort each animal into the right biological group.",
+  "type": "game",
+  "topics": [
+    "animal-classification",
+    "habitats",
+    "living-things",
+    "life-science"
+  ],
+  "grades": [
+    "kindergarten",
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [
+    5,
+    9
+  ],
+  "skills": [
+    "Observing physical traits such as body covering, backbone, and legs",
+    "Classifying animals into mammals, birds, fish, reptiles, amphibians, and insects",
+    "Distinguishing tricky exceptions like bats, whales, dolphins, and penguins using scientific evidence",
+    "Connecting animal traits to habitats and life cycles"
+  ],
+  "standards": [
+    "NGSS.2-LS4-1",
+    "NGSS.3-LS3-1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

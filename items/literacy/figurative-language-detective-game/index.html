@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Figurative Language Detective — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .fd-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .fd-case-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 18px;
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .fd-case-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .fd-case-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fde68a;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .fd-step-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .fd-scene-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .fd-scene-svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #fde68a;
+      display: block;
+    }
+
+    .fd-instruction {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #312e81;
+      margin: 0 0 10px;
+    }
+
+    .fd-sentence-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+    }
+
+    .fd-chunk {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 100ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .fd-chunk:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    .fd-chunk:disabled {
+      cursor: default;
+    }
+
+    .fd-chunk.is-found {
+      border-color: #4f46e5;
+      background: #e0e7ff;
+      color: #312e81;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    .fd-chunk.is-hint-glow {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .fd-chunk.is-dim {
+      opacity: 0.55;
+    }
+
+    .fd-classify-panel {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 2px solid #818cf8;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .fd-classify-q {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .fd-classify-q em {
+      font-style: normal;
+      color: #4f46e5;
+      background: #ffffff;
+      padding: 2px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #c7d2fe;
+    }
+
+    .fd-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .fd-options-grid.is-single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .fd-opt-btn {
+      min-height: 50px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .fd-opt-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    .fd-opt-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    .fd-opt-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      opacity: 1;
+    }
+
+    .fd-opt-btn.is-hint-glow {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+
+    .fd-opt-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    @media (max-width: 480px) {
+      .fd-chunk {
+        font-size: 15px;
+        padding: 7px 10px;
+      }
+      .fd-options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Figurative Language Detective</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="fd-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read sentence aloud">🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/figurative-language-detective-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Identifying figurative phrases within sentences',
+      'Distinguishing similes, metaphors, personification, and idioms',
+      'Interpreting the real meaning of figurative expressions in context',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '6033';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '6033';
+    } catch {
+      seed = '6033';
+    }
+
+    const DEVICE_SUBS = {
+      Simile: 'Compares with "like" or "as"',
+      Metaphor: 'Says one thing IS another',
+      Personification: 'Gives human actions to non-human things',
+      Idiom: 'A common saying with a hidden meaning',
+    };
+
+    // Verified story case banks
+    const WARMUP_BANK = [
+      {
+        caseName: 'Track Meet',
+        chunks: ['Maya sprinted', 'as fast as a cheetah', 'across the finish line.'],
+        figIdx: 1,
+        type: 'Simile',
+        mode: 'classify',
+        clueFind: 'Look for a comparison using the words "like" or "as"!',
+        clueType: 'Notice the word "as" comparing Maya to a cheetah!',
+        explain: '"as fast as a cheetah" is a Simile because it compares using "as".',
+        motif: 'cheetah',
+      },
+      {
+        caseName: 'Before Recess',
+        chunks: ['The noisy classroom', 'was a wild zoo', 'right before recess.'],
+        figIdx: 1,
+        type: 'Metaphor',
+        mode: 'classify',
+        clueFind: 'Which phrase calls the classroom something it is not literally?',
+        clueType: 'It says the classroom WAS a zoo — no "like" or "as"!',
+        explain: '"was a wild zoo" is a Metaphor because it directly calls the classroom a zoo.',
+        motif: 'star',
+      },
+      {
+        caseName: 'Winter Morning',
+        chunks: ['Fresh snow covered', 'the quiet yard', 'like a soft white blanket.'],
+        figIdx: 2,
+        type: 'Simile',
+        mode: 'classify',
+        clueFind: 'Look for a comparison that uses the word "like"!',
+        clueType: 'It compares snow to a blanket using the word "like"!',
+        explain: '"like a soft white blanket" is a Simile because it compares with "like".',
+        motif: 'snow',
+      },
+      {
+        caseName: 'Kind Friend',
+        chunks: ['Everyone knew', 'Grandpa has a heart of gold', 'whenever neighbors needed help.'],
+        figIdx: 1,
+        type: 'Metaphor',
+        mode: 'classify',
+        clueFind: 'Which phrase describes kindness by naming a precious metal?',
+        clueType: 'Does it use "like" or "as"? No — it directly compares his heart to gold!',
+        explain: '"has a heart of gold" is a Metaphor showing Grandpa is deeply kind.',
+        motif: 'heart',
+      },
+      {
+        caseName: 'Night Sky',
+        chunks: ['High above camp,', 'the full moon shone', 'like a glowing silver coin.'],
+        figIdx: 2,
+        type: 'Simile',
+        mode: 'classify',
+        clueFind: 'Look for the phrase comparing the moon using "like"!',
+        clueType: 'It uses the word "like" to compare the moon to a coin!',
+        explain: '"like a glowing silver coin" is a Simile because it compares with "like".',
+        motif: 'moon',
+      },
+      {
+        caseName: 'Library Corner',
+        chunks: ['For Liam,', 'every adventure book', 'is a magic time machine.'],
+        figIdx: 2,
+        type: 'Metaphor',
+        mode: 'classify',
+        clueFind: 'Which phrase says a book IS something magical?',
+        clueType: 'It says a book IS a time machine without using "like" or "as"!',
+        explain: '"is a magic time machine" is a Metaphor comparing a book to a time machine.',
+        motif: 'book',
+      },
+      {
+        caseName: 'Quiet Mouse',
+        chunks: ['Sam tiptoed', 'as quiet as a mouse', 'past the sleeping puppy.'],
+        figIdx: 1,
+        type: 'Simile',
+        mode: 'classify',
+        clueFind: 'Look for a phrase with the word "as" comparing how quiet Sam was!',
+        clueType: 'It uses "as ... as" to compare Sam to a mouse!',
+        explain: '"as quiet as a mouse" is a Simile because it compares using "as".',
+        motif: 'star',
+      },
+      {
+        caseName: 'Sunny Smile',
+        chunks: ['On rainy days,', 'her cheerful laugh', 'was pure sunshine.'],
+        figIdx: 2,
+        type: 'Metaphor',
+        mode: 'classify',
+        clueFind: 'Which phrase calls her laugh a bright part of the sky?',
+        clueType: 'It directly says her laugh WAS sunshine (no "like" or "as")!',
+        explain: '"was pure sunshine" is a Metaphor comparing her laugh to sunshine.',
+        motif: 'sun',
+      },
+    ];
+
+    const PRACTICE_BANK = [
+      {
+        caseName: 'Autumn Breeze',
+        chunks: ['In October,', 'the cool wind whispered', 'through the yellow leaves.'],
+        figIdx: 1,
+        type: 'Personification',
+        mode: 'classify',
+        clueFind: 'Which phrase gives a non-human thing (wind) a human action?',
+        clueType: 'Can wind really whisper like a person? That is Personification!',
+        explain: '"the cool wind whispered" is Personification — it gives wind a human voice.',
+        motif: 'wind',
+      },
+      {
+        caseName: 'Morning Alarm',
+        chunks: ['At seven o’clock,', 'my alarm clock screamed', 'from the bedside table.'],
+        figIdx: 1,
+        type: 'Personification',
+        mode: 'classify',
+        clueFind: 'Which phrase makes an object act like a noisy human?',
+        clueType: 'An alarm clock cannot literally scream — giving objects human actions is Personification!',
+        explain: '"my alarm clock screamed" is Personification.',
+        motif: 'sun',
+      },
+      {
+        caseName: 'Ocean Waves',
+        chunks: ['During the storm,', 'the tall waves', 'were roaring lions.'],
+        figIdx: 2,
+        type: 'Metaphor',
+        mode: 'classify',
+        clueFind: 'Which phrase directly calls the waves fierce animals?',
+        clueType: 'It says the waves WERE lions without "like" or "as"!',
+        explain: '"were roaring lions" is a Metaphor comparing waves to lions.',
+        motif: 'wave',
+      },
+      {
+        caseName: 'Garden Flowers',
+        chunks: ['After the rain,', 'the bright tulips danced', 'in the gentle breeze.'],
+        figIdx: 1,
+        type: 'Personification',
+        mode: 'classify',
+        clueFind: 'Which phrase gives flowers a fun human action?',
+        clueType: 'Flowers do not actually dance — that is Personification!',
+        explain: '"the bright tulips danced" is Personification.',
+        motif: 'flower',
+      },
+      {
+        caseName: 'Ice Rink',
+        chunks: ['The frozen pond', 'sparkled in the sun', 'like a giant mirror.'],
+        figIdx: 2,
+        type: 'Simile',
+        mode: 'classify',
+        clueFind: 'Look for a comparison using "like" or "as"!',
+        clueType: 'It compares the pond to a mirror using "like"!',
+        explain: '"like a giant mirror" is a Simile.',
+        motif: 'snow',
+      },
+      {
+        caseName: 'Campfire',
+        chunks: ['All evening,', 'the orange flames leaped', 'and waved at the stars.'],
+        figIdx: 2,
+        type: 'Personification',
+        mode: 'classify',
+        clueFind: 'Which phrase gives fire a friendly human gesture?',
+        clueType: 'Flames cannot literally wave hello — that is Personification!',
+        explain: '"and waved at the stars" is Personification.',
+        motif: 'star',
+      },
+      {
+        caseName: 'Heavy Backpack',
+        chunks: ['After library day,', 'my stuffed backpack', 'felt as heavy as a boulder.'],
+        figIdx: 2,
+        type: 'Simile',
+        mode: 'classify',
+        clueFind: 'Look for the phrase comparing weight using "as"!',
+        clueType: 'It compares the backpack to a boulder with "as"!',
+        explain: '"felt as heavy as a boulder" is a Simile.',
+        motif: 'book',
+      },
+      {
+        caseName: 'City Lights',
+        chunks: ['From the airplane,', 'the glowing highways', 'were rivers of gold.'],
+        figIdx: 2,
+        type: 'Metaphor',
+        mode: 'classify',
+        clueFind: 'Which phrase calls the highways something flowing?',
+        clueType: 'It directly says highways WERE rivers of gold (no "like" or "as")!',
+        explain: '"were rivers of gold" is a Metaphor.',
+        motif: 'moon',
+      },
+    ];
+
+    const CHALLENGE_BANK = [
+      {
+        caseName: 'Math Quiz',
+        chunks: ['After practicing all week,', 'the multiplication quiz', 'was a piece of cake.'],
+        figIdx: 2,
+        type: 'Idiom',
+        mode: 'meaning',
+        meaning: 'Very easy to do',
+        distractors: ['Tasted sweet like dessert', 'Took a whole afternoon'],
+        clueFind: 'Which phrase is a famous saying that does not mean real food?',
+        clueType: 'If a test is "a piece of cake", was it hard or very easy?',
+        explain: '"a piece of cake" is an Idiom meaning something is very easy to do!',
+        motif: 'star',
+      },
+      {
+        caseName: 'Surprise Party',
+        chunks: ['Try not to', 'spill the beans', 'about Leo’s surprise party!'],
+        figIdx: 1,
+        type: 'Idiom',
+        mode: 'meaning',
+        meaning: 'Tell a secret by mistake',
+        distractors: ['Drop dinner on the floor', 'Plant seeds in the garden'],
+        clueFind: 'Which phrase is an expression about keeping a secret?',
+        clueType: 'Nobody is holding real beans — it means giving away a secret!',
+        explain: '"spill the beans" is an Idiom meaning to accidentally reveal a secret!',
+        motif: 'heart',
+      },
+      {
+        caseName: 'Rainy Recess',
+        chunks: ['We stayed indoors', 'because outside it was', 'raining cats and dogs.'],
+        figIdx: 2,
+        type: 'Idiom',
+        mode: 'classify',
+        clueFind: 'Which phrase is an exaggerated saying about heavy weather?',
+        clueType: 'Cats and dogs are not falling from clouds — it is a common Idiom!',
+        explain: '"raining cats and dogs" is an Idiom meaning raining very heavily.',
+        motif: 'wave',
+      },
+      {
+        caseName: 'Stage Play',
+        chunks: ['Before the curtain opened,', 'the nervous actor', 'got cold feet.'],
+        figIdx: 2,
+        type: 'Idiom',
+        mode: 'meaning',
+        meaning: 'Became too nervous to go through with it',
+        distractors: ['Forgot to wear warm socks', 'Stepped in a puddle of ice'],
+        clueFind: 'Which phrase is an idiom describing feeling nervous?',
+        clueType: 'Think about how the nervous actor feels right before going on stage!',
+        explain: '"got cold feet" is an Idiom meaning suddenly feeling too nervous.',
+        motif: 'star',
+      },
+      {
+        caseName: 'Old Cabin',
+        chunks: ['When we opened the door,', 'the wooden floorboards groaned', 'under our heavy boots.'],
+        figIdx: 1,
+        type: 'Personification',
+        mode: 'classify',
+        clueFind: 'Which phrase gives wooden floorboards a human sound?',
+        clueType: 'Floorboards cannot actually groan like a person — that is Personification!',
+        explain: '"the wooden floorboards groaned" is Personification.',
+        motif: 'wind',
+      },
+      {
+        caseName: 'Tired Hiker',
+        chunks: ['After the long hike,', 'Noah was ready to', 'hit the hay.'],
+        figIdx: 2,
+        type: 'Idiom',
+        mode: 'meaning',
+        meaning: 'Go to sleep',
+        distractors: ['Feed the horses in the barn', 'Play a game of baseball'],
+        clueFind: 'Which phrase is an idiom meaning bedtime?',
+        clueType: 'Noah is exhausted after a long hike — what is he ready to do?',
+        explain: '"hit the hay" is an Idiom meaning to go to bed and sleep!',
+        motif: 'moon',
+      },
+      {
+        caseName: 'Science Fair',
+        chunks: ['Her volcano model', 'erupted in class', 'like a fiery mountain.'],
+        figIdx: 2,
+        type: 'Simile',
+        mode: 'classify',
+        clueFind: 'Look for a comparison using "like" or "as"!',
+        clueType: 'It compares the model to a mountain using "like"!',
+        explain: '"like a fiery mountain" is a Simile.',
+        motif: 'sun',
+      },
+      {
+        caseName: 'Teamwork',
+        chunks: ['We are all', 'in the same boat', 'for this group project.'],
+        figIdx: 1,
+        type: 'Idiom',
+        mode: 'classify',
+        clueFind: 'Which phrase is an idiom about sharing the same situation?',
+        clueType: 'They are not literally on a boat — it is a classic Idiom!',
+        explain: '"in the same boat" is an Idiom meaning facing the same challenge together.',
+        motif: 'wave',
+      },
+    ];
+
+    function renderDetectiveSVG(motif, unlocked) {
+      if (!unlocked) {
+        return `<svg class="fd-scene-svg" viewBox="0 0 240 100" role="img" aria-label="Detective magnifying glass ready for clues" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="100" rx="12" fill="#f8fafc"/>
+          <circle cx="108" cy="48" r="24" fill="#e0e7ff" stroke="#4f46e5" stroke-width="5"/>
+          <line x1="126" y1="65" x2="148" y2="86" stroke="#312e81" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 98 40 A 13 13 0 0 1 114 35" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="172" y="54" font-size="13" font-weight="800" fill="#64748b" font-family="system-ui, sans-serif">CLUE?</text>
+        </svg>`;
+      }
+
+      const motifs = {
+        cheetah: `<circle cx="120" cy="50" r="30" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/><path d="M 80 56 Q 120 32 162 56" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/><polygon points="164,56 152,48 154,62" fill="#d97706"/>`,
+        snow: `<circle cx="120" cy="50" r="30" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/><line x1="120" y1="26" x2="120" y2="74" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/><line x1="96" y1="50" x2="144" y2="50" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/><line x1="103" y1="33" x2="137" y2="67" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/><line x1="137" y1="33" x2="103" y2="67" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>`,
+        heart: `<circle cx="120" cy="50" r="32" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/><path d="M 120 68 C 120 68 95 53 95 40 C 95 32 103 28 110 33 C 115 36 120 42 120 42 C 120 42 125 36 130 33 C 137 28 145 32 145 40 C 145 53 120 68 120 68 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>`,
+        moon: `<rect width="240" height="100" rx="12" fill="#1e293b"/><circle cx="120" cy="50" r="24" fill="#fde047"/><circle cx="132" cy="44" r="20" fill="#1e293b"/><circle cx="72" cy="30" r="3" fill="#fef08a"/><circle cx="176" cy="28" r="3.5" fill="#fef08a"/><circle cx="164" cy="70" r="2.5" fill="#fef08a"/>`,
+        sun: `<circle cx="120" cy="50" r="20" fill="#facc15" stroke="#eab308" stroke-width="3"/><g stroke="#f59e0b" stroke-width="4" stroke-linecap="round"><line x1="120" y1="16" x2="120" y2="25"/><line x1="120" y1="75" x2="120" y2="84"/><line x1="86" y1="50" x2="95" y2="50"/><line x1="145" y1="50" x2="154" y2="50"/><line x1="96" y1="26" x2="102" y2="32"/><line x1="138" y1="68" x2="144" y2="74"/><line x1="144" y1="26" x2="138" y2="32"/><line x1="102" y1="68" x2="96" y2="74"/></g>`,
+        wind: `<path d="M 60 38 Q 105 22 145 38 Q 165 44 176 34" fill="none" stroke="#0d9488" stroke-width="4.5" stroke-linecap="round"/><path d="M 70 58 Q 118 44 156 58 Q 172 64 182 54" fill="none" stroke="#14b8a6" stroke-width="4.5" stroke-linecap="round"/><circle cx="162" cy="72" r="6" fill="#f59e0b"/>`,
+        wave: `<path d="M 40 66 Q 75 34 110 62 T 180 58 T 215 62" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/><path d="M 55 80 Q 95 54 135 76 T 205 74" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>`,
+        flower: `<line x1="120" y1="54" x2="120" y2="88" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="34" r="10" fill="#f43f5e"/><circle cx="106" cy="44" r="10" fill="#fb7185"/><circle cx="134" cy="44" r="10" fill="#fb7185"/><circle cx="120" cy="46" r="8" fill="#facc15"/>`,
+        book: `<rect x="74" y="24" width="46" height="54" rx="5" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/><rect x="120" y="24" width="46" height="54" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/><line x1="84" y1="38" x2="110" y2="38" stroke="#818cf8" stroke-width="3"/><line x1="84" y1="50" x2="110" y2="50" stroke="#818cf8" stroke-width="3"/><line x1="130" y1="38" x2="156" y2="38" stroke="#818cf8" stroke-width="3"/>`,
+        star: `<polygon points="120,16 130,39 155,41 136,57 142,82 120,69 98,82 104,57 85,41 110,39" fill="#facc15" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>`,
+      };
+
+      return `<svg class="fd-scene-svg" viewBox="0 0 240 100" role="img" aria-label="Case solved illustration" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="100" rx="12" fill="#f0fdf4"/>
+        ${motifs[motif] || motifs.star}
+        <text x="198" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#166534" font-family="system-ui, sans-serif">SOLVED ✓</text>
+      </svg>`;
+    }
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let phase = 'find'; // 'find' | 'classify' | 'done'
+    let roundHadMiss = false;
+    let stepMisses = 0;
+    let hintGlowChunk = false;
+    let hintGlowOpt = null;
+    let currentOptions = [];
+    let currentPromptSpeech = '';
+    let roundRng = null;
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const bank = level === 'warmup' ? WARMUP_BANK : level === 'challenge' ? CHALLENGE_BANK : PRACTICE_BANK;
+      return shuffle(rng, bank).slice(0, TOTAL_ROUNDS);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function buildStep2Options(rSpec) {
+      if (rSpec.mode === 'meaning') {
+        return shuffle(roundRng, [
+          { value: rSpec.meaning, label: rSpec.meaning, sub: '' },
+          ...rSpec.distractors.map((d) => ({ value: d, label: d, sub: '' })),
+        ]);
+      }
+      const types = difficulty === 'warmup'
+        ? ['Simile', 'Metaphor']
+        : difficulty === 'practice'
+          ? ['Simile', 'Metaphor', 'Personification']
+          : ['Simile', 'Metaphor', 'Personification', 'Idiom'];
+      return types.map((t) => ({ value: t, label: t, sub: DEVICE_SUBS[t] }));
+    }
+
+    function renderRound() {
+      stopSpeech();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const rSpec = rounds[currentIndex];
+      roundRng = createRng(`${ITEM_ID}:${difficulty}:${seed}:${currentIndex}`);
+      phase = 'find';
+      roundHadMiss = false;
+      stepMisses = 0;
+      hintGlowChunk = false;
+      hintGlowOpt = null;
+      currentOptions = buildStep2Options(rSpec);
+      currentPromptSpeech = `${rSpec.chunks.join(' ')} Tap the figurative phrase in the sentence.`;
+
+      updateHud();
+      renderStage();
+      bridge.reportHeight();
+    }
+
+    function renderStage(feedbackText = '', feedbackClass = '') {
+      const rSpec = rounds[currentIndex];
+      const isFound = phase === 'classify' || phase === 'done';
+      const isDone = phase === 'done';
+      const targetVal = rSpec.mode === 'meaning' ? rSpec.meaning : rSpec.type;
+
+      const stepBadge = isDone
+        ? 'Case Closed!'
+        : phase === 'find'
+          ? 'Step 1 of 2: Spot the Phrase'
+          : 'Step 2 of 2: Crack the Clue';
+
+      const instrText = isDone
+        ? `Case Solved: ${rSpec.type}!`
+        : phase === 'find'
+          ? '🔍 Tap the figurative language phrase in this sentence:'
+          : 'Great spotting! Now answer the detective question below:';
+
+      const chunksHtml = rSpec.chunks.map((text, idx) => {
+        const isFig = idx === rSpec.figIdx;
+        const cls = [
+          'fd-chunk',
+          isFound && isFig ? 'is-found' : '',
+          isFound && !isFig ? 'is-dim' : '',
+          !isFound && hintGlowChunk && isFig ? 'is-hint-glow' : '',
+        ].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" data-chunk-idx="${idx}" ${isFound ? 'disabled' : ''}>${isFound && isFig ? '🔍 ' : ''}${text}</button>`;
+      }).join('');
+
+      let classifyHtml = '';
+      if (phase === 'classify' || isDone) {
+        const qText = rSpec.mode === 'meaning'
+          ? `What does <em>"${rSpec.chunks[rSpec.figIdx]}"</em> really mean?`
+          : `What kind of figurative language is <em>"${rSpec.chunks[rSpec.figIdx]}"</em>?`;
+        const singleCol = rSpec.mode === 'meaning';
+
+        classifyHtml = `
+          <div class="fd-classify-panel" id="classify-panel">
+            <p class="fd-classify-q">${qText}</p>
+            <div class="fd-options-grid ${singleCol ? 'is-single-col' : ''}">
+              ${currentOptions.map((opt) => {
+                const isCorrect = opt.value === targetVal;
+                const cls = [
+                  'fd-opt-btn',
+                  isDone && isCorrect ? 'is-correct' : '',
+                  !isDone && hintGlowOpt === opt.value ? 'is-hint-glow' : '',
+                ].filter(Boolean).join(' ');
+                return `<button type="button" class="${cls}" data-opt="${opt.value.replace(/"/g, '&quot;')}" ${isDone ? 'disabled' : ''}>
+                  <span>${opt.label}</span>
+                  ${opt.sub ? `<span class="fd-opt-sub">${opt.sub}</span>` : ''}
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      cardEl.innerHTML = `
+        <div class="fd-case-card" id="case-card">
+          <div class="fd-case-header">
+            <span class="fd-case-badge">🕵️ Case: ${rSpec.caseName}</span>
+            <span class="fd-step-pill">${stepBadge}</span>
+          </div>
+          <div class="fd-scene-wrap">${renderDetectiveSVG(rSpec.motif, isDone)}</div>
+          <p class="fd-instruction">${instrText}</p>
+          <div class="fd-sentence-box" id="sentence-box">${chunksHtml}</div>
+        </div>
+
+        ${classifyHtml}
+
+        <div class="g-feedback ${feedbackClass}" id="feedback" role="status" aria-live="polite">${feedbackText}</div>
+
+        <div class="g-actions" id="next-wrap">
+          ${isDone ? `<button type="button" class="g-btn g-btn-accent" id="next-btn">${currentIndex + 1 < rounds.length ? 'Next Case →' : 'See My Results →'}</button>` : ''}
+        </div>
+      `;
+
+      if (phase === 'find') {
+        cardEl.querySelectorAll('.fd-chunk').forEach((btn) => {
+          btn.addEventListener('click', () => handleChunkTap(Number(btn.dataset.chunkIdx)));
+        });
+      } else if (phase === 'classify') {
+        cardEl.querySelectorAll('.fd-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => handleOptionTap(btn.dataset.opt));
+        });
+      } else if (isDone) {
+        document.getElementById('next-btn')?.addEventListener('click', () => {
+          currentIndex++;
+          renderRound();
+        });
+      }
+    }
+
+    function handleChunkTap(idx) {
+      if (phase !== 'find') return;
+      const rSpec = rounds[currentIndex];
+      if (idx === rSpec.figIdx) {
+        playTone('pop', muted);
+        phase = 'classify';
+        stepMisses = 0;
+        hintGlowChunk = false;
+        renderStage(`Spot on! You found "${rSpec.chunks[rSpec.figIdx]}". Now crack Step 2!`, 'is-good');
+        popEl(document.getElementById('classify-panel'));
+        return;
+      }
+
+      roundHadMiss = true;
+      stepMisses++;
+      streak = 0;
+      updateHud();
+
+      if (stepMisses === 1) {
+        playTone('wrong', muted);
+        const hintText = `Not that part! Detective Clue: ${rSpec.clueFind}`;
+        renderStage(hintText, 'is-hint');
+        shakeEl(document.getElementById('sentence-box'));
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+      } else {
+        hintGlowChunk = true;
+        playTone('hint', muted);
+        const hintText = `Look at the glowing phrase "${rSpec.chunks[rSpec.figIdx]}" — tap it to inspect it!`;
+        renderStage(hintText, 'is-hint');
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+      }
+    }
+
+    function handleOptionTap(val) {
+      if (phase !== 'classify') return;
+      const rSpec = rounds[currentIndex];
+      const targetVal = rSpec.mode === 'meaning' ? rSpec.meaning : rSpec.type;
+
+      if (val === targetVal) {
+        phase = 'done';
+        hintGlowOpt = null;
+        if (!roundHadMiss) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 2;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        updateHud();
+        renderStage(`Case solved! ${rSpec.explain}`, 'is-good');
+        const caseEl = document.getElementById('case-card');
+        popEl(caseEl);
+        showFloatingBadge(caseEl, isStreak ? `🔥 ${streak} Streak!` : 'Case Closed!');
+        if (isStreak) {
+          streakEl.classList.add('is-hot');
+          setTimeout(() => streakEl.classList.remove('is-hot'), 420);
+        }
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        return;
+      }
+
+      roundHadMiss = true;
+      stepMisses++;
+      streak = 0;
+      updateHud();
+
+      if (stepMisses === 1) {
+        playTone('wrong', muted);
+        const hintText = `Almost! Clue: ${rSpec.clueType}`;
+        renderStage(hintText, 'is-hint');
+        shakeEl(document.getElementById('classify-panel'));
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+      } else {
+        hintGlowOpt = targetVal;
+        playTone('hint', muted);
+        const hintText = `Hint: ${rSpec.explain} Tap the glowing choice!`;
+        renderStage(hintText, 'is-hint');
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+      }
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(56);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="g-summary-score">${score} / ${rounds.length} First-Try Cases</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} • Level: ${difficulty.toUpperCase()}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Solve New Cases</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

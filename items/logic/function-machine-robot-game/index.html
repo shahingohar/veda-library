@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Function Machine Robot — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .fm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .fm-stage-wrap {
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+      border: 2px solid #c7d2fe;
+      border-radius: 18px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+    }
+    .fm-svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    @keyframes fm-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .fm-gear {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .fm-stage-wrap.is-running .fm-gear {
+      animation: fm-spin 650ms linear infinite;
+    }
+    .fm-feed-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .fm-feed-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #4338ca;
+      width: 100%;
+      text-align: center;
+    }
+    .fm-feed-btn {
+      min-height: 48px;
+      min-width: 92px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid #818cf8;
+      background: #ffffff;
+      color: #312e81;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 90ms ease, background 120ms ease;
+    }
+    .fm-feed-btn:hover:not(:disabled) {
+      background: #eef2ff;
+    }
+    .fm-feed-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .fm-feed-btn.is-tested {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      color: #115e59;
+    }
+    .fm-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: start;
+    }
+    .fm-table-card {
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .fm-section-title {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+    }
+    .fm-io-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .fm-io-table th {
+      background: #e0e7ff;
+      color: #312e81;
+      font-weight: 800;
+      padding: 6px 6px;
+      font-size: 12px;
+      text-align: center;
+      border-bottom: 2px solid #c7d2fe;
+    }
+    .fm-io-table td {
+      padding: 6px 6px;
+      text-align: center;
+      font-weight: 800;
+      border-bottom: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .fm-io-table tr.is-mystery td {
+      background: #fffbeb;
+      color: #b45309;
+    }
+    .fm-clue-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .fm-controls-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .fm-choice-box {
+      background: #ffffff;
+      border: 2px solid var(--g-border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .fm-choice-box.is-needs-fix {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .fm-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .fm-choice-btn {
+      min-height: 48px;
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .fm-choice-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+    }
+    .fm-choice-btn.is-selected {
+      border-color: var(--g-primary);
+      background: var(--g-primary);
+      color: #ffffff;
+    }
+    .fm-choice-btn.is-correct {
+      border-color: var(--g-good);
+      background: var(--g-good-soft);
+      color: #14532d;
+    }
+    .fm-choice-btn.is-wrong {
+      border-color: var(--g-bad);
+      background: var(--g-bad-soft);
+      color: #991b1b;
+    }
+    .fm-choice-btn:disabled {
+      cursor: default;
+    }
+    @media (max-width: 580px) {
+      .fm-grid {
+        grid-template-columns: 1fr;
+      }
+      .fm-feed-btn {
+        min-width: 82px;
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Function Machine Robot</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="fm-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read robot challenge aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'logic/function-machine-robot-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Testing input-output pairs to discover hidden mathematical rules',
+      'Identifying addition, subtraction, multiplication, and division function rules',
+      'Evaluating two-step algebraic rules such as multiply then add or subtract',
+      'Predicting unknown outputs from an input-output pattern table',
+    ];
+
+    const LEVELS = [
+      { id: 'warmup', label: 'Warm-up' },
+      { id: 'practice', label: 'Practice' },
+      { id: 'challenge', label: 'Challenge' },
+    ];
+
+    const RULE_BANKS = {
+      warmup: [
+        { label: '+ 3', fn: (x) => x + 3, clue: (x, y) => `${x} + 3 = ${y}`, distractors: ['+ 2', '+ 4', '- 3'], starter: 2, feeds: [4, 7, 9], target: 11 },
+        { label: '+ 5', fn: (x) => x + 5, clue: (x, y) => `${x} + 5 = ${y}`, distractors: ['+ 4', '+ 6', '- 5'], starter: 1, feeds: [3, 6, 8], target: 12 },
+        { label: '+ 7', fn: (x) => x + 7, clue: (x, y) => `${x} + 7 = ${y}`, distractors: ['+ 6', '+ 8', '+ 5'], starter: 2, feeds: [5, 8, 10], target: 13 },
+        { label: '- 2', fn: (x) => x - 2, clue: (x, y) => `${x} - 2 = ${y}`, distractors: ['+ 2', '- 3', '- 4'], starter: 5, feeds: [7, 9, 12], target: 15 },
+        { label: '- 4', fn: (x) => x - 4, clue: (x, y) => `${x} - 4 = ${y}`, distractors: ['+ 4', '- 3', '- 5'], starter: 6, feeds: [8, 11, 14], target: 18 },
+        { label: '+ 6', fn: (x) => x + 6, clue: (x, y) => `${x} + 6 = ${y}`, distractors: ['+ 5', '+ 7', '- 6'], starter: 3, feeds: [4, 9, 11], target: 14 },
+        { label: '- 3', fn: (x) => x - 3, clue: (x, y) => `${x} - 3 = ${y}`, distractors: ['+ 3', '- 2', '- 5'], starter: 5, feeds: [8, 10, 13], target: 16 },
+      ],
+      practice: [
+        { label: '× 2', fn: (x) => x * 2, clue: (x, y) => `${x} × 2 = ${y}`, distractors: ['× 3', '+ 2', '÷ 2'], starter: 3, feeds: [5, 7, 9], target: 12 },
+        { label: '× 3', fn: (x) => x * 3, clue: (x, y) => `${x} × 3 = ${y}`, distractors: ['× 2', '× 4', '+ 6'], starter: 2, feeds: [4, 5, 8], target: 10 },
+        { label: '× 4', fn: (x) => x * 4, clue: (x, y) => `${x} × 4 = ${y}`, distractors: ['× 3', '× 5', '+ 8'], starter: 2, feeds: [3, 5, 7], target: 9 },
+        { label: '× 5', fn: (x) => x * 5, clue: (x, y) => `${x} × 5 = ${y}`, distractors: ['× 4', '+ 5', '× 6'], starter: 2, feeds: [3, 6, 8], target: 11 },
+        { label: '÷ 2', fn: (x) => x / 2, clue: (x, y) => `${x} ÷ 2 = ${y}`, distractors: ['÷ 3', '- 4', '× 2'], starter: 6, feeds: [10, 14, 18], target: 24 },
+        { label: '÷ 3', fn: (x) => x / 3, clue: (x, y) => `${x} ÷ 3 = ${y}`, distractors: ['÷ 2', '- 6', '÷ 4'], starter: 9, feeds: [12, 18, 24], target: 30 },
+        { label: '× 6', fn: (x) => x * 6, clue: (x, y) => `${x} × 6 = ${y}`, distractors: ['× 5', '× 4', '+ 10'], starter: 2, feeds: [3, 5, 7], target: 8 },
+      ],
+      challenge: [
+        { label: '× 2 + 1', fn: (x) => x * 2 + 1, clue: (x, y) => `(${x} × 2) + 1 = ${y}`, distractors: ['× 2 + 2', '× 3 - 1', '× 2 - 1'], starter: 2, feeds: [4, 6, 9], target: 11 },
+        { label: '× 2 + 3', fn: (x) => x * 2 + 3, clue: (x, y) => `(${x} × 2) + 3 = ${y}`, distractors: ['× 2 + 1', '× 3 + 1', '× 2 - 3'], starter: 2, feeds: [5, 7, 10], target: 12 },
+        { label: '× 3 - 1', fn: (x) => x * 3 - 1, clue: (x, y) => `(${x} × 3) - 1 = ${y}`, distractors: ['× 3 + 1', '× 2 + 1', '× 3 - 2'], starter: 2, feeds: [3, 5, 7], target: 9 },
+        { label: '× 3 - 2', fn: (x) => x * 3 - 2, clue: (x, y) => `(${x} × 3) - 2 = ${y}`, distractors: ['× 3 - 1', '× 2 + 2', '× 3 + 2'], starter: 2, feeds: [4, 6, 8], target: 10 },
+        { label: '× 2 - 1', fn: (x) => x * 2 - 1, clue: (x, y) => `(${x} × 2) - 1 = ${y}`, distractors: ['× 2 + 1', '× 3 - 2', '× 2 - 3'], starter: 3, feeds: [5, 8, 10], target: 14 },
+        { label: '× 4 + 2', fn: (x) => x * 4 + 2, clue: (x, y) => `(${x} × 4) + 2 = ${y}`, distractors: ['× 4 - 2', '× 3 + 2', '× 4 + 1'], starter: 1, feeds: [3, 5, 6], target: 8 },
+        { label: '× 3 + 2', fn: (x) => x * 3 + 2, clue: (x, y) => `(${x} × 3) + 2 = ${y}`, distractors: ['× 3 - 2', '× 2 + 3', '× 3 + 1'], starter: 2, feeds: [4, 5, 7], target: 9 },
+      ],
+    };
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = randomSeed();
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let attemptsThisRound = 0;
+    let roundDone = false;
+    let testedInputs = [];
+    let lastIn = null;
+    let lastOut = null;
+    let selectedRule = null;
+    let selectedOutput = null;
+    let showPatternClue = false;
+    let doorOpen = false;
+    let fixRule = false;
+    let fixOutput = false;
+
+    const diffBar = createDifficultyBar({
+      container: diffBarEl,
+      levels: LEVELS,
+      current: level,
+      onChange: (nextLevel) => {
+        level = nextLevel;
+        startSession(randomSeed());
+      },
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[currentIndex];
+        if (!r) return 'Function Machine Robot complete!';
+        return `Drop test numbers into the robot to see what comes out. Then pick the hidden rule and predict the output when the input is ${r.target}.`;
+      },
+      () => muted
+    );
+
+    function buildOutputChoices(correctOut, rng) {
+      const set = new Set([correctOut]);
+      const offsets = shuffle(rng, [-4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
+      for (const off of offsets) {
+        if (set.size >= 4) break;
+        const cand = correctOut + off;
+        if (cand >= 0 && !set.has(cand)) set.add(cand);
+      }
+      return shuffle(rng, [...set]);
+    }
+
+    function buildRounds(sessionSeed, tier) {
+      const rng = createRng(`${sessionSeed}:${tier}`);
+      const chosen = shuffle(rng, RULE_BANKS[tier]).slice(0, TOTAL_ROUNDS);
+      return chosen.map((item) => {
+        const targetOut = item.fn(item.target);
+        return {
+          ...item,
+          targetOut,
+          ruleChoices: shuffle(rng, [item.label, ...item.distractors]),
+          outputChoices: buildOutputChoices(targetOut, rng),
+        };
+      });
+    }
+
+    function updateHud() {
+      const shownRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${shownRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.className = 'g-streak';
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.className = 'g-streak is-empty';
+        streakEl.textContent = '';
+      }
+    }
+
+    function renderRobotSvg(r) {
+      const inDisplay = lastIn !== null ? String(lastIn) : 'IN';
+      const outDisplay = lastOut !== null ? String(lastOut) : 'OUT';
+      const chestBg = doorOpen ? '#fef3c7' : '#312e81';
+      const chestStroke = doorOpen ? '#f59e0b' : '#818cf8';
+      const chestText = doorOpen ? r.label : '? ? ?';
+      const chestColor = doorOpen ? '#92400e' : '#e0e7ff';
+
+      return `
+        <svg class="fm-svg" viewBox="0 0 540 180" role="img" aria-label="Robot Function Machine">
+          <!-- Conveyor belt left -->
+          <rect x="18" y="102" width="150" height="24" rx="12" fill="#475569"/>
+          <circle cx="38" cy="114" r="6" fill="#94a3b8"/>
+          <circle cx="88" cy="114" r="6" fill="#94a3b8"/>
+          <circle cx="138" cy="114" r="6" fill="#94a3b8"/>
+          <!-- Input capsule -->
+          <rect x="44" y="58" width="76" height="40" rx="12" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+          <text x="82" y="84" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">${inDisplay}</text>
+          <text x="82" y="48" text-anchor="middle" fill="#4338ca" font-size="12" font-weight="800">INPUT →</text>
+
+          <!-- Conveyor belt right -->
+          <rect x="372" y="102" width="150" height="24" rx="12" fill="#475569"/>
+          <circle cx="402" cy="114" r="6" fill="#94a3b8"/>
+          <circle cx="452" cy="114" r="6" fill="#94a3b8"/>
+          <circle cx="502" cy="114" r="6" fill="#94a3b8"/>
+          <!-- Output capsule -->
+          <rect x="420" y="58" width="76" height="40" rx="12" fill="#0d9488" stroke="#115e59" stroke-width="2.5"/>
+          <text x="458" y="84" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">${outDisplay}</text>
+          <text x="458" y="48" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="800">→ OUTPUT</text>
+
+          <!-- Robot Antenna -->
+          <line x1="270" y1="14" x2="270" y2="32" stroke="#6366f1" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="270" cy="12" r="7" fill="#f59e0b"/>
+          <!-- Robot Head -->
+          <rect x="218" y="30" width="104" height="36" rx="14" fill="#6366f1" stroke="#312e81" stroke-width="3"/>
+          <circle cx="246" cy="48" r="8" fill="#ffffff"/>
+          <circle cx="294" cy="48" r="8" fill="#ffffff"/>
+          <circle cx="247" cy="48" r="4" fill="#0f172a"/>
+          <circle cx="295" cy="48" r="4" fill="#0f172a"/>
+
+          <!-- Robot Body -->
+          <rect x="166" y="64" width="208" height="98" rx="18" fill="#4f46e5" stroke="#312e81" stroke-width="3"/>
+          <!-- Gears -->
+          <g class="fm-gear">
+            <circle cx="192" cy="90" r="11" fill="#a5b4fc" stroke="#312e81" stroke-width="2"/>
+            <circle cx="192" cy="90" r="4" fill="#312e81"/>
+          </g>
+          <g class="fm-gear">
+            <circle cx="348" cy="90" r="11" fill="#a5b4fc" stroke="#312e81" stroke-width="2"/>
+            <circle cx="348" cy="90" r="4" fill="#312e81"/>
+          </g>
+
+          <!-- Chest Rule Door -->
+          <rect x="212" y="82" width="116" height="58" rx="12" fill="${chestBg}" stroke="${chestStroke}" stroke-width="3"/>
+          <text x="270" y="99" text-anchor="middle" fill="${doorOpen ? '#b45309' : '#a5b4fc'}" font-size="10.5" font-weight="800">${doorOpen ? 'RULE UNLOCKED' : 'SECRET RULE'}</text>
+          <text x="270" y="126" text-anchor="middle" fill="${chestColor}" font-size="22" font-weight="900">${chestText}</text>
+
+          <!-- Feet -->
+          <rect x="206" y="160" width="38" height="12" rx="6" fill="#334155"/>
+          <rect x="296" y="160" width="38" height="12" rx="6" fill="#334155"/>
+        </svg>
+      `;
+    }
+
+    function renderTableRows(r) {
+      const rows = [r.starter, ...testedInputs];
+      const trs = rows.map((x) => {
+        const y = r.fn(x);
+        return `
+          <tr>
+            <td>${x}</td>
+            <td>${y}</td>
+            ${showPatternClue ? `<td><span class="fm-clue-pill">${r.clue(x, y)}</span></td>` : ''}
+          </tr>
+        `;
+      });
+      trs.push(`
+        <tr class="is-mystery">
+          <td>${r.target}</td>
+          <td>${doorOpen ? r.targetOut : (selectedOutput !== null ? selectedOutput : '?')}</td>
+          ${showPatternClue ? `<td><span class="fm-clue-pill">${doorOpen ? r.clue(r.target, r.targetOut) : 'Apply rule!'}</span></td>` : ''}
+        </tr>
+      `);
+      return trs.join('');
+    }
+
+    function renderRound() {
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      const r = rounds[currentIndex];
+      attemptsThisRound = 0;
+      roundDone = false;
+      testedInputs = [];
+      lastIn = r.starter;
+      lastOut = r.fn(r.starter);
+      selectedRule = null;
+      selectedOutput = null;
+      showPatternClue = false;
+      doorOpen = false;
+      fixRule = false;
+      fixOutput = false;
+      updateHud();
+
+      cardEl.innerHTML = `
+        <p class="g-prompt">Test the robot, crack its hidden rule, and predict the mystery output!</p>
+        <div class="fm-stage-wrap" id="robot-stage">
+          <div id="robot-svg-host">${renderRobotSvg(r)}</div>
+          <div class="fm-feed-bar" id="feed-bar"></div>
+        </div>
+
+        <div class="fm-grid">
+          <section class="fm-table-card">
+            <h2 class="fm-section-title">Input / Output Table</h2>
+            <table class="fm-io-table" id="io-table"></table>
+          </section>
+
+          <section class="fm-controls-card">
+            <div class="fm-choice-box" id="rule-box">
+              <h2 class="fm-section-title">1. Choose the Robot's Rule</h2>
+              <div class="fm-choice-grid" id="rule-grid"></div>
+            </div>
+            <div class="fm-choice-box" id="output-box">
+              <h2 class="fm-section-title">2. Predict Output for Input ${r.target}</h2>
+              <div class="fm-choice-grid" id="output-grid"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Tap a "Test Feed" button to drop numbers into the robot, then pick the rule and mystery output!
+        </div>
+        <div class="g-actions" id="action-row">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Machine!</button>
+        </div>
+      `;
+
+      renderInteractiveParts();
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+      bridge.reportHeight();
+    }
+
+    function renderInteractiveParts() {
+      const r = rounds[currentIndex];
+      const svgHost = document.getElementById('robot-svg-host');
+      const feedBar = document.getElementById('feed-bar');
+      const ioTable = document.getElementById('io-table');
+      const ruleGrid = document.getElementById('rule-grid');
+      const outputGrid = document.getElementById('output-grid');
+      const ruleBox = document.getElementById('rule-box');
+      const outputBox = document.getElementById('output-box');
+
+      svgHost.innerHTML = renderRobotSvg(r);
+
+      feedBar.innerHTML = `
+        <span class="fm-feed-label">⚡ Test Feed Buttons (Drop Sample Numbers)</span>
+        ${r.feeds.map((n) => {
+          const tested = testedInputs.includes(n);
+          return `<button type="button" class="fm-feed-btn${tested ? ' is-tested' : ''}" data-feed="${n}" ${roundDone ? 'disabled' : ''}>
+            ${tested ? `✓ ${n} → ${r.fn(n)}` : `Drop ${n}`}
+          </button>`;
+        }).join('')}
+      `;
+
+      ioTable.innerHTML = `
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Output</th>
+            ${showPatternClue ? '<th>Pattern Clue</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>${renderTableRows(r)}</tbody>
+      `;
+
+      ruleBox.className = `fm-choice-box${fixRule ? ' is-needs-fix' : ''}`;
+      outputBox.className = `fm-choice-box${fixOutput ? ' is-needs-fix' : ''}`;
+
+      ruleGrid.innerHTML = r.ruleChoices.map((ruleText) => {
+        let cls = 'fm-choice-btn';
+        if (roundDone && ruleText === r.label) cls += ' is-correct';
+        else if (roundDone && selectedRule === ruleText && ruleText !== r.label) cls += ' is-wrong';
+        else if (selectedRule === ruleText) cls += ' is-selected';
+        return `<button type="button" class="${cls}" data-rule="${ruleText}" ${roundDone ? 'disabled' : ''}>${ruleText}</button>`;
+      }).join('');
+
+      outputGrid.innerHTML = r.outputChoices.map((val) => {
+        let cls = 'fm-choice-btn';
+        if (roundDone && val === r.targetOut) cls += ' is-correct';
+        else if (roundDone && selectedOutput === val && val !== r.targetOut) cls += ' is-wrong';
+        else if (selectedOutput === val) cls += ' is-selected';
+        return `<button type="button" class="${cls}" data-out="${val}" ${roundDone ? 'disabled' : ''}>${val}</button>`;
+      }).join('');
+
+      feedBar.querySelectorAll('[data-feed]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundDone) return;
+          const n = Number(btn.dataset.feed);
+          if (!testedInputs.includes(n)) testedInputs.push(n);
+          lastIn = n;
+          lastOut = r.fn(n);
+          playTone('pop', muted);
+          const stage = document.getElementById('robot-stage');
+          stage.classList.add('is-running');
+          setTimeout(() => stage.classList.remove('is-running'), 650);
+          renderInteractiveParts();
+          popEl(svgHost);
+          bridge.reportHeight();
+        });
+      });
+
+      ruleGrid.querySelectorAll('[data-rule]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundDone) return;
+          selectedRule = btn.dataset.rule;
+          fixRule = false;
+          playTone('pop', muted);
+          renderInteractiveParts();
+        });
+      });
+
+      outputGrid.querySelectorAll('[data-out]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (roundDone) return;
+          selectedOutput = Number(btn.dataset.out);
+          fixOutput = false;
+          playTone('pop', muted);
+          renderInteractiveParts();
+        });
+      });
+    }
+
+    function showNextButton() {
+      const actionRow = document.getElementById('action-row');
+      actionRow.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+        currentIndex + 1 >= rounds.length ? 'See Robot Results →' : 'Next Machine →'
+      }</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      bridge.reportHeight();
+    }
+
+    function handleCheck() {
+      if (roundDone) return;
+      const r = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      const stage = document.getElementById('robot-stage');
+
+      if (selectedRule === null || selectedOutput === null) {
+        playTone('wrong', muted);
+        shakeEl(stage);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = 'Pick BOTH a hidden rule and the mystery output before checking!';
+        return;
+      }
+
+      attemptsThisRound++;
+      const ruleOk = selectedRule === r.label;
+      const outOk = selectedOutput === r.targetOut;
+
+      if (ruleOk && outOk) {
+        roundDone = true;
+        doorOpen = true;
+        lastIn = r.target;
+        lastOut = r.targetOut;
+        fixRule = false;
+        fixOutput = false;
+
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(stage);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(stage, `🔥 ${streak}x Streak!`);
+        } else if (attemptsThisRound === 1) {
+          showFloatingBadge(stage, `🤖 Rule Cracked!`);
+        }
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Awesome! The rule is "${r.label}", so ${r.clue(r.target, r.targetOut)}.`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Find rule and output for input ${r.target}`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        renderInteractiveParts();
+        showNextButton();
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      streak = 0;
+      updateHud();
+      shakeEl(stage);
+
+      if (attemptsThisRound === 1) {
+        // Step 1: reveal difference/ratio pattern in the Input/Output table
+        showPatternClue = true;
+        fixRule = !ruleOk;
+        fixOutput = !outOk;
+        playTone('hint', muted);
+
+        let hintMsg = 'Check the new Pattern Clue column in the table! ';
+        if (!ruleOk && !outOk) hintMsg += 'Re-check both the rule and your mystery output.';
+        else if (!ruleOk) hintMsg += 'Your mystery output is right — now match the rule!';
+        else hintMsg += `Your rule (${r.label}) is right — now apply it to Input ${r.target}!`;
+
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Find rule and output for input ${r.target}`,
+          hintText: hintMsg,
+        });
+        renderInteractiveParts();
+        bridge.reportHeight();
+      } else {
+        // Step 2: open robot chest door to show exact rule + calculation
+        roundDone = true;
+        showPatternClue = true;
+        doorOpen = true;
+        lastIn = r.target;
+        lastOut = r.targetOut;
+        fixRule = false;
+        fixOutput = false;
+        playTone('wrong', muted);
+
+        const revealMsg = `Robot door opened! The hidden rule is "${r.label}", so for Input ${r.target}: ${r.clue(r.target, r.targetOut)}.`;
+        fb.className = 'g-feedback is-bad';
+        fb.textContent = revealMsg;
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Find rule and output for input ${r.target}`,
+          hintText: revealMsg,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderInteractiveParts();
+        showNextButton();
+      }
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Robot Lab Complete!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Robots)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      diffBar.setCurrent(level);
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

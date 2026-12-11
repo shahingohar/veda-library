@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volume Cube Builder — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .vc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .vc-mission {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
+      border: 2px solid #818cf8;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .vc-mission-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #3730a3;
+      background: #c7d2fe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .vc-mission-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .vc-mission-title strong {
+      color: #4f46e5;
+    }
+
+    .vc-mission-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .vc-stage {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      padding: 8px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .vc-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .vc-formula-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .vc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--g-border);
+      background: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1e293b;
+      transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .vc-chip.is-base {
+      background: #eef2ff;
+      border-color: #a5b4fc;
+      color: #312e81;
+    }
+
+    .vc-chip.is-match {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .vc-chip.is-pulse {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      transform: scale(1.04);
+    }
+
+    .vc-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .vc-dim-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vc-dim-card.is-locked {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      opacity: 0.86;
+    }
+
+    .vc-dim-card.is-highlight {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .vc-dim-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    .vc-dim-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .vc-step-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid #4f46e5;
+      background: #eef2ff;
+      color: #312e81;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 90ms ease, background 120ms ease;
+    }
+
+    .vc-step-btn:hover:not(:disabled) {
+      background: #e0e7ff;
+      transform: translateY(-1px);
+    }
+
+    .vc-step-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .vc-step-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      border-color: #94a3b8;
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .vc-dim-val {
+      min-width: 24px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .vc-dim-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    @media (max-width: 480px) {
+      .vc-controls-grid {
+        gap: 6px;
+      }
+      .vc-dim-card {
+        padding: 6px 4px;
+      }
+      .vc-dim-row {
+        gap: 3px;
+      }
+      .vc-step-btn {
+        width: 36px;
+        height: 44px;
+        min-width: 36px;
+        font-size: 20px;
+      }
+      .vc-dim-val {
+        min-width: 18px;
+        font-size: 17px;
+      }
+      .vc-chip {
+        font-size: 12.5px;
+        padding: 6px 9px;
+      }
+      .vc-mission-title {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Volume Cube Builder</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="vc-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read mission aloud">🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/volume-cube-builder-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Measuring volume by packing and counting unit cubes',
+      'Computing rectangular prism volume using Base × Height (L × W × H)',
+      'Finding a missing dimension from a target volume and base layer',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '6011';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '6011';
+    } catch {
+      seed = '6011';
+    }
+
+    // Distinct cheerful isometric layer palettes (top, left, right, stroke)
+    const LAYER_COLORS = [
+      { top: '#818cf8', left: '#4f46e5', right: '#6366f1', stroke: '#312e81' },
+      { top: '#5eead4', left: '#0f766e', right: '#14b8a6', stroke: '#115e59' },
+      { top: '#fcd34d', left: '#d97706', right: '#f59e0b', stroke: '#92400e' },
+      { top: '#fda4af', left: '#e11d48', right: '#f43f5e', stroke: '#881337' },
+      { top: '#c4b5fd', left: '#7c3aed', right: '#8b5cf6', stroke: '#4c1d95' },
+    ];
+
+    const WARMUP_BANK = [
+      { name: 'Gift Box', targetVol: 12, lockL: 3, lockW: 2, lockH: null, solL: 3, solW: 2, solH: 2 },
+      { name: 'Lego Tower', targetVol: 12, lockL: 2, lockW: 2, lockH: null, solL: 2, solW: 2, solH: 3 },
+      { name: 'Snack Crate', targetVol: 16, lockL: 4, lockW: 2, lockH: null, solL: 4, solW: 2, solH: 2 },
+      { name: 'Book Box', targetVol: 18, lockL: 3, lockW: 2, lockH: null, solL: 3, solW: 2, solH: 3 },
+      { name: 'Jewelry Cube', targetVol: 18, lockL: 3, lockW: 3, lockH: null, solL: 3, solW: 3, solH: 2 },
+      { name: 'Juice Pack', targetVol: 24, lockL: 4, lockW: 2, lockH: null, solL: 4, solW: 2, solH: 3 },
+      { name: 'Toy Chest', targetVol: 24, lockL: 3, lockW: 2, lockH: null, solL: 3, solW: 2, solH: 4 },
+      { name: 'Garden Planter', targetVol: 20, lockL: 5, lockW: 2, lockH: null, solL: 5, solW: 2, solH: 2 },
+    ];
+
+    const PRACTICE_BANK = [
+      { name: 'Storage Bin', targetVol: 12, lockL: null, lockW: null, lockH: null, solL: 3, solW: 2, solH: 2 },
+      { name: 'Aquarium Tank', targetVol: 18, lockL: null, lockW: null, lockH: null, solL: 3, solW: 3, solH: 2 },
+      { name: 'Shipping Box', targetVol: 24, lockL: null, lockW: null, lockH: null, solL: 4, solW: 3, solH: 2 },
+      { name: 'Cube Stack', targetVol: 27, lockL: null, lockW: null, lockH: null, solL: 3, solW: 3, solH: 3 },
+      { name: 'Tool Case', targetVol: 30, lockL: null, lockW: null, lockH: null, solL: 5, solW: 3, solH: 2 },
+      { name: 'Craft Drawer', targetVol: 32, lockL: null, lockW: null, lockH: null, solL: 4, solW: 4, solH: 2 },
+      { name: 'Treasure Trunk', targetVol: 36, lockL: null, lockW: null, lockH: null, solL: 4, solW: 3, solH: 3 },
+      { name: 'Brick Pallet', targetVol: 40, lockL: null, lockW: null, lockH: null, solL: 5, solW: 4, solH: 2 },
+    ];
+
+    const CHALLENGE_BANK = [
+      { name: 'Missing Height Vault', targetVol: 48, lockL: 4, lockW: 3, lockH: null, solL: 4, solW: 3, solH: 4 },
+      { name: 'Missing Width Crate', targetVol: 45, lockL: 5, lockW: null, lockH: 3, solL: 5, solW: 3, solH: 3 },
+      { name: 'Missing Length Cargo', targetVol: 60, lockL: null, lockW: 4, lockH: 3, solL: 5, solW: 4, solH: 3 },
+      { name: 'Skyscraper Core', targetVol: 72, lockL: 4, lockW: 3, lockH: null, solL: 4, solW: 3, solH: 6, maxH: 6 },
+      { name: 'Mega Shipping Cube', targetVol: 64, lockL: null, lockW: null, lockH: null, solL: 4, solW: 4, solH: 4 },
+      { name: 'Missing Height Silo', targetVol: 75, lockL: 5, lockW: 3, lockH: null, solL: 5, solW: 3, solH: 5 },
+      { name: 'Warehouse Container', targetVol: 80, lockL: 5, lockW: 4, lockH: null, solL: 5, solW: 4, solH: 4 },
+      { name: 'Missing Length Locker', targetVol: 54, lockL: null, lockW: 3, lockH: 3, solL: 6, solW: 3, solH: 3 },
+    ];
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let curL = 2;
+    let curW = 2;
+    let curH = 1;
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let highlightBaseScaffold = false;
+    let currentPromptSpeech = '';
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const bank = level === 'warmup' ? WARMUP_BANK : level === 'challenge' ? CHALLENGE_BANK : PRACTICE_BANK;
+      return shuffle(rng, bank).slice(0, TOTAL_ROUNDS);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function renderIsometricPrismSVG(L, W, H, highlightBase = false) {
+      const vbW = 400;
+      const vbH = 264;
+      // Scale cube size smoothly so even 6x5x6 prisms fit inside viewBox with margin
+      const maxSpanX = Math.max(4, L + W);
+      const maxSpanY = Math.max(4, (L + W) * 0.55 + H * 1.15);
+      const dx = Math.min(26, Math.floor(155 / (maxSpanX * 0.54)));
+      const dy = Math.round(dx * 0.54);
+      const dz = Math.min(26, Math.floor(175 / maxSpanY));
+
+      // Compute bounding box of prism to center it nicely
+      // Top-most point: cube (0, 0, H-1) top vertex => (0, -dy - (H-1)*dz)
+      // Bottom-most point: cube (L-1, W-1, 0) bottom vertex => ((L-W)*dx, (L-1+W-1)*dy + dy + dz)
+      // Left-most point: cube (0, W-1, 0) left vertex => (-W*dx)
+      // Right-most point: cube (L-1, 0, 0) right vertex => (L*dx)
+      const minX = -W * dx;
+      const maxX = L * dx;
+      const minY = -dy - (H - 1) * dz;
+      const maxY = (L + W - 1) * dy + dz;
+
+      const cx = vbW / 2 - (minX + maxX) / 2;
+      const cy = vbH / 2 - (minY + maxY) / 2;
+
+      const cubes = [];
+      // Painter's algorithm: bottom layer to top layer, back-to-front
+      for (let z = 0; z < H; z++) {
+        const pal = LAYER_COLORS[z % LAYER_COLORS.length];
+        const isBaseLayer = z === 0;
+        const baseGlow = highlightBase && isBaseLayer;
+        const strokeCol = baseGlow ? '#f59e0b' : pal.stroke;
+        const strokeW = baseGlow ? '2.2' : '1.2';
+
+        for (let x = 0; x < L; x++) {
+          for (let y = 0; y < W; y++) {
+            const sx = cx + (x - y) * dx;
+            const sy = cy + (x + y) * dy - z * dz;
+
+            const topPts = `${sx},${sy - dy} ${sx + dx},${sy} ${sx},${sy + dy} ${sx - dx},${sy}`;
+            const leftPts = `${sx - dx},${sy} ${sx},${sy + dy} ${sx},${sy + dy + dz} ${sx - dx},${sy + dz}`;
+            const rightPts = `${sx + dx},${sy} ${sx},${sy + dy} ${sx},${sy + dy + dz} ${sx + dx},${sy + dz}`;
+
+            cubes.push(
+              `<g>
+                <polygon points="${leftPts}" fill="${pal.left}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+                <polygon points="${rightPts}" fill="${pal.right}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+                <polygon points="${topPts}" fill="${pal.top}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round"/>
+              </g>`
+            );
+          }
+        }
+      }
+
+      // Dimension callouts along bottom-left (W), bottom-right (L), and right vertical (H)
+      // Front-most bottom corner of prism: cube (L-1, W-1, 0) bottom point
+      const frontX = cx + (L - W) * dx;
+      const frontY = cy + (L + W - 1) * dy + dz;
+      const rightCornerX = cx + L * dx;
+      const rightCornerY = cy + (L - 1) * dy + dz;
+      const leftCornerX = cx - W * dx;
+      const leftCornerY = cy + (W - 1) * dy + dz;
+      const rightTopY = rightCornerY - H * dz;
+
+      const labelLx = (frontX + rightCornerX) / 2 + 16;
+      const labelLy = (frontY + rightCornerY) / 2 + 18;
+      const labelWx = (frontX + leftCornerX) / 2 - 16;
+      const labelWy = (frontY + leftCornerY) / 2 + 18;
+      const labelHx = rightCornerX + 20;
+      const labelHy = (rightCornerY + rightTopY) / 2 + 4;
+
+      const labelsSvg = `
+        <g font-family="system-ui, sans-serif" font-size="13" font-weight="800">
+          <line x1="${frontX}" y1="${frontY + 6}" x2="${rightCornerX}" y2="${rightCornerY + 6}" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="${Math.min(vbW - 28, labelLx)}" y="${Math.min(vbH - 8, labelLy)}" text-anchor="middle" fill="#312e81">L = ${L}</text>
+
+          <line x1="${frontX}" y1="${frontY + 6}" x2="${leftCornerX}" y2="${leftCornerY + 6}" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="${Math.max(28, labelWx)}" y="${Math.min(vbH - 8, labelWy)}" text-anchor="middle" fill="#0f766e">W = ${W}</text>
+
+          <line x1="${rightCornerX + 8}" y1="${rightCornerY}" x2="${rightCornerX + 8}" y2="${rightTopY}" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="${Math.min(vbW - 26, labelHx)}" y="${labelHy}" text-anchor="start" fill="#b45309">H = ${H}</text>
+        </g>
+      `;
+
+      return `<svg class="vc-svg" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="3D rectangular prism of length ${L}, width ${W}, and height ${H} layers, total volume ${L * W * H} cubic units" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="${vbW / 2}" cy="${Math.min(vbH - 14, frontY + 4)}" rx="${Math.min(160, (L + W) * dx * 0.48)}" ry="12" fill="rgba(15, 23, 42, 0.08)"/>
+        ${cubes.join('')}
+        ${labelsSvg}
+      </svg>`;
+    }
+
+    function getPromptText(rSpec) {
+      const constraints = [];
+      if (rSpec.lockL !== null) constraints.push(`Length = ${rSpec.lockL}`);
+      if (rSpec.lockW !== null) constraints.push(`Width = ${rSpec.lockW}`);
+      if (rSpec.lockH !== null) constraints.push(`Height = ${rSpec.lockH}`);
+      if (constraints.length > 0) {
+        return `Build a ${rSpec.name} with volume ${rSpec.targetVol} cubic units (${constraints.join(', ')}).`;
+      }
+      return `Build any rectangular prism for the ${rSpec.name} with volume ${rSpec.targetVol} cubic units.`;
+    }
+
+    function renderRound() {
+      stopSpeech();
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const rSpec = rounds[currentIndex];
+      attemptsThisRound = 0;
+      roundSolved = false;
+      highlightBaseScaffold = false;
+
+      // Initialize starting dimensions cleanly away from the solution so learner must interact
+      curL = rSpec.lockL !== null ? rSpec.lockL : 2;
+      curW = rSpec.lockW !== null ? rSpec.lockW : 2;
+      curH = rSpec.lockH !== null ? rSpec.lockH : 1;
+      if (curL * curW * curH === rSpec.targetVol) {
+        if (rSpec.lockH === null) curH = curH === 1 ? 2 : 1;
+        else if (rSpec.lockL === null) curL = curL === 2 ? 1 : 2;
+        else if (rSpec.lockW === null) curW = curW === 2 ? 1 : 2;
+      }
+
+      currentPromptSpeech = getPromptText(rSpec);
+      updateHud();
+
+      const constraintText = [
+        rSpec.lockL !== null ? `Length locked at ${rSpec.lockL}` : null,
+        rSpec.lockW !== null ? `Width locked at ${rSpec.lockW}` : null,
+        rSpec.lockH !== null ? `Height locked at ${rSpec.lockH}` : null,
+      ].filter(Boolean).join(' • ');
+
+      cardEl.innerHTML = `
+        <div class="vc-mission">
+          <div class="vc-mission-tag">${rSpec.name}</div>
+          <h2 class="vc-mission-title">Target Volume: <strong>${rSpec.targetVol} cubic units</strong></h2>
+          <p class="vc-mission-sub">${constraintText || 'Adjust Length, Width, and Height layers to hit the target volume!'}</p>
+        </div>
+
+        <div class="vc-stage" id="vc-stage"></div>
+
+        <div class="vc-formula-bar" id="vc-formula-bar"></div>
+
+        <div class="vc-controls-grid" id="vc-controls"></div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Check Volume</button>
+          <span id="next-wrap"></span>
+        </div>
+
+        <div class="g-feedback" id="feedback" role="status" aria-live="polite"></div>
+      `;
+
+      updateLiveView();
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+      bridge.reportHeight();
+    }
+
+    function updateLiveView() {
+      const rSpec = rounds[currentIndex];
+      const maxL = 6;
+      const maxW = 5;
+      const maxH = rSpec.maxH || 5;
+      const baseArea = curL * curW;
+      const totalVol = baseArea * curH;
+      const isMatch = totalVol === rSpec.targetVol;
+
+      const stageEl = document.getElementById('vc-stage');
+      if (stageEl) {
+        stageEl.innerHTML = renderIsometricPrismSVG(curL, curW, curH, highlightBaseScaffold);
+      }
+
+      const formulaEl = document.getElementById('vc-formula-bar');
+      if (formulaEl) {
+        formulaEl.innerHTML = `
+          <span class="vc-chip ${highlightBaseScaffold ? 'is-pulse' : 'is-base'}">
+            Base = ${curL} × ${curW} = <strong>${baseArea}</strong>
+          </span>
+          <span class="vc-chip ${isMatch ? 'is-match' : ''}">
+            Volume = ${baseArea} × ${curH} = <strong>${totalVol}</strong> cu units
+          </span>
+        `;
+      }
+
+      const controlsEl = document.getElementById('vc-controls');
+      if (controlsEl) {
+        const dims = [
+          { key: 'L', label: 'Length (L)', val: curL, max: maxL, locked: rSpec.lockL !== null, sub: 'cubes long' },
+          { key: 'W', label: 'Width (W)', val: curW, max: maxW, locked: rSpec.lockW !== null, sub: 'cubes wide' },
+          { key: 'H', label: 'Height (H)', val: curH, max: maxH, locked: rSpec.lockH !== null, sub: `${curH === 1 ? '1 layer' : `${curH} layers`}` },
+        ];
+
+        controlsEl.innerHTML = dims.map((d) => {
+          const highlightCard = highlightBaseScaffold && !d.locked && d.key === 'H';
+          return `
+            <div class="vc-dim-card ${d.locked ? 'is-locked' : ''} ${highlightCard ? 'is-highlight' : ''}">
+              <span class="vc-dim-label">${d.label}${d.locked ? ' 🔒' : ''}</span>
+              <div class="vc-dim-row">
+                <button type="button" class="vc-step-btn" data-dim="${d.key}" data-delta="-1" aria-label="Decrease ${d.label}" ${roundSolved || d.locked || d.val <= 1 ? 'disabled' : ''}>−</button>
+                <span class="vc-dim-val" id="val-${d.key}">${d.val}</span>
+                <button type="button" class="vc-step-btn" data-dim="${d.key}" data-delta="1" aria-label="Increase ${d.label}" ${roundSolved || d.locked || d.val >= d.max ? 'disabled' : ''}>+</button>
+              </div>
+              <span class="vc-dim-sub">${d.sub}</span>
+            </div>
+          `;
+        }).join('');
+
+        controlsEl.querySelectorAll('.vc-step-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (roundSolved) return;
+            const dim = btn.dataset.dim;
+            const delta = Number(btn.dataset.delta);
+            if (dim === 'L') curL = Math.max(1, Math.min(maxL, curL + delta));
+            if (dim === 'W') curW = Math.max(1, Math.min(maxW, curW + delta));
+            if (dim === 'H') curH = Math.max(1, Math.min(maxH, curH + delta));
+            playTone('pop', muted);
+            updateLiveView();
+          });
+        });
+      }
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+        currentIndex + 1 < rounds.length ? 'Next Prism →' : 'See My Results →'
+      }</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        currentIndex++;
+        renderRound();
+      });
+    }
+
+    function handleCheck() {
+      if (roundSolved) return;
+      const rSpec = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      const stageEl = document.getElementById('vc-stage');
+      const baseArea = curL * curW;
+      const totalVol = baseArea * curH;
+
+      attemptsThisRound++;
+
+      if (totalVol === rSpec.targetVol) {
+        roundSolved = true;
+        highlightBaseScaffold = false;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 2;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(stageEl);
+        showFloatingBadge(checkBtn, isStreak ? `🔥 ${streak} in a row!` : 'Exact Volume!');
+        if (isStreak) {
+          streakEl.classList.add('is-hot');
+          setTimeout(() => streakEl.classList.remove('is-hot'), 420);
+        }
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Spot on! Base (${curL} × ${curW} = ${baseArea}) × ${curH} layer${curH === 1 ? '' : 's'} = ${totalVol} cubic units!`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        updateLiveView();
+        checkBtn.disabled = true;
+        showNextButton();
+        return;
+      }
+
+      // Wrong attempt: 2-step visual scaffold
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        highlightBaseScaffold = true;
+        updateLiveView();
+        playTone('wrong', muted);
+        shakeEl(stageEl);
+
+        let hintText = '';
+        if (rSpec.targetVol % baseArea === 0 && rSpec.lockH === null) {
+          const neededH = rSpec.targetVol / baseArea;
+          hintText = `Your base layer has ${baseArea} cubes (${curL} × ${curW}). How many layers of ${baseArea} make ${rSpec.targetVol}? Try ${neededH > curH ? 'adding' : 'removing'} layers!`;
+        } else if (totalVol < rSpec.targetVol) {
+          hintText = `Right now your base is ${baseArea} and total volume is ${totalVol} (need ${rSpec.targetVol}). Increase a dimension so Base × Height equals ${rSpec.targetVol}!`;
+        } else {
+          hintText = `Right now your base is ${baseArea} and total volume is ${totalVol} (too big for ${rSpec.targetVol}). Reduce a dimension so Base × Height equals ${rSpec.targetVol}!`;
+        }
+
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+      } else {
+        // Miss #2: animate the exact cube prism + explanation
+        curL = rSpec.solL;
+        curW = rSpec.solW;
+        curH = rSpec.solH;
+        roundSolved = true;
+        highlightBaseScaffold = false;
+        updateLiveView();
+        popEl(stageEl);
+        playTone('hint', muted);
+
+        const solBase = curL * curW;
+        const hintText = `Model Prism: ${curL} × ${curW} = ${solBase} cubes per layer, stacked ${curH} layers high → ${solBase} × ${curH} = ${rSpec.targetVol} cubic units!`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        checkBtn.disabled = true;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        showNextButton();
+      }
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(56);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="g-summary-score">${score} / ${rounds.length} First-Try Prisms</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} • Level: ${difficulty.toUpperCase()}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Build New Prisms</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

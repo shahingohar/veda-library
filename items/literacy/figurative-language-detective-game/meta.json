@@ -1,0 +1,39 @@
+{
+  "id": "literacy/figurative-language-detective-game",
+  "slug": "figurative-language-detective-game",
+  "subject": "literacy",
+  "title": "Figurative Language Detective",
+  "description": "Use a detective lens to spot figurative phrases inside story sentences, then identify similes, metaphors, personification, and idioms or match their real meanings.",
+  "type": "game",
+  "topics": [
+    "figurative-language",
+    "reading-comprehension",
+    "vocabulary"
+  ],
+  "grades": [
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    8,
+    11
+  ],
+  "skills": [
+    "Identifying figurative phrases within sentences",
+    "Distinguishing similes, metaphors, personification, and idioms",
+    "Interpreting the real meaning of figurative expressions in context"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.L.4.5",
+    "CCSS.ELA-LITERACY.L.5.5"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

@@ -7,7 +7,10 @@
       "id": "math-counting-subitizing",
       "subject": "math",
       "title": "Counting, Subitizing & Ten-Frames (0-20)",
-      "grades": ["pre-k", "kindergarten"],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -20,7 +23,11 @@
       "id": "math-shapes-spatial",
       "subject": "math",
       "title": "2D/3D Shapes & Spatial Composition",
-      "grades": ["pre-k", "kindergarten", "grade-1"],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -33,7 +40,10 @@
       "id": "math-number-bonds",
       "subject": "math",
       "title": "Number Bonds & Making 10",
-      "grades": ["kindergarten", "grade-1"],
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -46,7 +56,11 @@
       "id": "math-add-sub-20",
       "subject": "math",
       "title": "Addition & Subtraction Within 20",
-      "grades": ["kindergarten", "grade-1", "grade-2"],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -60,7 +74,10 @@
       "id": "math-place-value",
       "subject": "math",
       "title": "Place Value & Base-Ten Regrouping",
-      "grades": ["grade-1", "grade-2"],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -73,7 +90,10 @@
       "id": "math-mass-balance",
       "subject": "math",
       "title": "Mass, Weight & Balance Scales",
-      "grades": ["kindergarten", "grade-1"],
+      "grades": [
+        "kindergarten",
+        "grade-1"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -86,7 +106,11 @@
       "id": "math-length-rulers",
       "subject": "math",
       "title": "Length & Ruler Measurement",
-      "grades": ["grade-1", "grade-2", "grade-3"],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -99,7 +123,10 @@
       "id": "math-telling-time",
       "subject": "math",
       "title": "Telling Time & Elapsed Clocks",
-      "grades": ["grade-1", "grade-2"],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -113,7 +140,10 @@
       "id": "math-money-coins",
       "subject": "math",
       "title": "Money, Coins & Making Change",
-      "grades": ["grade-1", "grade-2"],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -126,7 +156,11 @@
       "id": "math-graphs-data",
       "subject": "math",
       "title": "Picture Graphs, Bar Charts & Line Plots",
-      "grades": ["grade-1", "grade-2", "grade-3"],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -139,7 +173,10 @@
       "id": "math-multiplication-arrays",
       "subject": "math",
       "title": "Multiplication Arrays & Area Models",
-      "grades": ["grade-2", "grade-3"],
+      "grades": [
+        "grade-2",
+        "grade-3"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -152,13 +189,17 @@
       "id": "math-division-remainders",
       "subject": "math",
       "title": "Division, Equal Groups & Remainders",
-      "grades": ["grade-3", "grade-4"],
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/division-fair-share-game",
         "math/division-fair-share-worksheet",
-        "math/word-problem-tape-diagram-game"
+        "math/word-problem-tape-diagram-game",
+        "math/order-of-operations-bridge-game"
       ],
       "plannedWave": "done"
     },
@@ -166,7 +207,11 @@
       "id": "math-fractions-models-lines",
       "subject": "math",
       "title": "Fractions, Visual Models & Number Lines",
-      "grades": ["grade-2", "grade-3", "grade-4"],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
       "targetGames": 2,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -180,7 +225,10 @@
       "id": "math-area-perimeter-angles",
       "subject": "math",
       "title": "Area, Perimeter & Protractor Angles",
-      "grades": ["grade-3", "grade-4"],
+      "grades": [
+        "grade-3",
+        "grade-4"
+      ],
       "targetGames": 2,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -195,7 +243,11 @@
       "id": "math-rounding-decimals",
       "subject": "math",
       "title": "Rounding & Decimal Grids (Tenths/Hundredths)",
-      "grades": ["grade-3", "grade-4", "grade-5"],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -208,12 +260,16 @@
       "id": "math-coordinates-volume",
       "subject": "math",
       "title": "Coordinate Plane & Rectangular Volume",
-      "grades": ["grade-4", "grade-5"],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
         "math/coordinate-treasure-map-game",
-        "math/coordinate-treasure-map-worksheet"
+        "math/coordinate-treasure-map-worksheet",
+        "math/volume-cube-builder-game"
       ],
       "plannedWave": "done"
     },
@@ -221,7 +277,10 @@
       "id": "lit-letters-sounds",
       "subject": "literacy",
       "title": "Letter Recognition & Beginning Sounds",
-      "grades": ["pre-k", "kindergarten"],
+      "grades": [
+        "pre-k",
+        "kindergarten"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -234,7 +293,11 @@
       "id": "lit-rhyming-syllables",
       "subject": "literacy",
       "title": "Rhyming, Word Families & Syllables",
-      "grades": ["pre-k", "kindergarten", "grade-1"],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -248,7 +311,11 @@
       "id": "lit-cvc-phonics",
       "subject": "literacy",
       "title": "CVC Phonics Blending & Segmenting",
-      "grades": ["pre-k", "kindergarten", "grade-1"],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -261,7 +328,11 @@
       "id": "lit-sight-words",
       "subject": "literacy",
       "title": "High-Frequency Sight Words",
-      "grades": ["kindergarten", "grade-1", "grade-2"],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -274,12 +345,16 @@
       "id": "lit-digraphs-blends",
       "subject": "literacy",
       "title": "Consonant Digraphs & Blends",
-      "grades": ["grade-1", "grade-2"],
+      "grades": [
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/digraph-blend-train-game",
-        "literacy/digraph-blend-train-worksheet"
+        "literacy/digraph-blend-train-worksheet",
+        "literacy/compound-word-workshop-game"
       ],
       "plannedWave": "done"
     },
@@ -287,7 +362,11 @@
       "id": "lit-magic-e-long-vowels",
       "subject": "literacy",
       "title": "Silent Magic-E & Long Vowel Teams",
-      "grades": ["kindergarten", "grade-1", "grade-2"],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -301,7 +380,11 @@
       "id": "lit-sentences-grammar",
       "subject": "literacy",
       "title": "Sentence Building, Parts of Speech & Punctuation",
-      "grades": ["grade-1", "grade-2", "grade-3"],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -314,12 +397,18 @@
       "id": "lit-reading-comprehension",
       "subject": "literacy",
       "title": "Reading Comprehension, Main Idea & Inference",
-      "grades": ["grade-1", "grade-2", "grade-3", "grade-4"],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
         "literacy/story-detective-comprehension-game",
-        "literacy/story-detective-comprehension-worksheet"
+        "literacy/story-detective-comprehension-worksheet",
+        "literacy/figurative-language-detective-game"
       ],
       "plannedWave": "done"
     },
@@ -327,7 +416,11 @@
       "id": "lit-morphology-roots",
       "subject": "literacy",
       "title": "Prefixes, Suffixes & Greek/Latin Roots",
-      "grades": ["grade-3", "grade-4", "grade-5"],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -340,7 +433,11 @@
       "id": "sci-senses-living-seasons",
       "subject": "science",
       "title": "Five Senses, Living vs. Nonliving & Seasons",
-      "grades": ["pre-k", "kindergarten", "grade-1"],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -353,7 +450,11 @@
       "id": "sci-plants-life-cycles",
       "subject": "science",
       "title": "Plant Parts & Organism Life Cycles",
-      "grades": ["kindergarten", "grade-1", "grade-2"],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -366,12 +467,18 @@
       "id": "sci-habitats-food-chains",
       "subject": "science",
       "title": "Habitats, Ecosystems & Food Chains",
-      "grades": ["kindergarten", "grade-1", "grade-2", "grade-3"],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
         "science/food-chain-habitat-game",
-        "science/food-chain-habitat-worksheet"
+        "science/food-chain-habitat-worksheet",
+        "science/animal-classification-lab-game"
       ],
       "plannedWave": "done"
     },
@@ -379,7 +486,12 @@
       "id": "sci-weather-water-cycle",
       "subject": "science",
       "title": "Weather Patterns & the Water Cycle",
-      "grades": ["grade-1", "grade-2", "grade-3", "grade-4"],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -392,7 +504,11 @@
       "id": "sci-states-of-matter",
       "subject": "science",
       "title": "States of Matter & Phase Changes",
-      "grades": ["grade-2", "grade-3", "grade-4"],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -405,7 +521,12 @@
       "id": "sci-forces-machines-circuits",
       "subject": "science",
       "title": "Forces, Simple Machines & Electric Circuits",
-      "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
       "targetGames": 2,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -420,7 +541,11 @@
       "id": "sci-earth-space-solar",
       "subject": "science",
       "title": "Earth Systems, Moon Phases & Solar System",
-      "grades": ["grade-3", "grade-4", "grade-5"],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -434,12 +559,18 @@
       "id": "logic-patterns-sequences",
       "subject": "logic",
       "title": "Visual Patterns & Growing Sequences",
-      "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
         "logic/pattern-sequence-detective-game",
-        "logic/pattern-sequence-detective-worksheet"
+        "logic/pattern-sequence-detective-worksheet",
+        "logic/function-machine-robot-game"
       ],
       "plannedWave": "done"
     },
@@ -447,7 +578,13 @@
       "id": "logic-sorting-venn",
       "subject": "logic",
       "title": "Attribute Sorting, Classification & Venn Diagrams",
-      "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3"],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -460,7 +597,13 @@
       "id": "logic-coding-algorithms",
       "subject": "logic",
       "title": "Block Coding, Loops & Grid Algorithms",
-      "grades": ["grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -473,12 +616,18 @@
       "id": "ss-community-needs-wants",
       "subject": "social-studies",
       "title": "Community Helpers, Rules, Needs & Wants",
-      "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
         "social-studies/community-helpers-town-game",
-        "social-studies/community-helpers-town-worksheet"
+        "social-studies/community-helpers-town-worksheet",
+        "social-studies/economics-lemonade-stand-game"
       ],
       "plannedWave": "done"
     },
@@ -486,7 +635,11 @@
       "id": "ss-maps-compass-landforms",
       "subject": "social-studies",
       "title": "Maps, Compass Rose & Landforms",
-      "grades": ["grade-1", "grade-2", "grade-3"],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -499,7 +652,12 @@
       "id": "ss-timelines-geography",
       "subject": "social-studies",
       "title": "Historical Timelines, Civics & World Geography",
-      "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
@@ -512,11 +670,20 @@
       "id": "art-color-mixing",
       "subject": "art",
       "title": "Color Mixing, Primary/Secondary Colors & Tints/Shades",
-      "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4"],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "art/color-mixing-studio-game"
+        "art/color-mixing-studio-game",
+        "art/color-wheel-mixing-worksheet",
+        "art/pixel-mosaic-studio-game"
       ],
       "plannedWave": "done"
     },
@@ -524,11 +691,20 @@
       "id": "music-rhythm-beats",
       "subject": "music",
       "title": "Rhythm, Beat Patterns & Musical Notation",
-      "grades": ["kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+      "grades": [
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
       "targetGames": 1,
       "targetWorksheets": 1,
       "matchItemIds": [
-        "music/rhythm-beat-maker-game"
+        "music/rhythm-beat-maker-game",
+        "music/rhythm-beat-notation-worksheet",
+        "music/pitch-melody-xylophone-game"
       ],
       "plannedWave": "done"
     }
@@ -539,7 +715,12 @@
       "strands": [
         {
           "strand": "Counting, Number Bonds & Operations (TK-2)",
-          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
+          "grades": [
+            "pre-k",
+            "kindergarten",
+            "grade-1",
+            "grade-2"
+          ],
           "standards": [
             "CCSS.MATH.K.CC.B.4",
             "CCSS.MATH.K.OA.A.3",
@@ -555,8 +736,14 @@
             {
               "id": "math/place-value-blocks-game",
               "type": "game",
-              "grades": ["grade-1", "grade-2"],
-              "standards": ["CCSS.MATH.1.NBT.B.2", "CCSS.MATH.2.NBT.A.1"],
+              "grades": [
+                "grade-1",
+                "grade-2"
+              ],
+              "standards": [
+                "CCSS.MATH.1.NBT.B.2",
+                "CCSS.MATH.2.NBT.A.1"
+              ],
               "mechanic": "Base-ten hundreds flats, ten rods, and unit cubes regrouping mat (bundle 10 ones for 1 ten and 10 tens for 1 hundred)"
             }
           ],
@@ -564,7 +751,12 @@
         },
         {
           "strand": "Measurement, Mass, Time & Money (K-3)",
-          "grades": ["kindergarten", "grade-1", "grade-2", "grade-3"],
+          "grades": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "grade-3"
+          ],
           "standards": [
             "CCSS.MATH.K.MD.A.2",
             "CCSS.MATH.1.MD.B.3",
@@ -579,15 +771,27 @@
             {
               "id": "math/clock-lab-time-game",
               "type": "game",
-              "grades": ["grade-1", "grade-2"],
-              "standards": ["CCSS.MATH.1.MD.B.3", "CCSS.MATH.2.MD.C.7"],
+              "grades": [
+                "grade-1",
+                "grade-2"
+              ],
+              "standards": [
+                "CCSS.MATH.1.MD.B.3",
+                "CCSS.MATH.2.MD.C.7"
+              ],
               "mechanic": "Interactive analog clock lab where learners set hour/minute hands and match digital times"
             },
             {
               "id": "math/coin-shop-change-game",
               "type": "game",
-              "grades": ["grade-1", "grade-2"],
-              "standards": ["CCSS.MATH.2.MD.C.8", "CCSS.MATH.2.NBT.B.5"],
+              "grades": [
+                "grade-1",
+                "grade-2"
+              ],
+              "standards": [
+                "CCSS.MATH.2.MD.C.8",
+                "CCSS.MATH.2.NBT.B.5"
+              ],
               "mechanic": "Tactile coin counter shop: place pennies, nickels, dimes, and quarters onto the counter to pay exact totals or make change"
             }
           ],
@@ -595,8 +799,15 @@
             {
               "id": "math/ruler-measurement-lab-game",
               "type": "game",
-              "grades": ["grade-1", "grade-2", "grade-3"],
-              "standards": ["CCSS.MATH.2.MD.A.1", "CCSS.MATH.3.MD.B.4"],
+              "grades": [
+                "grade-1",
+                "grade-2",
+                "grade-3"
+              ],
+              "standards": [
+                "CCSS.MATH.2.MD.A.1",
+                "CCSS.MATH.3.MD.B.4"
+              ],
               "mechanic": "Align a draggable inch/centimeter ruler to illustrated objects including half-inch and broken-ruler offsets"
             }
           ],
@@ -604,7 +815,11 @@
         },
         {
           "strand": "Multiplication, Division & Area/Perimeter (Grades 2-4)",
-          "grades": ["grade-2", "grade-3", "grade-4"],
+          "grades": [
+            "grade-2",
+            "grade-3",
+            "grade-4"
+          ],
           "standards": [
             "CCSS.MATH.3.OA.A.1",
             "CCSS.MATH.3.OA.B.5",
@@ -620,8 +835,15 @@
             {
               "id": "math/area-perimeter-architect-game",
               "type": "game",
-              "grades": ["grade-3", "grade-4"],
-              "standards": ["CCSS.MATH.3.MD.C.7", "CCSS.MATH.3.MD.D.8", "CCSS.MATH.4.MD.A.3"],
+              "grades": [
+                "grade-3",
+                "grade-4"
+              ],
+              "standards": [
+                "CCSS.MATH.3.MD.C.7",
+                "CCSS.MATH.3.MD.D.8",
+                "CCSS.MATH.4.MD.A.3"
+              ],
               "mechanic": "Blueprint tile architect: paint or lay unit squares on a grid to satisfy simultaneous area and perimeter specs"
             }
           ],
@@ -629,8 +851,14 @@
             {
               "id": "math/division-fair-share-game",
               "type": "game",
-              "grades": ["grade-3", "grade-4"],
-              "standards": ["CCSS.MATH.3.OA.A.2", "CCSS.MATH.4.NBT.B.6"],
+              "grades": [
+                "grade-3",
+                "grade-4"
+              ],
+              "standards": [
+                "CCSS.MATH.3.OA.A.2",
+                "CCSS.MATH.4.NBT.B.6"
+              ],
               "mechanic": "Deal manipulatives into equal groups with visual remainder trays and multiplication checks"
             }
           ],
@@ -638,7 +866,12 @@
         },
         {
           "strand": "Fractions & Number Lines (Grades 2-5)",
-          "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+          "grades": [
+            "grade-2",
+            "grade-3",
+            "grade-4",
+            "grade-5"
+          ],
           "standards": [
             "CCSS.MATH.3.NF.A.1",
             "CCSS.MATH.3.NF.A.2",
@@ -654,8 +887,16 @@
             {
               "id": "math/fraction-number-line-game",
               "type": "game",
-              "grades": ["grade-3", "grade-4", "grade-5"],
-              "standards": ["CCSS.MATH.3.NF.A.2", "CCSS.MATH.3.NF.A.3", "CCSS.MATH.4.NF.A.2"],
+              "grades": [
+                "grade-3",
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "CCSS.MATH.3.NF.A.2",
+                "CCSS.MATH.3.NF.A.3",
+                "CCSS.MATH.4.NF.A.2"
+              ],
               "mechanic": "Partition and place pins on interactive 0-to-2 fraction number lines, comparing and matching equivalent fractions"
             }
           ],
@@ -665,24 +906,48 @@
               "wave": 5,
               "suggestedId": "math/decimal-hundredths-grid-game",
               "type": "game",
-              "grades": ["grade-4", "grade-5"],
-              "standards": ["CCSS.MATH.4.NF.C.6", "CCSS.MATH.5.NBT.A.3"],
+              "grades": [
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "CCSS.MATH.4.NF.C.6",
+                "CCSS.MATH.5.NBT.A.3"
+              ],
               "mechanic": "Shade tenths and hundredths grids linked to decimal place-value dials"
             }
           ]
         },
         {
           "strand": "Geometry, Angles & Coordinate Plane (TK-5)",
-          "grades": ["pre-k", "kindergarten", "grade-1", "grade-3", "grade-4", "grade-5"],
-          "standards": ["CCSS.MATH.K.G.A.2", "CCSS.MATH.4.G.A.1", "CCSS.MATH.4.MD.C.6", "CCSS.MATH.5.G.A.1"],
+          "grades": [
+            "pre-k",
+            "kindergarten",
+            "grade-1",
+            "grade-3",
+            "grade-4",
+            "grade-5"
+          ],
+          "standards": [
+            "CCSS.MATH.K.G.A.2",
+            "CCSS.MATH.4.G.A.1",
+            "CCSS.MATH.4.MD.C.6",
+            "CCSS.MATH.5.G.A.1"
+          ],
           "existingItems": [],
           "wave1Items": [],
           "wave2Items": [
             {
               "id": "math/protractor-angle-lab-game",
               "type": "game",
-              "grades": ["grade-4", "grade-5"],
-              "standards": ["CCSS.MATH.4.MD.C.6", "CCSS.MATH.4.G.A.1"],
+              "grades": [
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "CCSS.MATH.4.MD.C.6",
+                "CCSS.MATH.4.G.A.1"
+              ],
               "mechanic": "Rotate a laser protractor ray across 0-180 degrees to build and classify acute, right, obtuse, and straight angles"
             }
           ],
@@ -691,8 +956,13 @@
               "wave": 5,
               "suggestedId": "math/coordinate-treasure-map-game",
               "type": "game",
-              "grades": ["grade-5"],
-              "standards": ["CCSS.MATH.5.G.A.1", "CCSS.MATH.5.G.A.2"],
+              "grades": [
+                "grade-5"
+              ],
+              "standards": [
+                "CCSS.MATH.5.G.A.1",
+                "CCSS.MATH.5.G.A.2"
+              ],
               "mechanic": "Plot ordered pairs (x, y) on Quadrant I to steer a rover to checkpoints"
             }
           ]
@@ -704,7 +974,12 @@
       "strands": [
         {
           "strand": "Phonics, Decoding & Word Structure (Pre-K to Grade 2)",
-          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2"],
+          "grades": [
+            "pre-k",
+            "kindergarten",
+            "grade-1",
+            "grade-2"
+          ],
           "standards": [
             "CCSS.ELA-LITERACY.RF.K.2.D",
             "CCSS.ELA-LITERACY.RF.K.3.A",
@@ -720,8 +995,15 @@
             {
               "id": "literacy/magic-e-word-transformer-game",
               "type": "game",
-              "grades": ["kindergarten", "grade-1", "grade-2"],
-              "standards": ["CCSS.ELA-LITERACY.RF.1.3.C", "CCSS.ELA-LITERACY.RF.2.3.A"],
+              "grades": [
+                "kindergarten",
+                "grade-1",
+                "grade-2"
+              ],
+              "standards": [
+                "CCSS.ELA-LITERACY.RF.1.3.C",
+                "CCSS.ELA-LITERACY.RF.2.3.A"
+              ],
               "mechanic": "Tap/place a sparkling silent-e tile onto CVC words (cap->cape, kit->kite) to transform short vowels into long vowels with visual + Read Aloud feedback"
             }
           ],
@@ -729,8 +1011,14 @@
             {
               "id": "literacy/digraph-blend-train-game",
               "type": "game",
-              "grades": ["grade-1", "grade-2"],
-              "standards": ["CCSS.ELA-LITERACY.RF.1.3.A", "CCSS.ELA-LITERACY.RF.2.3.B"],
+              "grades": [
+                "grade-1",
+                "grade-2"
+              ],
+              "standards": [
+                "CCSS.ELA-LITERACY.RF.1.3.A",
+                "CCSS.ELA-LITERACY.RF.2.3.B"
+              ],
               "mechanic": "Couple consonant digraphs (sh, ch, th, wh, ph) and blend tiles onto animated word train cars with Read Aloud feedback"
             }
           ],
@@ -738,7 +1026,12 @@
         },
         {
           "strand": "Morphology, Sentence Craft & Vocabulary (Grades 2-5)",
-          "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+          "grades": [
+            "grade-2",
+            "grade-3",
+            "grade-4",
+            "grade-5"
+          ],
           "standards": [
             "CCSS.ELA-LITERACY.RF.3.3.A",
             "CCSS.ELA-LITERACY.L.3.1",
@@ -750,8 +1043,15 @@
             {
               "id": "literacy/prefix-suffix-factory-game",
               "type": "game",
-              "grades": ["grade-3", "grade-4", "grade-5"],
-              "standards": ["CCSS.ELA-LITERACY.RF.3.3.A", "CCSS.ELA-LITERACY.L.4.4.B"],
+              "grades": [
+                "grade-3",
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "CCSS.ELA-LITERACY.RF.3.3.A",
+                "CCSS.ELA-LITERACY.L.4.4.B"
+              ],
               "mechanic": "Combine prefix, root, and suffix tiles on an animated factory conveyor belt to build words matching target meanings"
             }
           ],
@@ -760,8 +1060,15 @@
               "wave": 4,
               "suggestedId": "literacy/sentence-builder-studio-game",
               "type": "game",
-              "grades": ["grade-2", "grade-3", "grade-4"],
-              "standards": ["CCSS.ELA-LITERACY.L.2.1.F", "CCSS.ELA-LITERACY.L.3.1.I"],
+              "grades": [
+                "grade-2",
+                "grade-3",
+                "grade-4"
+              ],
+              "standards": [
+                "CCSS.ELA-LITERACY.L.2.1.F",
+                "CCSS.ELA-LITERACY.L.3.1.I"
+              ],
               "mechanic": "Arrange clause & punctuation magnetic tiles to repair run-ons and fragments"
             }
           ]
@@ -773,7 +1080,15 @@
       "strands": [
         {
           "strand": "Life Science: Senses, Plants, Habitats & Food Chains (TK-5)",
-          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "grades": [
+            "pre-k",
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "grade-3",
+            "grade-4",
+            "grade-5"
+          ],
           "standards": [
             "NGSS.K-LS1-1",
             "NGSS.1-LS1-1",
@@ -788,8 +1103,16 @@
             {
               "id": "science/food-chain-habitat-game",
               "type": "game",
-              "grades": ["grade-1", "grade-2", "grade-3"],
-              "standards": ["NGSS.K-LS1-1", "NGSS.2-LS4-1", "NGSS.5-LS2-1"],
+              "grades": [
+                "grade-1",
+                "grade-2",
+                "grade-3"
+              ],
+              "standards": [
+                "NGSS.K-LS1-1",
+                "NGSS.2-LS4-1",
+                "NGSS.5-LS2-1"
+              ],
               "mechanic": "Place Sun -> Producer -> Consumer -> Apex/Decomposer organism tiles into a living habitat chain and watch energy flow animate"
             }
           ],
@@ -799,15 +1122,27 @@
               "wave": 5,
               "suggestedId": "science/water-cycle-weather-lab-game",
               "type": "game",
-              "grades": ["grade-3", "grade-4", "grade-5"],
-              "standards": ["NGSS.3-ESS2-1", "NGSS.5-ESS2-1"],
+              "grades": [
+                "grade-3",
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "NGSS.3-ESS2-1",
+                "NGSS.5-ESS2-1"
+              ],
               "mechanic": "Control sun warmth and wind over an ocean-mountain scene to trigger evaporation, condensation, and precipitation"
             }
           ]
         },
         {
           "strand": "Physical Science: Matter, Energy & Circuits (Grades 2-5)",
-          "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
+          "grades": [
+            "grade-2",
+            "grade-3",
+            "grade-4",
+            "grade-5"
+          ],
           "standards": [
             "NGSS.2-PS1-1",
             "NGSS.2-PS1-4",
@@ -822,8 +1157,15 @@
             {
               "id": "science/snap-circuit-lab-game",
               "type": "game",
-              "grades": ["grade-3", "grade-4", "grade-5"],
-              "standards": ["NGSS.4-PS3-2", "NGSS.4-PS3-4"],
+              "grades": [
+                "grade-3",
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "NGSS.4-PS3-2",
+                "NGSS.4-PS3-4"
+              ],
               "mechanic": "Snap wires, switches, bulbs, and conductors/insulators onto a circuit breadboard to close loops and watch electrons light the bulb"
             }
           ],
@@ -831,8 +1173,15 @@
             {
               "id": "science/simple-machines-ramp-lab-game",
               "type": "game",
-              "grades": ["grade-3", "grade-4", "grade-5"],
-              "standards": ["NGSS.3-PS2-1", "NGSS.3-PS2-2"],
+              "grades": [
+                "grade-3",
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "NGSS.3-PS2-1",
+                "NGSS.3-PS2-2"
+              ],
               "mechanic": "Adjust inclined plane ramps and lever fulcrums using real mechanical advantage and torque to lift cargo"
             }
           ],
@@ -845,7 +1194,15 @@
       "strands": [
         {
           "strand": "Patterns, Sorting, Sequencing & Spatial Algorithms (TK-5)",
-          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "grades": [
+            "pre-k",
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "grade-3",
+            "grade-4",
+            "grade-5"
+          ],
           "standards": [
             "CSTA.1A-AP-08",
             "CSTA.1A-AP-10",
@@ -857,8 +1214,17 @@
             {
               "id": "logic/block-coding-maze-game",
               "type": "game",
-              "grades": ["grade-2", "grade-3", "grade-4", "grade-5"],
-              "standards": ["CSTA.1A-AP-10", "CSTA.1B-AP-10", "CSTA.1B-AP-15"],
+              "grades": [
+                "grade-2",
+                "grade-3",
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "CSTA.1A-AP-10",
+                "CSTA.1B-AP-10",
+                "CSTA.1B-AP-15"
+              ],
               "mechanic": "Assemble directional command blocks and repeat loops, press Run to step a robot through a grid maze with live step highlighting and debugging"
             }
           ],
@@ -866,8 +1232,15 @@
             {
               "id": "logic/pattern-sequence-detective-game",
               "type": "game",
-              "grades": ["kindergarten", "grade-1", "grade-2"],
-              "standards": ["CCSS.MATH.K.G.A.2", "CSTA.1A-AP-08"],
+              "grades": [
+                "kindergarten",
+                "grade-1",
+                "grade-2"
+              ],
+              "standards": [
+                "CCSS.MATH.K.G.A.2",
+                "CSTA.1A-AP-08"
+              ],
               "mechanic": "Complete AB, AAB, ABC, rotation, and growing number patterns on a detective clue rail with core unit brackets"
             }
           ],
@@ -880,7 +1253,15 @@
       "strands": [
         {
           "strand": "Maps, Compass Directions, Communities & Timelines (TK-5)",
-          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "grades": [
+            "pre-k",
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "grade-3",
+            "grade-4",
+            "grade-5"
+          ],
           "standards": [
             "C3.D2.Geo.1.K-2",
             "C3.D2.Geo.2.3-5",
@@ -892,8 +1273,15 @@
             {
               "id": "social-studies/compass-map-explorer-game",
               "type": "game",
-              "grades": ["grade-1", "grade-2", "grade-3"],
-              "standards": ["C3.D2.Geo.1.K-2", "C3.D2.Geo.2.3-5"],
+              "grades": [
+                "grade-1",
+                "grade-2",
+                "grade-3"
+              ],
+              "standards": [
+                "C3.D2.Geo.1.K-2",
+                "C3.D2.Geo.2.3-5"
+              ],
               "mechanic": "Use a live interactive compass rose (N/S/E/W + NE/NW/SE/SW) and map legend/scale to navigate a town island"
             }
           ],
@@ -902,8 +1290,15 @@
               "wave": 5,
               "suggestedId": "social-studies/timeline-builder-game",
               "type": "game",
-              "grades": ["grade-3", "grade-4", "grade-5"],
-              "standards": ["C3.D2.His.1.K-2", "C3.D2.His.1.3-5"],
+              "grades": [
+                "grade-3",
+                "grade-4",
+                "grade-5"
+              ],
+              "standards": [
+                "C3.D2.His.1.K-2",
+                "C3.D2.His.1.3-5"
+              ],
               "mechanic": "Sequence historical milestones and inventions onto an interactive decade/century rail"
             }
           ]
@@ -915,7 +1310,14 @@
       "strands": [
         {
           "strand": "Color Theory, Mixing & Visual Composition (TK-4)",
-          "grades": ["pre-k", "kindergarten", "grade-1", "grade-2", "grade-3", "grade-4"],
+          "grades": [
+            "pre-k",
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "grade-3",
+            "grade-4"
+          ],
           "standards": [
             "NCAS.VA.Cr1.1",
             "NCAS.VA.Cr2.1"
@@ -934,7 +1336,14 @@
       "strands": [
         {
           "strand": "Rhythm, Beats, Notation & Listening (K-5)",
-          "grades": ["kindergarten", "grade-1", "grade-2", "grade-3", "grade-4", "grade-5"],
+          "grades": [
+            "kindergarten",
+            "grade-1",
+            "grade-2",
+            "grade-3",
+            "grade-4",
+            "grade-5"
+          ],
           "standards": [
             "NCAS.MU.Cr1.1",
             "NCAS.MU.Pr4.2"

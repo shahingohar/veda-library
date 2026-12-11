@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhythm &amp; 4/4 Beat Notation Practice — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .rb-section {
+      margin-bottom: 13px;
+    }
+    .rb-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .rb-legend-card {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+    .rb-legend-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .rb-legend-beats {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .rb-legend-say {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--ws-border);
+      color: var(--ws-ink);
+      margin-top: 2px;
+    }
+    .rb-measure-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px 9px;
+    }
+    .rb-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .rb-q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 5px;
+    }
+    .rb-staff-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .rb-missing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-muted);
+      margin-top: 2px;
+    }
+    .rb-missing-row .ws-blank {
+      min-width: 78px;
+      height: 22px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    @media print {
+      .rb-section {
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #6201</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Rhythm &amp; 4/4 Beat Notation <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Music &bull; Note Values, Counting &amp; 4-Beat Measures (K&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; music/rhythm-beat-notation-worksheet</span>
+        <span id="ws-footer-seed">Sheet #6201</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    const SYMBOLS = {
+      Q: { id: 'Q', name: 'Quarter Note', beats: 1, say: 'Ta' },
+      E: { id: 'E', name: 'Eighth Pair', beats: 1, say: 'Ti-Ti' },
+      H: { id: 'H', name: 'Half Note', beats: 2, say: 'Ta-a' },
+      R: { id: 'R', name: 'Quarter Rest', beats: 1, say: 'Shh' },
+    };
+
+    /** Render a music symbol centered at (cx, cy) where cy is the notehead vertical center. */
+    function drawSymbolSVG(type, cx, cy, color = INK) {
+      if (type === 'Q') {
+        return `
+          <g fill="${color}" stroke="${color}">
+            <ellipse cx="${cx}" cy="${cy}" rx="7.5" ry="5.5" transform="rotate(-18 ${cx} ${cy})" stroke="none"/>
+            <line x1="${cx + 6.5}" y1="${cy - 1}" x2="${cx + 6.5}" y2="${cy - 34}" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+      if (type === 'H') {
+        return `
+          <g stroke="${color}">
+            <ellipse cx="${cx}" cy="${cy}" rx="7.8" ry="5.6" transform="rotate(-18 ${cx} ${cy})" fill="#ffffff" stroke-width="2.4"/>
+            <line x1="${cx + 6.8}" y1="${cy - 1}" x2="${cx + 6.8}" y2="${cy - 34}" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+      if (type === 'E') {
+        const x1 = cx - 12;
+        const x2 = cx + 12;
+        return `
+          <g fill="${color}" stroke="${color}">
+            <ellipse cx="${x1}" cy="${cy}" rx="6.6" ry="4.8" transform="rotate(-18 ${x1} ${cy})" stroke="none"/>
+            <line x1="${x1 + 5.8}" y1="${cy - 1}" x2="${x1 + 5.8}" y2="${cy - 32}" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="${x2}" cy="${cy}" rx="6.6" ry="4.8" transform="rotate(-18 ${x2} ${cy})" stroke="none"/>
+            <line x1="${x2 + 5.8}" y1="${cy - 1}" x2="${x2 + 5.8}" y2="${cy - 32}" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="${x1 + 4.8}" y="${cy - 34}" width="${x2 - x1 + 2}" height="5.5" rx="1" stroke="none"/>
+          </g>
+        `;
+      }
+      // Quarter rest (crisp stylized squiggle)
+      return `
+        <path d="M ${cx - 3} ${cy - 24} L ${cx + 5} ${cy - 14} L ${cx - 4} ${cy - 5} L ${cx + 5} ${cy + 4} C ${cx - 2} ${cy + 2} ${cx - 6} ${cy + 8} ${cx + 2} ${cy + 12}"
+              fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+    }
+
+    function drawLegendSymbol(type) {
+      return `
+        <svg width="64" height="52" viewBox="0 0 64 52" role="img" aria-label="${SYMBOLS[type].name}">
+          <line x1="8" y1="36" x2="56" y2="36" stroke="#cbd5e1" stroke-width="1.5"/>
+          ${drawSymbolSVG(type, 32, 36)}
+        </svg>
+      `;
+    }
+
+    /** Compute beat label for each symbol in a 4/4 measure (e.g. "1", "2 &", "3-4", "(4)"). */
+    function computeBeatLabels(pattern) {
+      let beat = 1;
+      const labels = [];
+      for (const sym of pattern) {
+        if (sym === 'Q') {
+          labels.push(`${beat}`);
+          beat += 1;
+        } else if (sym === 'E') {
+          labels.push(`${beat} &amp;`);
+          beat += 1;
+        } else if (sym === 'R') {
+          labels.push(`(${beat})`);
+          beat += 1;
+        } else if (sym === 'H') {
+          labels.push(`${beat}-${beat + 1}`);
+          beat += 2;
+        }
+      }
+      if (beat !== 5) throw new Error(`Measure does not equal 4 beats: ${pattern.join(',')}`);
+      return labels;
+    }
+
+    /** Draw a 4/4 count-and-clap measure with writing blanks below each symbol. */
+    function drawCountMeasureSVG(pattern) {
+      const labels = computeBeatLabels(pattern);
+      const staffY = 48;
+      const xStart = 58;
+      const beatW = 58; // 4 beats = 232px -> ends at 290
+
+      let beatOffset = 0;
+      const items = pattern
+        .map((sym, idx) => {
+          const span = SYMBOLS[sym].beats;
+          const cx = xStart + (beatOffset + span / 2) * beatW;
+          beatOffset += span;
+          const lineHalf = span === 2 ? 22 : 16;
+          return `
+            ${drawSymbolSVG(sym, cx, staffY)}
+            <line x1="${cx - lineHalf}" y1="78" x2="${cx + lineHalf}" y2="78" stroke="${INK}" stroke-width="1.5"/>
+            <text class="ws-answer" x="${cx}" y="74" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${labels[idx]}</text>
+          `;
+        })
+        .join('');
+
+      return `
+        <svg class="rb-staff-svg" viewBox="0 0 306 86" role="img" aria-label="4/4 rhythm measure">
+          <!-- 3-line rhythm staff for visual authenticity & clarity -->
+          <line x1="12" y1="34" x2="296" y2="34" stroke="#cbd5e1" stroke-width="1.2"/>
+          <line x1="12" y1="${staffY}" x2="296" y2="${staffY}" stroke="${INK}" stroke-width="1.6"/>
+          <line x1="12" y1="62" x2="296" y2="62" stroke="#cbd5e1" stroke-width="1.2"/>
+          <!-- Barlines -->
+          <line x1="12" y1="26" x2="12" y2="66" stroke="${INK}" stroke-width="2.4"/>
+          <line x1="292" y1="26" x2="292" y2="66" stroke="${INK}" stroke-width="2"/>
+          <line x1="296" y1="26" x2="296" y2="66" stroke="${INK}" stroke-width="3.6"/>
+          <!-- 4/4 Time Signature -->
+          <text x="32" y="45" text-anchor="middle" font-size="18" font-weight="900" fill="${INK}">4</text>
+          <text x="32" y="61" text-anchor="middle" font-size="18" font-weight="900" fill="${INK}">4</text>
+          ${items}
+        </svg>
+      `;
+    }
+
+    /** Draw a 4/4 measure with one missing symbol slot (dashed box) whose answer is revealed in answer key. */
+    function drawMissingBeatMeasureSVG(pattern, missingIdx) {
+      const staffY = 48;
+      const xStart = 58;
+      const beatW = 58;
+
+      let beatOffset = 0;
+      const items = pattern
+        .map((sym, idx) => {
+          const span = SYMBOLS[sym].beats;
+          const cx = xStart + (beatOffset + span / 2) * beatW;
+          beatOffset += span;
+          if (idx === missingIdx) {
+            const boxW = span === 2 ? 72 : 46;
+            return `
+              <rect x="${cx - boxW / 2}" y="12" width="${boxW}" height="52" rx="8" fill="#f8fafc" stroke="${INK}" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <g class="ws-answer">
+                ${drawSymbolSVG(sym, cx, staffY, 'currentColor')}
+              </g>
+            `;
+          }
+          return drawSymbolSVG(sym, cx, staffY);
+        })
+        .join('');
+
+      return `
+        <svg class="rb-staff-svg" viewBox="0 0 306 72" role="img" aria-label="4/4 measure with a missing rhythm symbol">
+          <line x1="12" y1="34" x2="296" y2="34" stroke="#cbd5e1" stroke-width="1.2"/>
+          <line x1="12" y1="${staffY}" x2="296" y2="${staffY}" stroke="${INK}" stroke-width="1.6"/>
+          <line x1="12" y1="62" x2="296" y2="62" stroke="#cbd5e1" stroke-width="1.2"/>
+          <line x1="12" y1="24" x2="12" y2="64" stroke="${INK}" stroke-width="2.4"/>
+          <line x1="292" y1="24" x2="292" y2="64" stroke="${INK}" stroke-width="2"/>
+          <line x1="296" y1="24" x2="296" y2="64" stroke="${INK}" stroke-width="3.6"/>
+          <text x="32" y="45" text-anchor="middle" font-size="18" font-weight="900" fill="${INK}">4</text>
+          <text x="32" y="61" text-anchor="middle" font-size="18" font-weight="900" fill="${INK}">4</text>
+          ${items}
+        </svg>
+      `;
+    }
+
+    // Curated pool of musical, kid-friendly 4/4 rhythm patterns (each strictly 4 beats)
+    const MEASURE_POOL = [
+      ['Q', 'Q', 'E', 'Q'],
+      ['E', 'Q', 'E', 'Q'],
+      ['Q', 'E', 'Q', 'R'],
+      ['H', 'Q', 'Q'],
+      ['Q', 'Q', 'H'],
+      ['H', 'E', 'Q'],
+      ['E', 'Q', 'H'],
+      ['Q', 'R', 'E', 'Q'],
+      ['E', 'E', 'Q', 'R'],
+      ['Q', 'E', 'E', 'Q'],
+      ['H', 'Q', 'R'],
+      ['Q', 'H', 'Q'],
+    ];
+
+    initWorksheet({
+      itemId: 'music/rhythm-beat-notation-worksheet',
+      defaultSeed: '6201',
+      render({ container, shuffle, randInt }) {
+        const shuffled = shuffle(MEASURE_POOL);
+        const countMeasures = shuffled.slice(0, 4);
+        const missingMeasures = shuffled.slice(4, 8).map((pattern) => {
+          const total = pattern.reduce((acc, s) => acc + SYMBOLS[s].beats, 0);
+          if (total !== 4) throw new Error('Invalid 4/4 measure');
+          const missingIdx = randInt(0, pattern.length - 1);
+          const missingSym = pattern[missingIdx];
+          const neededBeats = SYMBOLS[missingSym].beats;
+          const answerText =
+            neededBeats === 2 ? '2 beats (Half Note)' : '1 beat (Q / Ti-Ti / Rest)';
+          return { pattern, missingIdx, neededBeats, answerText };
+        });
+
+        container.innerHTML = `
+          <section class="ws-section rb-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Rhythm Beat Legend</h2>
+            <p class="ws-directions">In <strong>4/4 time</strong>, every measure adds up to <strong>4 beats</strong>. Use this chart to count and clap!</p>
+            <div class="rb-legend-grid">
+              ${['Q', 'E', 'H', 'R']
+                .map(
+                  (key) => `
+                <div class="rb-legend-card">
+                  ${drawLegendSymbol(key)}
+                  <span class="rb-legend-name">${SYMBOLS[key].name}</span>
+                  <span class="rb-legend-beats">${SYMBOLS[key].beats} ${SYMBOLS[key].beats === 1 ? 'beat' : 'beats'}${key === 'R' ? ' (silent)' : ''}</span>
+                  <span class="rb-legend-say">&ldquo;${SYMBOLS[key].say}&rdquo;</span>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section rb-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Count &amp; Clap 4-Beat Measures</h2>
+            <p class="ws-directions">Write the beat count under each symbol (use <strong>&amp;</strong> for eighth pairs, <strong>-</strong> for half notes, and <strong>( )</strong> for rests). Then clap each measure!</p>
+            <div class="ws-grid-2">
+              ${countMeasures
+                .map(
+                  (pattern, idx) => `
+                <article class="ws-card rb-measure-card">
+                  <div class="rb-card-head">
+                    <span><span class="rb-q-badge">${idx + 1}</span> Count &amp; Clap</span>
+                    <span>Total = 4 beats</span>
+                  </div>
+                  ${drawCountMeasureSVG(pattern)}
+                </article>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section rb-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Fill the Missing Beat</h2>
+            <p class="ws-directions">Each measure needs <strong>4 beats</strong>. Draw a note or rest in the dashed box to complete the measure, and write how many beats were missing.</p>
+            <div class="ws-grid-2">
+              ${missingMeasures
+                .map(
+                  (m, idx) => `
+                <article class="ws-card rb-measure-card">
+                  <div class="rb-card-head">
+                    <span><span class="rb-q-badge">${idx + 5}</span> Complete the 4/4 Measure</span>
+                    <span>Missing: ?</span>
+                  </div>
+                  ${drawMissingBeatMeasureSVG(m.pattern, m.missingIdx)}
+                  <div class="rb-missing-row">
+                    <span>Beats needed to make 4:</span>
+                    <span class="ws-blank"><span class="ws-answer">${m.neededBeats} ${m.neededBeats === 1 ? 'beat' : 'beats'}</span></span>
+                  </div>
+                </article>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

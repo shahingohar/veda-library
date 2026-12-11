@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Mosaic Studio — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .pm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pm-mode-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .pm-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0e7ff;
+      border: 1.5px solid #a5b4fc;
+      color: #3730a3;
+    }
+
+    .pm-mode-badge.is-mirror {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .pm-studio {
+      border-radius: 18px;
+      border: 2px solid #e2e8f0;
+      background: linear-gradient(175deg, #ffffff 0%, #f8fafc 100%);
+      padding: 14px 10px;
+      margin-bottom: 12px;
+    }
+
+    .pm-boards {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .pm-board-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pm-board-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    .pm-mirror-axis {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #d97706;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .pm-mirror-line {
+      width: 4px;
+      height: 150px;
+      border-left: 3px dashed #f59e0b;
+      border-radius: 2px;
+    }
+
+    .pm-target-frame {
+      padding: 10px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .pm-target-grid {
+      display: grid;
+      gap: 4px;
+    }
+
+    .pm-target-cell {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(15, 23, 42, 0.55);
+    }
+
+    .pm-canvas-frame {
+      padding: 8px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2.5px solid #94a3b8;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
+      max-width: 100%;
+    }
+
+    .pm-canvas-grid {
+      display: grid;
+      gap: 5px;
+    }
+
+    .pm-tile {
+      appearance: none;
+      min-width: 48px;
+      min-height: 48px;
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      touch-action: manipulation;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: rgba(15, 23, 42, 0.7);
+      transition: transform 80ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .pm-tile:hover:not(:disabled) {
+      border-color: #4f46e5;
+      transform: scale(1.03);
+    }
+
+    .pm-tile:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .pm-tile:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .pm-tile.is-mismatch {
+      border-color: #ea580c !important;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.35);
+      animation: pm-pulse 0.85s ease-in-out infinite;
+    }
+
+    .pm-tile.is-revealed {
+      border-color: #0d9488;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+    }
+
+    @keyframes pm-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Palette Swatches */
+    .pm-palette-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pm-palette-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .pm-palette {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pm-swatch {
+      appearance: none;
+      min-width: 56px;
+      min-height: 52px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: transform 80ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .pm-swatch:hover {
+      border-color: #4f46e5;
+    }
+
+    .pm-swatch.is-selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25), 0 2px 0 #4f46e5;
+      transform: translateY(-2px);
+    }
+
+    .pm-swatch:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .pm-swatch-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .pm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .pm-boards {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .pm-mirror-axis {
+        flex-direction: row;
+        width: 100%;
+      }
+      .pm-mirror-line {
+        width: 56px;
+        height: 4px;
+        border-left: none;
+        border-top: 3px dashed #f59e0b;
+      }
+      .pm-target-cell {
+        width: 24px;
+        height: 24px;
+      }
+      .pm-canvas-grid.is-5 {
+        gap: 4px;
+      }
+      .pm-canvas-grid.is-5 .pm-tile {
+        width: 48px;
+        height: 48px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pm-tile,
+      .pm-swatch {
+        transition: none;
+      }
+      .pm-tile.is-mismatch {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">&#127912; Pixel Mosaic Studio</h1>
+      <div class="g-hud">
+        <span class="g-pill" id="hud-round">Mosaic 1 / 6</span>
+        <span class="g-pill g-pill-primary" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" hidden aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          &#128266; Sound
+        </button>
+      </div>
+    </header>
+
+    <div class="pm-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-aloud-btn" aria-label="Read instructions aloud">
+        &#128266; Read Aloud
+      </button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%;"></div>
+    </div>
+
+    <section class="g-card" id="game-card" aria-live="polite">
+      <div class="pm-mode-row">
+        <span class="pm-mode-badge" id="mode-badge">Copy Pattern</span>
+      </div>
+      <h2 class="g-prompt" id="round-prompt">Copy the Pixel Heart!</h2>
+      <p class="g-subprompt" id="round-subprompt">Pick a paint swatch below and tap tiles on your canvas to match the target.</p>
+
+      <div class="pm-studio">
+        <div class="pm-boards">
+          <div class="pm-board-col">
+            <span class="pm-board-label" id="target-label">Target Pattern</span>
+            <div class="pm-target-frame">
+              <div class="pm-target-grid" id="target-grid" role="img" aria-label="Target mosaic pattern"></div>
+            </div>
+          </div>
+
+          <div class="pm-mirror-axis" id="mirror-axis" hidden aria-hidden="true">
+            <div class="pm-mirror-line"></div>
+            <span>&#129694; Flip L&#8596;R</span>
+            <div class="pm-mirror-line"></div>
+          </div>
+
+          <div class="pm-board-col">
+            <span class="pm-board-label" id="canvas-label">Your Mosaic Canvas</span>
+            <div class="pm-canvas-frame">
+              <div class="pm-canvas-grid" id="canvas-grid" role="grid" aria-label="Interactive pixel mosaic canvas"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pm-palette-wrap">
+        <span class="pm-palette-label">Pick a Color Swatch, Then Tap Tiles:</span>
+        <div class="pm-palette" id="palette-bar" role="radiogroup" aria-label="Paint color palette"></div>
+      </div>
+
+      <div class="pm-actions">
+        <button type="button" class="g-btn" id="clear-btn">&#128465;&#65039; Clear Grid</button>
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">&#10003; Check Mosaic!</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Mosaic &#8594;</button>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback" role="status" aria-live="polite">
+        Pick a paint color and tap tiles to build your mosaic!
+      </div>
+    </section>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 class="g-prompt" id="summary-heading">Master Mosaic Artist!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 6</div>
+      <p class="g-subprompt" id="summary-msg">You copied patterns and mastered mirror symmetry!</p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">2D Grid Coordinates</span>
+        <span class="g-skill-chip">Mirror Symmetry</span>
+        <span class="g-skill-chip">Spatial Reasoning</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">&#127912; Play Again (New Round)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'art/pixel-mosaic-studio-game';
+    const SKILLS = [
+      'Copying 2D pixel grid patterns by matching rows and columns',
+      'Constructing horizontal mirror-symmetry mosaics across a vertical axis',
+      'Composing geometric shapes and color patterns on a square tile grid',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // Palette definitions (0 = empty/eraser)
+    const COLORS = {
+      0: { id: 0, name: 'Erase', code: '×', hex: '#f8fafc', text: '#64748b' },
+      1: { id: 1, name: 'Red', code: 'R', hex: '#ef4444', text: '#ffffff' },
+      2: { id: 2, name: 'Blue', code: 'B', hex: '#3b82f6', text: '#ffffff' },
+      3: { id: 3, name: 'Gold', code: 'Y', hex: '#facc15', text: '#1e293b' },
+      4: { id: 4, name: 'Green', code: 'G', hex: '#22c55e', text: '#ffffff' },
+    };
+
+    // Curated kid-friendly pixel patterns by tier
+    const WARMUP_PATTERNS = [
+      {
+        name: 'Bright Plus',
+        size: 3,
+        mode: 'copy',
+        colors: [1, 2],
+        grid: [
+          [0, 1, 0],
+          [1, 2, 1],
+          [0, 1, 0],
+        ],
+      },
+      {
+        name: 'Checker Tiles',
+        size: 3,
+        mode: 'copy',
+        colors: [1, 3],
+        grid: [
+          [1, 0, 1],
+          [0, 3, 0],
+          [1, 0, 1],
+        ],
+      },
+      {
+        name: 'Mini Crown',
+        size: 3,
+        mode: 'copy',
+        colors: [3, 2],
+        grid: [
+          [3, 0, 3],
+          [3, 3, 3],
+          [2, 2, 2],
+        ],
+      },
+      {
+        name: 'Tiny Tree',
+        size: 3,
+        mode: 'copy',
+        colors: [4, 1],
+        grid: [
+          [0, 4, 0],
+          [4, 4, 4],
+          [0, 1, 0],
+        ],
+      },
+      {
+        name: 'Happy Face',
+        size: 3,
+        mode: 'copy',
+        colors: [2, 3],
+        grid: [
+          [2, 0, 2],
+          [0, 0, 0],
+          [3, 3, 3],
+        ],
+      },
+      {
+        name: 'Corner Steps',
+        size: 3,
+        mode: 'copy',
+        colors: [1, 4],
+        grid: [
+          [1, 0, 0],
+          [1, 4, 0],
+          [1, 4, 4],
+        ],
+      },
+      {
+        name: 'Color Frame',
+        size: 3,
+        mode: 'copy',
+        colors: [2, 1],
+        grid: [
+          [2, 2, 2],
+          [2, 1, 2],
+          [2, 2, 2],
+        ],
+      },
+    ];
+
+    const PRACTICE_PATTERNS = [
+      {
+        name: 'Sailboat',
+        size: 4,
+        mode: 'copy',
+        colors: [1, 2, 3],
+        grid: [
+          [0, 1, 0, 0],
+          [0, 1, 3, 0],
+          [2, 2, 2, 2],
+          [0, 2, 2, 0],
+        ],
+      },
+      {
+        name: 'Flower Bloom',
+        size: 4,
+        mode: 'copy',
+        colors: [1, 3, 4],
+        grid: [
+          [0, 1, 1, 0],
+          [1, 3, 3, 1],
+          [0, 4, 4, 0],
+          [0, 4, 0, 0],
+        ],
+      },
+      {
+        name: 'Cozy House',
+        size: 4,
+        mode: 'copy',
+        colors: [1, 2, 3],
+        grid: [
+          [0, 1, 1, 0],
+          [1, 1, 1, 1],
+          [3, 2, 3, 3],
+          [3, 2, 3, 3],
+        ],
+      },
+      {
+        name: 'Mirror Flag',
+        size: 4,
+        mode: 'mirror',
+        colors: [1, 2, 3],
+        grid: [
+          [2, 1, 1, 0],
+          [2, 1, 3, 0],
+          [2, 0, 0, 0],
+          [2, 0, 0, 0],
+        ],
+      },
+      {
+        name: 'Mirror Arrow',
+        size: 4,
+        mode: 'mirror',
+        colors: [4, 3, 2],
+        grid: [
+          [0, 0, 4, 0],
+          [2, 2, 4, 3],
+          [2, 2, 4, 3],
+          [0, 0, 4, 0],
+        ],
+      },
+      {
+        name: 'Mirror Duck',
+        size: 4,
+        mode: 'mirror',
+        colors: [3, 1, 2],
+        grid: [
+          [0, 3, 3, 1],
+          [0, 3, 3, 0],
+          [3, 3, 3, 0],
+          [2, 2, 2, 2],
+        ],
+      },
+    ];
+
+    const CHALLENGE_PATTERNS = [
+      {
+        name: 'Mirror Rocket',
+        size: 5,
+        mode: 'mirror',
+        colors: [1, 2, 3, 4],
+        grid: [
+          [0, 1, 0, 0, 0],
+          [1, 2, 1, 0, 0],
+          [1, 2, 4, 0, 0],
+          [3, 1, 1, 4, 0],
+          [3, 0, 0, 0, 0],
+        ],
+      },
+      {
+        name: 'Mirror Castle',
+        size: 5,
+        mode: 'mirror',
+        colors: [1, 2, 3, 4],
+        grid: [
+          [1, 0, 1, 0, 0],
+          [2, 2, 2, 0, 0],
+          [2, 3, 2, 4, 0],
+          [2, 2, 2, 4, 4],
+          [4, 4, 4, 4, 4],
+        ],
+      },
+      {
+        name: 'Mirror Parrot',
+        size: 5,
+        mode: 'mirror',
+        colors: [1, 2, 3, 4],
+        grid: [
+          [0, 1, 1, 3, 0],
+          [1, 4, 1, 0, 0],
+          [1, 4, 2, 0, 0],
+          [0, 2, 2, 0, 0],
+          [0, 3, 0, 0, 0],
+        ],
+      },
+      {
+        name: 'Mirror Train',
+        size: 5,
+        mode: 'mirror',
+        colors: [1, 2, 3, 4],
+        grid: [
+          [0, 0, 0, 1, 0],
+          [2, 2, 0, 1, 1],
+          [2, 3, 4, 1, 1],
+          [4, 4, 4, 4, 1],
+          [0, 3, 0, 3, 0],
+        ],
+      },
+      {
+        name: 'Mirror Butterfly Wing',
+        size: 5,
+        mode: 'mirror',
+        colors: [1, 2, 3, 4],
+        grid: [
+          [1, 1, 0, 0, 0],
+          [1, 3, 1, 0, 2],
+          [0, 4, 4, 2, 2],
+          [0, 4, 3, 0, 2],
+          [0, 0, 4, 0, 0],
+        ],
+      },
+      {
+        name: 'Mirror Garden',
+        size: 5,
+        mode: 'mirror',
+        colors: [1, 2, 3, 4],
+        grid: [
+          [3, 3, 0, 0, 0],
+          [3, 0, 0, 1, 0],
+          [0, 0, 1, 3, 1],
+          [2, 2, 0, 4, 0],
+          [4, 4, 4, 4, 4],
+        ],
+      },
+    ];
+
+    function flipHorizontal(grid) {
+      return grid.map((row) => [...row].reverse());
+    }
+
+    // --- DOM ---
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const muteBtn = document.getElementById('mute-btn');
+    const readAloudBtn = document.getElementById('read-aloud-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const modeBadge = document.getElementById('mode-badge');
+    const roundPrompt = document.getElementById('round-prompt');
+    const roundSubprompt = document.getElementById('round-subprompt');
+    const targetLabel = document.getElementById('target-label');
+    const targetGridEl = document.getElementById('target-grid');
+    const mirrorAxisEl = document.getElementById('mirror-axis');
+    const canvasLabel = document.getElementById('canvas-label');
+    const canvasGridEl = document.getElementById('canvas-grid');
+    const paletteBarEl = document.getElementById('palette-bar');
+    const clearBtn = document.getElementById('clear-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackEl = document.getElementById('feedback');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // --- State ---
+    let difficulty = 'warmup';
+    let seed = randomSeed();
+    let rounds = [];
+    let roundIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attempts = 0;
+    let roundLocked = false;
+    let muted = false;
+    let selectedColor = 1;
+    let playerGrid = [];
+    let mismatchSet = new Set();
+    let revealed = false;
+
+    function buildRounds(tier, rng) {
+      const pool =
+        tier === 'warmup'
+          ? WARMUP_PATTERNS
+          : tier === 'practice'
+            ? PRACTICE_PATTERNS
+            : CHALLENGE_PATTERNS;
+      return shuffle(rng, pool)
+        .slice(0, TOTAL_ROUNDS)
+        .map((p) => ({
+          ...p,
+          targetGrid: p.grid,
+          expectedGrid: p.mode === 'mirror' ? flipHorizontal(p.grid) : p.grid,
+        }));
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Mosaic ${Math.min(roundIndex + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${(roundIndex / TOTAL_ROUNDS) * 100}%`;
+      if (streak >= 2) {
+        hudStreak.hidden = false;
+        hudStreak.classList.remove('is-empty');
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+      } else {
+        hudStreak.hidden = true;
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(text, tone = '') {
+      feedbackEl.textContent = text;
+      feedbackEl.className = 'g-feedback' + (tone ? ` is-${tone}` : '');
+    }
+
+    function renderTarget(round) {
+      targetGridEl.innerHTML = '';
+      targetGridEl.style.gridTemplateColumns = `repeat(${round.size}, 1fr)`;
+      for (let r = 0; r < round.size; r++) {
+        for (let c = 0; c < round.size; c++) {
+          const val = round.targetGrid[r][c];
+          const color = COLORS[val];
+          const cell = document.createElement('div');
+          cell.className = 'pm-target-cell';
+          cell.style.background = color.hex;
+          if (val !== 0) {
+            cell.style.borderColor = 'rgba(15, 23, 42, 0.25)';
+            cell.style.color = color.text;
+            cell.textContent = color.code;
+          }
+          targetGridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderCanvas(round) {
+      canvasGridEl.innerHTML = '';
+      canvasGridEl.className = `pm-canvas-grid is-${round.size}`;
+      canvasGridEl.style.gridTemplateColumns = `repeat(${round.size}, 1fr)`;
+      for (let r = 0; r < round.size; r++) {
+        for (let c = 0; c < round.size; c++) {
+          const key = `${r},${c}`;
+          const val = revealed ? round.expectedGrid[r][c] : playerGrid[r][c];
+          const color = COLORS[val];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pm-tile';
+          if (mismatchSet.has(key)) btn.classList.add('is-mismatch');
+          if (revealed) btn.classList.add('is-revealed');
+          btn.disabled = roundLocked;
+          btn.style.background = color.hex;
+          btn.style.color = color.text;
+          if (val !== 0) {
+            btn.style.borderColor = 'rgba(15, 23, 42, 0.28)';
+            btn.textContent = color.code;
+          } else {
+            btn.textContent = '';
+          }
+          btn.setAttribute(
+            'aria-label',
+            `Row ${r + 1}, Column ${c + 1}: ${val === 0 ? 'empty' : color.name}`
+          );
+          btn.addEventListener('click', () => onTapTile(r, c));
+          canvasGridEl.appendChild(btn);
+        }
+      }
+    }
+
+    function renderPalette(round) {
+      paletteBarEl.innerHTML = '';
+      const ids = [...round.colors, 0];
+      ids.forEach((id) => {
+        const col = COLORS[id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pm-swatch' + (selectedColor === id ? ' is-selected' : '');
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', selectedColor === id ? 'true' : 'false');
+        btn.innerHTML = `
+          <span class="pm-swatch-dot" style="background:${col.hex}; color:${col.text};">${col.code}</span>
+          <span>${col.name}</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedColor = id;
+          playTone('tap', muted);
+          renderPalette(round);
+        });
+        paletteBarEl.appendChild(btn);
+      });
+    }
+
+    function onTapTile(r, c) {
+      if (roundLocked) return;
+      const current = playerGrid[r][c];
+      playerGrid[r][c] = current === selectedColor ? 0 : selectedColor;
+      mismatchSet.delete(`${r},${c}`);
+      playTone('pop', muted);
+      renderCanvas(rounds[roundIndex]);
+    }
+
+    function loadRound() {
+      const round = rounds[roundIndex];
+      attempts = 0;
+      roundLocked = false;
+      revealed = false;
+      mismatchSet = new Set();
+      selectedColor = round.colors[0];
+      playerGrid = Array.from({ length: round.size }, () => Array(round.size).fill(0));
+
+      const isMirror = round.mode === 'mirror';
+      modeBadge.textContent = isMirror
+        ? `Mirror Symmetry (${round.size}×${round.size})`
+        : `Copy Pattern (${round.size}×${round.size})`;
+      modeBadge.className = 'pm-mode-badge' + (isMirror ? ' is-mirror' : '');
+
+      roundPrompt.textContent = isMirror
+        ? `Mirror-Flip the ${round.name}!`
+        : `Copy the ${round.name}!`;
+      roundSubprompt.textContent = isMirror
+        ? 'Flip left to right across the dashed mirror line! Left tiles go on the right.'
+        : 'Pick a paint swatch below and tap tiles to match the target pattern.';
+
+      mirrorAxisEl.hidden = !isMirror;
+      targetLabel.textContent = isMirror ? 'Original (Left Side)' : 'Target Pattern';
+      canvasLabel.textContent = isMirror ? 'Your Mirror Flip (Right Side)' : 'Your Mosaic Canvas';
+
+      checkBtn.hidden = false;
+      clearBtn.hidden = false;
+      nextBtn.hidden = true;
+
+      updateHud();
+      renderTarget(round);
+      renderCanvas(round);
+      renderPalette(round);
+      setFeedback('Tap tiles on your canvas, then press Check Mosaic!', 'empty');
+    }
+
+    function handleCheck() {
+      if (roundLocked) return;
+      const round = rounds[roundIndex];
+      const mismatches = [];
+
+      for (let r = 0; r < round.size; r++) {
+        for (let c = 0; c < round.size; c++) {
+          if (playerGrid[r][c] !== round.expectedGrid[r][c]) {
+            mismatches.push(`${r},${c}`);
+          }
+        }
+      }
+
+      if (mismatches.length === 0) {
+        roundLocked = true;
+        score += 1;
+        streak += 1;
+        updateHud();
+        popEl(canvasGridEl);
+        playTone(streak >= 3 ? 'streak' : 'correct', muted);
+        showFloatingBadge(canvasGridEl, streak >= 3 ? `🔥 ${streak}x Streak!` : '✨ Spot On!');
+        if (streak >= 3) launchConfetti(36);
+
+        setFeedback(
+          round.mode === 'mirror'
+            ? `Brilliant mirror flip! Your ${round.name} is perfectly symmetrical!`
+            : `Awesome work! Your ${round.name} matches every single tile!`,
+          'good'
+        );
+
+        bridge.feedback({
+          kind: streak >= 3 ? 'streak' : 'correct',
+          streak,
+          round: roundIndex + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: roundPrompt.textContent,
+        });
+        bridge.progress({ round: roundIndex + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        checkBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIndex + 1 < TOTAL_ROUNDS ? 'Next Mosaic →' : 'See My Results ★';
+        renderCanvas(round);
+        return;
+      }
+
+      // Miss handling (2-step scaffolding)
+      attempts += 1;
+      streak = 0;
+      updateHud();
+      shakeEl(canvasGridEl);
+
+      if (attempts === 1) {
+        mismatchSet = new Set(mismatches);
+        playTone('hint', muted);
+        const hintText =
+          round.mode === 'mirror'
+            ? `Almost! Check the ${mismatches.length} highlighted tile${mismatches.length === 1 ? '' : 's'} — remember to flip left and right!`
+            : `Almost! Look closely at the ${mismatches.length} highlighted tile${mismatches.length === 1 ? '' : 's'} and try again.`;
+        setFeedback(hintText, 'warn');
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIndex + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: roundPrompt.textContent,
+          hintText,
+        });
+        renderCanvas(round);
+      } else {
+        roundLocked = true;
+        revealed = true;
+        mismatchSet = new Set();
+        playTone('wrong', muted);
+        setFeedback(
+          round.mode === 'mirror'
+            ? `Here is the mirror-flipped ${round.name}! Notice how every left column flips to the right side.`
+            : `Here is the matching ${round.name}! Check each row and column, then try the next one.`,
+          'warn'
+        );
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIndex + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: roundPrompt.textContent,
+        });
+        bridge.progress({ round: roundIndex + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        checkBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIndex + 1 < TOTAL_ROUNDS ? 'Next Mosaic →' : 'See My Results ★';
+        renderCanvas(round);
+      }
+    }
+
+    function showSummary() {
+      stopSpeech();
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeading.textContent =
+        stars === 3
+          ? 'Master Mosaic Artist!'
+          : stars === 2
+            ? 'Creative Pattern Builder!'
+            : 'Great Studio Practice!';
+      summaryMsg.textContent = `You completed ${score} of ${TOTAL_ROUNDS} pixel mosaics in ${difficulty} mode!`;
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, stars },
+      });
+    }
+
+    function startSession(newDiff = difficulty) {
+      stopSpeech();
+      difficulty = newDiff;
+      seed = randomSeed();
+      const rng = createRng(seed);
+      rounds = buildRounds(difficulty, rng);
+      roundIndex = 0;
+      score = 0;
+      streak = 0;
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    // --- Wire Controls ---
+    createDifficultyBar({
+      container: diffBarEl,
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: difficulty,
+      onChange: (lvl) => {
+        playTone('tap', muted);
+        startSession(lvl);
+      },
+    });
+
+    bindReadAloudButton(
+      readAloudBtn,
+      () => `${roundPrompt.textContent} ${roundSubprompt.textContent}`,
+      () => muted
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.innerHTML = muted ? '&#128263; Muted' : '&#128266; Sound';
+      if (muted) stopSpeech();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (roundLocked) return;
+      const round = rounds[roundIndex];
+      playerGrid = Array.from({ length: round.size }, () => Array(round.size).fill(0));
+      mismatchSet = new Set();
+      playTone('tap', muted);
+      renderCanvas(round);
+    });
+
+    checkBtn.addEventListener('click', handleCheck);
+
+    nextBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      roundIndex += 1;
+      if (roundIndex >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound();
+      }
+    });
+
+    playAgainBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(difficulty);
+    });
+
+    // Boot
+    bridge.ready();
+    startSession('warmup');
+  </script>
+</body>
+</html>

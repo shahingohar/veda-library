@@ -1,0 +1,41 @@
+{
+  "id": "art/pixel-mosaic-studio-game",
+  "slug": "pixel-mosaic-studio-game",
+  "subject": "art",
+  "title": "Pixel Mosaic Studio",
+  "description": "Pick vibrant paint swatches and tap mosaic tiles to copy colorful pixel art patterns and construct symmetrical mirror-flip mosaics across 3x3, 4x4, and 5x5 grids.",
+  "type": "game",
+  "topics": [
+    "color-mixing",
+    "symmetry",
+    "spatial-reasoning",
+    "pixel-art"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    4,
+    8
+  ],
+  "skills": [
+    "Copying 2D pixel grid patterns by matching rows and columns",
+    "Constructing horizontal mirror-symmetry mosaics across a vertical axis",
+    "Composing geometric shapes and color patterns on a square tile grid"
+  ],
+  "standards": [
+    "NCAS.VA:Cr1.1",
+    "CCSS.MATH.K.G.B.6"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

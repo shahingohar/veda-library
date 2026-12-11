@@ -1,0 +1,43 @@
+{
+  "id": "logic/function-machine-robot-game",
+  "slug": "function-machine-robot-game",
+  "subject": "logic",
+  "title": "Function Machine Robot",
+  "description": "Drop test numbers into an animated robot function machine, inspect the live input-output table, deduce the hidden algebraic rule, and predict the mystery output.",
+  "type": "game",
+  "topics": [
+    "patterns",
+    "functions",
+    "algebraic-thinking",
+    "input-output"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    6,
+    11
+  ],
+  "skills": [
+    "Testing input-output pairs to discover hidden mathematical rules",
+    "Identifying addition, subtraction, multiplication, and division function rules",
+    "Evaluating two-step algebraic rules such as multiply then add or subtract",
+    "Predicting unknown outputs from an input-output pattern table"
+  ],
+  "standards": [
+    "CCSS.MATH.4.OA.C.5",
+    "CCSS.MATH.5.OA.B.3"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

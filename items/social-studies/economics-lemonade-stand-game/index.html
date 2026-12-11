@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lemonade Stand Economics Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .ls-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ls-scenario-banner {
+      background: linear-gradient(135deg, #fefce8 0%, #f0fdfa 100%);
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .ls-scenario-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #0f766e;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+    .ls-scenario-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+    .ls-stand-wrap {
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e0f2fe;
+      margin-bottom: 12px;
+    }
+    .ls-stand-svg {
+      width: 100%;
+      max-width: 600px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .ls-stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-top: 1.5px solid #e2e8f0;
+    }
+    .ls-stat-pill {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+    }
+    .ls-stat-pill.is-over {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .ls-stat-pill.is-good {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .ls-panel {
+      background: #f8fafc;
+      border: 2px solid var(--g-border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .ls-panel-title {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g-muted);
+      text-align: center;
+    }
+    .ls-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 8px;
+    }
+    .ls-item-btn {
+      min-height: 76px;
+      padding: 8px 8px;
+      border-radius: 13px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .ls-item-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+    }
+    .ls-item-btn.is-picked {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+    }
+    .ls-item-btn.is-correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .ls-item-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .ls-item-emoji {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .ls-item-name {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .ls-item-cost {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f766e;
+    }
+    .ls-sliders {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .ls-slider-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+    .ls-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .ls-slider-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--g-primary);
+    }
+    .ls-range {
+      width: 100%;
+      height: 36px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+    .ls-range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--g-muted);
+    }
+    .ls-ledger {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ls-ledger-cell {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .ls-ledger-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--g-muted);
+    }
+    .ls-ledger-num {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+    .ls-stepper-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ls-profit-display {
+      min-width: 94px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2.5px solid var(--g-primary);
+      background: #eef2ff;
+      color: #312e81;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .ls-step-btn {
+      min-width: 52px;
+      min-height: 48px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ls-step-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+    }
+    .ls-opp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ls-opp-card {
+      min-height: 84px;
+      padding: 10px;
+      border-radius: 13px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ls-opp-card.is-picked {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+    }
+    .ls-opp-card.is-correct {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .ls-opp-card.is-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .ls-opp-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .ls-opp-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--g-muted);
+      line-height: 1.25;
+    }
+    @media (max-width: 560px) {
+      .ls-sliders,
+      .ls-opp-grid {
+        grid-template-columns: 1fr;
+      }
+      .ls-ledger {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .ls-ledger-num {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Lemonade Stand Economics Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="ls-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read economics scenario aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'social-studies/economics-lemonade-stand-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Distinguishing essential business needs from optional wants within a budget',
+      'Adjusting cup supply and fair prices based on weather and customer demand',
+      'Calculating profit by subtracting supply costs from total sales revenue',
+      'Evaluating trade-offs and opportunity cost when choosing how to spend limited coins',
+    ];
+
+    const LEVELS = [
+      { id: 'warmup', label: 'Warm-up' },
+      { id: 'practice', label: 'Practice' },
+      { id: 'challenge', label: 'Challenge' },
+    ];
+
+    const SCENARIOS = {
+      warmup: [
+        {
+          kind: 'budget',
+          tag: 'Needs vs. Wants Budget',
+          weather: 'mild',
+          temp: '78°F Sunny',
+          budget: 10,
+          prompt: 'You have $10 in your coin jar. Pack ONLY the essential Needs to make lemonade and stay within budget!',
+          items: [
+            { id: 'lemons', name: 'Fresh Lemons', emoji: '🍋', cost: 4, need: true },
+            { id: 'cups', name: 'Paper Cups', emoji: '🥤', cost: 2, need: true },
+            { id: 'sugar', name: 'Sugar Pack', emoji: '🍬', cost: 3, need: true },
+            { id: 'balloon', name: 'Giant Balloon', emoji: '🎈', cost: 4, need: false },
+            { id: 'disco', name: 'Disco Lights', emoji: '🪩', cost: 5, need: false },
+          ],
+          clue: 'Needs make lemonade ($4+$2+$3 = $9 <= $10). Skip decorative Wants!',
+          explain: 'Smart budgeting! Lemons, cups, and sugar are essential Needs ($9 total), leaving $1 saved in your jar.',
+        },
+        {
+          kind: 'budget',
+          tag: 'Needs vs. Wants Budget',
+          weather: 'hot',
+          temp: '90°F Hot & Sunny',
+          budget: 12,
+          prompt: 'Hot day ahead! You have $12. Buy the 3 essential Needs for cold lemonade and skip the Wants!',
+          items: [
+            { id: 'lemons', name: 'Lemon Bag', emoji: '🍋', cost: 5, need: true },
+            { id: 'ice', name: 'Bag of Ice', emoji: '🧊', cost: 3, need: true },
+            { id: 'cups', name: 'Cup Sleeve', emoji: '🥤', cost: 3, need: true },
+            { id: 'bubbles', name: 'Bubble Machine', emoji: '🫧', cost: 6, need: false },
+            { id: 'stickers', name: 'Glitter Stickers', emoji: '✨', cost: 4, need: false },
+          ],
+          clue: 'Pick Lemons ($5), Ice ($3), and Cups ($3) = $11. Skip Bubbles & Stickers!',
+          explain: 'Great choice! Lemons, ice, and cups are Needs ($11 <= $12), while bubbles and stickers are Wants.',
+        },
+        {
+          kind: 'budget',
+          tag: 'Needs vs. Wants Budget',
+          weather: 'mild',
+          temp: '75°F Breezy',
+          budget: 9,
+          prompt: 'Opening day on a $9 budget! Select ONLY the essential Needs to pour and serve lemonade.',
+          items: [
+            { id: 'pitcher', name: 'Pitcher & Water', emoji: '🫗', cost: 3, need: true },
+            { id: 'mix', name: 'Lemonade Mix', emoji: '🍋', cost: 4, need: true },
+            { id: 'cups', name: 'Paper Cups', emoji: '🥤', cost: 2, need: true },
+            { id: 'crown', name: 'Toy Crown', emoji: '👑', cost: 3, need: false },
+            { id: 'confetti', name: 'Confetti Cannon', emoji: '🎉', cost: 5, need: false },
+          ],
+          clue: 'Water Pitcher ($3) + Mix ($4) + Cups ($2) = $9 exact budget!',
+          explain: 'Exact budget! You spent $9 on the 3 Needs required to serve customers and skipped the optional Wants.',
+        },
+        {
+          kind: 'budget',
+          tag: 'Needs vs. Wants Budget',
+          weather: 'hot',
+          temp: '88°F Sunny',
+          budget: 11,
+          prompt: 'You saved $11 to restock your stand. Choose ONLY the Needs so you do not run out of money!',
+          items: [
+            { id: 'lemons', name: 'Juicy Lemons', emoji: '🍋', cost: 4, need: true },
+            { id: 'sugar', name: 'Sweetener', emoji: '🍯', cost: 3, need: true },
+            { id: 'napkins', name: 'Cups & Napkins', emoji: '🥤', cost: 3, need: true },
+            { id: 'hat', name: 'Party Hat', emoji: '🥳', cost: 4, need: false },
+            { id: 'speaker', name: 'Mini Speaker', emoji: '🔊', cost: 7, need: false },
+          ],
+          clue: 'Lemons ($4) + Sweetener ($3) + Cups ($3) = $10. Skip the Party Hat & Speaker!',
+          explain: 'Well done! Spending $10 on Needs keeps your stand open and saves $1.',
+        },
+        {
+          kind: 'budget',
+          tag: 'Needs vs. Wants Budget',
+          weather: 'cool',
+          temp: '62°F Partly Cloudy',
+          budget: 8,
+          prompt: 'Small $8 budget today! Pick ONLY the 3 Needs to run a simple stand without overspending.',
+          items: [
+            { id: 'lemons', name: 'Lemons', emoji: '🍋', cost: 3, need: true },
+            { id: 'cups', name: 'Cups', emoji: '🥤', cost: 2, need: true },
+            { id: 'sign', name: 'Price Sign', emoji: '🪧', cost: 2, need: true },
+            { id: 'plush', name: 'Plush Mascot', emoji: '🧸', cost: 5, need: false },
+            { id: 'lights', name: 'Fairy Lights', emoji: '💡', cost: 4, need: false },
+          ],
+          clue: 'Lemons ($3) + Cups ($2) + Price Sign ($2) = $7 <= $8!',
+          explain: 'Nice work! Lemons, cups, and a price sign are essential Needs ($7 total).',
+        },
+        {
+          kind: 'budget',
+          tag: 'Needs vs. Wants Budget',
+          weather: 'mild',
+          temp: '80°F Warm',
+          budget: 13,
+          prompt: 'Weekend market! You have $13. Pack the 3 essential Needs for a busy afternoon and leave out Wants.',
+          items: [
+            { id: 'lemons', name: 'Crate of Lemons', emoji: '🍋', cost: 5, need: true },
+            { id: 'ice', name: 'Cooler Ice', emoji: '🧊', cost: 4, need: true },
+            { id: 'cups', name: 'Stack of Cups', emoji: '🥤', cost: 3, need: true },
+            { id: 'sunglasses', name: 'Neon Shades', emoji: '🕶️', cost: 5, need: false },
+            { id: 'pinwheel', name: 'Pinwheel', emoji: '🎡', cost: 3, need: false },
+          ],
+          clue: 'Crate ($5) + Ice ($4) + Cups ($3) = $12 <= $13!',
+          explain: 'Awesome! $12 covers all 3 essential Needs with $1 left over.',
+        },
+      ],
+      practice: [
+        {
+          kind: 'demand',
+          tag: 'High Demand · Hot Day',
+          weather: 'hot',
+          temp: '94°F Scorching',
+          prompt: 'Soccer tournament next door! Demand is HIGH. Customers will pay $3–$4 and want at least 14 cups.',
+          costPerCup: 1,
+          priceRange: [3, 4],
+          cupsRange: [14, 20],
+          defaultPrice: 1,
+          defaultCups: 6,
+          clue: 'High demand! Raise Price to $3–$4 and prep 14–20 cups.',
+          explain: 'When demand is high on a hot day, prepping plenty of cups (14+) at a $3–$4 price earns strong sales!',
+        },
+        {
+          kind: 'demand',
+          tag: 'Low Demand · Cool Day',
+          weather: 'cool',
+          temp: '56°F Chilly & Cloudy',
+          prompt: 'Cool cloudy afternoon! Demand is LOW. Keep your price fair ($1–$2) and prep only 4–8 cups so none go to waste.',
+          costPerCup: 1,
+          priceRange: [1, 2],
+          cupsRange: [4, 8],
+          defaultPrice: 4,
+          defaultCups: 18,
+          clue: 'Low demand! Lower Price to $1–$2 and prep only 4–8 cups.',
+          explain: 'Smart supply & demand! Lowering price and making fewer cups on a cool day prevents wasted lemonade.',
+        },
+        {
+          kind: 'demand',
+          tag: 'Steady Demand · Sunny Park',
+          weather: 'mild',
+          temp: '78°F Sunny',
+          prompt: 'Nice sunny Saturday! Demand is MEDIUM. Neighbors will pay $2–$3 and buy 10–14 cups.',
+          costPerCup: 1,
+          priceRange: [2, 3],
+          cupsRange: [10, 14],
+          defaultPrice: 5,
+          defaultCups: 4,
+          clue: 'Medium demand! Set Price to $2–$3 and prep 10–14 cups.',
+          explain: 'Balanced! A fair $2–$3 price with 10–14 cups matches steady neighborhood demand.',
+        },
+        {
+          kind: 'demand',
+          tag: 'Scarce Lemons · Higher Cost',
+          weather: 'hot',
+          temp: '89°F Sunny',
+          prompt: 'Lemons are scarce today, so each cup costs $2 to make! Set Price to $3–$4 so you earn profit, and prep 12–16 cups.',
+          costPerCup: 2,
+          priceRange: [3, 4],
+          cupsRange: [12, 16],
+          defaultPrice: 2,
+          defaultCups: 6,
+          clue: 'Cost is $2/cup! Set Price to $3–$4 and prep 12–16 cups.',
+          explain: 'When supply costs rise to $2/cup, pricing at $3–$4 covers costs and earns a healthy profit!',
+        },
+        {
+          kind: 'demand',
+          tag: 'Rainy Breeze · Low Demand',
+          weather: 'cool',
+          temp: '58°F Breezy',
+          prompt: 'Only a few walkers are out today! Keep Price affordable ($1–$2) and prep a small batch (4–8 cups).',
+          costPerCup: 1,
+          priceRange: [1, 2],
+          cupsRange: [4, 8],
+          defaultPrice: 5,
+          defaultCups: 16,
+          clue: 'Few buyers today! Set Price $1–$2 and Cups 4–8.',
+          explain: 'Great judgment! Small supply + affordable price keeps customers happy on slow days.',
+        },
+        {
+          kind: 'demand',
+          tag: 'Block Party · High Demand',
+          weather: 'hot',
+          temp: '92°F Sunny',
+          prompt: 'Neighborhood block party! Big crowd wants cold drinks. Set Price to $3–$4 and stock 16–20 cups!',
+          costPerCup: 1,
+          priceRange: [3, 4],
+          cupsRange: [16, 20],
+          defaultPrice: 1,
+          defaultCups: 8,
+          clue: 'Big crowd! Set Price $3–$4 and Cups 16–20.',
+          explain: 'Sold out crowd! Matching high supply (16–20 cups) to high demand maximizes your block party sales.',
+        },
+      ],
+      challenge: [
+        {
+          kind: 'profit',
+          tag: 'Profit = Revenue − Cost',
+          weather: 'hot',
+          temp: '91°F Sunny',
+          cupsSold: 8,
+          price: 3,
+          cost: 9,
+          prompt: 'You sold 8 cups at $3 each, and your supplies cost $9. Dial in your exact Profit!',
+          clue: 'Revenue = 8 × $3 = $24. Now subtract Cost ($9): 24 − 9 = ?',
+          explain: 'Profit = Revenue ($24) − Cost ($9) = $15!',
+        },
+        {
+          kind: 'opportunity',
+          tag: 'Opportunity Cost Trade-Off',
+          weather: 'hot',
+          temp: '93°F Hot',
+          budget: 6,
+          prompt: 'You have $6 for ONE upgrade. Pick the upgrade that earns MORE profit, then open the stand!',
+          options: [
+            { id: 'cooler', title: '🧊 Ice Cooler ($6)', desc: 'Sells 6 extra cups at $2 each ($12 revenue)', extraRev: 12, best: true },
+            { id: 'streamers', title: '🎀 Paper Streamers ($6)', desc: 'Sells 2 extra cups at $2 each ($4 revenue)', extraRev: 4, best: false },
+          ],
+          clue: 'Compare extra revenue: Ice Cooler brings $12 (Profit +$6), while Streamers bring only $4 (Loss -$2)!',
+          explain: 'Ice Cooler earns $6 net profit! Your opportunity cost is giving up the Paper Streamers.',
+        },
+        {
+          kind: 'profit',
+          tag: 'Profit = Revenue − Cost',
+          weather: 'mild',
+          temp: '79°F Sunny',
+          cupsSold: 10,
+          price: 2,
+          cost: 7,
+          prompt: 'You sold 10 cups at $2 each, and your supplies cost $7. Dial in your exact Profit!',
+          clue: 'Revenue = 10 × $2 = $20. Now subtract Cost ($7): 20 − 7 = ?',
+          explain: 'Profit = Revenue ($20) − Cost ($7) = $13!',
+        },
+        {
+          kind: 'opportunity',
+          tag: 'Opportunity Cost Trade-Off',
+          weather: 'mild',
+          temp: '81°F Warm',
+          budget: 8,
+          prompt: 'You have $8 to invest in ONE stand upgrade. Choose the upgrade with the higher profit!',
+          options: [
+            { id: 'juicer', title: '🍋 Fast Juicer ($8)', desc: 'Serves 5 extra cups at $3 each ($15 revenue)', extraRev: 15, best: true },
+            { id: 'chalk', title: '🖍️ Neon Chalk ($8)', desc: 'Serves 3 extra cups at $3 each ($9 revenue)', extraRev: 9, best: false },
+          ],
+          clue: 'Fast Juicer: $15 − $8 = $7 profit. Neon Chalk: $9 − $8 = $1 profit!',
+          explain: 'Fast Juicer earns $7 profit vs. $1 for Neon Chalk — the Neon Chalk was your opportunity cost!',
+        },
+        {
+          kind: 'profit',
+          tag: 'Profit = Revenue − Cost',
+          weather: 'hot',
+          temp: '90°F Sunny',
+          cupsSold: 9,
+          price: 4,
+          cost: 14,
+          prompt: 'Festival day! You sold 9 cups at $4 each, and supplies cost $14. Dial in your exact Profit!',
+          clue: 'Revenue = 9 × $4 = $36. Subtract Cost ($14): 36 − 14 = ?',
+          explain: 'Profit = Revenue ($36) − Cost ($14) = $22!',
+        },
+        {
+          kind: 'opportunity',
+          tag: 'Opportunity Cost Trade-Off',
+          weather: 'cool',
+          temp: '60°F Breezy',
+          budget: 5,
+          prompt: 'Breezy day! You have $5 for ONE stand boost. Choose the option that brings the higher profit!',
+          options: [
+            { id: 'honey', title: '🍯 Warm Honey-Lemon ($5)', desc: 'Sells 4 extra cups at $3 each ($12 revenue)', extraRev: 12, best: true },
+            { id: 'fan', title: '💨 Paper Fans ($5)', desc: 'Sells 1 extra cup at $3 each ($3 revenue)', extraRev: 3, best: false },
+          ],
+          clue: 'On a cool day, Warm Honey-Lemon earns $12 − $5 = $7 profit, while Fans lose money!',
+          explain: 'Warm Honey-Lemon matches the cool weather for $7 profit! Paper Fans were the opportunity cost.',
+        },
+      ],
+    };
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let level = 'warmup';
+    let seed = randomSeed();
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let attemptsThisRound = 0;
+    let roundDone = false;
+    let showBoardClue = false;
+    let standOpened = false;
+
+    // Interactive state per round
+    let pickedItems = new Set();
+    let priceVal = 2;
+    let cupsVal = 10;
+    let profitGuess = 0;
+    let pickedUpgrade = null;
+
+    const diffBar = createDifficultyBar({
+      container: diffBarEl,
+      levels: LEVELS,
+      current: level,
+      onChange: (nextLevel) => {
+        level = nextLevel;
+        startSession(randomSeed());
+      },
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[currentIndex];
+        if (!r) return 'Lemonade Stand Economics Lab complete!';
+        return `${r.tag}. Weather: ${r.temp}. ${r.prompt}`;
+      },
+      () => muted
+    );
+
+    function buildRounds(sessionSeed, tier) {
+      const rng = createRng(`${sessionSeed}:${tier}`);
+      return shuffle(rng, SCENARIOS[tier]).slice(0, TOTAL_ROUNDS);
+    }
+
+    function updateHud() {
+      const shownRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${shownRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.className = 'g-streak';
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.className = 'g-streak is-empty';
+        streakEl.textContent = '';
+      }
+    }
+
+    function renderStandSvg(r) {
+      const skyBg = r.weather === 'hot' ? '#fef08a' : r.weather === 'cool' ? '#cbd5e1' : '#bae6fd';
+      const sunOrCloud = r.weather === 'cool'
+        ? `<ellipse cx="74" cy="34" rx="28" ry="15" fill="#f8fafc"/><ellipse cx="94" cy="38" rx="22" ry="13" fill="#e2e8f0"/>`
+        : `<circle cx="72" cy="34" r="19" fill="#f59e0b"/><circle cx="72" cy="34" r="13" fill="#fde047"/>`;
+
+      const boardTitle = showBoardClue ? 'CHALKBOARD CLUE' : 'LEMONADE STAND';
+      const boardLine = showBoardClue
+        ? (r.kind === 'budget' ? `Budget: $${r.budget} · Needs only!`
+          : r.kind === 'demand' ? `Try $${r.priceRange[0]}-$${r.priceRange[1]} · ${r.cupsRange[0]}-${r.cupsRange[1]} cups`
+          : r.kind === 'profit' ? `Rev $${r.cupsSold * r.price} - Cost $${r.cost}`
+          : 'Pick higher net profit!')
+        : (r.kind === 'demand' ? `$${priceVal}/cup · ${cupsVal} cups`
+          : r.kind === 'profit' ? `Profit: $${profitGuess}`
+          : `Weather: ${r.temp}`);
+
+      const customers = standOpened
+        ? `<g>
+            <circle cx="430" cy="112" r="11" fill="#f97316"/>
+            <rect x="421" y="124" width="18" height="24" rx="6" fill="#0d9488"/>
+            <circle cx="468" cy="115" r="10" fill="#8b5cf6"/>
+            <rect x="460" y="126" width="16" height="22" rx="6" fill="#3b82f6"/>
+            <circle cx="504" cy="113" r="11" fill="#ec4899"/>
+            <rect x="495" y="125" width="18" height="23" rx="6" fill="#f59e0b"/>
+          </g>`
+        : `<g opacity="0.65">
+            <circle cx="462" cy="116" r="10" fill="#64748b"/>
+            <rect x="454" y="127" width="16" height="21" rx="6" fill="#94a3b8"/>
+          </g>`;
+
+      return `
+        <svg class="ls-stand-svg" viewBox="0 0 560 170" role="img" aria-label="Lemonade Stand illustration">
+          <rect width="560" height="170" fill="${skyBg}"/>
+          ${sunOrCloud}
+          <text x="115" y="38" fill="#0f172a" font-size="13" font-weight="800">${r.temp}</text>
+          <!-- Ground -->
+          <rect y="138" width="560" height="32" fill="#86efac"/>
+          <!-- Stand Poles -->
+          <rect x="172" y="56" width="10" height="86" fill="#92400e"/>
+          <rect x="358" y="56" width="10" height="86" fill="#92400e"/>
+          <!-- Awning -->
+          <rect x="156" y="34" width="228" height="26" rx="8" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+          <rect x="184" y="34" width="28" height="26" fill="#0d9488"/>
+          <rect x="240" y="34" width="28" height="26" fill="#0d9488"/>
+          <rect x="296" y="34" width="28" height="26" fill="#0d9488"/>
+          <rect x="352" y="34" width="24" height="26" rx="4" fill="#0d9488"/>
+          <!-- Pitcher & Cups on Counter -->
+          <rect x="196" y="78" width="26" height="24" rx="5" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          <rect x="234" y="88" width="12" height="14" rx="2" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+          <rect x="250" y="88" width="12" height="14" rx="2" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+          <!-- Coin Jar -->
+          <rect x="312" y="76" width="32" height="26" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="328" y="94" text-anchor="middle" fill="#92400e" font-size="13" font-weight="900">$</text>
+          <!-- Counter & Chalkboard -->
+          <rect x="164" y="102" width="212" height="44" rx="6" fill="#b45309"/>
+          <rect x="176" y="108" width="188" height="32" rx="5" fill="${showBoardClue ? '#fef3c7' : '#1e293b'}" stroke="${showBoardClue ? '#f59e0b' : '#475569'}" stroke-width="2"/>
+          <text x="270" y="120" text-anchor="middle" fill="${showBoardClue ? '#b45309' : '#94a3b8'}" font-size="8.5" font-weight="800">${boardTitle}</text>
+          <text x="270" y="134" text-anchor="middle" fill="${showBoardClue ? '#78350f' : '#fde047'}" font-size="11.5" font-weight="900">${boardLine}</text>
+          <!-- Customer Queue -->
+          ${customers}
+        </svg>
+      `;
+    }
+
+    function getCartCost(r) {
+      return r.items.reduce((sum, it) => sum + (pickedItems.has(it.id) ? it.cost : 0), 0);
+    }
+
+    function renderStatsStrip(r) {
+      if (r.kind === 'budget') {
+        const spent = getCartCost(r);
+        const left = r.budget - spent;
+        const overCls = left < 0 ? ' is-over' : spent > 0 ? ' is-good' : '';
+        return `
+          <span class="ls-stat-pill">🪙 Budget: $${r.budget}</span>
+          <span class="ls-stat-pill${overCls}">🛒 Cart: $${spent}</span>
+          <span class="ls-stat-pill${overCls}">💰 Left: $${left}</span>
+        `;
+      }
+      if (r.kind === 'demand') {
+        const estCost = cupsVal * r.costPerCup;
+        const estRev = cupsVal * priceVal;
+        return `
+          <span class="ls-stat-pill">🏷️ Price: $${priceVal}/cup</span>
+          <span class="ls-stat-pill">🥤 Supply: ${cupsVal} cups</span>
+          <span class="ls-stat-pill">📦 Cost: $${estCost} ($${r.costPerCup}/cup)</span>
+          <span class="ls-stat-pill is-good">💵 Max Sales: $${estRev}</span>
+        `;
+      }
+      if (r.kind === 'profit') {
+        return `
+          <span class="ls-stat-pill">🥤 Sold: ${r.cupsSold} cups</span>
+          <span class="ls-stat-pill">🏷️ Price: $${r.price}/cup</span>
+          <span class="ls-stat-pill">📦 Supply Cost: $${r.cost}</span>
+        `;
+      }
+      return `
+        <span class="ls-stat-pill">🪙 Upgrade Budget: $${r.budget}</span>
+        <span class="ls-stat-pill">⚖️ Pick 1 Upgrade</span>
+      `;
+    }
+
+    function renderControlPanel(r) {
+      if (r.kind === 'budget') {
+        return `
+          <section class="ls-panel">
+            <h2 class="ls-panel-title">Tap Supplies to Add/Remove From Your Stand Cart</h2>
+            <div class="ls-items-grid" id="items-grid">
+              ${r.items.map((it) => {
+                const picked = pickedItems.has(it.id);
+                let cls = 'ls-item-btn';
+                if (roundDone) {
+                  if (it.need) cls += ' is-correct';
+                  else if (picked) cls += ' is-wrong';
+                } else if (picked) {
+                  cls += ' is-picked';
+                }
+                return `
+                  <button type="button" class="${cls}" data-item="${it.id}" ${roundDone ? 'disabled' : ''}>
+                    <span class="ls-item-emoji" aria-hidden="true">${it.emoji}</span>
+                    <span class="ls-item-name">${it.name}</span>
+                    <span class="ls-item-cost">$${it.cost}${roundDone ? (it.need ? ' · Need' : ' · Want') : ''}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      if (r.kind === 'demand') {
+        return `
+          <section class="ls-panel">
+            <h2 class="ls-panel-title">Adjust Your Price &amp; Cup Supply for Today's Weather</h2>
+            <div class="ls-sliders">
+              <div class="ls-slider-box">
+                <div class="ls-slider-head">
+                  <span>🏷️ Price per Cup</span>
+                  <span class="ls-slider-val" id="price-val">$${priceVal}</span>
+                </div>
+                <input type="range" class="ls-range" id="price-slider" min="1" max="5" step="1" value="${priceVal}" aria-label="Price per cup" ${roundDone ? 'disabled' : ''}>
+                <div class="ls-range-ticks"><span>$1</span><span>$2</span><span>$3</span><span>$4</span><span>$5</span></div>
+              </div>
+              <div class="ls-slider-box">
+                <div class="ls-slider-head">
+                  <span>🥤 Cups to Prep</span>
+                  <span class="ls-slider-val" id="cups-val">${cupsVal} cups</span>
+                </div>
+                <input type="range" class="ls-range" id="cups-slider" min="4" max="20" step="2" value="${cupsVal}" aria-label="Cups to prep" ${roundDone ? 'disabled' : ''}>
+                <div class="ls-range-ticks"><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span></div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (r.kind === 'profit') {
+        const revenue = r.cupsSold * r.price;
+        return `
+          <section class="ls-panel">
+            <h2 class="ls-panel-title">Cash Register: Dial In Today's Profit (Revenue − Cost)</h2>
+            <div class="ls-ledger">
+              <div class="ls-ledger-cell">
+                <div class="ls-ledger-lbl">Cups × Price</div>
+                <div class="ls-ledger-num">${r.cupsSold} × $${r.price}</div>
+              </div>
+              <div class="ls-ledger-cell">
+                <div class="ls-ledger-lbl">Total Revenue</div>
+                <div class="ls-ledger-num">${showBoardClue || roundDone ? `$${revenue}` : '?'}</div>
+              </div>
+              <div class="ls-ledger-cell">
+                <div class="ls-ledger-lbl">Supply Cost</div>
+                <div class="ls-ledger-num">− $${r.cost}</div>
+              </div>
+            </div>
+            <div class="ls-stepper-row">
+              <button type="button" class="ls-step-btn" data-step="-5" ${roundDone ? 'disabled' : ''}>−$5</button>
+              <button type="button" class="ls-step-btn" data-step="-1" ${roundDone ? 'disabled' : ''}>−$1</button>
+              <div class="ls-profit-display" id="profit-display">$${profitGuess}</div>
+              <button type="button" class="ls-step-btn" data-step="1" ${roundDone ? 'disabled' : ''}>+$1</button>
+              <button type="button" class="ls-step-btn" data-step="5" ${roundDone ? 'disabled' : ''}>+$5</button>
+            </div>
+          </section>
+        `;
+      }
+
+      // opportunity cost
+      return `
+        <section class="ls-panel">
+          <h2 class="ls-panel-title">Choose the Better-Profit Upgrade (Budget: $${r.budget})</h2>
+          <div class="ls-opp-grid">
+            ${r.options.map((opt) => {
+              let cls = 'ls-opp-card';
+              if (roundDone) {
+                if (opt.best) cls += ' is-correct';
+                else if (pickedUpgrade === opt.id) cls += ' is-wrong';
+              } else if (pickedUpgrade === opt.id) {
+                cls += ' is-picked';
+              }
+              return `
+                <button type="button" class="${cls}" data-opp="${opt.id}" ${roundDone ? 'disabled' : ''}>
+                  <span class="ls-opp-title">${opt.title}</span>
+                  <span class="ls-opp-desc">${opt.desc}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderRound() {
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+      const r = rounds[currentIndex];
+      attemptsThisRound = 0;
+      roundDone = false;
+      showBoardClue = false;
+      standOpened = false;
+      pickedItems = new Set();
+      priceVal = r.defaultPrice || 2;
+      cupsVal = r.defaultCups || 10;
+      profitGuess = 0;
+      pickedUpgrade = null;
+      updateHud();
+
+      cardEl.innerHTML = `
+        <div class="ls-scenario-banner">
+          <span class="ls-scenario-tag">${r.tag}</span>
+          <p class="ls-scenario-text">${r.prompt}</p>
+        </div>
+
+        <div class="ls-stand-wrap" id="stand-wrap">
+          <div id="stand-svg-host">${renderStandSvg(r)}</div>
+          <div class="ls-stats-strip" id="stats-strip">${renderStatsStrip(r)}</div>
+        </div>
+
+        <div id="controls-host">${renderControlPanel(r)}</div>
+
+        <div class="g-feedback is-empty" id="feedback" aria-live="polite">
+          Set up your lemonade stand above, then press "Open Stand!" to see how customers respond!
+        </div>
+        <div class="g-actions" id="action-row">
+          <button type="button" class="g-btn g-btn-primary" id="open-btn">🍋 Open Stand!</button>
+        </div>
+      `;
+
+      bindControlHandlers();
+      document.getElementById('open-btn').addEventListener('click', handleOpenStand);
+      bridge.reportHeight();
+    }
+
+    function refreshDynamicUI() {
+      const r = rounds[currentIndex];
+      document.getElementById('stand-svg-host').innerHTML = renderStandSvg(r);
+      document.getElementById('stats-strip').innerHTML = renderStatsStrip(r);
+      document.getElementById('controls-host').innerHTML = renderControlPanel(r);
+      bindControlHandlers();
+      bridge.reportHeight();
+    }
+
+    function bindControlHandlers() {
+      const r = rounds[currentIndex];
+      if (r.kind === 'budget') {
+        document.querySelectorAll('[data-item]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (roundDone) return;
+            const id = btn.dataset.item;
+            if (pickedItems.has(id)) pickedItems.delete(id);
+            else pickedItems.add(id);
+            playTone('pop', muted);
+            refreshDynamicUI();
+          });
+        });
+      } else if (r.kind === 'demand') {
+        const pSlider = document.getElementById('price-slider');
+        const cSlider = document.getElementById('cups-slider');
+        if (pSlider) {
+          pSlider.addEventListener('input', () => {
+            priceVal = Number(pSlider.value);
+            document.getElementById('price-val').textContent = `$${priceVal}`;
+            document.getElementById('stand-svg-host').innerHTML = renderStandSvg(r);
+            document.getElementById('stats-strip').innerHTML = renderStatsStrip(r);
+          });
+        }
+        if (cSlider) {
+          cSlider.addEventListener('input', () => {
+            cupsVal = Number(cSlider.value);
+            document.getElementById('cups-val').textContent = `${cupsVal} cups`;
+            document.getElementById('stand-svg-host').innerHTML = renderStandSvg(r);
+            document.getElementById('stats-strip').innerHTML = renderStatsStrip(r);
+          });
+        }
+      } else if (r.kind === 'profit') {
+        document.querySelectorAll('[data-step]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (roundDone) return;
+            const delta = Number(btn.dataset.step);
+            profitGuess = Math.max(0, Math.min(60, profitGuess + delta));
+            playTone('pop', muted);
+            document.getElementById('profit-display').textContent = `$${profitGuess}`;
+            document.getElementById('stand-svg-host').innerHTML = renderStandSvg(r);
+          });
+        });
+      } else if (r.kind === 'opportunity') {
+        document.querySelectorAll('[data-opp]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (roundDone) return;
+            pickedUpgrade = btn.dataset.opp;
+            playTone('pop', muted);
+            refreshDynamicUI();
+          });
+        });
+      }
+    }
+
+    function evaluateRound(r) {
+      if (r.kind === 'budget') {
+        const needs = r.items.filter((it) => it.need).map((it) => it.id);
+        const wantsPicked = r.items.filter((it) => !it.need && pickedItems.has(it.id));
+        const missingNeeds = needs.filter((id) => !pickedItems.has(id));
+        const overBudget = getCartCost(r) > r.budget;
+        const ok = wantsPicked.length === 0 && missingNeeds.length === 0 && !overBudget;
+        return { ok, incomplete: pickedItems.size === 0 };
+      }
+      if (r.kind === 'demand') {
+        const priceOk = priceVal >= r.priceRange[0] && priceVal <= r.priceRange[1];
+        const cupsOk = cupsVal >= r.cupsRange[0] && cupsVal <= r.cupsRange[1];
+        return { ok: priceOk && cupsOk, incomplete: false };
+      }
+      if (r.kind === 'profit') {
+        const expected = r.cupsSold * r.price - r.cost;
+        return { ok: profitGuess === expected, incomplete: false, expected };
+      }
+      if (r.kind === 'opportunity') {
+        if (!pickedUpgrade) return { ok: false, incomplete: true };
+        const chosen = r.options.find((o) => o.id === pickedUpgrade);
+        return { ok: Boolean(chosen && chosen.best), incomplete: false };
+      }
+      return { ok: false, incomplete: false };
+    }
+
+    function showNextButton() {
+      const actionRow = document.getElementById('action-row');
+      actionRow.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+        currentIndex + 1 >= rounds.length ? 'See Stand Results →' : 'Next Day →'
+      }</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        stopSpeech();
+        currentIndex++;
+        renderRound();
+      });
+      bridge.reportHeight();
+    }
+
+    function handleOpenStand() {
+      if (roundDone) return;
+      const r = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      const standWrap = document.getElementById('stand-wrap');
+
+      const res = evaluateRound(r);
+      if (res.incomplete) {
+        playTone('wrong', muted);
+        shakeEl(standWrap);
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = r.kind === 'budget'
+          ? 'Tap at least one supply item to put in your cart first!'
+          : 'Choose one upgrade option before opening your stand!';
+        return;
+      }
+
+      attemptsThisRound++;
+
+      if (res.ok) {
+        roundDone = true;
+        standOpened = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        popEl(standWrap);
+        if (isStreak) {
+          popEl(streakEl);
+          showFloatingBadge(standWrap, `🔥 ${streak}x Streak!`);
+        } else if (attemptsThisRound === 1) {
+          showFloatingBadge(standWrap, '💵 Cha-Ching!');
+        }
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Stand Success! ${r.explain}`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.tag,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        refreshDynamicUI();
+        showNextButton();
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      streak = 0;
+      updateHud();
+      shakeEl(standWrap);
+
+      if (attemptsThisRound === 1) {
+        // Step 1: chalkboard clue
+        showBoardClue = true;
+        playTone('hint', muted);
+        const hintMsg = `Check the stand chalkboard clue! ${r.clue}`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintMsg;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.tag,
+          hintText: hintMsg,
+        });
+        refreshDynamicUI();
+      } else {
+        // Step 2: reveal exact breakdown + Next button
+        roundDone = true;
+        showBoardClue = true;
+        standOpened = true;
+        if (r.kind === 'profit') profitGuess = r.cupsSold * r.price - r.cost;
+        if (r.kind === 'demand') {
+          priceVal = r.priceRange[0];
+          cupsVal = r.cupsRange[0];
+        }
+        playTone('wrong', muted);
+
+        fb.className = 'g-feedback is-bad';
+        fb.textContent = `Economics Breakdown: ${r.explain}`;
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.tag,
+          hintText: r.explain,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        refreshDynamicUI();
+        showNextButton();
+      }
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Young Economist Complete!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Week)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      diffBar.setCurrent(level);
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Wheel &amp; Mixing Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .cw-section {
+      margin-bottom: 12px;
+    }
+    .cw-wheel-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .cw-wheel-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .cw-wheel-svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+    }
+    .cw-legend-box {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .cw-legend-title {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .cw-legend-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cw-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cw-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 5px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+    .cw-tag-pill.is-sec {
+      border-style: dashed;
+    }
+    .cw-eq-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+    }
+    .cw-eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .cw-splash-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 56px;
+    }
+    .cw-splash-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ws-ink);
+      text-align: center;
+    }
+    .cw-op {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .cw-eq-blank {
+      min-width: 82px;
+      height: 28px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .cw-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .cw-sort-card,
+    .cw-value-card {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+    .cw-subhead {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .cw-subhint {
+      margin: 0 0 8px;
+      font-size: 11.5px;
+      color: var(--ws-muted);
+    }
+    .cw-sort-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .cw-sort-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      border: 1.25px solid var(--ws-border);
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cw-sort-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cw-swatch-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid #111827;
+      flex-shrink: 0;
+    }
+    .cw-wc-choices {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .cw-wc-opt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      border: 1.5px solid #64748b;
+      font-size: 11px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .sheet.show-answers .cw-wc-opt[data-correct="true"] {
+      border-color: var(--ws-answer);
+      background: var(--ws-answer-bg);
+      color: var(--ws-answer);
+      border-width: 2px;
+    }
+    .cw-value-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 4px 0 8px;
+    }
+    .cw-fill-line {
+      font-size: 12px;
+      margin: 5px 0 0;
+      line-height: 1.6;
+    }
+    .cw-fill-line .ws-blank {
+      min-width: 68px;
+      height: 20px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    @media print {
+      .cw-section {
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #6101</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Color Wheel &amp; Mixing Lab <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Visual Arts &bull; Primary &amp; Secondary Colors, Warm/Cool &amp; Value (Pre-K&ndash;4)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; art/color-wheel-mixing-worksheet</span>
+        <span id="ws-footer-seed">Sheet #6101</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    // Standard 6-part RYB color wheel in clockwise order
+    const WHEEL_COLORS = [
+      { id: 'red', name: 'Red', code: 'R', kind: 'P', hex: '#ef4444', tint: '#fecaca', pattern: 'pat-diag' },
+      { id: 'orange', name: 'Orange', code: 'O', kind: 'S', hex: '#f97316', tint: '#fed7aa', pattern: 'pat-dots' },
+      { id: 'yellow', name: 'Yellow', code: 'Y', kind: 'P', hex: '#facc15', tint: '#fef08a', pattern: 'pat-horiz' },
+      { id: 'green', name: 'Green', code: 'G', kind: 'S', hex: '#22c55e', tint: '#bbf7d0', pattern: 'pat-grid' },
+      { id: 'blue', name: 'Blue', code: 'B', kind: 'P', hex: '#3b82f6', tint: '#bfdbfe', pattern: 'pat-vert' },
+      { id: 'purple', name: 'Purple', code: 'P', kind: 'S', hex: '#a855f7', tint: '#e9d5ff', pattern: 'pat-cross' },
+    ];
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad),
+      };
+    }
+
+    function describeWedge(cx, cy, rOuter, rInner, startDeg, endDeg) {
+      const o1 = polarToCartesian(cx, cy, rOuter, startDeg);
+      const o2 = polarToCartesian(cx, cy, rOuter, endDeg);
+      const i2 = polarToCartesian(cx, cy, rInner, endDeg);
+      const i1 = polarToCartesian(cx, cy, rInner, startDeg);
+      return [
+        `M ${o1.x.toFixed(2)} ${o1.y.toFixed(2)}`,
+        `A ${rOuter} ${rOuter} 0 0 1 ${o2.x.toFixed(2)} ${o2.y.toFixed(2)}`,
+        `L ${i2.x.toFixed(2)} ${i2.y.toFixed(2)}`,
+        `A ${rInner} ${rInner} 0 0 0 ${i1.x.toFixed(2)} ${i1.y.toFixed(2)}`,
+        'Z',
+      ].join(' ');
+    }
+
+    function drawColorWheelSVG(rotationSteps, blankKind) {
+      const cx = 140;
+      const cy = 128;
+      const rOuter = 108;
+      const rInner = 34;
+
+      const wedges = WHEEL_COLORS.map((c, idx) => {
+        const startDeg = ((idx + rotationSteps) * 60 - 30) % 360;
+        const endDeg = startDeg + 60;
+        const midDeg = startDeg + 30;
+        const isBlank = c.kind === blankKind;
+        const path = describeWedge(cx, cy, rOuter, rInner, startDeg, endDeg);
+        const labelPos = polarToCartesian(cx, cy, 74, midDeg);
+        const badgePos = polarToCartesian(cx, cy, 48, midDeg);
+
+        return `
+          <g>
+            <path d="${path}" fill="${isBlank ? '#ffffff' : c.tint}" stroke="${INK}" stroke-width="2.2"/>
+            ${isBlank ? '' : `<path d="${path}" fill="url(#${c.pattern})" opacity="0.28"/>`}
+            <circle cx="${badgePos.x.toFixed(1)}" cy="${badgePos.y.toFixed(1)}" r="10" fill="#ffffff" stroke="${INK}" stroke-width="1.5" ${c.kind === 'S' ? 'stroke-dasharray="3 2"' : ''}/>
+            <text x="${badgePos.x.toFixed(1)}" y="${(badgePos.y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${INK}">${c.kind}</text>
+            ${
+              isBlank
+                ? `
+                  <rect x="${(labelPos.x - 27).toFixed(1)}" y="${(labelPos.y - 11).toFixed(1)}" width="54" height="22" rx="5" fill="#ffffff" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <text class="ws-answer" x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${c.name}</text>
+                `
+                : `
+                  <rect x="${(labelPos.x - 26).toFixed(1)}" y="${(labelPos.y - 11).toFixed(1)}" width="52" height="22" rx="5" fill="#ffffff" stroke="${INK}" stroke-width="1.2"/>
+                  <text x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">${c.name}</text>
+                `
+            }
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg class="cw-wheel-svg" viewBox="0 0 280 256" role="img" aria-label="Six-segment primary and secondary color wheel">
+          <defs>
+            <pattern id="pat-diag" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="${INK}" stroke-width="1.6"/>
+            </pattern>
+            <pattern id="pat-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="1.4" fill="${INK}"/>
+            </pattern>
+            <pattern id="pat-horiz" width="8" height="8" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="4" x2="8" y2="4" stroke="${INK}" stroke-width="1.4"/>
+            </pattern>
+            <pattern id="pat-vert" width="8" height="8" patternUnits="userSpaceOnUse">
+              <line x1="4" y1="0" x2="4" y2="8" stroke="${INK}" stroke-width="1.4"/>
+            </pattern>
+            <pattern id="pat-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+              <path d="M 8 0 L 0 0 0 8" fill="none" stroke="${INK}" stroke-width="1.2"/>
+            </pattern>
+            <pattern id="pat-cross" width="8" height="8" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="8" y2="8" stroke="${INK}" stroke-width="1.2"/>
+              <line x1="8" y1="0" x2="0" y2="8" stroke="${INK}" stroke-width="1.2"/>
+            </pattern>
+          </defs>
+          ${wedges}
+          <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#ffffff" stroke="${INK}" stroke-width="2.4"/>
+          <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="11" font-weight="800" fill="${INK}">COLOR</text>
+          <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="11" font-weight="800" fill="${INK}">WHEEL</text>
+        </svg>
+      `;
+    }
+
+    function drawPaintSplashSVG(label, fillHex, letter) {
+      return `
+        <div class="cw-splash-item">
+          <svg width="42" height="36" viewBox="0 0 48 42" role="img" aria-label="${label} paint splash">
+            <path d="M24 4 C29 4 31 10 36 11 C42 12 45 18 41 23 C38 27 42 33 36 36 C30 39 26 35 21 37 C15 39 9 35 10 29 C11 24 4 21 7 15 C10 10 17 12 19 7 C20 5 22 4 24 4 Z"
+                  fill="${fillHex}" stroke="${INK}" stroke-width="2"/>
+            <text x="24" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="${fillHex === '#1e293b' ? '#ffffff' : INK}">${letter}</text>
+          </svg>
+          <span class="cw-splash-name">${label}</span>
+        </div>
+      `;
+    }
+
+    function drawValueBarSVG(baseColor) {
+      const steps = [
+        { label: 'Lightest', fill: baseColor.lightest, isBlank: false },
+        { label: 'Tint', fill: baseColor.tint, isBlank: true },
+        { label: baseColor.name, fill: baseColor.mid, isBlank: false },
+        { label: 'Shade', fill: baseColor.shade, isBlank: true },
+        { label: 'Darkest', fill: baseColor.darkest, isBlank: false },
+      ];
+      const cellW = 54;
+      const startX = 8;
+      const rects = steps
+        .map((s, i) => {
+          const x = startX + i * cellW;
+          const darkText = i < 3 ? INK : '#ffffff';
+          return `
+            <rect x="${x}" y="14" width="${cellW}" height="34" fill="${s.fill}" stroke="${INK}" stroke-width="1.8"/>
+            <text x="${x + cellW / 2}" y="35" text-anchor="middle" font-size="10.5" font-weight="800" fill="${darkText}">${i === 0 ? '+White' : i === 4 ? '+Black' : i === 2 ? 'Pure' : i === 1 ? 'Light' : 'Dark'}</text>
+            ${
+              s.isBlank
+                ? `
+                  <line x1="${x + 6}" y1="66" x2="${x + cellW - 6}" y2="66" stroke="${INK}" stroke-width="1.5"/>
+                  <text class="ws-answer" x="${x + cellW / 2}" y="62" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor">${s.label}</text>
+                `
+                : `<text x="${x + cellW / 2}" y="63" text-anchor="middle" font-size="10.5" font-weight="700" fill="${INK}">${s.label}</text>`
+            }
+          `;
+        })
+        .join('');
+
+      return `
+        <svg class="cw-value-svg" viewBox="0 0 286 74" role="img" aria-label="Tint and shade value bar for ${baseColor.name}">
+          ${rects}
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'art/color-wheel-mixing-worksheet',
+      defaultSeed: '6101',
+      render({ container, shuffle, randInt, pick }) {
+        // Section 1: Seeded rotation (0..5) and blank set (always leave Secondary or Primary blank so neighbors deduce it)
+        const rotationSteps = randInt(0, 5);
+        const blankKind = pick(['S', 'S', 'P']); // Mostly secondary blanks (classic K-4), sometimes primary blanks for variety
+
+        // Section 2: 3 primary->secondary equations + 1 tint/shade equation
+        const primaryEquations = [
+          { a: { name: 'Red', hex: '#fecaca', code: 'R' }, b: { name: 'Yellow', hex: '#fef08a', code: 'Y' }, ans: 'Orange' },
+          { a: { name: 'Yellow', hex: '#fef08a', code: 'Y' }, b: { name: 'Blue', hex: '#bfdbfe', code: 'B' }, ans: 'Green' },
+          { a: { name: 'Red', hex: '#fecaca', code: 'R' }, b: { name: 'Blue', hex: '#bfdbfe', code: 'B' }, ans: 'Purple' },
+        ].map((eq) => (pick([true, false]) ? eq : { a: eq.b, b: eq.a, ans: eq.ans }));
+
+        const tintShadePool = [
+          { a: { name: 'Red', hex: '#fecaca', code: 'R' }, b: { name: 'White', hex: '#ffffff', code: 'W' }, ans: 'Pink' },
+          { a: { name: 'Blue', hex: '#bfdbfe', code: 'B' }, b: { name: 'White', hex: '#ffffff', code: 'W' }, ans: 'Light Blue' },
+          { a: { name: 'Black', hex: '#1e293b', code: 'Bk' }, b: { name: 'White', hex: '#ffffff', code: 'W' }, ans: 'Gray' },
+          { a: { name: 'Red', hex: '#fecaca', code: 'R' }, b: { name: 'Black', hex: '#1e293b', code: 'Bk' }, ans: 'Dark Red' },
+        ];
+        const equations = shuffle([...primaryEquations, pick(tintShadePool)]);
+
+        // Section 3A: Warm vs Cool sort (3 warm + 3 cool)
+        const warmPool = [
+          { name: 'Red', hex: '#ef4444', fam: 'W' },
+          { name: 'Orange', hex: '#f97316', fam: 'W' },
+          { name: 'Yellow', hex: '#facc15', fam: 'W' },
+          { name: 'Coral', hex: '#fb7185', fam: 'W' },
+        ];
+        const coolPool = [
+          { name: 'Blue', hex: '#3b82f6', fam: 'C' },
+          { name: 'Green', hex: '#22c55e', fam: 'C' },
+          { name: 'Purple', hex: '#a855f7', fam: 'C' },
+          { name: 'Teal', hex: '#14b8a6', fam: 'C' },
+        ];
+        const sortColors = shuffle([
+          ...shuffle(warmPool).slice(0, 3),
+          ...shuffle(coolPool).slice(0, 3),
+        ]);
+
+        // Section 3B: Tint & Shade Value Bar
+        const valueBases = [
+          { name: 'Blue', lightest: '#eff6ff', tint: '#93c5fd', mid: '#3b82f6', shade: '#1d4ed8', darkest: '#1e3a8a' },
+          { name: 'Red', lightest: '#fef2f2', tint: '#fca5a5', mid: '#ef4444', shade: '#b91c1c', darkest: '#7f1d1d' },
+          { name: 'Green', lightest: '#f0fdf4', tint: '#86efac', mid: '#22c55e', shade: '#15803d', darkest: '#14532d' },
+        ];
+        const valueBase = pick(valueBases);
+
+        container.innerHTML = `
+          <section class="ws-section cw-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Complete &amp; Color the 6-Part Color Wheel</h2>
+            <p class="ws-directions">Use the neighbor colors to write the missing <strong>${blankKind === 'S' ? 'Secondary (S)' : 'Primary (P)'}</strong> color names in the dashed boxes, then color each slice.</p>
+            <div class="cw-wheel-layout">
+              <div class="cw-wheel-wrap">
+                ${drawColorWheelSVG(rotationSteps, blankKind)}
+              </div>
+              <aside class="cw-legend-box">
+                <h3 class="cw-legend-title">Artist Color Key</h3>
+                <ul class="cw-legend-list">
+                  <li class="cw-legend-item"><span class="cw-tag-pill">P</span> <span><strong>Primary Colors:</strong> Red, Yellow, Blue</span></li>
+                  <li class="cw-legend-item"><span class="cw-tag-pill is-sec">S</span> <span><strong>Secondary Colors:</strong> Orange, Green, Purple</span></li>
+                  <li class="cw-legend-item"><span>&#9728;&#65039;</span> <span><strong>Warm:</strong> Red, Orange, Yellow</span></li>
+                  <li class="cw-legend-item"><span>&#10052;&#65039;</span> <span><strong>Cool:</strong> Blue, Green, Purple</span></li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          <section class="ws-section cw-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Paint Mixing Equations</h2>
+            <p class="ws-directions">Mix the two paint splashes together. Write the new color on the line.</p>
+            <div class="ws-grid-2">
+              ${equations
+                .map(
+                  (eq) => `
+                <article class="ws-card cw-eq-card">
+                  <div class="cw-eq-row">
+                    ${drawPaintSplashSVG(eq.a.name, eq.a.hex, eq.a.code)}
+                    <span class="cw-op">+</span>
+                    ${drawPaintSplashSVG(eq.b.name, eq.b.hex, eq.b.code)}
+                    <span class="cw-op">=</span>
+                    <span class="ws-blank cw-eq-blank"><span class="ws-answer">${eq.ans}</span></span>
+                  </div>
+                </article>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section cw-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Warm vs. Cool Sort &amp; Value Scale</h2>
+            <div class="cw-bottom-grid">
+              <div class="cw-sort-card">
+                <h3 class="cw-subhead">Warm (W) or Cool (C)?</h3>
+                <p class="cw-subhint">Circle <strong>W</strong> for warm sun/fire colors or <strong>C</strong> for cool ocean/sky colors.</p>
+                <div class="cw-sort-grid">
+                  ${sortColors
+                    .map(
+                      (c) => `
+                    <div class="cw-sort-item">
+                      <span class="cw-sort-label">
+                        <span class="cw-swatch-dot" style="background:${c.hex};"></span>
+                        <span>${c.name}</span>
+                      </span>
+                      <span class="cw-wc-choices">
+                        <span class="cw-wc-opt" ${c.fam === 'W' ? 'data-correct="true"' : ''}>W</span>
+                        <span class="cw-wc-opt" ${c.fam === 'C' ? 'data-correct="true"' : ''}>C</span>
+                      </span>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="cw-value-card">
+                <h3 class="cw-subhead">Tint &amp; Shade Value Bar (${valueBase.name})</h3>
+                <p class="cw-subhint">Label <strong>Tint</strong> and <strong>Shade</strong> on the scale, then complete the rules.</p>
+                ${drawValueBarSVG(valueBase)}
+                <p class="cw-fill-line">Adding <strong>White</strong> makes a lighter <span class="ws-blank"><span class="ws-answer">Tint</span></span>.</p>
+                <p class="cw-fill-line">Adding <strong>Black</strong> makes a darker <span class="ws-blank"><span class="ws-answer">Shade</span></span>.</p>
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

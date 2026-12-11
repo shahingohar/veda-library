@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rainbow Xylophone Melody Studio — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .xy-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .xy-mode-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .xy-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      color: #0369a1;
+    }
+
+    .xy-mode-badge.is-practice {
+      background: #ede9fe;
+      border-color: #c4b5fd;
+      color: #5b21b6;
+    }
+
+    .xy-mode-badge.is-challenge {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    /* Pitch Contour Visualizer (works visually even when muted) */
+    .xy-contour-stage {
+      border-radius: 16px;
+      border: 2px solid #e2e8f0;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      padding: 12px 10px 10px;
+      margin-bottom: 12px;
+    }
+
+    .xy-contour-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .xy-contour-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    .xy-listen-btn {
+      min-height: 48px;
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+
+    .xy-slots-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .xy-slot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 48px;
+      flex: 1 1 0;
+      max-width: 78px;
+    }
+
+    .xy-contour-track {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      overflow: hidden;
+    }
+
+    .xy-contour-dot {
+      position: absolute;
+      left: 50%;
+      transform: translate(-50%, 50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .xy-contour-dot.is-playing {
+      transform: translate(-50%, 50%) scale(1.38);
+      box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.3);
+    }
+
+    .xy-player-pill {
+      width: 100%;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 2px dashed #94a3b8;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #64748b;
+    }
+
+    .xy-player-pill.is-filled {
+      border-style: solid;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    .xy-player-pill.is-wrong {
+      border-color: #ea580c !important;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.35);
+    }
+
+    .xy-player-pill.is-revealed {
+      border-style: solid;
+      border-color: #0d9488;
+    }
+
+    /* Rainbow 8-Bar Xylophone */
+    .xy-rack {
+      border-radius: 18px;
+      border: 2.5px solid #d6c3a5;
+      background: linear-gradient(180deg, #fef8ed 0%, #f5e6cc 100%);
+      padding: 14px 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 2px 8px rgba(146, 108, 60, 0.14);
+    }
+
+    .xy-bars {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(48px, 1fr));
+      gap: 7px;
+      align-items: end;
+    }
+
+    .xy-bar {
+      appearance: none;
+      position: relative;
+      min-width: 48px;
+      min-height: 86px;
+      border-radius: 14px;
+      border: 2.5px solid rgba(15, 23, 42, 0.22);
+      color: #ffffff;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.38);
+      transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+    }
+
+    .xy-bar:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .xy-bar:active:not(:disabled),
+    .xy-bar.is-struck {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 0 18px rgba(79, 70, 229, 0.55);
+      filter: brightness(1.15);
+    }
+
+    .xy-bar:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .xy-bar:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .xy-screw {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(15, 23, 42, 0.3);
+      flex-shrink: 0;
+    }
+
+    .xy-note-name {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    .xy-note-solfege {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.92;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .xy-bar.is-dark-text {
+      color: #1e293b;
+    }
+
+    .xy-bar.is-dark-text .xy-note-name,
+    .xy-bar.is-dark-text .xy-note-solfege {
+      text-shadow: none;
+    }
+
+    .xy-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Mobile 360px: 2 rows of 4 large bars so every bar stays >= 48px wide with 0 overflow */
+    @media (max-width: 560px) {
+      .xy-bars {
+        grid-template-columns: repeat(4, minmax(48px, 1fr));
+        gap: 8px;
+        align-items: stretch;
+      }
+      .xy-bar {
+        height: 76px !important;
+        min-height: 68px;
+        padding: 7px 4px;
+      }
+      .xy-slots-row {
+        gap: 5px;
+      }
+      .xy-slot-col {
+        min-width: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .xy-bar,
+      .xy-contour-dot {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="g-shell">
+    <a class="g-back" href="../../../index.html">&#8592; Back to Veda Library</a>
+
+    <header class="g-topbar">
+      <h1 class="g-title">&#127926; Rainbow Xylophone Melody Studio</h1>
+      <div class="g-hud">
+        <span class="g-pill" id="hud-round">Melody 1 / 6</span>
+        <span class="g-pill g-pill-primary" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" hidden aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" aria-label="Toggle sound">
+          &#128266; Sound
+        </button>
+      </div>
+    </header>
+
+    <div class="xy-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-aloud-btn" aria-label="Read instructions aloud">
+        &#128266; Read Aloud
+      </button>
+    </div>
+
+    <div class="g-progress-track" aria-hidden="true">
+      <div class="g-progress-fill" id="progress-fill" style="width: 0%;"></div>
+    </div>
+
+    <section class="g-card" id="game-card" aria-live="polite">
+      <div class="xy-mode-row">
+        <span class="xy-mode-badge" id="mode-badge">3-Note Step Melodies</span>
+      </div>
+      <h2 class="g-prompt" id="round-prompt">Listen, Watch &amp; Play Back the Melody!</h2>
+      <p class="g-subprompt" id="round-subprompt">Press Listen &amp; Watch to hear and see the notes glow, then tap the rainbow xylophone bars in order.</p>
+
+      <div class="xy-contour-stage">
+        <div class="xy-contour-head">
+          <span class="xy-contour-label">Pitch Contour &amp; Your Notes</span>
+          <button type="button" class="g-btn g-btn-accent xy-listen-btn" id="listen-btn">
+            &#128266; Listen &amp; Watch
+          </button>
+        </div>
+        <div class="xy-slots-row" id="slots-row" aria-label="Melody pitch contour and played notes"></div>
+      </div>
+
+      <div class="xy-rack">
+        <div class="xy-bars" id="xylophone-bars" role="group" aria-label="8-bar C-major rainbow xylophone"></div>
+      </div>
+
+      <div class="xy-actions">
+        <button type="button" class="g-btn" id="undo-btn">&#8617; Undo Note</button>
+        <button type="button" class="g-btn" id="clear-btn">&#128465;&#65039; Clear</button>
+        <button type="button" class="g-btn g-btn-primary" id="check-btn">&#10003; Check Melody!</button>
+        <button type="button" class="g-btn g-btn-accent" id="next-btn" hidden>Next Melody &#8594;</button>
+      </div>
+
+      <div class="g-feedback is-empty" id="feedback" role="status" aria-live="polite">
+        Press Listen &amp; Watch, then tap the xylophone bars to play back the melody!
+      </div>
+    </section>
+
+    <section class="g-card g-summary" id="summary-card" hidden>
+      <div class="g-summary-stars" id="summary-stars" aria-label="Stars earned"></div>
+      <h2 class="g-prompt" id="summary-heading">Super Melody Musician!</h2>
+      <div class="g-summary-score" id="summary-score">0 / 6</div>
+      <p class="g-subprompt" id="summary-msg">You trained your musical ear on steps, skips, and pitch contours!</p>
+      <div class="g-skill-chips">
+        <span class="g-skill-chip">High &amp; Low Pitch</span>
+        <span class="g-skill-chip">Pitch Contour</span>
+        <span class="g-skill-chip">Melodic Ear Training</span>
+      </div>
+      <div class="g-actions">
+        <button type="button" class="g-btn g-btn-primary" id="play-again-btn">&#127926; Play Again (New Round)</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'music/pitch-melody-xylophone-game';
+    const SKILLS = [
+      'Distinguishing high and low pitches on an 8-note C-major scale',
+      'Listening to and reproducing short melodic patterns of steps and skips',
+      'Connecting visual pitch contour height to musical bar order',
+    ];
+    const TOTAL_ROUNDS = 6;
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    // 8-bar C-major rainbow xylophone (C4 to C5)
+    const NOTES = [
+      { idx: 0, id: 'C4', label: 'C', solfege: 'Do', freq: 261.63, color: '#ef4444', darkText: false, heightPx: 146 },
+      { idx: 1, id: 'D4', label: 'D', solfege: 'Re', freq: 293.66, color: '#f97316', darkText: false, heightPx: 138 },
+      { idx: 2, id: 'E4', label: 'E', solfege: 'Mi', freq: 329.63, color: '#facc15', darkText: true,  heightPx: 130 },
+      { idx: 3, id: 'F4', label: 'F', solfege: 'Fa', freq: 349.23, color: '#22c55e', darkText: false, heightPx: 122 },
+      { idx: 4, id: 'G4', label: 'G', solfege: 'Sol', freq: 392.00, color: '#06b6d4', darkText: false, heightPx: 114 },
+      { idx: 5, id: 'A4', label: 'A', solfege: 'La', freq: 440.00, color: '#3b82f6', darkText: false, heightPx: 106 },
+      { idx: 6, id: 'B4', label: 'B', solfege: 'Ti', freq: 493.88, color: '#8b5cf6', darkText: false, heightPx: 98 },
+      { idx: 7, id: 'C5', label: 'C5', solfege: 'Do′', freq: 523.25, color: '#ec4899', darkText: false, heightPx: 90 },
+    ];
+
+    const WARMUP_MELODIES = [
+      { name: 'Climbing Steps', notes: [0, 1, 2], desc: 'steps up from C to E' },
+      { name: 'Stepping Down', notes: [2, 1, 0], desc: 'steps down from E to C' },
+      { name: 'Little Hill', notes: [0, 1, 0], desc: 'steps up and back down' },
+      { name: 'Mid Steps Up', notes: [2, 3, 4], desc: 'steps up from E to G' },
+      { name: 'Gentle Slide', notes: [4, 3, 2], desc: 'steps down from G to E' },
+      { name: 'High Steps', notes: [5, 6, 7], desc: 'steps up to high C5' },
+      { name: 'Sunny Peak', notes: [3, 4, 3], desc: 'steps up to G and back to F' },
+    ];
+
+    const PRACTICE_MELODIES = [
+      { name: 'Happy Triad', notes: [0, 2, 4, 2], desc: 'skips up C-E-G then back to E' },
+      { name: 'Scale Walk', notes: [0, 1, 2, 3], desc: 'walks steadily up C-D-E-F' },
+      { name: 'Homeward Steps', notes: [4, 3, 2, 0], desc: 'steps down then skips home to C' },
+      { name: 'Bouncing Thirds', notes: [0, 2, 1, 3], desc: 'skips up and steps down' },
+      { name: 'Rainbow Arch', notes: [2, 4, 5, 4], desc: 'rises to A and lands on G' },
+      { name: 'High Cascade', notes: [7, 6, 5, 4], desc: 'steps down from high C5 to G' },
+      { name: 'Bell Chime', notes: [4, 2, 4, 0], desc: 'chimes between G, E, and C' },
+    ];
+
+    const CHALLENGE_MELODIES = [
+      { name: 'Octave Leap', notes: [0, 2, 4, 7, 4], desc: 'climbs the C chord all the way to C5' },
+      { name: 'Starry Jump', notes: [0, 4, 5, 4, 2], desc: 'leaps from C to G, peeks at A, and lands on E' },
+      { name: 'Falling Stars', notes: [7, 5, 4, 2, 0], desc: 'skips down from high C5 to low C' },
+      { name: 'Mountain Trail', notes: [1, 3, 5, 3, 1], desc: 'hops up D-F-A and back down' },
+      { name: 'Joyful Fanfare', notes: [0, 2, 4, 5, 7], desc: 'leaps upward to a bright C5 finish' },
+      { name: 'Wave Melody', notes: [4, 7, 5, 2, 0], desc: 'leaps up to C5 then glides down to C' },
+    ];
+
+    // --- Web Audio Xylophone Synth (sandbox-safe) ---
+    let synthCtx = null;
+    function playXylophoneNote(noteIdx) {
+      if (muted || typeof window === 'undefined') return;
+      try {
+        const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextCtor) return;
+        if (!synthCtx) synthCtx = new AudioContextCtor();
+        if (synthCtx.state === 'suspended') synthCtx.resume();
+
+        const note = NOTES[noteIdx];
+        if (!note) return;
+        const now = synthCtx.currentTime;
+
+        const osc1 = synthCtx.createOscillator();
+        const osc2 = synthCtx.createOscillator();
+        const gain = synthCtx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(note.freq, now);
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(note.freq * 3, now);
+
+        const overtoneGain = synthCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.08, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.24, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+        osc1.connect(gain);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(synthCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.52);
+        osc2.stop(now + 0.2);
+      } catch {
+        // Safe fallback when audio is blocked in headless/sandboxed browsers
+      }
+    }
+
+    // --- DOM ---
+    const hudRound = document.getElementById('hud-round');
+    const hudScore = document.getElementById('hud-score');
+    const hudStreak = document.getElementById('hud-streak');
+    const muteBtn = document.getElementById('mute-btn');
+    const readAloudBtn = document.getElementById('read-aloud-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+    const progressFill = document.getElementById('progress-fill');
+    const gameCard = document.getElementById('game-card');
+    const summaryCard = document.getElementById('summary-card');
+    const modeBadge = document.getElementById('mode-badge');
+    const roundPrompt = document.getElementById('round-prompt');
+    const roundSubprompt = document.getElementById('round-subprompt');
+    const listenBtn = document.getElementById('listen-btn');
+    const slotsRow = document.getElementById('slots-row');
+    const barsContainer = document.getElementById('xylophone-bars');
+    const undoBtn = document.getElementById('undo-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const feedbackEl = document.getElementById('feedback');
+    const summaryStars = document.getElementById('summary-stars');
+    const summaryHeading = document.getElementById('summary-heading');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMsg = document.getElementById('summary-msg');
+    const playAgainBtn = document.getElementById('play-again-btn');
+
+    // --- State ---
+    let difficulty = 'warmup';
+    let seed = randomSeed();
+    let rounds = [];
+    let roundIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attempts = 0;
+    let roundLocked = false;
+    let muted = false;
+    let isPlayingDemo = false;
+    let playerNotes = [];
+    let wrongSlotIdx = -1;
+    let revealed = false;
+    let activeDemoTimers = [];
+    let barElements = [];
+
+    function clearDemoTimers() {
+      activeDemoTimers.forEach((id) => clearTimeout(id));
+      activeDemoTimers = [];
+      isPlayingDemo = false;
+      barElements.forEach((el) => el.classList.remove('is-struck'));
+      slotsRow.querySelectorAll('.xy-contour-dot').forEach((d) => d.classList.remove('is-playing'));
+    }
+
+    function flashBar(noteIdx, ms = 260) {
+      const el = barElements[noteIdx];
+      if (!el) return;
+      el.classList.add('is-struck');
+      const t = setTimeout(() => el.classList.remove('is-struck'), ms);
+      activeDemoTimers.push(t);
+    }
+
+    function playMelodySequence(noteSequence) {
+      clearDemoTimers();
+      isPlayingDemo = true;
+      const dots = slotsRow.querySelectorAll('.xy-contour-dot');
+      const stepMs = 420;
+
+      noteSequence.forEach((noteIdx, i) => {
+        const t = setTimeout(() => {
+          playXylophoneNote(noteIdx);
+          flashBar(noteIdx, 300);
+          dots.forEach((d) => d.classList.remove('is-playing'));
+          if (dots[i]) dots[i].classList.add('is-playing');
+        }, i * stepMs);
+        activeDemoTimers.push(t);
+      });
+
+      const endT = setTimeout(() => {
+        dots.forEach((d) => d.classList.remove('is-playing'));
+        isPlayingDemo = false;
+      }, noteSequence.length * stepMs + 160);
+      activeDemoTimers.push(endT);
+    }
+
+    function buildXylophoneBars() {
+      barsContainer.innerHTML = '';
+      barElements = NOTES.map((n) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'xy-bar' + (n.darkText ? ' is-dark-text' : '');
+        btn.style.background = n.color;
+        btn.style.height = `${n.heightPx}px`;
+        btn.setAttribute('aria-label', `Play note ${n.label} (${n.solfege})`);
+        btn.innerHTML = `
+          <span class="xy-screw" aria-hidden="true"></span>
+          <span class="xy-note-name">${n.label}</span>
+          <span class="xy-note-solfege">${n.solfege}</span>
+          <span class="xy-screw" aria-hidden="true"></span>
+        `;
+        btn.addEventListener('click', () => onTapBar(n.idx));
+        barsContainer.appendChild(btn);
+        return btn;
+      });
+    }
+
+    function renderSlots() {
+      const round = rounds[roundIndex];
+      slotsRow.innerHTML = '';
+
+      round.notes.forEach((targetNoteIdx, i) => {
+        const targetNote = NOTES[targetNoteIdx];
+        const col = document.createElement('div');
+        col.className = 'xy-slot-col';
+
+        // Pitch contour dot height: 14% (low C4) to 82% (high C5)
+        const bottomPct = 14 + (targetNoteIdx / 7) * 68;
+        const track = document.createElement('div');
+        track.className = 'xy-contour-track';
+        track.setAttribute('aria-hidden', 'true');
+        const dot = document.createElement('div');
+        dot.className = 'xy-contour-dot';
+        dot.style.bottom = `${bottomPct.toFixed(1)}%`;
+        dot.style.background = targetNote.color;
+        track.appendChild(dot);
+
+        const pill = document.createElement('div');
+        pill.className = 'xy-player-pill';
+        const shownIdx = revealed ? targetNoteIdx : playerNotes[i];
+        if (shownIdx !== undefined) {
+          const n = NOTES[shownIdx];
+          pill.classList.add('is-filled');
+          if (revealed) pill.classList.add('is-revealed');
+          pill.style.background = n.color;
+          pill.style.borderColor = 'rgba(15, 23, 42, 0.25)';
+          if (n.darkText) {
+            pill.style.color = '#1e293b';
+            pill.style.textShadow = 'none';
+          }
+          pill.textContent = n.label;
+        } else {
+          pill.textContent = `${i + 1}`;
+        }
+        if (wrongSlotIdx === i) {
+          pill.classList.add('is-wrong');
+        }
+
+        col.appendChild(track);
+        col.appendChild(pill);
+        slotsRow.appendChild(col);
+      });
+    }
+
+    function updateHud() {
+      hudRound.textContent = `Melody ${Math.min(roundIndex + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      hudScore.textContent = `Score: ${score}`;
+      progressFill.style.width = `${(roundIndex / TOTAL_ROUNDS) * 100}%`;
+      if (streak >= 2) {
+        hudStreak.hidden = false;
+        hudStreak.classList.remove('is-empty');
+        hudStreak.textContent = `🔥 ${streak} Streak`;
+      } else {
+        hudStreak.hidden = true;
+        hudStreak.classList.add('is-empty');
+      }
+    }
+
+    function setFeedback(text, tone = '') {
+      feedbackEl.textContent = text;
+      feedbackEl.className = 'g-feedback' + (tone ? ` is-${tone}` : '');
+    }
+
+    function onTapBar(noteIdx) {
+      playXylophoneNote(noteIdx);
+      flashBar(noteIdx, 220);
+      if (roundLocked) return;
+
+      const round = rounds[roundIndex];
+      if (playerNotes.length < round.notes.length) {
+        wrongSlotIdx = -1;
+        playerNotes.push(noteIdx);
+        renderSlots();
+      }
+    }
+
+    function loadRound() {
+      clearDemoTimers();
+      const round = rounds[roundIndex];
+      attempts = 0;
+      roundLocked = false;
+      revealed = false;
+      wrongSlotIdx = -1;
+      playerNotes = [];
+
+      modeBadge.textContent =
+        difficulty === 'warmup'
+          ? 'Warm-up: 3-Note Steps'
+          : difficulty === 'practice'
+            ? 'Practice: 4-Note Melodies'
+            : 'Challenge: 5-Note Skips & Leaps';
+      modeBadge.className =
+        'xy-mode-badge' +
+        (difficulty === 'practice' ? ' is-practice' : difficulty === 'challenge' ? ' is-challenge' : '');
+
+      roundPrompt.textContent = `Play Back "${round.name}" (${round.notes.length} notes)`;
+      roundSubprompt.textContent =
+        'Tap Listen & Watch to see the bars glow and follow the colored pitch dots, then play it back!';
+
+      checkBtn.hidden = false;
+      undoBtn.hidden = false;
+      clearBtn.hidden = false;
+      nextBtn.hidden = true;
+
+      updateHud();
+      renderSlots();
+      setFeedback('Tap Listen & Watch, then play the rainbow bars in order!', 'empty');
+    }
+
+    function handleCheck() {
+      if (roundLocked) return;
+      const round = rounds[roundIndex];
+
+      if (playerNotes.length < round.notes.length) {
+        shakeEl(slotsRow);
+        playTone('hint', muted);
+        setFeedback(
+          `Play all ${round.notes.length} notes first! You have ${playerNotes.length} of ${round.notes.length}.`,
+          'warn'
+        );
+        return;
+      }
+
+      let firstWrong = -1;
+      for (let i = 0; i < round.notes.length; i++) {
+        if (playerNotes[i] !== round.notes[i]) {
+          firstWrong = i;
+          break;
+        }
+      }
+
+      if (firstWrong === -1) {
+        roundLocked = true;
+        score += 1;
+        streak += 1;
+        updateHud();
+        popEl(slotsRow);
+        playTone(streak >= 3 ? 'streak' : 'correct', muted);
+        showFloatingBadge(slotsRow, streak >= 3 ? `🎵 ${streak}x Streak!` : '🎶 Sweet Melody!');
+        if (streak >= 3) launchConfetti(36);
+
+        const noteStr = round.notes.map((i) => NOTES[i].label).join(' → ');
+        setFeedback(`Bravo! You played ${noteStr} — it ${round.desc}!`, 'good');
+
+        bridge.feedback({
+          kind: streak >= 3 ? 'streak' : 'correct',
+          streak,
+          round: roundIndex + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: roundPrompt.textContent,
+        });
+        bridge.progress({ round: roundIndex + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        checkBtn.hidden = true;
+        undoBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIndex + 1 < TOTAL_ROUNDS ? 'Next Melody →' : 'See My Results ★';
+        return;
+      }
+
+      // Miss handling (2-step visual + audio scaffolding)
+      attempts += 1;
+      streak = 0;
+      updateHud();
+      shakeEl(slotsRow);
+
+      if (attempts === 1) {
+        wrongSlotIdx = firstWrong;
+        playTone('hint', muted);
+        const hintText = `Close! Note #${firstWrong + 1} was different. Watch and listen again, then retry!`;
+        setFeedback(hintText, 'warn');
+        renderSlots();
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: roundIndex + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: roundPrompt.textContent,
+          hintText,
+        });
+        // Replay target melody and clear player's input after a brief beat so they can retry cleanly
+        const t = setTimeout(() => {
+          playerNotes = [];
+          renderSlots();
+          playMelodySequence(round.notes);
+        }, 420);
+        activeDemoTimers.push(t);
+      } else {
+        roundLocked = true;
+        revealed = true;
+        wrongSlotIdx = -1;
+        playTone('wrong', muted);
+        const noteStr = round.notes.map((i) => NOTES[i].label).join(' → ');
+        setFeedback(
+          `Here is the melody: ${noteStr}. Notice how it ${round.desc}!`,
+          'warn'
+        );
+        renderSlots();
+        playMelodySequence(round.notes);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: roundIndex + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: roundPrompt.textContent,
+        });
+        bridge.progress({ round: roundIndex + 1, totalRounds: TOTAL_ROUNDS, score });
+
+        checkBtn.hidden = true;
+        undoBtn.hidden = true;
+        clearBtn.hidden = true;
+        nextBtn.hidden = false;
+        nextBtn.textContent = roundIndex + 1 < TOTAL_ROUNDS ? 'Next Melody →' : 'See My Results ★';
+      }
+    }
+
+    function showSummary() {
+      clearDemoTimers();
+      stopSpeech();
+      gameCard.hidden = true;
+      summaryCard.hidden = false;
+      progressFill.style.width = '100%';
+
+      const stars = computeStars(score, TOTAL_ROUNDS);
+      summaryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      summaryStars.setAttribute('aria-label', `${stars} out of 3 stars`);
+      summaryScore.textContent = `${score} / ${TOTAL_ROUNDS}`;
+      summaryHeading.textContent =
+        stars === 3
+          ? 'Super Melody Musician!'
+          : stars === 2
+            ? 'Awesome Musical Ear!'
+            : 'Great Xylophone Practice!';
+      summaryMsg.textContent = `You played back ${score} of ${TOTAL_ROUNDS} rainbow melodies in ${difficulty} mode!`;
+
+      playTone('complete', muted);
+      launchConfetti(60);
+
+      bridge.complete({
+        score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: { difficulty, stars },
+      });
+    }
+
+    function startSession(newDiff = difficulty) {
+      clearDemoTimers();
+      stopSpeech();
+      difficulty = newDiff;
+      seed = randomSeed();
+      const rng = createRng(seed);
+      const pool =
+        difficulty === 'warmup'
+          ? WARMUP_MELODIES
+          : difficulty === 'practice'
+            ? PRACTICE_MELODIES
+            : CHALLENGE_MELODIES;
+      rounds = shuffle(rng, pool).slice(0, TOTAL_ROUNDS);
+      roundIndex = 0;
+      score = 0;
+      streak = 0;
+      gameCard.hidden = false;
+      summaryCard.hidden = true;
+
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      loadRound();
+    }
+
+    // --- Wire Controls ---
+    createDifficultyBar({
+      container: diffBarEl,
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: difficulty,
+      onChange: (lvl) => {
+        playTone('tap', muted);
+        startSession(lvl);
+      },
+    });
+
+    bindReadAloudButton(
+      readAloudBtn,
+      () => `${roundPrompt.textContent}. ${roundSubprompt.textContent}`,
+      () => muted
+    );
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      muteBtn.innerHTML = muted ? '&#128263; Muted' : '&#128266; Sound';
+      if (muted) stopSpeech();
+    });
+
+    listenBtn.addEventListener('click', () => {
+      const round = rounds[roundIndex];
+      if (!round) return;
+      playMelodySequence(round.notes);
+    });
+
+    undoBtn.addEventListener('click', () => {
+      if (roundLocked || playerNotes.length === 0) return;
+      playerNotes.pop();
+      wrongSlotIdx = -1;
+      playTone('tap', muted);
+      renderSlots();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (roundLocked) return;
+      playerNotes = [];
+      wrongSlotIdx = -1;
+      playTone('tap', muted);
+      renderSlots();
+    });
+
+    checkBtn.addEventListener('click', handleCheck);
+
+    nextBtn.addEventListener('click', () => {
+      clearDemoTimers();
+      playTone('tap', muted);
+      roundIndex += 1;
+      if (roundIndex >= TOTAL_ROUNDS) {
+        showSummary();
+      } else {
+        loadRound();
+      }
+    });
+
+    playAgainBtn.addEventListener('click', () => {
+      playTone('tap', muted);
+      startSession(difficulty);
+    });
+
+    // Boot
+    buildXylophoneBars();
+    bridge.ready();
+    startSession('warmup');
+  </script>
+</body>
+</html>

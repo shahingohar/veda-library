@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 38,
+  "totalItems": 40,
   "items": [
     {
       "id": "math/area-perimeter-angles-worksheet",
@@ -1080,6 +1080,46 @@
       "url": "items/math/number-line-hopper-worksheet/index.html"
     },
     {
+      "id": "math/order-of-operations-bridge-game",
+      "slug": "order-of-operations-bridge-game",
+      "subject": "math",
+      "title": "Order of Operations Bridge",
+      "description": "Reduce multi-step math expressions step by step using PEMDAS to drop wooden planks across a canyon bridge, choosing which operation comes next and evaluating each piece live.",
+      "type": "game",
+      "topics": [
+        "order-of-operations",
+        "expressions",
+        "multiplication",
+        "addition"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Evaluating expressions with parentheses first",
+        "Applying multiplication and division before addition and subtraction",
+        "Evaluating same-priority operations from left to right"
+      ],
+      "standards": [
+        "CCSS.MATH.5.OA.A.1",
+        "CCSS.MATH.5.OA.A.2"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/order-of-operations-bridge-game/index.html"
+    },
+    {
       "id": "math/picture-bar-graph-lab-game",
       "slug": "picture-bar-graph-lab-game",
       "subject": "math",
@@ -1540,6 +1580,47 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/math/symmetry-mirror-studio-game/index.html"
+    },
+    {
+      "id": "math/volume-cube-builder-game",
+      "slug": "volume-cube-builder-game",
+      "subject": "math",
+      "title": "Volume Cube Builder",
+      "description": "Build 3D rectangular prisms out of isometric unit cubes by adjusting length, width, and height layers to hit target volumes with a live V = L × W × H formula readout.",
+      "type": "game",
+      "topics": [
+        "volume",
+        "3d-shapes",
+        "multiplication",
+        "coordinates-volume"
+      ],
+      "grades": [
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        8,
+        11
+      ],
+      "skills": [
+        "Measuring volume by packing and counting unit cubes",
+        "Computing rectangular prism volume using Base × Height (L × W × H)",
+        "Finding a missing dimension from a target volume and base layer"
+      ],
+      "standards": [
+        "CCSS.MATH.5.MD.C.3",
+        "CCSS.MATH.5.MD.C.5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/volume-cube-builder-game/index.html"
     },
     {
       "id": "math/word-problem-tape-diagram-game",

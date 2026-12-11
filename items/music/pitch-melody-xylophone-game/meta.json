@@ -1,0 +1,42 @@
+{
+  "id": "music/pitch-melody-xylophone-game",
+  "slug": "pitch-melody-xylophone-game",
+  "subject": "music",
+  "title": "Rainbow Xylophone Melody Studio",
+  "description": "Listen and watch colorful melodies dance across an 8-bar C-major rainbow xylophone, then tap the bars to play back stepwise tunes, skips, and leaps with Web Audio sound and visual pitch contours.",
+  "type": "game",
+  "topics": [
+    "rhythm",
+    "pitch",
+    "melody",
+    "ear-training"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2",
+    "grade-3"
+  ],
+  "ageRange": [
+    4,
+    9
+  ],
+  "skills": [
+    "Distinguishing high and low pitches on an 8-note C-major scale",
+    "Listening to and reproducing short melodic patterns of steps and skips",
+    "Connecting visual pitch contour height to musical bar order"
+  ],
+  "standards": [
+    "NCAS.MU:Pr4.2",
+    "NCAS.MU:Cr1.1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

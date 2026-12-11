@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "art",
-  "totalItems": 1,
+  "totalItems": 3,
   "items": [
     {
       "id": "art/color-mixing-studio-game",
@@ -48,6 +48,91 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/art/color-mixing-studio-game/index.html"
+    },
+    {
+      "id": "art/color-wheel-mixing-worksheet",
+      "slug": "color-wheel-mixing-worksheet",
+      "subject": "art",
+      "title": "Color Wheel & Mixing Lab Worksheet",
+      "description": "Label and color a 6-segment primary and secondary color wheel, solve visual paint mixing equations, sort warm vs. cool colors, and explore tints and shades. Print-friendly with B&W pattern cues and an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "color-mixing",
+        "color-wheel",
+        "warm-cool-colors"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4"
+      ],
+      "ageRange": [
+        4,
+        10
+      ],
+      "skills": [
+        "Identifying primary and secondary colors on a 6-part color wheel",
+        "Predicting secondary color results from primary paint mixing equations",
+        "Sorting colors into warm and cool color families",
+        "Distinguishing lighter tints (with white) from darker shades (with black)"
+      ],
+      "standards": [
+        "NCAS.VA:Cr2.1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/art/color-wheel-mixing-worksheet/index.html"
+    },
+    {
+      "id": "art/pixel-mosaic-studio-game",
+      "slug": "pixel-mosaic-studio-game",
+      "subject": "art",
+      "title": "Pixel Mosaic Studio",
+      "description": "Pick vibrant paint swatches and tap mosaic tiles to copy colorful pixel art patterns and construct symmetrical mirror-flip mosaics across 3x3, 4x4, and 5x5 grids.",
+      "type": "game",
+      "topics": [
+        "color-mixing",
+        "symmetry",
+        "spatial-reasoning",
+        "pixel-art"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        4,
+        8
+      ],
+      "skills": [
+        "Copying 2D pixel grid patterns by matching rows and columns",
+        "Constructing horizontal mirror-symmetry mosaics across a vertical axis",
+        "Composing geometric shapes and color patterns on a square tile grid"
+      ],
+      "standards": [
+        "NCAS.VA:Cr1.1",
+        "CCSS.MATH.K.G.B.6"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/art/pixel-mosaic-studio-game/index.html"
     }
   ]
 }

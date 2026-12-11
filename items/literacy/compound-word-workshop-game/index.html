@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compound Word Workshop — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .cw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cw-showcase {
+      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 2px solid #5eead4;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .cw-art-frame {
+      width: 150px;
+      height: 120px;
+      margin: 0 auto 8px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .cw-art-frame svg {
+      width: 132px;
+      height: 108px;
+      display: block;
+    }
+
+    .cw-clue {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .cw-workbench {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      border: 2px solid #a5b4fc;
+      border-radius: 18px;
+      padding: 14px 10px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .cw-slots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cw-plus {
+      font-size: 24px;
+      font-weight: 900;
+      color: #6366f1;
+      user-select: none;
+    }
+
+    .cw-slot {
+      min-width: 108px;
+      min-height: 56px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2.5px dashed #818cf8;
+      background: #ffffff;
+      color: #64748b;
+      font-size: 19px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 120ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .cw-slot.is-armed {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .cw-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #e0e7ff;
+      color: #312e81;
+    }
+
+    .cw-slot.is-locked {
+      border-style: solid;
+      border-color: #0d9488;
+      background: #ccfbf1;
+      color: #115e59;
+      cursor: default;
+    }
+
+    .cw-slot.is-over {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      transform: scale(1.04);
+    }
+
+    .cw-fused-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      transition: transform 200ms ease, background 200ms ease;
+    }
+
+    .cw-fused-banner.is-spark {
+      background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+      transform: scale(1.06);
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.35);
+    }
+
+    .cw-tray-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      text-align: center;
+      margin: 0 0 8px;
+    }
+
+    .cw-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cw-tile {
+      min-width: 82px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #4f46e5;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: grab;
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.22);
+      transition: transform 100ms ease, background 130ms ease, box-shadow 130ms ease;
+    }
+
+    .cw-tile:hover:not(:disabled):not(.is-used) {
+      background: #eef2ff;
+      transform: translateY(-2px);
+    }
+
+    .cw-tile.is-selected {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3);
+    }
+
+    .cw-tile.is-used {
+      opacity: 0.32;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    @media (max-width: 480px) {
+      .cw-slot {
+        min-width: 92px;
+        min-height: 50px;
+        padding: 6px 10px;
+        font-size: 16px;
+      }
+      .cw-tile {
+        min-width: 74px;
+        min-height: 46px;
+        padding: 7px 11px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Compound Word Workshop</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="cw-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read clue aloud">🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { speakText, stopSpeech, bindReadAloudButton } from '../../../shared/components/speech.js';
+    import { createTapSlotController, createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/compound-word-workshop-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Combining two smaller root words to build compound words',
+      'Using picture clues to decode compound word meanings',
+      'Distinguishing valid compound word pairs from distractors',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '6044';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '6044';
+    } catch {
+      seed = '6044';
+    }
+
+    // 18 illustrated compound words with verified parts and distractors
+    const WORD_BANK = [
+      {
+        word: 'sunflower', part1: 'sun', part2: 'flower',
+        clue: 'A tall yellow bloom that faces the bright sky!',
+        hint: 'Start with "sun" + a blooming "flower"!',
+        distractors: ['moon', 'leaf', 'grass', 'bee'],
+      },
+      {
+        word: 'rainbow', part1: 'rain', part2: 'bow',
+        clue: 'A colorful arch in the sky after a shower!',
+        hint: 'Drops of "rain" + a curved "bow"!',
+        distractors: ['cloud', 'drop', 'hat', 'star'],
+      },
+      {
+        word: 'cupcake', part1: 'cup', part2: 'cake',
+        clue: 'A tiny frosted treat baked in a paper cup!',
+        hint: 'A little "cup" + a sweet "cake"!',
+        distractors: ['mug', 'pie', 'pan', 'cone'],
+      },
+      {
+        word: 'starfish', part1: 'star', part2: 'fish',
+        clue: 'A five-armed ocean creature shaped like a star!',
+        hint: 'A five-point "star" + an ocean "fish"!',
+        distractors: ['sun', 'crab', 'shell', 'sea'],
+      },
+      {
+        word: 'birdhouse', part1: 'bird', part2: 'house',
+        clue: 'A cozy wooden home built for feathered friends!',
+        hint: 'A chirping "bird" + a tiny "house"!',
+        distractors: ['nest', 'tree', 'barn', 'cage'],
+      },
+      {
+        word: 'snowman', part1: 'snow', part2: 'man',
+        clue: 'A frosty winter buddy with a carrot nose!',
+        hint: 'Cold white "snow" + a smiling "man"!',
+        distractors: ['ice', 'ball', 'boy', 'hat'],
+      },
+      {
+        word: 'butterfly', part1: 'butter', part2: 'fly',
+        clue: 'A colorful garden insect with fluttering wings!',
+        hint: 'Yellow "butter" + wings that "fly"!',
+        distractors: ['honey', 'bug', 'bee', 'wing'],
+      },
+      {
+        word: 'raincoat', part1: 'rain', part2: 'coat',
+        clue: 'A bright waterproof jacket for stormy days!',
+        hint: 'Falling "rain" + a warm "coat"!',
+        distractors: ['boot', 'hat', 'wind', 'vest'],
+      },
+      {
+        word: 'toothbrush', part1: 'tooth', part2: 'brush',
+        clue: 'You use this every morning to keep your smile clean!',
+        hint: 'A shiny "tooth" + a scrubbing "brush"!',
+        distractors: ['paste', 'comb', 'soap', 'hand'],
+      },
+      {
+        word: 'football', part1: 'foot', part2: 'ball',
+        clue: 'A sport played by kicking or throwing an oval ball!',
+        hint: 'Kick with your "foot" + a game "ball"!',
+        distractors: ['hand', 'shoe', 'bat', 'goal'],
+      },
+      {
+        word: 'treehouse', part1: 'tree', part2: 'house',
+        clue: 'A secret wooden fort built high in the branches!',
+        hint: 'A leafy "tree" + a little "house"!',
+        distractors: ['leaf', 'tent', 'bird', 'log'],
+      },
+      {
+        word: 'pancake', part1: 'pan', part2: 'cake',
+        clue: 'A flat, fluffy breakfast treat cooked on a griddle!',
+        hint: 'A frying "pan" + a warm "cake"!',
+        distractors: ['pot', 'pie', 'cup', 'toast'],
+      },
+      {
+        word: 'ladybug', part1: 'lady', part2: 'bug',
+        clue: 'A tiny red beetle covered in black polka dots!',
+        hint: 'A polite "lady" + a spotted "bug"!',
+        distractors: ['ant', 'fly', 'red', 'dot'],
+      },
+      {
+        word: 'popcorn', part1: 'pop', part2: 'corn',
+        clue: 'A crunchy movie snack made from popped kernels!',
+        hint: 'A loud "pop" + yellow "corn"!',
+        distractors: ['snap', 'seed', 'chip', 'nut'],
+      },
+      {
+        word: 'backpack', part1: 'back', part2: 'pack',
+        clue: 'A school bag with straps you carry on your shoulders!',
+        hint: 'Worn on your "back" + a travel "pack"!',
+        distractors: ['book', 'bag', 'sack', 'box'],
+      },
+      {
+        word: 'sailboat', part1: 'sail', part2: 'boat',
+        clue: 'A wind-powered vessel that glides across the water!',
+        hint: 'A white "sail" + a floating "boat"!',
+        distractors: ['wind', 'ship', 'oar', 'wave'],
+      },
+      {
+        word: 'campfire', part1: 'camp', part2: 'fire',
+        clue: 'A glowing blaze for roasting marshmallows outdoors!',
+        hint: 'A forest "camp" + a warm "fire"!',
+        distractors: ['tent', 'wood', 'log', 'flame'],
+      },
+      {
+        word: 'jellyfish', part1: 'jelly', part2: 'fish',
+        clue: 'A wiggly, glowing sea creature with trailing tentacles!',
+        hint: 'Wiggly "jelly" + an ocean "fish"!',
+        distractors: ['star', 'sea', 'crab', 'jam'],
+      },
+    ];
+
+    function renderWordArtSVG(word) {
+      const arts = {
+        sunflower: `<line x1="66" y1="62" x2="66" y2="100" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/><ellipse cx="52" cy="84" rx="11" ry="5" fill="#22c55e" transform="rotate(-25 52 84)"/><g fill="#facc15" stroke="#eab308" stroke-width="1.5"><circle cx="66" cy="22" r="10"/><circle cx="84" cy="30" r="10"/><circle cx="90" cy="48" r="10"/><circle cx="80" cy="64" r="10"/><circle cx="52" cy="64" r="10"/><circle cx="42" cy="48" r="10"/><circle cx="48" cy="30" r="10"/></g><circle cx="66" cy="46" r="15" fill="#78350f"/>`,
+        rainbow: `<path d="M 16 86 A 50 50 0 0 1 116 86" fill="none" stroke="#ef4444" stroke-width="8"/><path d="M 24 86 A 42 42 0 0 1 108 86" fill="none" stroke="#f59e0b" stroke-width="8"/><path d="M 32 86 A 34 34 0 0 1 100 86" fill="none" stroke="#22c55e" stroke-width="8"/><path d="M 40 86 A 26 26 0 0 1 92 86" fill="none" stroke="#3b82f6" stroke-width="8"/><circle cx="24" cy="88" r="12" fill="#e2e8f0"/><circle cx="108" cy="88" r="12" fill="#e2e8f0"/>`,
+        cupcake: `<polygon points="38,56 94,56 84,96 48,96" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/><path d="M 34 56 Q 36 30 66 28 Q 96 30 98 56 Z" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/><circle cx="66" cy="22" r="8" fill="#ef4444"/><circle cx="52" cy="44" r="3" fill="#fef08a"/><circle cx="78" cy="42" r="3" fill="#38bdf8"/>`,
+        starfish: `<polygon points="66,12 78,42 110,44 85,64 94,96 66,78 38,96 47,64 22,44 54,42" fill="#fb923c" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/><circle cx="58" cy="52" r="3" fill="#0f172a"/><circle cx="74" cy="52" r="3" fill="#0f172a"/><path d="M 60 62 Q 66 67 72 62" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>`,
+        birdhouse: `<polygon points="26,50 66,16 106,50" fill="#ef4444" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/><rect x="36" y="50" width="60" height="46" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="3"/><circle cx="66" cy="68" r="11" fill="#451a03"/><line x1="66" y1="84" x2="66" y2="92" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>`,
+        snowman: `<circle cx="66" cy="80" r="22" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/><circle cx="66" cy="48" r="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/><rect x="52" y="20" width="28" height="14" rx="2" fill="#1e293b"/><line x1="46" y1="34" x2="86" y2="34" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><polygon points="66,48 82,52 66,54" fill="#f97316"/><circle cx="61" cy="44" r="2.2" fill="#0f172a"/><circle cx="71" cy="44" r="2.2" fill="#0f172a"/>`,
+        butterfly: `<ellipse cx="42" cy="44" rx="22" ry="18" fill="#818cf8" stroke="#4338ca" stroke-width="2.5"/><ellipse cx="90" cy="44" rx="22" ry="18" fill="#818cf8" stroke="#4338ca" stroke-width="2.5"/><ellipse cx="46" cy="72" rx="16" ry="14" fill="#f472b6" stroke="#be185d" stroke-width="2.5"/><ellipse cx="86" cy="72" rx="16" ry="14" fill="#f472b6" stroke="#be185d" stroke-width="2.5"/><rect x="61" y="28" width="10" height="54" rx="5" fill="#1e293b"/>`,
+        raincoat: `<path d="M 46 28 L 86 28 L 106 58 L 92 66 L 84 52 L 88 94 L 44 94 L 48 52 L 40 66 L 26 58 Z" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/><line x1="66" y1="28" x2="66" y2="94" stroke="#ca8a04" stroke-width="2.5"/><circle cx="74" cy="46" r="3" fill="#b45309"/><circle cx="74" cy="62" r="3" fill="#b45309"/><circle cx="74" cy="78" r="3" fill="#b45309"/>`,
+        toothbrush: `<line x1="20" y1="76" x2="104" y2="38" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/><rect x="84" y="22" width="24" height="16" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" transform="rotate(-24 96 30)"/><path d="M 86 20 Q 98 10 108 18" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>`,
+        football: `<ellipse cx="66" cy="54" rx="44" ry="26" fill="#92400e" stroke="#451a03" stroke-width="3"/><line x1="46" y1="54" x2="86" y2="54" stroke="#ffffff" stroke-width="3.5"/><line x1="54" y1="46" x2="54" y2="62" stroke="#ffffff" stroke-width="3"/><line x1="66" y1="46" x2="66" y2="62" stroke="#ffffff" stroke-width="3"/><line x1="78" y1="46" x2="78" y2="62" stroke="#ffffff" stroke-width="3"/>`,
+        treehouse: `<rect x="56" y="64" width="20" height="36" fill="#92400e"/><circle cx="42" cy="48" r="24" fill="#22c55e"/><circle cx="90" cy="48" r="24" fill="#22c55e"/><circle cx="66" cy="30" r="22" fill="#16a34a"/><rect x="46" y="40" width="40" height="28" fill="#fde68a" stroke="#92400e" stroke-width="2.5"/><polygon points="40,40 66,22 92,40" fill="#d97706"/>`,
+        pancake: `<ellipse cx="66" cy="78" rx="42" ry="12" fill="#d97706" stroke="#92400e" stroke-width="2"/><ellipse cx="66" cy="64" rx="40" ry="12" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><ellipse cx="66" cy="50" rx="38" ry="12" fill="#fbbf24" stroke="#92400e" stroke-width="2"/><rect x="56" y="38" width="20" height="10" rx="2" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>`,
+        ladybug: `<circle cx="66" cy="58" r="28" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><circle cx="66" cy="28" r="13" fill="#1e293b"/><line x1="66" y1="30" x2="66" y2="86" stroke="#1e293b" stroke-width="3"/><circle cx="52" cy="50" r="5" fill="#1e293b"/><circle cx="80" cy="50" r="5" fill="#1e293b"/><circle cx="54" cy="70" r="5" fill="#1e293b"/><circle cx="78" cy="70" r="5" fill="#1e293b"/>`,
+        popcorn: `<polygon points="38,44 94,44 86,96 46,96" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/><line x1="56" y1="44" x2="58" y2="96" stroke="#ffffff" stroke-width="6"/><line x1="76" y1="44" x2="74" y2="96" stroke="#ffffff" stroke-width="6"/><circle cx="48" cy="36" r="11" fill="#fef08a" stroke="#eab308" stroke-width="2"/><circle cx="66" cy="28" r="12" fill="#fef9c3" stroke="#eab308" stroke-width="2"/><circle cx="84" cy="36" r="11" fill="#fef08a" stroke="#eab308" stroke-width="2"/>`,
+        backpack: `<rect x="34" y="26" width="64" height="70" rx="16" fill="#4f46e5" stroke="#312e81" stroke-width="3"/><path d="M 52 26 Q 66 10 80 26" fill="none" stroke="#312e81" stroke-width="5"/><rect x="44" y="54" width="44" height="28" rx="8" fill="#818cf8" stroke="#312e81" stroke-width="2.5"/><line x1="48" y1="62" x2="84" y2="62" stroke="#facc15" stroke-width="3"/>`,
+        sailboat: `<polygon points="66,14 66,64 102,64" fill="#f8fafc" stroke="#64748b" stroke-width="2.5"/><polygon points="62,24 62,64 36,64" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/><polygon points="24,68 108,68 94,90 38,90" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/><path d="M 16 94 Q 66 86 116 94" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>`,
+        campfire: `<line x1="34" y1="88" x2="98" y2="74" stroke="#78350f" stroke-width="9" stroke-linecap="round"/><line x1="34" y1="74" x2="98" y2="88" stroke="#92400e" stroke-width="9" stroke-linecap="round"/><path d="M 66 18 Q 92 48 80 76 Q 66 84 52 76 Q 40 48 66 18 Z" fill="#f97316"/><path d="M 66 36 Q 78 56 72 74 Q 66 78 60 74 Q 54 56 66 36 Z" fill="#facc15"/>`,
+        jellyfish: `<path d="M 32 54 A 34 32 0 0 1 100 54 Z" fill="#c084fc" stroke="#7e22ce" stroke-width="3"/><path d="M 44 54 Q 38 74 46 92" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/><path d="M 60 54 Q 56 76 62 94" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/><path d="M 74 54 Q 78 76 72 94" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/><path d="M 88 54 Q 94 74 86 92" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/>`,
+      };
+      return `<svg viewBox="0 0 132 108" role="img" aria-label="Illustration clue for compound word" xmlns="http://www.w3.org/2000/svg">${arts[word] || arts.sunflower}</svg>`;
+    }
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let slotValues = [null, null]; // [part1, part2]
+    let slotLocked = [false, false];
+    let tilePool = [];
+    let attemptsThisRound = 0;
+    let roundSolved = false;
+    let tapController = null;
+    let currentPromptSpeech = '';
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      return shuffle(rng, WORD_BANK).slice(0, TOTAL_ROUNDS);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function renderRound() {
+      stopSpeech();
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const rSpec = rounds[currentIndex];
+      const rng = createRng(`${ITEM_ID}:${difficulty}:${seed}:${currentIndex}`);
+      attemptsThisRound = 0;
+      roundSolved = false;
+
+      if (difficulty === 'warmup') {
+        slotValues = [rSpec.part1, null];
+        slotLocked = [true, false];
+        tilePool = shuffle(rng, [rSpec.part2, ...rSpec.distractors.slice(0, 2)]);
+      } else if (difficulty === 'practice') {
+        slotValues = [null, null];
+        slotLocked = [false, false];
+        tilePool = shuffle(rng, [rSpec.part1, rSpec.part2, ...rSpec.distractors.slice(0, 2)]);
+      } else {
+        slotValues = [null, null];
+        slotLocked = [false, false];
+        tilePool = shuffle(rng, [rSpec.part1, rSpec.part2, ...rSpec.distractors.slice(0, 4)]);
+      }
+
+      currentPromptSpeech = `${rSpec.clue} Snap the two word parts together to build the compound word.`;
+      updateHud();
+
+      cardEl.innerHTML = `
+        <div class="cw-showcase">
+          <div class="cw-art-frame" id="art-frame">${renderWordArtSVG(rSpec.word)}</div>
+          <p class="cw-clue">${rSpec.clue}</p>
+        </div>
+
+        <div class="cw-workbench" id="workbench">
+          <div class="cw-slots-row">
+            <button type="button" class="cw-slot" data-slot="0" id="slot-0"></button>
+            <span class="cw-plus">+</span>
+            <button type="button" class="cw-slot" data-slot="1" id="slot-1"></button>
+          </div>
+          <div class="cw-fused-banner" id="fused-banner">? + ?</div>
+        </div>
+
+        <p class="cw-tray-label">Tap a word tile, then tap a slot (or drag it in!)</p>
+        <div class="cw-tiles" id="tile-tray"></div>
+
+        <div class="g-actions">
+          <button type="button" class="g-btn g-btn-primary" id="check-btn">Fuse Word!</button>
+          <span id="next-wrap"></span>
+        </div>
+
+        <div class="g-feedback" id="feedback" role="status" aria-live="polite"></div>
+      `;
+
+      syncWorkshopDOM();
+
+      tapController = createTapSlotController({
+        container: cardEl,
+        sourceSelector: '.cw-tile',
+        slotSelector: '.cw-slot',
+        onPlace(sourceEl, slotEl) {
+          if (roundSolved) return;
+          const slotIdx = Number(slotEl.dataset.slot);
+          if (slotLocked[slotIdx]) return;
+          const word = sourceEl.dataset.value;
+          if (!word) return;
+          // If this word was already in the other unlocked slot, clear it there first
+          for (let i = 0; i < 2; i++) {
+            if (!slotLocked[i] && slotValues[i] === word) slotValues[i] = null;
+          }
+          slotValues[slotIdx] = word;
+          playTone('pop', muted);
+          syncWorkshopDOM();
+        },
+        onClear(slotEl) {
+          if (roundSolved) return;
+          const slotIdx = Number(slotEl.dataset.slot);
+          if (slotLocked[slotIdx]) return;
+          slotValues[slotIdx] = null;
+          playTone('tap', muted);
+          syncWorkshopDOM();
+        },
+      });
+
+      document.getElementById('check-btn').addEventListener('click', handleCheck);
+      bridge.reportHeight();
+    }
+
+    function syncWorkshopDOM() {
+      const usedSet = new Set(slotValues.filter(Boolean));
+
+      for (let i = 0; i < 2; i++) {
+        const el = document.getElementById(`slot-${i}`);
+        if (!el) continue;
+        const val = slotValues[i];
+        el.textContent = val || (i === 0 ? 'Part 1' : 'Part 2');
+        el.classList.toggle('is-filled', Boolean(val) && !slotLocked[i]);
+        el.classList.toggle('is-locked', slotLocked[i]);
+        el.dataset.filled = val ? 'true' : 'false';
+        el.disabled = roundSolved || slotLocked[i];
+      }
+
+      const banner = document.getElementById('fused-banner');
+      if (banner) {
+        if (roundSolved) {
+          banner.textContent = `✨ ${slotValues[0]}${slotValues[1]} ✨`;
+          banner.classList.add('is-spark');
+        } else if (slotValues[0] && slotValues[1]) {
+          banner.textContent = `${slotValues[0]} + ${slotValues[1]} → ${slotValues[0]}${slotValues[1]}`;
+          banner.classList.remove('is-spark');
+        } else {
+          banner.textContent = `${slotValues[0] || '___'} + ${slotValues[1] || '___'}`;
+          banner.classList.remove('is-spark');
+        }
+      }
+
+      const tray = document.getElementById('tile-tray');
+      if (tray) {
+        tray.innerHTML = tilePool.map((word) => {
+          const isUsed = usedSet.has(word);
+          return `<button type="button" class="cw-tile ${isUsed ? 'is-used' : ''}" data-value="${word}" draggable="true" aria-pressed="false" ${roundSolved || isUsed ? 'disabled' : ''}>${word}</button>`;
+        }).join('');
+      }
+    }
+
+    function showNextButton() {
+      const wrap = document.getElementById('next-wrap');
+      if (!wrap) return;
+      wrap.innerHTML = `<button type="button" class="g-btn g-btn-accent" id="next-btn">${
+        currentIndex + 1 < rounds.length ? 'Next Word →' : 'See My Results →'
+      }</button>`;
+      document.getElementById('next-btn').addEventListener('click', () => {
+        currentIndex++;
+        renderRound();
+      });
+    }
+
+    function handleCheck() {
+      if (roundSolved) return;
+      const rSpec = rounds[currentIndex];
+      const fb = document.getElementById('feedback');
+      const checkBtn = document.getElementById('check-btn');
+      const benchEl = document.getElementById('workbench');
+
+      if (!slotValues[0] || !slotValues[1]) {
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = 'Snap a word tile into both slots first!';
+        shakeEl(benchEl);
+        playTone('wrong', muted);
+        return;
+      }
+
+      attemptsThisRound++;
+
+      if (slotValues[0] === rSpec.part1 && slotValues[1] === rSpec.part2) {
+        roundSolved = true;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 2;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        syncWorkshopDOM();
+        popEl(benchEl);
+        showFloatingBadge(benchEl, isStreak ? `🔥 ${streak} Streak!` : `✨ ${rSpec.word}!`);
+        if (isStreak) {
+          streakEl.classList.add('is-hot');
+          setTimeout(() => streakEl.classList.remove('is-hot'), 420);
+        }
+        if (!muted) speakText(rSpec.word);
+
+        fb.className = 'g-feedback is-good';
+        fb.textContent = `Fused! "${rSpec.part1}" + "${rSpec.part2}" makes "${rSpec.word}"!`;
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        updateHud();
+        checkBtn.disabled = true;
+        showNextButton();
+        return;
+      }
+
+      // Wrong attempt: 2-step visual scaffold
+      streak = 0;
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        playTone('wrong', muted);
+        shakeEl(benchEl);
+        const hintText = `Not quite! Clue: ${rSpec.hint}`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+      } else {
+        // Miss #2: snap the right tiles into place + Next button
+        slotValues = [rSpec.part1, rSpec.part2];
+        roundSolved = true;
+        syncWorkshopDOM();
+        popEl(benchEl);
+        playTone('hint', muted);
+        if (!muted) speakText(rSpec.word);
+
+        const hintText = `Workshop Match: "${rSpec.part1}" + "${rSpec.part2}" = "${rSpec.word}"!`;
+        fb.className = 'g-feedback is-hint';
+        fb.textContent = hintText;
+        checkBtn.disabled = true;
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: currentPromptSpeech,
+          hintText,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        showNextButton();
+      }
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(56);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="g-summary-score">${score} / ${rounds.length} First-Try Words</div>
+          <p class="g-subprompt">Best streak: ${bestStreak} • Level: ${difficulty.toUpperCase()}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Build New Words</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startSession();
+      },
+    });
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>
