@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Human Body X-Ray &amp; Organ Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .hb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hb-mission-card {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 2px solid #818cf8;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .hb-mission-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .hb-mission-text {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+
+    .hb-mission-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .hb-scanner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .hb-scan-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+
+    .hb-scan-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .hb-scan-btn.is-active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .hb-scan-btn[data-scan="xray"].is-active {
+      background: #0369a1;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+
+    .hb-scan-btn[data-scan="hints"].is-active {
+      background: #0d9488;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    .hb-lab-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .hb-viewport {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 260 / 340;
+      margin: 0 auto;
+      border-radius: 20px;
+      border: 2.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+      overflow: hidden;
+      transition: background 220ms ease, border-color 220ms ease;
+    }
+
+    .hb-viewport.is-xray {
+      background: radial-gradient(circle at 50% 42%, #0c4a6e 0%, #082f49 65%, #020617 100%);
+      border-color: #38bdf8;
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .hb-viewport.is-hints {
+      background: linear-gradient(180deg, #f0fdfa 0%, #eef2ff 100%);
+      border-color: #0d9488;
+    }
+
+    .hb-body-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .hb-zone {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 122px;
+      min-height: 44px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      border: 2px dashed #6366f1;
+      background: rgba(255, 255, 255, 0.9);
+      color: #1e1b4b;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      transition: transform 110ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .hb-viewport.is-xray .hb-zone {
+      background: rgba(12, 74, 110, 0.84);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+
+    .hb-zone[data-zone="head"] { top: 4%; }
+    .hb-zone[data-zone="chest"] { top: 27%; }
+    .hb-zone[data-zone="belly"] { top: 49%; }
+    .hb-zone[data-zone="frame"] { top: 72%; }
+
+    .hb-zone-sub {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    .hb-zone.is-armed {
+      border-style: solid;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.25);
+    }
+
+    .hb-viewport.is-xray .hb-zone.is-armed {
+      border-color: #7dd3fc;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35);
+    }
+
+    .hb-zone.is-over {
+      transform: translateX(-50%) scale(1.05);
+      background: #e0e7ff;
+    }
+
+    .hb-zone.is-hint-glow {
+      border-style: solid;
+      border-color: #f59e0b !important;
+      background: #fef3c7 !important;
+      color: #92400e !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.4) !important;
+    }
+
+    .hb-zone.is-solved {
+      border-style: solid;
+      border-color: #16a34a !important;
+      background: #dcfce7 !important;
+      color: #14532d !important;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.28) !important;
+    }
+
+    .hb-tray-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hb-tray-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+    }
+
+    .hb-tray-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .hb-organ-token {
+      min-height: 56px;
+      padding: 8px 11px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .hb-organ-token:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    .hb-organ-token.is-selected {
+      border-color: #4f46e5;
+      background: #e0e7ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+    }
+
+    .hb-organ-token.is-hint-glow {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+    }
+
+    .hb-organ-token.is-used,
+    .hb-organ-token:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .hb-organ-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hb-organ-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .hb-organ-sys {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    @media (max-width: 560px) {
+      .hb-lab-layout {
+        grid-template-columns: 1fr;
+      }
+      .hb-tray-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hb-organ-token {
+        padding: 7px 8px;
+        gap: 7px;
+        font-size: 13.5px;
+      }
+      .hb-organ-icon {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Human Body X-Ray &amp; Organ Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="hb-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read clue aloud">🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar, createTapSlotController } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'science/human-body-systems-lab-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Locating major organs inside the human body',
+      'Matching organs to their life-supporting functions',
+      'Connecting organs to human body systems and healthy habits',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let scanMode = 'normal'; // 'normal' | 'xray' | 'hints'
+    let seed = '9103';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '9103';
+    } catch {
+      seed = '9103';
+    }
+
+    const ORGANS = {
+      brain: {
+        id: 'brain',
+        name: 'Brain',
+        zone: 'head',
+        zoneLabel: 'Head Zone',
+        system: 'Nervous System',
+        color: '#ec4899',
+        icon: '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6c-3.5 0-6 2.5-6 6 0 1.4.5 2.7 1.3 3.7C6.5 16.8 6 18 6 19.5 6 22.5 8.5 25 11.5 25H15V6h-3zm8 0h-3v19h3.5c3 0 5.5-2.5 5.5-5.5 0-1.5-.5-2.7-1.3-3.8.8-1 1.3-2.3 1.3-3.7 0-3.5-2.5-6-6-6z" fill="#f472b6" stroke="#9d174d" stroke-width="1.8"/><path d="M11 12c1.5 0 2 1 2 2m-2 5c1.5 0 2.5-1 2.5-2m7.5-5c-1.5 0-2 1-2 2m2 5c-1.5 0-2.5-1-2.5-2" stroke="#9d174d" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',
+      },
+      heart: {
+        id: 'heart',
+        name: 'Heart',
+        zone: 'chest',
+        zoneLabel: 'Chest Zone',
+        system: 'Circulatory System',
+        color: '#ef4444',
+        icon: '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27s-9.5-6.2-9.5-13.2C6.5 9.6 9.6 7 13 7c2 0 3.6 1.1 4.5 2.6C18.4 8.1 20 7 22 7c3.4 0 6.5 2.6 6.5 6.8C28.5 20.8 16 27 16 27z" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/></svg>',
+      },
+      lungs: {
+        id: 'lungs',
+        name: 'Lungs',
+        zone: 'chest',
+        zoneLabel: 'Chest Zone',
+        system: 'Respiratory System',
+        color: '#38bdf8',
+        icon: '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v10m0-2l-4 3m4-3l4 3" stroke="#0369a1" stroke-width="2.2" stroke-linecap="round"/><path d="M13 11c-4 1-7 5-7 11 0 2.5 1.8 4 4 4 2.5 0 4-1.5 4-4V11h-1zm6 0h-1v11c0 2.5 1.5 4 4 4 2.2 0 4-1.5 4-4 0-6-3-10-7-11z" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.7"/></svg>',
+      },
+      stomach: {
+        id: 'stomach',
+        name: 'Stomach',
+        zone: 'belly',
+        zoneLabel: 'Belly Zone',
+        system: 'Digestive System',
+        color: '#f59e0b',
+        icon: '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M14 5v5c-4.5 1-7 4.5-7 9 0 4.2 3.2 7 7.8 7 5.5 0 9.7-4 9.7-9.2 0-4-2.4-6.8-6-6.8-1.5 0-2.5.6-2.5 1.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.9" stroke-linecap="round"/></svg>',
+      },
+      skeleton: {
+        id: 'skeleton',
+        name: 'Skeleton',
+        zone: 'frame',
+        zoneLabel: 'Frame Zone',
+        system: 'Skeletal System',
+        color: '#64748b',
+        icon: '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 8a2.5 2.5 0 1 1 3.5 3.5l7 7a2.5 2.5 0 1 1-3.5 3.5l-7-7A2.5 2.5 0 0 1 10 8z" fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/><circle cx="11" cy="11" r="2.2" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/><circle cx="21" cy="21" r="2.2" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/></svg>',
+      },
+      muscles: {
+        id: 'muscles',
+        name: 'Muscles',
+        zone: 'frame',
+        zoneLabel: 'Frame Zone',
+        system: 'Muscular System',
+        color: '#e11d48',
+        icon: '<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 22c2-7 8-12 16-12 2.5 0 3.5 2 2 4.5-1.5 2.5-5.5 7.5-13 9.5-3 .8-5.8-.2-5-2z" fill="#fb7185" stroke="#9f1239" stroke-width="1.8"/><path d="M11 20c3-4 7-6 11-7" stroke="#9f1239" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>',
+      },
+    };
+
+    const ALL_ORGAN_IDS = Object.keys(ORGANS);
+
+    const WARMUP_ROUNDS = [
+      {
+        tag: 'Organ Placement',
+        prompt: 'Snap the Brain into its home inside the body!',
+        targetOrgan: 'brain',
+        hint: 'Your brain sits safely inside your skull at the top (Head Zone).',
+        explain: 'The Brain lives in your Head and controls thinking, memory, and movement!',
+      },
+      {
+        tag: 'Organ Placement',
+        prompt: 'Snap the Heart into the right spot on the body!',
+        targetOrgan: 'heart',
+        hint: 'Put your hand over your chest to feel your heart beat (Chest Zone)!',
+        explain: 'The Heart sits in your Chest, protected by your ribcage!',
+      },
+      {
+        tag: 'Organ Placement',
+        prompt: 'Snap the Lungs into the right spot on the body!',
+        targetOrgan: 'lungs',
+        hint: 'Take a deep breath — your chest expands because your Lungs are in the Chest Zone!',
+        explain: 'Your two Lungs fill the Chest Zone behind your ribs!',
+      },
+      {
+        tag: 'Organ Placement',
+        prompt: 'Snap the Stomach into the right spot on the body!',
+        targetOrgan: 'stomach',
+        hint: 'Food travels down into your tummy (Belly Zone)!',
+        explain: 'Your Stomach sits in the Belly Zone to digest your meals!',
+      },
+      {
+        tag: 'Organ Placement',
+        prompt: 'Snap the Skeleton (Bones) into the body frame!',
+        targetOrgan: 'skeleton',
+        hint: 'Bones make up your sturdy body frame from head to legs (Frame Zone)!',
+        explain: 'Your Skeleton gives your whole body shape and protects soft organs!',
+      },
+      {
+        tag: 'Organ Placement',
+        prompt: 'Snap the Muscles into the body frame!',
+        targetOrgan: 'muscles',
+        hint: 'Strong Muscles wrap around your arms and legs to help you move (Frame Zone)!',
+        explain: 'Muscles attach to your bones so you can run, jump, and stretch!',
+      },
+    ];
+
+    const PRACTICE_ROUNDS = [
+      {
+        tag: 'Body Job Clue',
+        prompt: '"I pump blood to every part of your body, day and night!"',
+        targetOrgan: 'heart',
+        hint: 'Which organ beats in your chest to pump blood? Place it in the Chest Zone!',
+        explain: 'The Heart (Chest) pumps oxygen-rich blood through your entire body!',
+      },
+      {
+        tag: 'Body Job Clue',
+        prompt: '"We take in fresh oxygen when you breathe in and let out carbon dioxide!"',
+        targetOrgan: 'lungs',
+        hint: 'Which spongy pair of organs helps you breathe? Place them in the Chest Zone!',
+        explain: 'Your Lungs (Chest) bring oxygen into your body with every breath!',
+      },
+      {
+        tag: 'Body Job Clue',
+        prompt: '"I am the control center for your thoughts, senses, and memories!"',
+        targetOrgan: 'brain',
+        hint: 'Which organ inside your head sends messages to your whole body?',
+        explain: 'The Brain (Head) processes signals from all five senses!',
+      },
+      {
+        tag: 'Body Job Clue',
+        prompt: '"I churn and break down food into fuel your body can use!"',
+        targetOrgan: 'stomach',
+        hint: 'Which organ in your belly digests lunch into energy?',
+        explain: 'The Stomach (Belly) mixes food with digestive juices to release nutrients!',
+      },
+      {
+        tag: 'Body Job Clue',
+        prompt: '"I am the strong bony frame that supports you and protects soft organs!"',
+        targetOrgan: 'skeleton',
+        hint: 'Try toggling X-Ray mode! Which hard structure supports your body frame?',
+        explain: 'The Skeleton (Frame) has 206 bones in adults that protect and support you!',
+      },
+      {
+        tag: 'Body Job Clue',
+        prompt: '"We pull on your bones so you can run, climb, blink, and smile!"',
+        targetOrgan: 'muscles',
+        hint: 'Which stretchy body tissue works with bones in the Frame Zone?',
+        explain: 'Over 600 Muscles work together with your bones to move your body!',
+      },
+    ];
+
+    const CHALLENGE_ROUNDS = [
+      {
+        tag: 'Circulatory System & Health',
+        prompt: 'Circulatory System: Active play like running and biking makes this pumping organ stronger!',
+        targetOrgan: 'heart',
+        hint: 'Circulatory = blood circulation! Place the pumping organ in the Chest Zone.',
+        explain: 'The Heart powers the Circulatory System — exercise keeps it strong!',
+      },
+      {
+        tag: 'Nervous System & Health',
+        prompt: 'Nervous System: Getting 9–10 hours of sleep helps this control center recharge and store memories!',
+        targetOrgan: 'brain',
+        hint: 'The Nervous System starts at your Head Zone control center!',
+        explain: 'The Brain leads the Nervous System — sleep helps it learn and remember!',
+      },
+      {
+        tag: 'Respiratory System & Health',
+        prompt: 'Respiratory System: Deep belly breaths and clean air keep these spongy breathing organs healthy!',
+        targetOrgan: 'lungs',
+        hint: 'Respiratory = breathing! Place these organs in the Chest Zone.',
+        explain: 'The Lungs power the Respiratory System, bringing oxygen to your blood!',
+      },
+      {
+        tag: 'Digestive System & Health',
+        prompt: 'Digestive System: Drinking water and eating fruits & veggies helps this organ turn food into energy!',
+        targetOrgan: 'stomach',
+        hint: 'Digestive = breaking down food in the Belly Zone!',
+        explain: 'The Stomach is a star of the Digestive System — fiber and water help it work!',
+      },
+      {
+        tag: 'Skeletal System & Health',
+        prompt: 'Skeletal System: Foods with calcium and vitamin D help build strong, sturdy bones!',
+        targetOrgan: 'skeleton',
+        hint: 'Toggle X-Ray to see the Skeletal System in the Frame Zone!',
+        explain: 'The Skeleton forms the Skeletal System — calcium keeps bones sturdy!',
+      },
+      {
+        tag: 'Muscular System & Health',
+        prompt: 'Muscular System: Stretching, climbing, and protein-rich foods help these flexible bundles grow strong!',
+        targetOrgan: 'muscles',
+        hint: 'The Muscular System powers movement in the Frame Zone!',
+        explain: 'Muscles form the Muscular System — stretching and play keep them flexible!',
+      },
+    ];
+
+    let tapController = null;
+    let state = {
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      missesOnRound: 0,
+      solved: false,
+      feedbackMsg: '',
+      feedbackKind: 'is-empty',
+      results: [],
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildRounds(rng) {
+      const source =
+        difficulty === 'warmup'
+          ? WARMUP_ROUNDS
+          : difficulty === 'practice'
+          ? PRACTICE_ROUNDS
+          : CHALLENGE_ROUNDS;
+
+      const trayCount = difficulty === 'warmup' ? 3 : 4;
+      return shuffle(rng, source).slice(0, TOTAL_ROUNDS).map((item) => {
+        const others = shuffle(
+          rng,
+          ALL_ORGAN_IDS.filter((id) => id !== item.targetOrgan)
+        ).slice(0, trayCount - 1);
+        return {
+          ...item,
+          trayOrgans: shuffle(rng, [item.targetOrgan, ...others]),
+        };
+      });
+    }
+
+    function renderBodySVG() {
+      const isXray = scanMode === 'xray';
+      const isHints = scanMode === 'hints';
+      const bodyFill = isXray ? 'rgba(56, 189, 248, 0.14)' : '#fde68a';
+      const bodyStroke = isXray ? '#38bdf8' : '#d97706';
+
+      const xrayLayer = isXray
+        ? `<g stroke="#7dd3fc" stroke-width="2.4" fill="none" opacity="0.88">
+            <circle cx="130" cy="46" r="22" stroke-dasharray="4 3"/>
+            <line x1="130" y1="74" x2="130" y2="210" stroke-width="5" stroke-dasharray="6 4"/>
+            <path d="M98 106 Q130 96 162 106 M96 122 Q130 112 164 122 M98 138 Q130 128 162 138 M104 154 Q130 146 156 154"/>
+            <path d="M98 206 Q130 224 162 206" stroke-width="3.5"/>
+            <line x1="108" y1="216" x2="102" y2="314" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="152" y1="216" x2="158" y2="314" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="86" y1="102" x2="54" y2="196" stroke-width="3.8" stroke-linecap="round"/>
+            <line x1="174" y1="102" x2="206" y2="196" stroke-width="3.8" stroke-linecap="round"/>
+          </g>`
+        : '';
+
+      const hintsLayer = isHints
+        ? `<g fill="none" stroke-linecap="round" opacity="0.72">
+            <circle cx="130" cy="46" r="21" stroke="#ec4899" stroke-width="3" stroke-dasharray="5 3"/>
+            <path d="M112 118 Q130 100 148 118" stroke="#ef4444" stroke-width="3.5"/>
+            <path d="M130 74 L130 185" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="4 4"/>
+            <ellipse cx="130" cy="186" rx="26" ry="18" stroke="#f59e0b" stroke-width="3"/>
+            <path d="M106 234 L102 310 M154 234 L158 310" stroke="#0d9488" stroke-width="4"/>
+          </g>`
+        : '';
+
+      return `<svg class="hb-body-svg" viewBox="0 0 260 340" aria-hidden="true">
+        <!-- Friendly kid-proportion human silhouette -->
+        <circle cx="130" cy="46" r="28" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3"/>
+        <path d="M118 74 L142 74 L144 86 L176 92 C190 95 196 106 202 126 L216 196 C218 205 204 210 198 200 L182 138 L174 214 L182 318 C182 328 162 328 160 318 L148 228 L130 224 L112 228 L100 318 C98 328 78 328 78 318 L86 214 L78 138 L62 200 C56 210 42 205 44 196 L58 126 C64 106 70 95 84 92 L116 86 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>
+        ${xrayLayer}
+        ${hintsLayer}
+      </svg>`;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+      roundEl.textContent = `Round ${displayRound} / ${TOTAL_ROUNDS}`;
+      scoreEl.textContent = `Score: ${state.score}`;
+      progressEl.style.width = `${Math.round((state.roundIdx / TOTAL_ROUNDS) * 100)}%`;
+
+      if (state.streak >= 2) {
+        streakEl.textContent = `🔥 ${state.streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function currentReadAloudText() {
+      const r = state.rounds[state.roundIdx];
+      if (!r) return 'Human Body X-Ray and Organ Lab complete!';
+      return `${r.tag}. ${r.prompt} Select an organ from the tray and place it on the body zone.`;
+    }
+
+    function renderRound() {
+      stopSpeech();
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+      updateHud();
+
+      const r = state.rounds[state.roundIdx];
+      const targetOrgan = ORGANS[r.targetOrgan];
+      const glowZone = state.missesOnRound >= 1 && !state.solved;
+      const glowOrgan = state.missesOnRound >= 2 && !state.solved;
+
+      const zones = [
+        { id: 'head', label: 'Head Zone', sub: scanMode === 'hints' ? 'Nervous' : 'Top' },
+        { id: 'chest', label: 'Chest Zone', sub: scanMode === 'hints' ? 'Heart / Lungs' : 'Upper' },
+        { id: 'belly', label: 'Belly Zone', sub: scanMode === 'hints' ? 'Digestive' : 'Middle' },
+        { id: 'frame', label: 'Frame Zone', sub: scanMode === 'hints' ? 'Bones / Muscles' : 'Support' },
+      ];
+
+      const feedbackText =
+        state.feedbackMsg ||
+        (state.solved
+          ? `✅ ${r.explain}`
+          : 'Tap (or drag) an organ token, then tap the matching body zone!');
+
+      cardEl.innerHTML = `
+        <div class="hb-mission-card">
+          <div class="hb-mission-tag">${escapeHtml(r.tag)}</div>
+          <p class="hb-mission-text">${escapeHtml(r.prompt)}</p>
+          <p class="hb-mission-sub">Step 1: Pick an organ token &bull; Step 2: Place it on the right body zone</p>
+        </div>
+
+        <div class="hb-scanner-bar" role="group" aria-label="Body scanner view mode">
+          <span class="hb-scan-label">Scanner:</span>
+          <button type="button" class="hb-scan-btn${scanMode === 'normal' ? ' is-active' : ''}" data-scan="normal" aria-pressed="${scanMode === 'normal'}">Normal</button>
+          <button type="button" class="hb-scan-btn${scanMode === 'xray' ? ' is-active' : ''}" data-scan="xray" aria-pressed="${scanMode === 'xray'}">🦴 X-Ray</button>
+          <button type="button" class="hb-scan-btn${scanMode === 'hints' ? ' is-active' : ''}" data-scan="hints" aria-pressed="${scanMode === 'hints'}">💡 System Hints</button>
+        </div>
+
+        <div class="hb-lab-layout" id="lab-workspace">
+          <div class="hb-viewport${scanMode === 'xray' ? ' is-xray' : scanMode === 'hints' ? ' is-hints' : ''}" id="body-viewport">
+            ${renderBodySVG()}
+            ${zones
+              .map((z) => {
+                const isTargetZone = z.id === targetOrgan.zone;
+                const isSolvedHere = state.solved && isTargetZone;
+                const isHintHere = glowZone && isTargetZone;
+                return `<button type="button" class="hb-zone${isSolvedHere ? ' is-solved is-filled' : ''}${isHintHere ? ' is-hint-glow' : ''}" data-zone="${z.id}" ${state.solved ? 'disabled' : ''}>
+                  <span>${isSolvedHere ? `✓ ${escapeHtml(targetOrgan.name)}` : escapeHtml(z.label)}</span>
+                  <span class="hb-zone-sub">${isSolvedHere ? escapeHtml(targetOrgan.system) : escapeHtml(z.sub)}</span>
+                </button>`;
+              })
+              .join('')}
+          </div>
+
+          <div class="hb-tray-panel">
+            <p class="hb-tray-title">${state.solved ? 'Organ Placed!' : 'Organ Lab Tray'}</p>
+            <div class="hb-tray-grid">
+              ${r.trayOrgans
+                .map((orgId) => {
+                  const o = ORGANS[orgId];
+                  const isUsed = state.solved && orgId === r.targetOrgan;
+                  const isHint = glowOrgan && orgId === r.targetOrgan;
+                  return `<button type="button" class="hb-organ-token${isUsed ? ' is-used' : ''}${isHint ? ' is-hint-glow' : ''}" data-organ="${o.id}" draggable="${state.solved ? 'false' : 'true'}" aria-pressed="false" ${state.solved ? 'disabled' : ''}>
+                    <span class="hb-organ-icon">${o.icon}</span>
+                    <span class="hb-organ-meta">
+                      <span>${escapeHtml(o.name)}</span>
+                      <span class="hb-organ-sys">${difficulty === 'challenge' ? escapeHtml(o.system) : 'Tap or drag'}</span>
+                    </span>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="g-feedback ${state.solved ? 'is-good' : state.feedbackKind}" id="feedback-box" role="status" aria-live="polite">
+          ${escapeHtml(feedbackText)}
+        </div>
+        ${state.solved ? `<div class="g-actions"><button type="button" class="g-btn g-btn-primary" id="next-btn">${state.roundIdx + 1 < TOTAL_ROUNDS ? 'Next Scan →' : 'See Lab Report ★'}</button></div>` : ''}
+      `;
+
+      // Wire scanner toggle
+      cardEl.querySelectorAll('[data-scan]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          scanMode = btn.dataset.scan;
+          playTone('tap', muted);
+          renderRound();
+        });
+      });
+
+      // Wire createTapSlotController for dual tap-select->tap-place AND drag-and-drop
+      if (!state.solved) {
+        const workspace = document.getElementById('lab-workspace');
+        tapController = createTapSlotController({
+          container: workspace,
+          sourceSelector: '.hb-organ-token',
+          slotSelector: '.hb-zone',
+          onPlace(sourceEl, slotEl) {
+            handlePlace(sourceEl.dataset.organ, slotEl.dataset.zone, sourceEl, slotEl);
+          },
+        });
+      }
+
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', advanceRound);
+      bridge.reportHeight();
+    }
+
+    function handlePlace(organId, zoneId, sourceEl, slotEl) {
+      if (state.solved) return;
+      const r = state.rounds[state.roundIdx];
+      const target = ORGANS[r.targetOrgan];
+      const picked = ORGANS[organId];
+
+      if (organId === target.id && zoneId === target.zone) {
+        const firstTry = state.missesOnRound === 0;
+        state.solved = true;
+        state.feedbackMsg = `✅ ${r.explain}`;
+        state.feedbackKind = 'is-good';
+        if (firstTry) {
+          state.score += 1;
+          state.streak += 1;
+          state.bestStreak = Math.max(state.bestStreak, state.streak);
+        } else {
+          state.streak = 0;
+        }
+        state.results.push({ organ: target.id, system: target.system, firstTry });
+        playTone(state.streak >= 3 ? 'streak' : 'correct', muted);
+        bridge.feedback({
+          kind: state.streak >= 3 ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: r.prompt,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        renderRound();
+        const solvedZone = cardEl.querySelector('.hb-zone.is-solved');
+        if (solvedZone) {
+          popEl(solvedZone);
+          showFloatingBadge(solvedZone, firstTry ? (state.streak >= 3 ? `🔥 ${state.streak}x!` : '+1 ★') : 'Nice scan!');
+        }
+        return;
+      }
+
+      // Miss handling with 2-step visual scaffold
+      state.missesOnRound += 1;
+      state.streak = 0;
+      playTone('wrong', muted);
+
+      let msg = r.hint;
+      if (organId === target.id && zoneId !== target.zone) {
+        msg = `You picked the right organ (${target.name})! Now place it in the glowing ${target.zoneLabel}.`;
+      } else if (organId !== target.id && zoneId === target.zone) {
+        msg = `Right body zone (${target.zoneLabel}), but ${picked ? picked.name : 'that organ'} does a different job. ${r.hint}`;
+      }
+      state.feedbackMsg = `💡 ${msg}`;
+      state.feedbackKind = 'is-hint';
+
+      bridge.feedback({
+        kind: state.missesOnRound === 1 ? 'hint' : 'wrong',
+        streak: 0,
+        round: state.roundIdx + 1,
+        totalRounds: TOTAL_ROUNDS,
+        prompt: r.prompt,
+        hintText: msg,
+      });
+
+      shakeEl(slotEl || sourceEl);
+      renderRound();
+    }
+
+    function advanceRound() {
+      playTone('tap', muted);
+      state.roundIdx += 1;
+      state.missesOnRound = 0;
+      state.solved = false;
+      state.feedbackMsg = '';
+      state.feedbackKind = 'is-empty';
+
+      if (state.roundIdx >= TOTAL_ROUNDS) {
+        renderSummary();
+      } else {
+        renderRound();
+      }
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      if (tapController) {
+        tapController.destroy();
+        tapController = null;
+      }
+      progressEl.style.width = '100%';
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      const starIcons = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(stars === 3 ? 64 : 36);
+
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: {
+          difficulty,
+          stars,
+          bestStreak: state.bestStreak,
+          results: state.results,
+        },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 class="g-prompt">Body Lab Scan Complete!</h2>
+          <p class="g-summary-score">${state.score} / ${TOTAL_ROUNDS} First-Try Scans</p>
+          <p class="g-subprompt">${
+            stars === 3
+              ? 'Super scientist! You mapped every organ and body system with precision.'
+              : stars === 2
+              ? 'Great work exploring how organs and body systems keep you healthy!'
+              : 'Nice lab practice! Try X-Ray or System Hints mode on your next scan.'
+          }</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${escapeHtml(s)}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Start New Scan</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn')?.addEventListener('click', () => {
+        seed = randomSeed();
+        startGame();
+      });
+      bridge.reportHeight();
+    }
+
+    function startGame() {
+      const rng = createRng(`${ITEM_ID}:${difficulty}:${seed}`);
+      state = {
+        rounds: buildRounds(rng),
+        roundIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        missesOnRound: 0,
+        solved: false,
+        feedbackMsg: '',
+        feedbackKind: 'is-empty',
+        results: [],
+      };
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, currentReadAloudText, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startGame();
+      },
+    });
+
+    bridge.ready();
+    startGame();
+  </script>
+</body>
+</html>

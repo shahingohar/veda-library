@@ -1,0 +1,38 @@
+{
+  "id": "math/fraction-pizza-kitchen-game",
+  "slug": "fraction-pizza-kitchen-game",
+  "subject": "math",
+  "title": "Fraction Pizza Kitchen",
+  "description": "Split fraction pizzas to a common denominator and tap slices onto the serving tray to build exact sums, differences, and mixed numbers across three difficulty tiers.",
+  "type": "game",
+  "topics": [
+    "fractions",
+    "fraction-operations",
+    "mixed-numbers"
+  ],
+  "grades": [
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    9,
+    11
+  ],
+  "skills": [
+    "Adding and subtracting fractions with like denominators",
+    "Splitting fractions to a common denominator visually",
+    "Converting improper fractions to mixed numbers on pizza trays"
+  ],
+  "standards": [
+    "CCSS.MATH.4.NF.B.3",
+    "CCSS.MATH.5.NF.A.1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

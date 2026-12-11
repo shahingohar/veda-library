@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar, Days &amp; Months Practice — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .cd-section {
+      margin-bottom: 11px;
+    }
+    .cd-cal-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .cd-cal-box {
+      border: 1.8px solid #111827;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .cd-cal-banner {
+      background: #f1f5f9;
+      border-bottom: 1.5px solid #111827;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .cd-cal-legend {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .cd-cal-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .cd-cal-table th {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 2px;
+      background: #f8fafc;
+      border-bottom: 1.2px solid #94a3b8;
+      border-right: 1px solid #cbd5e1;
+      color: var(--ws-ink);
+    }
+    .cd-cal-table th:last-child,
+    .cd-cal-table td:last-child {
+      border-right: none;
+    }
+    .cd-cal-table td {
+      height: 31px;
+      vertical-align: top;
+      padding: 2px 4px;
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-ink);
+      position: relative;
+    }
+    .cd-cal-table tr:last-child td {
+      border-bottom: none;
+    }
+    .cd-cal-empty {
+      background: #f8fafc;
+    }
+    .cd-cal-event {
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 1px;
+      color: #111827;
+    }
+    .cd-q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .cd-q-item {
+      border: 1.3px solid var(--ws-border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      background: #ffffff;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--ws-ink);
+    }
+    .cd-q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #111827;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-right: 5px;
+    }
+    .cd-q-ans-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+    .cd-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      height: 21px;
+      border-bottom: 1.6px solid #111827;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ws-ink);
+      padding: 0 4px;
+    }
+    .cd-train-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .cd-months-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 12px;
+    }
+    .cd-subbox {
+      border: 1.4px solid var(--ws-border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      background: #ffffff;
+    }
+    .cd-subbox-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ws-ink);
+      margin: 0 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .cd-seq-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 7px;
+      color: var(--ws-ink);
+    }
+    .cd-seq-row:last-child {
+      margin-bottom: 0;
+    }
+    .cd-word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+    .cd-chip {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.3px solid #111827;
+      background: #f8fafc;
+      color: var(--ws-ink);
+    }
+    .cd-season-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cd-season-row:last-child {
+      border-bottom: none;
+    }
+    @media print {
+      .cd-section {
+        margin-bottom: 9px;
+      }
+      .cd-cal-table td {
+        height: 29px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #9203</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Calendar, Days &amp; Months Practice <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Monthly Calendar, Days of the Week &amp; Seasons (Pre-K&ndash;Grade 2)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/calendar-days-months-worksheet</span>
+        <span id="ws-footer-seed">Sheet #9203</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MONTHS = [
+      { name: 'January', season: 'Winter' },
+      { name: 'February', season: 'Winter' },
+      { name: 'March', season: 'Spring' },
+      { name: 'April', season: 'Spring' },
+      { name: 'May', season: 'Spring' },
+      { name: 'June', season: 'Summer' },
+      { name: 'July', season: 'Summer' },
+      { name: 'August', season: 'Summer' },
+      { name: 'September', season: 'Fall' },
+      { name: 'October', season: 'Fall' },
+      { name: 'November', season: 'Fall' },
+      { name: 'December', season: 'Winter' },
+    ];
+
+    function ordinal(n) {
+      const mod100 = n % 100;
+      if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+      if (n % 10 === 1) return `${n}st`;
+      if (n % 10 === 2) return `${n}nd`;
+      if (n % 10 === 3) return `${n}rd`;
+      return `${n}th`;
+    }
+
+    function drawTrainSVG(blankSet) {
+      const carW = 92;
+      const gap = 8;
+      const startX = 12;
+      const totalW = startX * 2 + 7 * carW + 6 * gap; // 716
+      let cars = '';
+
+      DAYS.forEach((day, idx) => {
+        const x = startX + idx * (carW + gap);
+        const y = 12;
+        const h = 42;
+        const isBlank = blankSet.has(idx);
+        const coupler =
+          idx < 6
+            ? `<line x1="${x + carW}" y1="${y + 24}" x2="${x + carW + gap}" y2="${y + 24}" stroke="#111827" stroke-width="3"/>`
+            : '';
+        const smoke =
+          idx === 0
+            ? `<rect x="${x + 10}" y="2" width="12" height="10" rx="2" fill="#111827"/>`
+            : '';
+        const textContent = isBlank
+          ? `<line x1="${x + 10}" y1="${y + 30}" x2="${x + carW - 10}" y2="${y + 30}" stroke="#111827" stroke-width="1.5"/>
+             <text class="ws-answer" x="${x + carW / 2}" y="${y + 26}" text-anchor="middle" font-size="12.5" font-weight="800" fill="currentColor">${day}</text>`
+          : `<text x="${x + carW / 2}" y="${y + 26}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#111827">${day}</text>`;
+
+        cars += `
+          ${smoke}
+          <rect x="${x}" y="${y}" width="${carW}" height="${h}" rx="7" fill="${isBlank ? '#ffffff' : '#f1f5f9'}" stroke="#111827" stroke-width="1.8" ${isBlank ? 'stroke-dasharray="4 3"' : ''}/>
+          <text x="${x + 7}" y="${y + 11}" font-size="9" font-weight="800" fill="#475569">${idx + 1}</text>
+          ${textContent}
+          <circle cx="${x + 22}" cy="${y + h + 5}" r="6" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+          <circle cx="${x + carW - 22}" cy="${y + h + 5}" r="6" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+          ${coupler}
+        `;
+      });
+
+      return `
+        <svg class="cd-train-svg" viewBox="0 0 ${totalW} 66" role="img" aria-label="Days of the week train">
+          <line x1="6" y1="62" x2="${totalW - 6}" y2="62" stroke="#94a3b8" stroke-width="2"/>
+          ${cars}
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'math/calendar-days-months-worksheet',
+      defaultSeed: '9203',
+      render({ container, shuffle, randInt }) {
+        const year = 2026;
+        const monthIdx = randInt(0, 11);
+        const monthInfo = MONTHS[monthIdx];
+        const firstDow = new Date(year, monthIdx, 1).getDay(); // 0=Sun..6=Sat
+        const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+
+        // Pick 2 distinct special event days
+        const starDay = randInt(10, 22);
+        let flagDay = randInt(4, 9);
+        if (flagDay === starDay) flagDay = 5;
+
+        // Build calendar rows
+        const cells = [];
+        for (let i = 0; i < firstDow; i++) cells.push(null);
+        for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+        while (cells.length % 7 !== 0) cells.push(null);
+
+        let calRows = '';
+        for (let r = 0; r < cells.length; r += 7) {
+          calRows += '<tr>';
+          for (let c = 0; c < 7; c++) {
+            const d = cells[r + c];
+            if (d === null) {
+              calRows += '<td class="cd-cal-empty"></td>';
+            } else {
+              let ev = '';
+              if (d === starDay) ev = '<span class="cd-cal-event">&#9733; Trip</span>';
+              else if (d === flagDay) ev = '<span class="cd-cal-event">&#9873; Books</span>';
+              calRows += `<td>${d}${ev}</td>`;
+            }
+          }
+          calRows += '</tr>';
+        }
+
+        // Question 1: First day of the month
+        const q1Ans = DAYS[firstDow];
+
+        // Question 2: Count of Saturdays in this month
+        let satCount = 0;
+        for (let d = 1; d <= daysInMonth; d++) {
+          if ((firstDow + d - 1) % 7 === 6) satCount++;
+        }
+
+        // Question 3: Date 4 days after flagDay
+        const laterDay = flagDay + 4;
+        const q3Ans = `${monthInfo.name} ${laterDay} (${ordinal(laterDay)})`;
+
+        // Question 4: Day of week of starDay
+        const starDow = (firstDow + starDay - 1) % 7;
+        const q4Ans = DAYS[starDow];
+
+        // Section 2: Days of the Week Train — blank 3 seeded days
+        const blankIndices = shuffle([0, 1, 2, 3, 4, 5, 6]).slice(0, 3);
+        const blankSet = new Set(blankIndices);
+
+        // Section 3 Left: 4 Month Sequence prompts
+        const seqCenters = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 2);
+        const afterIdx = randInt(0, 10);
+        const ordPick = randInt(0, 1) === 0 ? { label: '1st', ans: 'January' } : { label: '12th', ans: 'December' };
+        const monthPrompts = [
+          {
+            text: `${MONTHS[seqCenters[0] - 1].name},`,
+            after: `, ${MONTHS[seqCenters[0] + 1].name}`,
+            ans: MONTHS[seqCenters[0]].name,
+          },
+          {
+            text: `${MONTHS[seqCenters[1] - 1].name},`,
+            after: `, ${MONTHS[seqCenters[1] + 1].name}`,
+            ans: MONTHS[seqCenters[1]].name,
+          },
+          {
+            text: `What month comes right after ${MONTHS[afterIdx].name}?`,
+            after: '',
+            ans: MONTHS[afterIdx + 1].name,
+          },
+          {
+            text: `The ${ordPick.label} month of the year is`,
+            after: '.',
+            ans: ordPick.ans,
+          },
+        ];
+
+        // Section 3 Right: 1 month per season (shuffled order)
+        const bySeason = {
+          Winter: MONTHS.filter((m) => m.season === 'Winter'),
+          Spring: MONTHS.filter((m) => m.season === 'Spring'),
+          Summer: MONTHS.filter((m) => m.season === 'Summer'),
+          Fall: MONTHS.filter((m) => m.season === 'Fall'),
+        };
+        const seasonPicks = shuffle([
+          bySeason.Winter[randInt(0, bySeason.Winter.length - 1)],
+          bySeason.Spring[randInt(0, bySeason.Spring.length - 1)],
+          bySeason.Summer[randInt(0, bySeason.Summer.length - 1)],
+          bySeason.Fall[randInt(0, bySeason.Fall.length - 1)],
+        ]);
+
+        container.innerHTML = `
+          <section class="ws-section cd-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Monthly Calendar Detective</h2>
+            <p class="ws-directions">Look closely at the <strong>${monthInfo.name} ${year}</strong> calendar and answer the four questions.</p>
+            <div class="cd-cal-layout">
+              <div class="cd-cal-box">
+                <div class="cd-cal-banner">
+                  <span>${monthInfo.name} ${year}</span>
+                  <span class="cd-cal-legend">&#9733; Field Trip &nbsp;|&nbsp; &#9873; Library</span>
+                </div>
+                <table class="cd-cal-table" aria-label="${monthInfo.name} ${year} calendar">
+                  <thead>
+                    <tr>${DAYS_SHORT.map((d) => `<th>${d}</th>`).join('')}</tr>
+                  </thead>
+                  <tbody>${calRows}</tbody>
+                </table>
+              </div>
+
+              <div class="cd-q-list">
+                <div class="cd-q-item">
+                  <span class="cd-q-num">1</span>What day of the week is <strong>${monthInfo.name} 1st</strong>?
+                  <div class="cd-q-ans-row">Answer: <span class="cd-blank"><span class="ws-answer">${q1Ans}</span></span></div>
+                </div>
+                <div class="cd-q-item">
+                  <span class="cd-q-num">2</span>How many <strong>Saturdays</strong> are in ${monthInfo.name}?
+                  <div class="cd-q-ans-row">Answer: <span class="cd-blank"><span class="ws-answer">${satCount} Saturdays</span></span></div>
+                </div>
+                <div class="cd-q-item">
+                  <span class="cd-q-num">3</span>Library Day (&#9873;) is the <strong>${ordinal(flagDay)}</strong>. What date is <strong>4 days later</strong>?
+                  <div class="cd-q-ans-row">Answer: <span class="cd-blank"><span class="ws-answer">${q3Ans}</span></span></div>
+                </div>
+                <div class="cd-q-item">
+                  <span class="cd-q-num">4</span>What day of the week is the Field Trip (&#9733; <strong>${ordinal(starDay)}</strong>)?
+                  <div class="cd-q-ans-row">Answer: <span class="cd-blank"><span class="ws-answer">${q4Ans}</span></span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="ws-section cd-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Days of the Week Train</h2>
+            <p class="ws-directions">Write the missing days of the week in the dashed train cars to put all 7 days in order.</p>
+            ${drawTrainSVG(blankSet)}
+          </section>
+
+          <section class="ws-section cd-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Months of the Year &amp; Season Match</h2>
+            <p class="ws-directions">Complete each month pattern on the left, then match each month on the right to its season.</p>
+            <div class="cd-months-grid">
+              <div class="cd-subbox">
+                <h3 class="cd-subbox-title">A. Fill in the Missing Month</h3>
+                ${monthPrompts
+                  .map(
+                    (p, idx) => `
+                  <div class="cd-seq-row">
+                    <span class="cd-q-num">${idx + 5}</span>
+                    <span>${p.text}</span>
+                    <span class="cd-blank" style="min-width:84px"><span class="ws-answer">${p.ans}</span></span>
+                    ${p.after ? `<span>${p.after}</span>` : ''}
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <div class="cd-subbox">
+                <h3 class="cd-subbox-title">B. Match Each Month to Its Season</h3>
+                <div class="cd-word-bank" aria-label="Season word bank">
+                  <span class="cd-chip">Winter</span>
+                  <span class="cd-chip">Spring</span>
+                  <span class="cd-chip">Summer</span>
+                  <span class="cd-chip">Fall</span>
+                </div>
+                ${seasonPicks
+                  .map(
+                    (m, idx) => `
+                  <div class="cd-season-row">
+                    <span><span class="cd-q-num">${idx + 9}</span>${m.name}</span>
+                    <span class="cd-blank" style="min-width:80px"><span class="ws-answer">${m.season}</span></span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

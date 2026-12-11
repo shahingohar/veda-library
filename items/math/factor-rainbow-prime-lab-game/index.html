@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factor Rainbow &amp; Prime Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .fr-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .fr-mission {
+      background: linear-gradient(135deg, #eef2ff 0%, #fdf4ff 100%);
+      border: 2px solid #818cf8;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fr-mission-left {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+
+    .fr-step-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4338ca;
+      background: #e0e7ff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .fr-step-tag.is-step2 {
+      color: #7e22ce;
+      background: #f3e8ff;
+    }
+
+    .fr-mission-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .fr-mission-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .fr-target-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .fr-target-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.9;
+    }
+
+    .fr-target-num {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .fr-stage {
+      width: 100%;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      padding: 8px 6px 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .fr-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .fr-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .fr-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .fr-stat-chip.is-pulse {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .fr-stat-chip.is-ready {
+      border-color: #22c55e;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .fr-pairs-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      min-height: 28px;
+    }
+
+    .fr-pair-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .fr-numpad-wrap {
+      margin-bottom: 12px;
+    }
+
+    .fr-numpad-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 6px;
+      text-align: center;
+    }
+
+    .fr-numpad {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .fr-num-btn {
+      min-height: 44px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 90ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .fr-num-btn:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    .fr-num-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .fr-num-btn.is-factor {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+
+    .fr-num-btn.is-not-factor {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .fr-num-btn.is-hint {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+
+    .fr-num-btn:disabled {
+      cursor: default;
+    }
+
+    .fr-classify-panel {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .fr-classify-panel.is-active {
+      border-color: #8b5cf6;
+      background: #faf5ff;
+    }
+
+    .fr-classify-panel.is-locked {
+      opacity: 0.65;
+    }
+
+    .fr-classify-heading {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .fr-classify-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fr-class-btn {
+      min-height: 58px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .fr-class-btn:hover:not(:disabled) {
+      border-color: #7c3aed;
+      background: #f5f3ff;
+      transform: translateY(-1px);
+    }
+
+    .fr-class-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .fr-class-btn.is-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      opacity: 1;
+    }
+
+    .fr-class-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .fr-class-title {
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .fr-class-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .fr-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .fr-numpad {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .fr-num-btn {
+        min-height: 44px;
+        font-size: 14px;
+      }
+      .fr-mission-title {
+        font-size: 15.5px;
+      }
+      .fr-target-badge {
+        min-width: 60px;
+        padding: 6px 10px;
+      }
+      .fr-target-num {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Factor Rainbow &amp; Prime Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="fr-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read challenge aloud">🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/factor-rainbow-prime-lab-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Finding all factor pairs of whole numbers up to 48',
+      'Connecting factor pairs visually with rainbow arch diagrams',
+      'Classifying numbers as prime (1 pair) or composite (2+ pairs)',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '9101';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '9101';
+    } catch {
+      seed = '9101';
+    }
+
+    const ARCH_COLORS = [
+      '#ef4444', // red
+      '#f97316', // orange
+      '#eab308', // amber
+      '#22c55e', // green
+      '#06b6d4', // cyan
+      '#6366f1', // indigo
+      '#a855f7', // violet
+    ];
+
+    const TIER_POOLS = {
+      warmup: {
+        primes: [5, 7, 11, 13],
+        composites: [4, 6, 8, 9, 10, 12, 14, 15, 16],
+      },
+      practice: {
+        primes: [13, 17, 19, 23, 29],
+        composites: [12, 14, 15, 16, 18, 20, 21, 24, 25, 28, 30],
+      },
+      challenge: {
+        primes: [17, 19, 23, 29, 31, 37, 41, 43],
+        composites: [21, 24, 27, 32, 33, 35, 36, 39, 42, 45, 48],
+      },
+    };
+
+    function getFactors(n) {
+      const out = [];
+      for (let i = 1; i <= n; i++) {
+        if (n % i === 0) out.push(i);
+      }
+      return out;
+    }
+
+    function getFactorPairs(n) {
+      const pairs = [];
+      for (let i = 1; i * i <= n; i++) {
+        if (n % i === 0) pairs.push([i, n / i]);
+      }
+      return pairs;
+    }
+
+    function isPrime(n) {
+      return getFactors(n).length === 2;
+    }
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let foundFactors = new Set();
+    let wrongTaps = new Set();
+    let hintNumber = null;
+    let phase = 'factors'; // 'factors' | 'classify' | 'done'
+    let misses = 0;
+    let roundPassed = false;
+    let pulseArchBadge = false;
+    let feedbackMsg = '';
+    let feedbackTone = ''; // '' | 'ok' | 'hint' | 'bad'
+    let chosenClass = null;
+    let currentPromptSpeech = '';
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const pool = TIER_POOLS[level] || TIER_POOLS.practice;
+      const chosenPrimes = shuffle(rng, pool.primes).slice(0, 2);
+      const chosenComposites = shuffle(rng, pool.composites).slice(0, TOTAL_ROUNDS - 2);
+      return shuffle(rng, [...chosenPrimes, ...chosenComposites]);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function renderRainbowSVG(n, foundSet, revealAll) {
+      const allFactors = getFactors(n);
+      const allPairs = getFactorPairs(n);
+      const displayFactors = revealAll ? allFactors : [...foundSet].sort((a, b) => a - b);
+
+      const vbW = 420;
+      const vbH = 190;
+      const baseY = 152;
+      const padX = 34;
+
+      if (displayFactors.length === 0) {
+        return `
+          <svg class="fr-svg" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Empty factor rainbow waiting for factors of ${n}">
+            <line x1="24" y1="${baseY}" x2="${vbW - 24}" y2="${baseY}" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <text x="${vbW / 2}" y="86" text-anchor="middle" font-size="14" font-weight="800" fill="#64748b">
+              Tap factors of ${n} below to build the rainbow!
+            </text>
+            <text x="${vbW / 2}" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#94a3b8">
+              Tip: Every number has at least 1 and itself!
+            </text>
+          </svg>
+        `;
+      }
+
+      // Position slots using allFactors count when revealed, or displayFactors dynamically
+      const slotFactors = allFactors;
+      const count = slotFactors.length;
+      const stepX = count > 1 ? (vbW - padX * 2) / (count - 1) : 0;
+      const posMap = new Map();
+      slotFactors.forEach((f, idx) => {
+        const x = count === 1 ? vbW / 2 : padX + idx * stepX;
+        posMap.set(f, x);
+      });
+
+      const archesSvg = [];
+      let completedPairs = 0;
+
+      allPairs.forEach(([a, b], idx) => {
+        const hasBoth = revealAll || (foundSet.has(a) && foundSet.has(b));
+        const color = ARCH_COLORS[idx % ARCH_COLORS.length];
+        if (!hasBoth) return;
+        completedPairs += 1;
+
+        const x1 = posMap.get(a);
+        const x2 = posMap.get(b);
+        if (a === b) {
+          // Perfect square self-arch loop
+          const r = 18;
+          archesSvg.push(`
+            <path d="M ${x1 - 10} ${baseY - 14} C ${x1 - 24} ${baseY - 58}, ${x1 + 24} ${baseY - 58}, ${x1 + 10} ${baseY - 14}"
+              fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+            <text x="${x1}" y="${baseY - 52}" text-anchor="middle" font-size="11" font-weight="800" fill="${color}">${a}×${a}</text>
+          `);
+        } else {
+          const span = Math.abs(x2 - x1);
+          const height = Math.min(122, Math.max(36, 28 + span * 0.32));
+          const midX = (x1 + x2) / 2;
+          const ctrlY = baseY - height;
+          archesSvg.push(`
+            <path d="M ${x1} ${baseY - 14} Q ${midX} ${ctrlY} ${x2} ${baseY - 14}"
+              fill="none" stroke="${color}" stroke-width="4.5" stroke-linecap="round" opacity="0.92"/>
+          `);
+        }
+      });
+
+      const nodesSvg = slotFactors.map((f) => {
+        const x = posMap.get(f);
+        const isFound = revealAll || foundSet.has(f);
+        if (!isFound) {
+          return `
+            <g>
+              <circle cx="${x}" cy="${baseY}" r="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3 3"/>
+              <text x="${x}" y="${baseY + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">?</text>
+            </g>
+          `;
+        }
+        const pairIdx = allPairs.findIndex(([a, b]) => a === f || b === f);
+        const strokeCol = ARCH_COLORS[Math.max(0, pairIdx) % ARCH_COLORS.length];
+        return `
+          <g>
+            <circle cx="${x}" cy="${baseY}" r="15" fill="#ffffff" stroke="${strokeCol}" stroke-width="3"/>
+            <text x="${x}" y="${baseY + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">${f}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg class="fr-svg" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Factor rainbow for ${n} with ${completedPairs} completed factor pairs">
+          <line x1="20" y1="${baseY}" x2="${vbW - 20}" y2="${baseY}" stroke="#e2e8f0" stroke-width="2"/>
+          ${archesSvg.join('')}
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    function countCompletedPairs(n, foundSet) {
+      return getFactorPairs(n).filter(([a, b]) => foundSet.has(a) && foundSet.has(b)).length;
+    }
+
+    function renderRound() {
+      const n = rounds[currentIndex];
+      const allFactors = getFactors(n);
+      const allPairs = getFactorPairs(n);
+      const completedPairs = countCompletedPairs(n, foundFactors);
+      const revealAll = phase === 'done';
+
+      currentPromptSpeech = phase === 'factors'
+        ? `Find all factors of ${n} to connect its factor rainbow, then decide if ${n} is prime or composite.`
+        : `You found all ${allFactors.length} factors and ${allPairs.length} rainbow ${allPairs.length === 1 ? 'arch' : 'arches'} for ${n}. Is ${n} prime or composite?`;
+
+      const completedPairPills = allPairs
+        .map(([a, b], idx) => {
+          if (!revealAll && !(foundFactors.has(a) && foundFactors.has(b))) return '';
+          const col = ARCH_COLORS[idx % ARCH_COLORS.length];
+          return `<span class="fr-pair-pill" style="background:${col}">${a} × ${b} = ${n}</span>`;
+        })
+        .filter(Boolean)
+        .join('');
+
+      const numButtons = [];
+      for (let i = 1; i <= n; i++) {
+        let cls = 'fr-num-btn';
+        if (foundFactors.has(i) || (revealAll && n % i === 0)) cls += ' is-factor';
+        else if (wrongTaps.has(i)) cls += ' is-not-factor';
+        else if (hintNumber === i) cls += ' is-hint';
+        const disabled = phase !== 'factors' || foundFactors.has(i);
+        numButtons.push(
+          `<button type="button" class="${cls}" data-num="${i}" ${disabled ? 'disabled' : ''}>${i}</button>`
+        );
+      }
+
+      const primeCorrect = isPrime(n);
+      let primeCls = 'fr-class-btn';
+      let compCls = 'fr-class-btn';
+      if (phase === 'done') {
+        if (primeCorrect) primeCls += ' is-correct';
+        else compCls += ' is-correct';
+        if (chosenClass === 'prime' && !primeCorrect) primeCls += ' is-wrong';
+        if (chosenClass === 'composite' && primeCorrect) compCls += ' is-wrong';
+      }
+
+      const fbClass = feedbackTone ? `g-feedback is-${feedbackTone}` : 'g-feedback';
+
+      cardEl.innerHTML = `
+        <div class="fr-mission">
+          <div class="fr-mission-left">
+            <span class="fr-step-tag ${phase === 'classify' ? 'is-step2' : ''}">
+              ${phase === 'factors' ? 'Step 1 of 2 • Tap All Factors' : phase === 'classify' ? 'Step 2 of 2 • Prime or Composite?' : 'Round Complete'}
+            </span>
+            <h2 class="fr-mission-title">
+              ${phase === 'factors'
+                ? `Tap every factor of ${n} to connect the rainbow!`
+                : phase === 'classify'
+                  ? `Is ${n} a Prime or Composite number?`
+                  : `${n} is ${primeCorrect ? 'Prime' : 'Composite'}!`}
+            </h2>
+            <p class="fr-mission-sub">
+              ${phase === 'factors'
+                ? `A factor divides ${n} evenly with no remainder.`
+                : `Count the rainbow arches: 1 arch = Prime, 2+ arches = Composite.`}
+            </p>
+          </div>
+          <div class="fr-target-badge" aria-label="Target number ${n}">
+            <span class="fr-target-label">Target</span>
+            <span class="fr-target-num">${n}</span>
+          </div>
+        </div>
+
+        <div class="fr-stage" id="rainbow-stage">
+          ${renderRainbowSVG(n, foundFactors, revealAll)}
+        </div>
+
+        <div class="fr-stats-row">
+          <span class="fr-stat-chip ${foundFactors.size === allFactors.length ? 'is-ready' : ''}">
+            Factors Found: ${revealAll ? allFactors.length : foundFactors.size} / ${allFactors.length}
+          </span>
+          <span class="fr-stat-chip ${pulseArchBadge ? 'is-pulse' : ''}" id="arch-chip">
+            🌈 Rainbow Arches: ${revealAll ? allPairs.length : completedPairs}
+          </span>
+        </div>
+
+        ${completedPairPills ? `<div class="fr-pairs-list">${completedPairPills}</div>` : ''}
+
+        <div class="fr-numpad-wrap">
+          <p class="fr-numpad-label">Tap numbers 1 to ${n}</p>
+          <div class="fr-numpad" id="numpad">
+            ${numButtons.join('')}
+          </div>
+        </div>
+
+        <div class="fr-classify-panel ${phase === 'classify' ? 'is-active' : phase === 'factors' ? 'is-locked' : ''}" id="classify-panel">
+          <p class="fr-classify-heading">
+            ${phase === 'factors'
+              ? `Find all ${allFactors.length} factors to unlock Prime vs. Composite!`
+              : `Classify ${n} based on its Factor Rainbow:`}
+          </p>
+          <div class="fr-classify-grid">
+            <button type="button" class="${primeCls}" data-class="prime" ${phase !== 'classify' ? 'disabled' : ''}>
+              <span class="fr-class-title">Prime</span>
+              <span class="fr-class-sub">Only 1 arch (1 × ${n})</span>
+            </button>
+            <button type="button" class="${compCls}" data-class="composite" ${phase !== 'classify' ? 'disabled' : ''}>
+              <span class="fr-class-title">Composite</span>
+              <span class="fr-class-sub">2 or more arches</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fr-actions">
+          ${phase === 'factors' ? `<button type="button" class="g-btn g-btn-secondary" id="hint-btn">Need a Hint?</button>` : ''}
+          ${phase === 'done' ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${currentIndex + 1 < rounds.length ? 'Next Number →' : 'See Summary →'}</button>` : ''}
+        </div>
+
+        <div class="${fbClass}" id="feedback-box" aria-live="polite">${feedbackMsg}</div>
+      `;
+
+      // Wire number buttons
+      cardEl.querySelectorAll('.fr-num-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleNumberTap(Number(btn.dataset.num), btn));
+      });
+
+      // Wire classify buttons
+      cardEl.querySelectorAll('.fr-class-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleClassify(btn.dataset.class, btn));
+      });
+
+      const hintBtn = document.getElementById('hint-btn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => triggerFactorScaffold());
+      }
+
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => advanceRound());
+      }
+    }
+
+    function triggerFactorScaffold() {
+      const n = rounds[currentIndex];
+      const allFactors = getFactors(n);
+      const missing = allFactors.find((f) => !foundFactors.has(f));
+      if (missing == null) return;
+      const partner = n / missing;
+      hintNumber = missing;
+      feedbackTone = 'hint';
+      feedbackMsg = `💡 Hint: Try ${missing}! ${n} ÷ ${missing} = ${partner}, so ${missing} and ${partner} form a factor pair!`;
+      playTone('hint', muted);
+      bridge.feedback({
+        kind: 'hint',
+        streak,
+        round: currentIndex + 1,
+        totalRounds: rounds.length,
+        prompt: `Find factors of ${n}`,
+        hintText: feedbackMsg,
+      });
+      renderRound();
+    }
+
+    function handleNumberTap(val, btnEl) {
+      if (phase !== 'factors') return;
+      const n = rounds[currentIndex];
+      const allFactors = getFactors(n);
+
+      if (n % val === 0) {
+        foundFactors.add(val);
+        if (hintNumber === val) hintNumber = null;
+        const partner = n / val;
+        const pairComplete = foundFactors.has(partner);
+        playTone(pairComplete ? 'correct' : 'pop', muted);
+
+        if (foundFactors.size === allFactors.length) {
+          phase = 'classify';
+          pulseArchBadge = true;
+          const pairCount = getFactorPairs(n).length;
+          feedbackTone = 'ok';
+          feedbackMsg = `🌈 Awesome! All ${allFactors.length} factors found (${pairCount} rainbow ${pairCount === 1 ? 'arch' : 'arches'}). Now tap Prime or Composite!`;
+          renderRound();
+          const stage = document.getElementById('rainbow-stage');
+          if (stage) {
+            popEl(stage);
+            showFloatingBadge(stage, 'Rainbow Complete!');
+          }
+        } else {
+          feedbackTone = 'ok';
+          feedbackMsg = pairComplete
+            ? `🌈 Rainbow arch connected: ${Math.min(val, partner)} × ${Math.max(val, partner)} = ${n}!`
+            : `Nice! ${val} is a factor of ${n}. Can you find its partner?`;
+          renderRound();
+        }
+      } else {
+        wrongTaps.add(val);
+        const q = Math.floor(n / val);
+        const r = n % val;
+        playTone('wrong', muted);
+        shakeEl(btnEl);
+
+        if (wrongTaps.size >= 3 && hintNumber === null) {
+          triggerFactorScaffold();
+          return;
+        }
+        feedbackTone = 'hint';
+        feedbackMsg = `${val} is not a factor of ${n} (${n} ÷ ${val} = ${q} R ${r}). Try another number!`;
+        renderRound();
+      }
+    }
+
+    function handleClassify(choice, btnEl) {
+      if (phase !== 'classify') return;
+      const n = rounds[currentIndex];
+      const prime = isPrime(n);
+      const isRight = (choice === 'prime' && prime) || (choice === 'composite' && !prime);
+      const pairCount = getFactorPairs(n).length;
+      chosenClass = choice;
+
+      if (isRight) {
+        phase = 'done';
+        roundPassed = misses === 0;
+        if (misses <= 1) {
+          score += 1;
+          streak += 1;
+          bestStreak = Math.max(bestStreak, streak);
+        } else {
+          streak = 0;
+        }
+        const kind = streak >= 3 ? 'streak' : 'correct';
+        playTone(kind, muted);
+        feedbackTone = 'ok';
+        feedbackMsg = prime
+          ? `✅ Spot on! ${n} is Prime because it has only 1 factor pair (1 × ${n}).`
+          : `✅ Spot on! ${n} is Composite because it has ${pairCount} factor pairs (${getFactorPairs(n).map(([a, b]) => `${a}×${b}`).join(', ')}).`;
+        updateHud();
+        renderRound();
+        const stage = document.getElementById('rainbow-stage');
+        if (stage) {
+          popEl(stage);
+          showFloatingBadge(stage, streak >= 3 ? `🔥 ${streak} Streak!` : '+1 Star');
+        }
+        bridge.feedback({
+          kind,
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Classify ${n} as prime or composite`,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+      } else {
+        misses += 1;
+        shakeEl(btnEl);
+        if (misses === 1) {
+          // 1st miss: keep round open + visual scaffold
+          pulseArchBadge = true;
+          playTone('hint', muted);
+          feedbackTone = 'hint';
+          feedbackMsg = `💡 Look at the rainbow arches! ${n} has ${pairCount} ${pairCount === 1 ? 'arch' : 'arches'}. Prime numbers have ONLY 1 arch (1 × N); Composite numbers have 2 or more. Try again!`;
+          bridge.feedback({
+            kind: 'hint',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: `Classify ${n} as prime or composite`,
+            hintText: feedbackMsg,
+          });
+          renderRound();
+        } else {
+          // 2nd miss: reveal & explain warmly
+          phase = 'done';
+          streak = 0;
+          playTone('wrong', muted);
+          feedbackTone = 'bad';
+          feedbackMsg = prime
+            ? `${n} is Prime! Its only rainbow arch is 1 × ${n} (exactly 2 factors: 1 and ${n}).`
+            : `${n} is Composite! It has ${pairCount} rainbow arches: ${getFactorPairs(n).map(([a, b]) => `${a}×${b}`).join(', ')}.`;
+          updateHud();
+          renderRound();
+          bridge.feedback({
+            kind: 'wrong',
+            streak: 0,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: `Classify ${n} as prime or composite`,
+          });
+          bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        }
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      if (currentIndex + 1 < rounds.length) {
+        currentIndex += 1;
+        resetRoundState();
+        updateHud();
+        renderRound();
+      } else {
+        showSummary();
+      }
+    }
+
+    function resetRoundState() {
+      foundFactors = new Set();
+      wrongTaps = new Set();
+      hintNumber = null;
+      phase = 'factors';
+      misses = 0;
+      roundPassed = false;
+      pulseArchBadge = false;
+      feedbackMsg = '';
+      feedbackTone = '';
+      chosenClass = null;
+    }
+
+    function showSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(36);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <h2>Rainbow Lab Complete!</h2>
+          <p class="g-summary-score">You classified <strong>${score} / ${rounds.length}</strong> numbers! ${bestStreak >= 2 ? `Best streak: 🔥 ${bestStreak}.` : ''}</p>
+          <ul class="g-summary-skills">
+            ${SKILLS.map((s) => `<li>${s}</li>`).join('')}
+          </ul>
+          <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      stopSpeech();
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      resetRoundState();
+      updateHud();
+      renderRound();
+      bridge.start({ totalRounds: rounds.length, seed });
+    }
+
+    createDifficultyBar({
+      container: diffBarEl,
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: difficulty,
+      onChange: (nextLevel) => {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three Branches &amp; Citizenship Capitol Lab — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .cb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cb-dispatch {
+      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .cb-dispatch-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .cb-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #1e3a8a;
+      color: #ffffff;
+    }
+    .cb-region-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+    }
+    .cb-dispatch-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cb-dispatch-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .cb-dispatch-text {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+    .cb-clue-mark {
+      background: #fef08a;
+      color: #713f12;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1.5px solid #eab308;
+      font-weight: 900;
+    }
+    .cb-prompt-line {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--g-muted);
+      text-align: center;
+    }
+    .cb-buildings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .cb-buildings-grid.is-four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cb-bldg-btn {
+      min-height: 148px;
+      padding: 10px 8px 10px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: center;
+      transition: transform 110ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+    .cb-bldg-btn:hover:not(:disabled) {
+      border-color: var(--g-primary);
+      background: var(--g-primary-soft);
+      transform: translateY(-2px);
+    }
+    .cb-bldg-btn:focus-visible {
+      outline: 3px solid var(--g-primary);
+      outline-offset: 2px;
+    }
+    .cb-bldg-btn:disabled {
+      cursor: default;
+    }
+    .cb-bldg-btn.is-wrong-try {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      opacity: 0.72;
+    }
+    .cb-bldg-btn.is-lit {
+      border-color: #16a34a;
+      background: linear-gradient(180deg, #fefce8 0%, #f0fdf4 100%);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22), 0 8px 20px rgba(234, 179, 8, 0.22);
+    }
+    .cb-bldg-svg {
+      width: 100%;
+      max-width: 146px;
+      height: auto;
+      display: block;
+    }
+    .cb-bldg-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .cb-bldg-branch {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .cb-bldg-btn.is-lit .cb-bldg-branch {
+      background: #15803d;
+      color: #ffffff;
+    }
+    .cb-bldg-role {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--g-muted);
+      line-height: 1.25;
+    }
+    .cb-explainer {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.42;
+      color: #14532d;
+    }
+    .cb-explainer-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #166534;
+      margin: 0 0 3px;
+    }
+    .cb-explainer p {
+      margin: 0;
+      font-weight: 600;
+    }
+    @media (max-width: 580px) {
+      .cb-buildings-grid {
+        grid-template-columns: 1fr;
+      }
+      .cb-buildings-grid.is-four {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .cb-bldg-btn {
+        min-height: 120px;
+        padding: 8px 6px;
+      }
+      .cb-bldg-svg {
+        max-width: 118px;
+      }
+      .cb-dispatch-text {
+        font-size: 14.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Three Branches &amp; Citizenship Capitol Lab</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="cb-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" aria-label="Read civic dispatch aloud">🔊 Read Aloud</button>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'social-studies/civics-branches-capitol-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Routing civic actions to Legislative, Executive, and Judicial branches',
+      'Distinguishing everyday citizenship duties from federal government roles',
+      'Explaining checks and balances like vetoes, overrides, and judicial review',
+      'Connecting U.S. government powers to real civic dispatches across regions',
+    ];
+
+    const LEVELS = [
+      { id: 'warmup', label: 'Warm-up' },
+      { id: 'practice', label: 'Practice' },
+      { id: 'challenge', label: 'Challenge' },
+    ];
+
+    const BUILDINGS = {
+      legislative: {
+        id: 'legislative',
+        name: 'U.S. Capitol',
+        branch: 'Legislative',
+        role: 'Makes Laws (Congress)',
+      },
+      executive: {
+        id: 'executive',
+        name: 'White House',
+        branch: 'Executive',
+        role: 'Carries Out Laws (President)',
+      },
+      judicial: {
+        id: 'judicial',
+        name: 'Supreme Court',
+        branch: 'Judicial',
+        role: 'Judges Laws (Justices)',
+      },
+      community: {
+        id: 'community',
+        name: 'Town Square',
+        branch: 'Citizenship',
+        role: 'Neighbors & Voting',
+      },
+    };
+
+    const SCENARIOS = {
+      warmup: [
+        {
+          tag: 'Community Citizenship',
+          region: 'Local Community',
+          icon: '🌳',
+          text: 'Neighbors organize a Saturday park clean-up day and plant new shade trees.',
+          cluePhrase: 'Neighbors organize a Saturday park clean-up day',
+          answer: 'community',
+          hint: 'Look at who is acting: everyday neighbors helping their town belong at the Community Town Square!',
+          explain: 'Good citizens care for shared spaces like parks and libraries without waiting for Washington, D.C.!',
+        },
+        {
+          tag: 'Making a New Law',
+          region: 'West Region Parks',
+          icon: '📜',
+          text: 'Congress votes on a new bill to protect giant redwood forests and national parks.',
+          cluePhrase: 'Congress votes on a new bill',
+          answer: 'legislative',
+          hint: 'Spot the verb clue: "Congress votes on a new bill." Which branch MAKES laws?',
+          explain: 'The Legislative Branch (Congress) meets in the U.S. Capitol to write and vote on new laws for the nation.',
+        },
+        {
+          tag: 'Signing Into Law',
+          region: 'National Dispatch',
+          icon: '🖊️',
+          text: 'The President signs a clean-water bill so national agencies can put it into action.',
+          cluePhrase: 'The President signs a clean-water bill',
+          answer: 'executive',
+          hint: 'Spot the leader clue: "The President signs" a bill to carry it out. Which landmark is the President’s office?',
+          explain: 'The Executive Branch (led by the President at the White House) signs bills and carries out laws.',
+        },
+        {
+          tag: 'Fairness & Constitution',
+          region: 'National Court',
+          icon: '⚖️',
+          text: 'Justices decide if a new rule treats citizens fairly under the U.S. Constitution.',
+          cluePhrase: 'Justices decide if a new rule treats citizens fairly',
+          answer: 'judicial',
+          hint: 'Spot the clue: "Justices decide" if a rule follows the Constitution. Which building holds the highest court?',
+          explain: 'The Judicial Branch (Supreme Court) explains laws and makes sure they follow the U.S. Constitution.',
+        },
+        {
+          tag: 'Active Voting',
+          region: 'Midwest Town',
+          icon: '🗳️',
+          text: 'Town residents line up at the polling station to cast their votes for a new mayor.',
+          cluePhrase: 'Town residents line up at the polling station to cast their votes',
+          answer: 'community',
+          hint: 'Voting in elections is a key superpower of everyday citizens in the Town Square!',
+          explain: 'In a democracy, citizens use their voice and vote at the Town Square to choose leaders and community rules.',
+        },
+        {
+          tag: 'Writing Safety Laws',
+          region: 'Northeast Highways',
+          icon: '🚲',
+          text: 'Lawmakers in the Senate and House write a bill funding safer bike paths across states.',
+          cluePhrase: 'Lawmakers in the Senate and House write a bill',
+          answer: 'legislative',
+          hint: 'Look for "Senate and House write a bill" — writing bills is the job of the Legislative Branch!',
+          explain: 'The Senate and House of Representatives make up Congress inside the U.S. Capitol.',
+        },
+        {
+          tag: 'Leading Disaster Relief',
+          region: 'Southeast Coast',
+          icon: '🚁',
+          text: 'The President sends emergency supply teams to help coastal towns after a big storm.',
+          cluePhrase: 'The President sends emergency supply teams',
+          answer: 'executive',
+          hint: 'Carrying out emergency plans and leading federal agencies is the President’s job at the White House!',
+          explain: 'The Executive Branch directs federal agencies so laws and emergency aid reach communities fast.',
+        },
+      ],
+      practice: [
+        {
+          tag: 'Legislative Power',
+          region: 'Southwest Rivers',
+          icon: '📜',
+          text: 'Congress debates and passes a bill to conserve water along the Colorado River.',
+          cluePhrase: 'Congress debates and passes a bill',
+          answer: 'legislative',
+          hint: 'Focus on the action: "debates and passes a bill." Making laws happens at the U.S. Capitol!',
+          explain: 'Legislative Branch: Congress represents all 50 states and writes, debates, and passes federal laws.',
+        },
+        {
+          tag: 'Executive Power',
+          region: 'National Cabinet',
+          icon: '🏛️',
+          text: 'The President signs an education bill and directs the Department of Education to run it.',
+          cluePhrase: 'The President signs an education bill and directs',
+          answer: 'executive',
+          hint: 'Signing bills and directing federal departments is carrying out the law — route to the White House!',
+          explain: 'Executive Branch: The President and Cabinet carry out and enforce the laws Congress passes.',
+        },
+        {
+          tag: 'Judicial Power',
+          region: 'Constitutional Case',
+          icon: '⚖️',
+          text: 'Nine Supreme Court Justices hear arguments to settle a disagreement over a federal law.',
+          cluePhrase: 'Nine Supreme Court Justices hear arguments',
+          answer: 'judicial',
+          hint: 'Look at the clue: "Justices hear arguments" to interpret a law. That belongs at the Supreme Court!',
+          explain: 'Judicial Branch: The Supreme Court interprets what federal laws mean and settles disputes fairly.',
+        },
+        {
+          tag: 'Budget & Taxes',
+          region: 'Midwest Bridges',
+          icon: '🌉',
+          text: 'Representatives and Senators vote to approve the national budget for repairing bridges.',
+          cluePhrase: 'Representatives and Senators vote to approve the national budget',
+          answer: 'legislative',
+          hint: 'Controlling the national budget and voting on funding is a core power of Congress at the Capitol!',
+          explain: 'Legislative Branch: Congress holds the "power of the purse" to decide how federal tax dollars are spent.',
+        },
+        {
+          tag: 'Foreign Diplomacy',
+          region: 'Global Summit',
+          icon: '🌍',
+          text: 'The President meets leaders from neighboring countries to negotiate a clean-air treaty.',
+          cluePhrase: 'The President meets leaders from neighboring countries',
+          answer: 'executive',
+          hint: 'Representing the U.S. abroad and negotiating treaties is an Executive Branch duty!',
+          explain: 'Executive Branch: The President leads foreign diplomacy (and the Senate later votes to approve treaties!).',
+        },
+        {
+          tag: 'Protecting Rights',
+          region: 'Student Speech Case',
+          icon: '📖',
+          text: 'Justices review the First Amendment to decide if a local rule protects free speech.',
+          cluePhrase: 'Justices review the First Amendment to decide',
+          answer: 'judicial',
+          hint: 'Checking whether a rule matches the Constitution and First Amendment is the Supreme Court’s job!',
+          explain: 'Judicial Branch: Federal judges protect constitutional rights by interpreting the Bill of Rights.',
+        },
+        {
+          tag: 'Commander in Chief',
+          region: 'Pacific & Atlantic',
+          icon: '🛡️',
+          text: 'The President commands the U.S. Coast Guard to keep busy ocean shipping lanes safe.',
+          cluePhrase: 'The President commands the U.S. Coast Guard',
+          answer: 'executive',
+          hint: 'Serving as Commander in Chief of the armed forces is a core White House responsibility!',
+          explain: 'Executive Branch: The President leads the armed forces, while Congress has the power to fund them.',
+        },
+      ],
+      challenge: [
+        {
+          tag: 'Check: Presidential Veto',
+          region: 'Checks & Balances',
+          icon: '🛑',
+          text: 'The President disagrees with a passed bill and vetoes it, sending it back to Congress.',
+          cluePhrase: 'vetoes it, sending it back to Congress',
+          answer: 'executive',
+          hint: 'Who has the check to VETO a bill passed by Congress? The President at the White House!',
+          explain: 'Checks & Balances: A presidential veto checks Congress so no branch can pass laws without review.',
+        },
+        {
+          tag: 'Check: Veto Override',
+          region: 'Checks & Balances',
+          icon: '🗳️',
+          text: 'Two-thirds of both the House and Senate vote to override a veto so the bill becomes law anyway.',
+          cluePhrase: 'Two-thirds of both the House and Senate vote to override a veto',
+          answer: 'legislative',
+          hint: 'A 2/3 override vote happens in the House and Senate — route this check to the U.S. Capitol!',
+          explain: 'Checks & Balances: Congress can override a presidential veto with a 2/3 supermajority vote in both chambers.',
+        },
+        {
+          tag: 'Check: Judicial Review',
+          region: 'Checks & Balances',
+          icon: '⚖️',
+          text: 'The Court uses judicial review to strike down a law because it violates the Constitution.',
+          cluePhrase: 'uses judicial review to strike down a law',
+          answer: 'judicial',
+          hint: 'Judicial review — declaring a law unconstitutional — is the Supreme Court’s strongest check!',
+          explain: 'Checks & Balances: Through judicial review, the Supreme Court checks both Congress and the President.',
+        },
+        {
+          tag: 'Check: Confirming Judges',
+          region: 'Checks & Balances',
+          icon: '✅',
+          text: 'The Senate holds hearings and votes to confirm the President’s nominee for a federal judge.',
+          cluePhrase: 'The Senate holds hearings and votes to confirm',
+          answer: 'legislative',
+          hint: 'Who votes to confirm presidential nominees? The Senate inside the Legislative Branch (Capitol)!',
+          explain: 'Checks & Balances: The President nominates judges, and the Senate must approve them before they serve.',
+        },
+        {
+          tag: 'Check: Nominating Justices',
+          region: 'Checks & Balances',
+          icon: '🏛️',
+          text: 'When a Supreme Court seat opens, the President nominates an experienced judge to fill it.',
+          cluePhrase: 'the President nominates an experienced judge',
+          answer: 'executive',
+          hint: 'Nominating Supreme Court Justices is how the White House checks the Judicial Branch!',
+          explain: 'Checks & Balances: The President selects judicial nominees, balanced by Senate confirmation.',
+        },
+        {
+          tag: 'Check: Executive Order Review',
+          region: 'Checks & Balances',
+          icon: '📜',
+          text: 'Justices rule that an executive order goes beyond the President’s constitutional authority.',
+          cluePhrase: 'Justices rule that an executive order goes beyond',
+          answer: 'judicial',
+          hint: 'When Justices rule on whether an executive action follows the Constitution, route to the Supreme Court!',
+          explain: 'Checks & Balances: Even executive orders must obey the U.S. Constitution, enforced by the Judicial Branch.',
+        },
+        {
+          tag: 'Check: Treaty Approval',
+          region: 'Checks & Balances',
+          icon: '🤝',
+          text: 'Two-thirds of the Senate votes to ratify a wildlife treaty negotiated by the President.',
+          cluePhrase: 'Two-thirds of the Senate votes to ratify',
+          answer: 'legislative',
+          hint: 'Ratifying treaties with a 2/3 Senate vote is a Legislative check at the U.S. Capitol!',
+          explain: 'Checks & Balances: Foreign treaties require teamwork — negotiated by the President, approved by the Senate.',
+        },
+      ],
+    };
+
+    function drawBuildingSVG(id, isLit) {
+      const glow = isLit ? '#fef08a' : '#e2e8f0';
+      const winFill = isLit ? '#fde047' : '#cbd5e1';
+      const roofStroke = isLit ? '#ca8a04' : '#334155';
+      const rays = isLit
+        ? `<g stroke="#eab308" stroke-width="2.2" stroke-linecap="round">
+             <line x1="80" y1="4" x2="80" y2="12"/>
+             <line x1="56" y1="10" x2="61" y2="17"/>
+             <line x1="104" y1="10" x2="99" y2="17"/>
+             <line x1="38" y1="24" x2="45" y2="28"/>
+             <line x1="122" y1="24" x2="115" y2="28"/>
+           </g>`
+        : '';
+
+      if (id === 'legislative') {
+        // U.S. Capitol Dome
+        return `
+          <svg class="cb-bldg-svg" viewBox="0 0 160 100" aria-hidden="true">
+            <rect x="6" y="88" width="148" height="7" rx="3" fill="#94a3b8"/>
+            ${rays}
+            <!-- Spire & Cupola -->
+            <line x1="80" y1="13" x2="80" y2="22" stroke="${roofStroke}" stroke-width="2.2"/>
+            <rect x="75" y="21" width="10" height="7" rx="2" fill="${glow}" stroke="#1e293b" stroke-width="1.5"/>
+            <!-- Capitol Dome -->
+            <path d="M56,48 C56,28 104,28 104,48 Z" fill="${glow}" stroke="#1e293b" stroke-width="2"/>
+            <path d="M68,48 C68,33 92,33 92,48" fill="none" stroke="#64748b" stroke-width="1.2"/>
+            <!-- Dome Drum -->
+            <rect x="52" y="48" width="56" height="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+            <!-- Main Wings -->
+            <rect x="18" y="58" width="124" height="30" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <!-- Columns -->
+            <g fill="${winFill}" stroke="#334155" stroke-width="1.2">
+              <rect x="26" y="64" width="8" height="18" rx="1"/>
+              <rect x="39" y="64" width="8" height="18" rx="1"/>
+              <rect x="56" y="62" width="7" height="24"/>
+              <rect x="69" y="62" width="7" height="24"/>
+              <rect x="84" y="62" width="7" height="24"/>
+              <rect x="97" y="62" width="7" height="24"/>
+              <rect x="113" y="64" width="8" height="18" rx="1"/>
+              <rect x="126" y="64" width="8" height="18" rx="1"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      if (id === 'executive') {
+        // White House
+        return `
+          <svg class="cb-bldg-svg" viewBox="0 0 160 100" aria-hidden="true">
+            <rect x="6" y="88" width="148" height="7" rx="3" fill="#4ade80"/>
+            ${rays}
+            <!-- Flagpole -->
+            <line x1="80" y1="15" x2="80" y2="34" stroke="#334155" stroke-width="2"/>
+            <rect x="80" y="16" width="16" height="10" rx="1" fill="#ef4444" stroke="#1e293b" stroke-width="1"/>
+            <rect x="80" y="16" width="7" height="5" fill="#1d4ed8"/>
+            <!-- Main Building -->
+            <rect x="18" y="42" width="124" height="46" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+            <!-- Center Portico Pediment -->
+            <polygon points="52,44 80,29 108,44" fill="${glow}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Portico Columns -->
+            <g fill="#f8fafc" stroke="#1e293b" stroke-width="1.5">
+              <rect x="57" y="44" width="7" height="44"/>
+              <rect x="70" y="44" width="7" height="44"/>
+              <rect x="83" y="44" width="7" height="44"/>
+              <rect x="96" y="44" width="7" height="44"/>
+            </g>
+            <!-- Side Windows -->
+            <g fill="${winFill}" stroke="#334155" stroke-width="1.2">
+              <rect x="25" y="50" width="9" height="12" rx="1"/>
+              <rect x="39" y="50" width="9" height="12" rx="1"/>
+              <rect x="25" y="68" width="9" height="12" rx="1"/>
+              <rect x="39" y="68" width="9" height="12" rx="1"/>
+              <rect x="112" y="50" width="9" height="12" rx="1"/>
+              <rect x="126" y="50" width="9" height="12" rx="1"/>
+              <rect x="112" y="68" width="9" height="12" rx="1"/>
+              <rect x="126" y="68" width="9" height="12" rx="1"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      if (id === 'judicial') {
+        // Supreme Court Temple
+        return `
+          <svg class="cb-bldg-svg" viewBox="0 0 160 100" aria-hidden="true">
+            <!-- Marble Steps -->
+            <rect x="10" y="88" width="140" height="7" rx="2" fill="#94a3b8"/>
+            <rect x="18" y="82" width="124" height="6" rx="1" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>
+            ${rays}
+            <!-- Classical Pediment -->
+            <polygon points="18,45 80,20 142,45" fill="${glow}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Mini Scales Emblem in Pediment -->
+            <line x1="80" y1="28" x2="80" y2="41" stroke="#1e293b" stroke-width="1.6"/>
+            <line x1="69" y1="32" x2="91" y2="32" stroke="#1e293b" stroke-width="1.6"/>
+            <circle cx="69" cy="36" r="3" fill="${winFill}" stroke="#1e293b" stroke-width="1.2"/>
+            <circle cx="91" cy="36" r="3" fill="${winFill}" stroke="#1e293b" stroke-width="1.2"/>
+            <!-- Entablature -->
+            <rect x="22" y="45" width="116" height="7" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+            <!-- Grand Columns -->
+            <rect x="26" y="52" width="108" height="30" fill="${isLit ? '#fef9c3' : '#f1f5f9'}" stroke="#1e293b" stroke-width="1.5"/>
+            <g fill="#ffffff" stroke="#1e293b" stroke-width="1.5">
+              <rect x="30" y="52" width="9" height="30"/>
+              <rect x="50" y="52" width="9" height="30"/>
+              <rect x="70" y="52" width="9" height="30"/>
+              <rect x="90" y="52" width="9" height="30"/>
+              <rect x="110" y="52" width="9" height="30"/>
+              <rect x="122" y="52" width="8" height="30"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      // Community Town Square (Warm-up)
+      return `
+        <svg class="cb-bldg-svg" viewBox="0 0 160 100" aria-hidden="true">
+          <rect x="6" y="88" width="148" height="7" rx="3" fill="#4ade80"/>
+          ${rays}
+          <!-- Park Trees -->
+          <rect x="24" y="68" width="6" height="20" fill="#92400e"/>
+          <circle cx="27" cy="60" r="14" fill="#22c55e" stroke="#166534" stroke-width="1.8"/>
+          <rect x="130" y="68" width="6" height="20" fill="#92400e"/>
+          <circle cx="133" cy="60" r="14" fill="#22c55e" stroke="#166534" stroke-width="1.8"/>
+          <!-- Town Hall Clock Tower / Gazebo -->
+          <polygon points="50,48 80,25 110,48" fill="${glow}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="80" cy="40" r="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+          <path d="M80,36 L80,40 L83,41" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"/>
+          <rect x="54" y="48" width="52" height="40" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+          <!-- Door & Windows -->
+          <rect x="73" y="66" width="14" height="22" rx="7" fill="${winFill}" stroke="#1e293b" stroke-width="1.5"/>
+          <rect x="59" y="54" width="10" height="10" rx="2" fill="${winFill}" stroke="#334155" stroke-width="1.2"/>
+          <rect x="91" y="54" width="10" height="10" rx="2" fill="${winFill}" stroke="#334155" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    let seed = String(new URLSearchParams(window.location.search).get('seed') || randomSeed());
+    let level = 'practice';
+    let muted = false;
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let attemptsThisRound = 0;
+    let roundDone = false;
+    let showVerbClue = false;
+    let litBuilding = null;
+    let wrongPicks = new Set();
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+
+    const diffBar = createDifficultyBar({
+      container: document.getElementById('diff-bar'),
+      levels: LEVELS,
+      current: level,
+      onChange: (nextLevel) => {
+        if (nextLevel === level) return;
+        level = nextLevel;
+        startSession(randomSeed());
+      },
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(
+      readBtn,
+      () => {
+        const r = rounds[currentIndex];
+        if (!r) return 'Three Branches and Citizenship Capitol Lab complete!';
+        return `${r.tag}. ${r.text} Which building handles this civic dispatch?`;
+      },
+      () => muted
+    );
+
+    function buildRounds(nextSeed, tier) {
+      const rng = createRng(`${nextSeed}:${tier}`);
+      const pool = SCENARIOS[tier] || SCENARIOS.practice;
+      return shuffle(rng, pool).slice(0, TOTAL_ROUNDS);
+    }
+
+    function updateHud() {
+      const shownRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${shownRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      const pct = Math.round((currentIndex / rounds.length) * 100);
+      progressEl.style.width = `${pct}%`;
+
+      if (streak >= 2) {
+        streakEl.className = 'g-streak';
+        streakEl.textContent = `🔥 ${streak} Streak`;
+      } else {
+        streakEl.className = 'g-streak is-empty';
+        streakEl.textContent = '';
+      }
+    }
+
+    function formatDispatchText(r) {
+      if (!showVerbClue || !r.cluePhrase || !r.text.includes(r.cluePhrase)) {
+        return r.text;
+      }
+      return r.text.replace(r.cluePhrase, `<mark class="cb-clue-mark">${r.cluePhrase}</mark>`);
+    }
+
+    function getActiveBuildingIds() {
+      return level === 'warmup'
+        ? ['legislative', 'executive', 'judicial', 'community']
+        : ['legislative', 'executive', 'judicial'];
+    }
+
+    function renderRound() {
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      attemptsThisRound = 0;
+      roundDone = false;
+      showVerbClue = false;
+      litBuilding = null;
+      wrongPicks = new Set();
+      updateHud();
+      renderRoundView();
+    }
+
+    function renderRoundView(feedbackState = null) {
+      const r = rounds[currentIndex];
+      const bldgIds = getActiveBuildingIds();
+      const gridClass = bldgIds.length === 4 ? 'cb-buildings-grid is-four' : 'cb-buildings-grid';
+
+      const buildingsHtml = bldgIds
+        .map((id) => {
+          const b = BUILDINGS[id];
+          const isLit = litBuilding === id;
+          const isWrong = wrongPicks.has(id);
+          const classes = [
+            'cb-bldg-btn',
+            isLit ? 'is-lit' : '',
+            isWrong ? 'is-wrong-try' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          return `
+            <button type="button" class="${classes}" data-bldg="${id}" ${roundDone ? 'disabled' : ''}>
+              ${drawBuildingSVG(id, isLit)}
+              <span class="cb-bldg-name">${b.name}</span>
+              <span class="cb-bldg-branch">${b.branch}</span>
+              <span class="cb-bldg-role">${b.role}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const explainerHtml = roundDone
+        ? `
+          <div class="cb-explainer">
+            <div class="cb-explainer-title">✨ Civics &amp; Checks-and-Balances Explainer</div>
+            <p>${r.explain}</p>
+          </div>
+        `
+        : '';
+
+      const fbClass = feedbackState ? `g-feedback ${feedbackState.cls}` : 'g-feedback';
+      const fbText = feedbackState ? feedbackState.text : '';
+
+      const actionHtml = roundDone
+        ? `<div class="g-actions">
+             <button type="button" class="g-btn g-btn-accent" id="next-btn">${
+               currentIndex + 1 >= rounds.length ? 'See Capitol Results →' : 'Next Dispatch →'
+             }</button>
+           </div>`
+        : '';
+
+      cardEl.innerHTML = `
+        <div class="cb-dispatch" id="dispatch-card">
+          <div class="cb-dispatch-meta">
+            <span class="cb-tag">📨 ${r.tag}</span>
+            <span class="cb-region-pill">📍 ${r.region}</span>
+          </div>
+          <div class="cb-dispatch-body">
+            <div class="cb-dispatch-icon" aria-hidden="true">${r.icon}</div>
+            <p class="cb-dispatch-text">${formatDispatchText(r)}</p>
+          </div>
+        </div>
+
+        <p class="cb-prompt-line">Tap the landmark building that handles this civic dispatch:</p>
+
+        <div class="${gridClass}" id="buildings-grid">
+          ${buildingsHtml}
+        </div>
+
+        ${explainerHtml}
+
+        <div class="${fbClass}" id="feedback" aria-live="polite">${fbText}</div>
+        ${actionHtml}
+      `;
+
+      cardEl.querySelectorAll('.cb-bldg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handlePick(btn.dataset.bldg, btn));
+      });
+
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          stopSpeech();
+          currentIndex++;
+          renderRound();
+        });
+      }
+
+      bridge.reportHeight();
+    }
+
+    function handlePick(pickedId, btnEl) {
+      if (roundDone) return;
+      const r = rounds[currentIndex];
+      attemptsThisRound++;
+
+      if (pickedId === r.answer) {
+        roundDone = true;
+        litBuilding = pickedId;
+        if (attemptsThisRound === 1) {
+          score++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+        } else {
+          streak = 0;
+        }
+
+        const isStreak = streak >= 3;
+        playTone(isStreak ? 'streak' : 'correct', muted);
+        updateHud();
+
+        const bName = BUILDINGS[pickedId].name;
+        renderRoundView({
+          cls: 'is-good',
+          text: `Routed to the ${bName}! The dome and columns lit up!`,
+        });
+
+        const litBtn = cardEl.querySelector(`[data-bldg="${pickedId}"]`);
+        if (litBtn) {
+          popEl(litBtn);
+          if (isStreak) {
+            popEl(streakEl);
+            showFloatingBadge(litBtn, `🔥 ${streak}x Streak!`);
+          } else if (attemptsThisRound === 1) {
+            showFloatingBadge(litBtn, '⭐ Routed!');
+          }
+        }
+
+        bridge.feedback({
+          kind: isStreak ? 'streak' : 'correct',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.tag,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        return;
+      }
+
+      // Wrong attempt — 2-step visual scaffold
+      streak = 0;
+      wrongPicks.add(pickedId);
+      updateHud();
+
+      if (attemptsThisRound === 1) {
+        // Step 1: highlight key verb clue in dispatch & keep round open
+        showVerbClue = true;
+        playTone('hint', muted);
+        renderRoundView({
+          cls: 'is-hint',
+          text: `Clue Highlighted! ${r.hint}`,
+        });
+        const wrongBtn = cardEl.querySelector(`[data-bldg="${pickedId}"]`);
+        if (wrongBtn) shakeEl(wrongBtn);
+        const dispatchCard = document.getElementById('dispatch-card');
+        if (dispatchCard) popEl(dispatchCard);
+
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.tag,
+          hintText: r.hint,
+        });
+      } else {
+        // Step 2: light up correct landmark + reveal checks-and-balances explainer
+        roundDone = true;
+        showVerbClue = true;
+        litBuilding = r.answer;
+        playTone('wrong', muted);
+        const correctName = BUILDINGS[r.answer].name;
+        const correctBranch = BUILDINGS[r.answer].branch;
+        renderRoundView({
+          cls: 'is-bad',
+          text: `This dispatch belongs at the ${correctName} (${correctBranch}).`,
+        });
+
+        const litBtn = cardEl.querySelector(`[data-bldg="${r.answer}"]`);
+        if (litBtn) popEl(litBtn);
+
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.tag,
+          hintText: r.explain,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+      }
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starIcons = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      const accuracy = Math.round((score / rounds.length) * 100);
+
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { level, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 style="margin:0 0 6px">Capitol Civics Lab Complete!</h2>
+          <div class="g-summary-score">${score} / ${rounds.length} (${accuracy}%)</div>
+          <p class="g-subprompt" style="margin-top:4px">
+            Difficulty: <strong>${level.charAt(0).toUpperCase() + level.slice(1)}</strong>
+            ${bestStreak >= 2 ? ` · Best Streak: 🔥 ${bestStreak}` : ''}
+          </p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startSession(randomSeed());
+      });
+      bridge.reportHeight();
+    }
+
+    function startSession(nextSeed) {
+      stopSpeech();
+      seed = String(nextSeed);
+      rounds = buildRounds(seed, level);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      diffBar.setCurrent(level);
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession(seed);
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "science",
-  "totalItems": 22,
+  "totalItems": 24,
   "items": [
     {
       "id": "science/animal-classification-lab-game",
@@ -350,6 +350,91 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/science/food-chain-habitat-worksheet/index.html"
+    },
+    {
+      "id": "science/human-body-systems-lab-game",
+      "slug": "human-body-systems-lab-game",
+      "subject": "science",
+      "title": "Human Body X-Ray & Organ Lab",
+      "description": "Toggle X-Ray and System Hint scanners to snap organs onto an interactive human body silhouette, match organs to their jobs, and explore major body systems.",
+      "type": "game",
+      "topics": [
+        "human-body",
+        "organs",
+        "health",
+        "life-science"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Locating major organs inside the human body",
+        "Matching organs to their life-supporting functions",
+        "Connecting organs to human body systems and healthy habits"
+      ],
+      "standards": [
+        "NGSS.4-LS1-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/science/human-body-systems-lab-game/index.html"
+    },
+    {
+      "id": "science/human-body-systems-worksheet",
+      "slug": "human-body-systems-worksheet",
+      "subject": "science",
+      "title": "Human Body Systems & Organs Worksheet",
+      "description": "Label major human organs on a B&W-friendly body diagram, match each organ to its body system and job, and check healthy daily habits and body fuel. Includes deterministic sheet shuffling and an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "human-body",
+        "organs",
+        "health",
+        "life-science"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Labeling major human organs on an anatomical diagram",
+        "Matching organs to their body systems and primary functions",
+        "Connecting daily nutrition, sleep, and exercise to organ health",
+        "Explaining how body systems work together to support life"
+      ],
+      "standards": [
+        "NGSS.4-LS1-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/science/human-body-systems-worksheet/index.html"
     },
     {
       "id": "science/light-shadow-sound-lab-game",

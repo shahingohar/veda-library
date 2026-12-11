@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar Explorer Planner — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .prompt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .prompt-row .g-prompt {
+      margin: 0;
+    }
+    .cal-wrap {
+      max-width: 520px;
+      margin: 8px auto 12px;
+      border: 2.5px solid #1e293b;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .cal-header {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-month-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .cal-dow-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: #eef2ff;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+    .cal-dow {
+      text-align: center;
+      padding: 6px 2px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      text-transform: uppercase;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .cal-dow.is-col-hint {
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: inset 0 -3px 0 #f59e0b;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      padding: 6px;
+      background: #f8fafc;
+    }
+    .cal-empty {
+      min-height: 48px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      opacity: 0.55;
+    }
+    .cal-cell {
+      min-width: 0;
+      min-height: 48px;
+      padding: 3px 2px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1px;
+      cursor: pointer;
+      touch-action: manipulation;
+      position: relative;
+      transition: transform 110ms ease, border-color 110ms ease, background 110ms ease;
+    }
+    .cal-cell:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+    .cal-cell:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: -2px;
+      z-index: 2;
+    }
+    .cal-cell:disabled {
+      cursor: default;
+    }
+    .cal-cell.is-non-tap {
+      cursor: default;
+    }
+    .cal-num {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .cal-badge {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 1px 4px;
+      border-radius: 6px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cal-cell.is-today {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+    .cal-today-tag {
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 5px;
+      line-height: 1.1;
+    }
+    .cal-cell.is-col-hint {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      box-shadow: inset 0 0 0 1px #f59e0b;
+    }
+    .cal-cell.is-hop-hint {
+      background: #dbeafe;
+      border-color: #2563eb;
+      animation: cal-pulse 900ms ease-in-out infinite;
+    }
+    .cal-hop-pill {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 999px;
+      line-height: 1.1;
+    }
+    .cal-ord-pill {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 999px;
+      line-height: 1.1;
+    }
+    .cal-cell.is-correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      box-shadow: 0 0 0 2px #86efac;
+    }
+    .cal-cell.is-wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+    .month-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      max-width: 520px;
+      margin: 8px auto 12px;
+      padding: 8px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+    }
+    .month-chip {
+      text-align: center;
+      padding: 6px 2px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+    }
+    .month-chip.is-start {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #3730a3;
+    }
+    .month-chip.is-hop {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .month-chip.is-answer {
+      background: #dcfce7;
+      color: #14532d;
+      border-color: #16a34a;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 440px;
+      margin: 10px auto 12px;
+    }
+    .choice-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 110ms ease, border-color 110ms ease, background 110ms ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+    .choice-btn:disabled {
+      cursor: default;
+    }
+    .choice-btn.is-correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .choice-btn.is-wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    @keyframes cal-pulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(0.92); }
+    }
+    @media (max-width: 420px) {
+      .cal-header {
+        padding: 8px 10px;
+      }
+      .cal-month-title {
+        font-size: 16px;
+      }
+      .cal-dow {
+        font-size: 10.5px;
+        padding: 5px 1px;
+      }
+      .cal-grid {
+        gap: 2px;
+        padding: 4px;
+      }
+      .cal-cell,
+      .cal-empty {
+        min-height: 44px;
+      }
+      .cal-num {
+        font-size: 13px;
+      }
+      .cal-badge {
+        font-size: 9px;
+        padding: 1px 2px;
+      }
+      .cal-today-tag {
+        font-size: 8px;
+        padding: 1px 2px;
+      }
+      .month-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cal-cell.is-hop-hint {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Calendar Explorer Planner</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="top-controls">
+      <div id="diff-bar"></div>
+    </div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      randInt,
+      playTone,
+      createVedaBridge,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/calendar-explorer-planner-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Reading dates and weekdays on a monthly calendar',
+      'Counting forward by days to find future dates',
+      'Sequencing days of the week and months of the year',
+    ];
+
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MONTHS = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const EVENTS = [
+      { icon: '⚽', label: 'Soccer' },
+      { icon: '📚', label: 'Library' },
+      { icon: '🎂', label: 'Birthday' },
+      { icon: '🎨', label: 'Art' },
+      { icon: '🎵', label: 'Music' },
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const diffBarContainer = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'warmup';
+    let seed = new URLSearchParams(window.location.search).get('seed') || '9202';
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let attempts = 0;
+    let roundDone = false;
+    let showHint = false;
+    let wrongSelection = null;
+    let unbindSpeech = () => {};
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    createDifficultyBar({
+      container: diffBarContainer,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    function ordinal(n) {
+      const mod100 = n % 100;
+      if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+      if (n % 10 === 1) return `${n}st`;
+      if (n % 10 === 2) return `${n}nd`;
+      if (n % 10 === 3) return `${n}rd`;
+      return `${n}th`;
+    }
+
+    function createMonthLayout(rng, year = 2026) {
+      const monthIdx = randInt(rng, 0, 11);
+      const firstDow = new Date(year, monthIdx, 1).getDay();
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const today = randInt(rng, 4, Math.min(20, daysInMonth - 6));
+
+      // Place 3 event stickers on distinct days (not on Today)
+      const pickedEvents = shuffle(rng, EVENTS).slice(0, 3);
+      const usedDays = new Set([today]);
+      const eventsMap = {};
+      pickedEvents.forEach((ev) => {
+        let d = randInt(rng, 2, daysInMonth - 1);
+        let guard = 0;
+        while (usedDays.has(d) && guard < 40) {
+          d = (d % (daysInMonth - 1)) + 1;
+          guard++;
+        }
+        usedDays.add(d);
+        eventsMap[d] = ev;
+      });
+
+      return {
+        year,
+        monthIdx,
+        monthName: MONTHS[monthIdx],
+        firstDow,
+        daysInMonth,
+        today,
+        eventsMap,
+      };
+    }
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const list = [];
+
+      if (level === 'warmup') {
+        const dayOrder = shuffle(rng, [0, 1, 2, 3, 4, 5, 6]);
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const cal = createMonthLayout(rng);
+          if (i % 2 === 0) {
+            // Tap a specific date or sticker on the calendar
+            const targetDate = randInt(rng, 3, cal.daysInMonth - 2);
+            const dow = (cal.firstDow + targetDate - 1) % 7;
+            const ev = cal.eventsMap[targetDate];
+            list.push({
+              kind: 'tap-date',
+              inputType: 'calendar',
+              cal,
+              targetDate,
+              targetDow: dow,
+              promptHtml: ev
+                ? `Tap <strong>${DAYS[dow]} the ${ordinal(targetDate)}</strong> (${ev.icon} ${ev.label})!`
+                : `Tap <strong>${DAYS[dow]} the ${ordinal(targetDate)}</strong> on the calendar!`,
+              promptSpeech: `Tap ${DAYS[dow]} the ${ordinal(targetDate)} on the ${cal.monthName} calendar.`,
+              subprompt: `Look under the ${DAYS[dow]} column and tap ${targetDate}.`,
+              hintText: `Look down the highlighted ${DAYS[dow]} column to find ${targetDate}!`,
+              explainText: `${DAYS[dow]} the ${ordinal(targetDate)} is in the ${DAYS[dow]} column at number ${targetDate}.`,
+            });
+          } else {
+            // What day comes right after X?
+            const baseDow = dayOrder[i % 7];
+            const ansDow = (baseDow + 1) % 7;
+            const distractors = shuffle(
+              rng,
+              DAYS.filter((_, idx) => idx !== ansDow && idx !== baseDow)
+            ).slice(0, 3);
+            const choices = shuffle(rng, [DAYS[ansDow], ...distractors]);
+            list.push({
+              kind: 'next-day',
+              inputType: 'choices',
+              cal,
+              baseDow,
+              targetDow: ansDow,
+              answer: DAYS[ansDow],
+              choices,
+              promptHtml: `What day comes right after <strong>${DAYS[baseDow]}</strong>?`,
+              promptSpeech: `What day comes right after ${DAYS[baseDow]}?`,
+              subprompt: 'Check the day names across the top of the calendar, then tap your answer.',
+              hintText: `Find ${DAYS[baseDow]} at the top of the calendar — look one column to the right!`,
+              explainText: `${DAYS[ansDow]} comes right after ${DAYS[baseDow]}.`,
+            });
+          }
+        }
+      } else if (level === 'practice') {
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const cal = createMonthLayout(rng);
+          if (i % 2 === 0) {
+            // Tap the date N days after Today
+            const delta = randInt(rng, 2, 5);
+            const targetDate = cal.today + delta;
+            const targetDow = (cal.firstDow + targetDate - 1) % 7;
+            list.push({
+              kind: 'days-after',
+              inputType: 'calendar',
+              cal,
+              delta,
+              targetDate,
+              targetDow,
+              promptHtml: `Today is the <strong>${ordinal(cal.today)}</strong> (★). Tap the date <strong>${delta} days after</strong> Today!`,
+              promptSpeech: `Today is the ${ordinal(cal.today)}. Tap the date ${delta} days after Today.`,
+              subprompt: `Start at ★ Today (${cal.today}) and hop forward ${delta} days.`,
+              hintText: `Follow the blue hops from ${cal.today}: count +1 up to +${delta}!`,
+              explainText: `${cal.today} + ${delta} = ${targetDate} (${DAYS[targetDow]} the ${ordinal(targetDate)}).`,
+            });
+          } else {
+            // How many [Weekday]s are in this month?
+            const targetDow = randInt(rng, 0, 6);
+            let count = 0;
+            for (let d = 1; d <= cal.daysInMonth; d++) {
+              if ((cal.firstDow + d - 1) % 7 === targetDow) count++;
+            }
+            const choices = ['3', '4', '5', '6'];
+            list.push({
+              kind: 'count-weekday',
+              inputType: 'choices',
+              cal,
+              targetDow,
+              answer: String(count),
+              choices,
+              promptHtml: `How many <strong>${DAYS[targetDow]}s</strong> are in ${cal.monthName}?`,
+              promptSpeech: `How many ${DAYS[targetDow]}s are in ${cal.monthName}?`,
+              subprompt: `Count all the numbered dates in the ${DAYS[targetDow]} column.`,
+              hintText: `Count each date in the highlighted ${DAYS[targetDow]} column from top to bottom!`,
+              explainText: `There are ${count} ${DAYS[targetDow]}s in ${cal.monthName}.`,
+            });
+          }
+        }
+      } else {
+        // Challenge tier
+        for (let i = 0; i < TOTAL_ROUNDS; i++) {
+          const cal = createMonthLayout(rng);
+          if (i % 2 === 0) {
+            // Find the Nth [Weekday] of the month
+            const targetDow = randInt(rng, 0, 6);
+            const matches = [];
+            for (let d = 1; d <= cal.daysInMonth; d++) {
+              if ((cal.firstDow + d - 1) % 7 === targetDow) matches.push(d);
+            }
+            const nth = randInt(rng, 2, Math.min(4, matches.length));
+            const targetDate = matches[nth - 1];
+            list.push({
+              kind: 'nth-weekday',
+              inputType: 'calendar',
+              cal,
+              targetDow,
+              nth,
+              matches,
+              targetDate,
+              promptHtml: `Tap the <strong>${ordinal(nth)} ${DAYS[targetDow]}</strong> of ${cal.monthName}!`,
+              promptSpeech: `Tap the ${ordinal(nth)} ${DAYS[targetDow]} of ${cal.monthName}.`,
+              subprompt: `Find the ${DAYS[targetDow]} column and count down to the ${ordinal(nth)} date.`,
+              hintText: `Count down the highlighted ${DAYS[targetDow]} column: 1st, 2nd${nth >= 3 ? ', 3rd' : ''}${nth >= 4 ? ', 4th' : ''}!`,
+              explainText: `The ${ordinal(nth)} ${DAYS[targetDow]} of ${cal.monthName} is the ${ordinal(targetDate)}.`,
+            });
+          } else {
+            // What month comes K months after M?
+            const startMonthIdx = randInt(rng, 0, 11);
+            const hopMonths = randInt(rng, 2, 4);
+            const ansMonthIdx = (startMonthIdx + hopMonths) % 12;
+            const distractors = shuffle(
+              rng,
+              MONTHS.filter((_, idx) => idx !== ansMonthIdx && idx !== startMonthIdx)
+            ).slice(0, 3);
+            const choices = shuffle(rng, [MONTHS[ansMonthIdx], ...distractors]);
+            list.push({
+              kind: 'months-after',
+              inputType: 'months',
+              cal,
+              startMonthIdx,
+              hopMonths,
+              ansMonthIdx,
+              answer: MONTHS[ansMonthIdx],
+              choices,
+              promptHtml: `What month comes <strong>${hopMonths} months after ${MONTHS[startMonthIdx]}</strong>?`,
+              promptSpeech: `What month comes ${hopMonths} months after ${MONTHS[startMonthIdx]}?`,
+              subprompt: `Start at ${MONTHS[startMonthIdx]} on the year strip and count forward ${hopMonths} months.`,
+              hintText: `Start at ${MONTHS[startMonthIdx]} (purple) and hop ${hopMonths} steps along the highlighted months!`,
+              explainText: `${hopMonths} months after ${MONTHS[startMonthIdx]} is ${MONTHS[ansMonthIdx]}.`,
+            });
+          }
+        }
+      }
+
+      return list;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function renderCalendarHTML(r) {
+      const { cal } = r;
+      const isTapMode = r.inputType === 'calendar';
+      const cells = [];
+      for (let i = 0; i < cal.firstDow; i++) cells.push(null);
+      for (let d = 1; d <= cal.daysInMonth; d++) cells.push(d);
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      // Build weekday column hint
+      const colHintDow =
+        showHint && (r.kind === 'tap-date' || r.kind === 'count-weekday' || r.kind === 'nth-weekday')
+          ? r.targetDow
+          : showHint && r.kind === 'next-day'
+            ? r.baseDow
+            : -1;
+
+      const dowHtml = DAYS_SHORT.map(
+        (d, idx) => `<div class="cal-dow ${idx === colHintDow ? 'is-col-hint' : ''}">${d}</div>`
+      ).join('');
+
+      let ordCounter = 0;
+      const gridHtml = cells
+        .map((d) => {
+          if (d === null) return '<div class="cal-empty" aria-hidden="true"></div>';
+          const dow = (cal.firstDow + d - 1) % 7;
+          const isToday = d === cal.today;
+          const ev = cal.eventsMap[d];
+
+          const classes = ['cal-cell'];
+          if (!isTapMode) classes.push('is-non-tap');
+          if (isToday) classes.push('is-today');
+
+          let extraPill = '';
+          if (showHint && !roundDone) {
+            if ((r.kind === 'tap-date' || r.kind === 'count-weekday' || r.kind === 'nth-weekday') && dow === r.targetDow) {
+              classes.push('is-col-hint');
+              if (r.kind === 'nth-weekday' || r.kind === 'count-weekday') {
+                ordCounter++;
+                extraPill = `<span class="cal-ord-pill">${r.kind === 'nth-weekday' ? ordinal(ordCounter) : ordCounter}</span>`;
+              }
+            } else if (r.kind === 'days-after' && d > cal.today && d <= r.targetDate) {
+              classes.push('is-hop-hint');
+              extraPill = `<span class="cal-hop-pill">+${d - cal.today}</span>`;
+            }
+          }
+
+          if (roundDone && isTapMode && d === r.targetDate) {
+            classes.push('is-correct');
+          } else if (wrongSelection === d && isTapMode) {
+            classes.push('is-wrong');
+          }
+
+          const badgeHtml = isToday
+            ? '<span class="cal-today-tag">★ Today</span>'
+            : ev
+              ? `<span class="cal-badge" title="${ev.label}">${ev.icon} ${ev.label}</span>`
+              : '';
+
+          if (!isTapMode) {
+            return `<div class="${classes.join(' ')}"><span class="cal-num">${d}</span>${badgeHtml}${extraPill}</div>`;
+          }
+
+          const ariaLabel = `${DAYS[dow]} ${cal.monthName} ${d}${isToday ? ', Today' : ''}${ev ? `, ${ev.label}` : ''}`;
+          return `
+            <button type="button" class="${classes.join(' ')}" data-day="${d}" aria-label="${ariaLabel}" ${roundDone ? 'disabled' : ''}>
+              <span class="cal-num">${d}</span>
+              ${badgeHtml}
+              ${extraPill}
+            </button>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="cal-wrap" id="cal-stage">
+          <div class="cal-header">
+            <span class="cal-month-title">📅 ${cal.monthName} ${cal.year}</span>
+            <span class="cal-legend">★ Today: ${ordinal(cal.today)}</span>
+          </div>
+          <div class="cal-dow-row">${dowHtml}</div>
+          <div class="cal-grid" role="group" aria-label="${cal.monthName} ${cal.year} calendar dates">${gridHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderMonthStripHTML(r) {
+      const hopSet = new Set();
+      if (showHint && !roundDone) {
+        for (let step = 1; step <= r.hopMonths; step++) {
+          hopSet.add((r.startMonthIdx + step) % 12);
+        }
+      }
+      return `
+        <div class="month-strip" id="cal-stage" role="group" aria-label="12 months of the year">
+          ${MONTHS_SHORT.map((m, idx) => {
+            const cls = ['month-chip'];
+            if (idx === r.startMonthIdx) cls.push('is-start');
+            else if (roundDone && idx === r.ansMonthIdx) cls.push('is-answer');
+            else if (hopSet.has(idx)) cls.push('is-hop');
+            return `<div class="${cls.join(' ')}">${idx + 1}. ${m}</div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderRound(feedbackText = null, feedbackKind = 'is-empty') {
+      unbindSpeech();
+      stopSpeech();
+      updateHud();
+
+      if (currentIndex >= rounds.length) {
+        renderSummary();
+        return;
+      }
+
+      const r = rounds[currentIndex];
+      const visualHtml = r.inputType === 'months' ? renderMonthStripHTML(r) : renderCalendarHTML(r);
+
+      let choicesHtml = '';
+      if (r.inputType === 'choices' || r.inputType === 'months') {
+        choicesHtml = `
+          <div class="choice-grid" role="group" aria-label="Answer choices">
+            ${r.choices
+              .map((ch) => {
+                const cls = ['choice-btn'];
+                if (roundDone && ch === r.answer) cls.push('is-correct');
+                else if (wrongSelection === ch) cls.push('is-wrong');
+                return `<button type="button" class="${cls.join(' ')}" data-choice="${ch}" ${roundDone ? 'disabled' : ''}>${ch}</button>`;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+
+      const defaultFb =
+        r.inputType === 'calendar'
+          ? 'Tap the matching date right on the calendar!'
+          : 'Tap the best answer button below!';
+
+      cardEl.innerHTML = `
+        <div class="prompt-row">
+          <p class="g-prompt">${r.promptHtml}</p>
+          <button type="button" class="g-read-btn" id="read-btn" aria-label="Read prompt aloud">🔊 Read</button>
+        </div>
+        <p class="g-subprompt">${r.subprompt}</p>
+        ${visualHtml}
+        ${choicesHtml}
+        <div class="g-feedback ${feedbackKind}" id="feedback" aria-live="polite">${feedbackText ?? defaultFb}</div>
+        <div class="g-actions" id="actions-row">
+          ${
+            roundDone
+              ? `<button type="button" class="g-btn g-btn-primary" id="next-btn">${
+                  currentIndex + 1 < rounds.length ? 'Next Round →' : 'See My Stars ★'
+                }</button>`
+              : ''
+          }
+        </div>
+      `;
+
+      const readBtn = document.getElementById('read-btn');
+      unbindSpeech = bindReadAloudButton(readBtn, () => r.promptSpeech, () => muted);
+
+      if (roundDone) {
+        document.getElementById('next-btn').addEventListener('click', () => {
+          currentIndex++;
+          attempts = 0;
+          roundDone = false;
+          showHint = false;
+          wrongSelection = null;
+          renderRound();
+        });
+        return;
+      }
+
+      if (r.inputType === 'calendar') {
+        cardEl.querySelectorAll('.cal-cell[data-day]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = Number(btn.dataset.day);
+            handleAnswer(r, picked === r.targetDate, picked);
+          });
+        });
+      } else {
+        cardEl.querySelectorAll('.choice-btn[data-choice]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = btn.dataset.choice;
+            handleAnswer(r, picked === r.answer, picked);
+          });
+        });
+      }
+    }
+
+    function handleAnswer(r, isCorrect, pickedVal) {
+      if (roundDone) return;
+
+      if (isCorrect) {
+        roundDone = true;
+        showHint = false;
+        wrongSelection = null;
+        const firstTry = attempts === 0;
+        score++;
+        streak++;
+
+        if (streak >= 3) {
+          playTone('streak', muted);
+          launchConfetti(32);
+          bridge.feedback({
+            kind: 'streak',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: r.promptSpeech,
+          });
+        } else {
+          playTone('correct', muted);
+          bridge.feedback({
+            kind: 'correct',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: r.promptSpeech,
+          });
+        }
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(`Awesome! ${r.explainText}`, 'is-good');
+        const stage = document.getElementById('cal-stage');
+        popEl(stage);
+        showFloatingBadge(stage, streak >= 3 ? `${streak}x Streak!` : firstTry ? '+1 ★' : 'Got it!');
+        return;
+      }
+
+      attempts++;
+      streak = 0;
+      wrongSelection = pickedVal;
+
+      if (attempts === 1) {
+        showHint = true;
+        playTone('hint', muted);
+        bridge.feedback({
+          kind: 'hint',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.promptSpeech,
+          hintText: r.hintText,
+        });
+        renderRound(`Hint: ${r.hintText}`, 'is-hint');
+        shakeEl(document.getElementById('cal-stage'));
+      } else {
+        roundDone = true;
+        showHint = false;
+        playTone('wrong', muted);
+        bridge.feedback({
+          kind: 'wrong',
+          streak: 0,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: r.promptSpeech,
+          hintText: r.explainText,
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        renderRound(`Let's look together: ${r.explainText}`, 'is-bad');
+        popEl(document.getElementById('cal-stage'));
+      }
+    }
+
+    function renderSummary() {
+      unbindSpeech();
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(56);
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starStr}</div>
+          <div class="g-summary-score">${score} / ${rounds.length}</div>
+          <p class="g-prompt">${stars === 3 ? 'Calendar Explorer Champion!' : stars === 2 ? 'Great Calendar Detective Work!' : 'Nice Practice — Keep Exploring!'}</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${s}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      attempts = 0;
+      roundDone = false;
+      showHint = false;
+      wrongSelection = null;
+      bridge.start({ totalRounds: rounds.length, seed });
+      renderRound();
+    }
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

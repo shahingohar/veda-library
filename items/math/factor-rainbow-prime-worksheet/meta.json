@@ -1,0 +1,37 @@
+{
+  "id": "math/factor-rainbow-prime-worksheet",
+  "slug": "factor-rainbow-prime-worksheet",
+  "subject": "math",
+  "title": "Factor Rainbows, Multiples & Primes Worksheet",
+  "description": "Complete crisp SVG factor rainbow arch diagrams, list the first five multiples of whole numbers, and sort prime vs. composite numbers. Print-ready US Letter worksheet with toggleable answer key.",
+  "type": "worksheet",
+  "topics": [
+    "factors",
+    "multiples",
+    "prime-numbers"
+  ],
+  "grades": [
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    9,
+    11
+  ],
+  "skills": [
+    "Completing factor-pair rainbow diagrams for numbers up to 48",
+    "Generating the first five multiples of single- and two-digit numbers",
+    "Sorting whole numbers into prime and composite categories"
+  ],
+  "standards": [
+    "CCSS.MATH.4.OA.B.4"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 12,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

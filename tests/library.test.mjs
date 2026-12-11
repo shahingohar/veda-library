@@ -160,12 +160,12 @@ test('api/coverage.json exists, parses cleanly, meets TK-5 targets, and matches 
   const fresh = await buildCoverageReport(ROOT);
 
   assert.deepEqual(onDisk, fresh);
-  assert.equal(fresh.overall.totalTopics, 40);
-  assert.equal(fresh.overall.topicsWithGame, 40);
-  assert.ok(fresh.overall.topicsWithWorksheet >= 38, `Expected overall.topicsWithWorksheet >= 38, found ${fresh.overall.topicsWithWorksheet}`);
-  assert.ok(fresh.overall.topicsTwoPlus >= 38, `Expected overall.topicsTwoPlus >= 38, found ${fresh.overall.topicsTwoPlus}`);
-  assert.ok(fresh.overall.totalGames >= 51, `Expected overall.totalGames >= 51, found ${fresh.overall.totalGames}`);
-  assert.ok(fresh.overall.totalWorksheets >= 38, `Expected overall.totalWorksheets >= 38, found ${fresh.overall.totalWorksheets}`);
+  assert.ok(fresh.overall.totalTopics >= 46, `Expected overall.totalTopics >= 46, found ${fresh.overall.totalTopics}`);
+  assert.equal(fresh.overall.topicsWithGame, fresh.overall.totalTopics);
+  assert.equal(fresh.overall.topicsWithWorksheet, fresh.overall.totalTopics);
+  assert.equal(fresh.overall.topicsTwoPlus, fresh.overall.totalTopics);
+  assert.ok(fresh.overall.totalGames >= 89, `Expected overall.totalGames >= 89, found ${fresh.overall.totalGames}`);
+  assert.ok(fresh.overall.totalWorksheets >= 46, `Expected overall.totalWorksheets >= 46, found ${fresh.overall.totalWorksheets}`);
   assert.deepEqual(fresh.unmappedCatalogItems, []);
 });
 

@@ -1,0 +1,41 @@
+{
+  "id": "math/calendar-days-months-worksheet",
+  "slug": "calendar-days-months-worksheet",
+  "subject": "math",
+  "title": "Calendar, Days & Months Practice",
+  "description": "Read a monthly calendar to answer date and weekday questions, fill in missing days on a Days of the Week train, and match months of the year to their seasons. Seeded sheets with answer key.",
+  "type": "worksheet",
+  "topics": [
+    "calendar",
+    "days-of-week",
+    "months",
+    "time"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    4,
+    8
+  ],
+  "skills": [
+    "Reading dates and weekdays on a monthly calendar",
+    "Sequencing the seven days of the week in order",
+    "Identifying the twelve months of the year and their seasons"
+  ],
+  "standards": [
+    "CCSS.MATH.K.CC.A.2",
+    "CCSS.MATH.1.MD.B.3"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 10,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

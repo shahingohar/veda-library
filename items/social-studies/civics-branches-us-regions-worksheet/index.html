@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three Branches &amp; U.S. Regions Civics Worksheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .cv-section {
+      margin-bottom: 12px;
+    }
+    .cv-tree-wrap {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 6px 8px 4px;
+      background: #ffffff;
+    }
+    .cv-tree-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .cv-bank-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-top: 1px dashed var(--ws-border);
+      font-size: 11px;
+    }
+    .cv-bank-lbl {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ws-ink);
+    }
+    .cv-bank-chip {
+      padding: 2px 7px;
+      border: 1.25px solid #111827;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #f8fafc;
+      color: var(--ws-ink);
+    }
+    .cv-scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .cv-scenario-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      background: #ffffff;
+      font-size: 11.5px;
+      line-height: 1.32;
+    }
+    .cv-branch-opts {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .cv-branch-opt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.5px solid #64748b;
+      font-size: 11px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .sheet.show-answers .cv-branch-opt[data-correct="true"],
+    .sheet.show-answers .cv-yn-opt[data-correct="true"] {
+      border-color: var(--ws-answer);
+      background: var(--ws-answer-bg);
+      color: var(--ws-answer);
+      border-width: 2px;
+      outline: none;
+    }
+    .cv-bottom-grid {
+      display: grid;
+      grid-template-columns: 0.94fr 1.06fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .cv-box {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #ffffff;
+    }
+    .cv-subhead {
+      margin: 0 0 4px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .cv-subhint {
+      margin: 0 0 6px;
+      font-size: 11px;
+      color: var(--ws-muted);
+    }
+    .cv-cit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cv-cit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1.25px solid var(--ws-border);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11.2px;
+      line-height: 1.3;
+    }
+    .cv-yn-pair {
+      display: inline-flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .cv-yn-opt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 999px;
+      border: 1.5px solid #64748b;
+      font-size: 10px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .cv-reg-map {
+      width: 100%;
+      max-width: 250px;
+      height: auto;
+      display: block;
+      margin: 0 auto 6px;
+    }
+    .cv-reg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cv-reg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.2px;
+      line-height: 1.3;
+    }
+    .cv-reg-blank {
+      min-width: 78px;
+      height: 19px;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    @media (max-width: 680px) {
+      .cv-scenario-grid,
+      .cv-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media print {
+      .cv-section {
+        margin-bottom: 10px;
+      }
+      .cv-scenario-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .cv-bottom-grid {
+        grid-template-columns: 0.94fr 1.06fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #9403</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Three Branches &amp; U.S. Regions <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Civics &amp; Geography &bull; U.S. Government, Citizenship &amp; Five Regions (Grades 2&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; social-studies/civics-branches-us-regions-worksheet</span>
+        <span id="ws-footer-seed">Sheet #9403</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    const BRANCHES = [
+      {
+        code: 'L',
+        name: 'Legislative',
+        leader: 'Congress',
+        job: 'Makes laws',
+        building: 'U.S. Capitol',
+      },
+      {
+        code: 'E',
+        name: 'Executive',
+        leader: 'President',
+        job: 'Carries out laws',
+        building: 'White House',
+      },
+      {
+        code: 'J',
+        name: 'Judicial',
+        leader: 'Supreme Court',
+        job: 'Judges laws',
+        building: 'Supreme Court',
+      },
+    ];
+
+    const SCENARIOS = [
+      { text: 'Congress writes and votes on a new national park bill.', branch: 'L' },
+      { text: 'Senators and Representatives approve the federal budget.', branch: 'L' },
+      { text: 'Congress overrides a presidential veto with a 2/3 vote.', branch: 'L' },
+      { text: 'The President signs a passed bill so it becomes a law.', branch: 'E' },
+      { text: 'The President leads national agencies and meets world leaders.', branch: 'E' },
+      { text: 'The President vetoes a bill and sends it back to Congress.', branch: 'E' },
+      { text: 'Nine Justices decide if a law follows the U.S. Constitution.', branch: 'J' },
+      { text: 'Federal courts settle arguments about what a law means.', branch: 'J' },
+      { text: 'Justices strike down a law that violates citizens’ rights.', branch: 'J' },
+    ];
+
+    const CITIZENSHIP_POOL = [
+      { text: 'Voting in local and national elections when old enough.', good: true },
+      { text: 'Volunteering to clean up litter at a neighborhood park.', good: true },
+      { text: 'Listening respectfully to others at a town hall meeting.', good: true },
+      { text: 'Following community safety rules and crosswalk signals.', good: true },
+      { text: 'Ignoring library rules and refusing to share public spaces.', good: false },
+      { text: 'Tossing trash into a river that supplies town drinking water.', good: false },
+    ];
+
+    const REGION_CLUES = [
+      { clue: 'Statue of Liberty, Atlantic harbors & autumn forests', region: 'Northeast' },
+      { clue: 'Everglades wetlands, warm beaches & Appalachian foothills', region: 'Southeast' },
+      { clue: 'Great Lakes, wide corn/wheat plains & Mississippi River', region: 'Midwest' },
+      { clue: 'Grand Canyon, red-rock mesas & sunny desert plateaus', region: 'Southwest' },
+      { clue: 'Rocky Mountains, giant redwoods & Pacific coastline', region: 'West' },
+    ];
+
+    function drawTreeSVG(orderedBranches, blankPattern) {
+      const centers = [115, 340, 565];
+
+      const canopies = orderedBranches
+        .map((b, i) => {
+          const cx = centers[i];
+          const hideName = blankPattern[i].includes('name');
+          const hideLeader = blankPattern[i].includes('leader');
+          const hideJob = blankPattern[i].includes('job');
+
+          return `
+            <g>
+              <!-- Leafy canopy card -->
+              <rect x="${cx - 102}" y="12" width="204" height="114" rx="22"
+                fill="#f8fafc" stroke="${INK}" stroke-width="2"/>
+              <text x="${cx}" y="30" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">${b.building.toUpperCase()}</text>
+
+              <!-- Line 1: Branch Name -->
+              <text x="${cx - 90}" y="53" font-size="11" font-weight="800" fill="${INK}">Branch:</text>
+              ${
+                hideName
+                  ? `<line x1="${cx - 42}" y1="55" x2="${cx + 88}" y2="55" stroke="${INK}" stroke-width="1.3" stroke-dasharray="3,2"/>
+                     <text class="ws-answer" x="${cx + 23}" y="51" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">${b.name}</text>`
+                  : `<text x="${cx + 23}" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">${b.name}</text>`
+              }
+
+              <!-- Line 2: Leader -->
+              <text x="${cx - 90}" y="81" font-size="11" font-weight="800" fill="${INK}">Led by:</text>
+              ${
+                hideLeader
+                  ? `<line x1="${cx - 42}" y1="83" x2="${cx + 88}" y2="83" stroke="${INK}" stroke-width="1.3" stroke-dasharray="3,2"/>
+                     <text class="ws-answer" x="${cx + 23}" y="79" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">${b.leader}</text>`
+                  : `<text x="${cx + 23}" y="81" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">${b.leader}</text>`
+              }
+
+              <!-- Line 3: Main Job -->
+              <text x="${cx - 90}" y="109" font-size="11" font-weight="800" fill="${INK}">Job:</text>
+              ${
+                hideJob
+                  ? `<line x1="${cx - 56}" y1="111" x2="${cx + 88}" y2="111" stroke="${INK}" stroke-width="1.3" stroke-dasharray="3,2"/>
+                     <text class="ws-answer" x="${cx + 16}" y="107" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">${b.job}</text>`
+                  : `<text x="${cx + 16}" y="109" text-anchor="middle" font-size="11.5" font-weight="800" fill="${INK}">${b.job}</text>`
+              }
+            </g>
+          `;
+        })
+        .join('');
+
+      return `
+        <svg class="cv-tree-svg" viewBox="0 0 680 184" role="img" aria-label="Three Branches of U.S. Government tree rooted in the U.S. Constitution">
+          <!-- Tree branches connecting Constitution trunk to the 3 canopies -->
+          <path d="M312,152 C270,145 190,142 125,126" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+          <path d="M340,144 L340,126" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+          <path d="M368,152 C410,145 490,142 555,126" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Constitution Trunk & Roots -->
+          <path d="M254,178 C275,168 292,162 298,144 L382,144 C388,162 405,168 426,178 Z"
+            fill="#e2e8f0" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+          <text x="340" y="167" text-anchor="middle" font-size="12.5" font-weight="800" fill="${INK}">U.S. CONSTITUTION</text>
+
+          ${canopies}
+        </svg>
+      `;
+    }
+
+    function drawRegionsSchematicSVG() {
+      return `
+        <svg class="cv-reg-map" viewBox="0 0 260 112" role="img" aria-label="Schematic map of the 5 U.S. regions: West, Southwest, Midwest, Southeast, and Northeast">
+          <!-- West -->
+          <polygon points="10,14 78,14 74,64 26,64 10,44" fill="#f8fafc" stroke="${INK}" stroke-width="1.6"/>
+          <text x="44" y="42" text-anchor="middle" font-size="10.5" font-weight="800" fill="${INK}">West</text>
+          <!-- Southwest -->
+          <polygon points="26,64 114,64 108,104 42,96" fill="#f1f5f9" stroke="${INK}" stroke-width="1.6"/>
+          <text x="72" y="86" text-anchor="middle" font-size="10" font-weight="800" fill="${INK}">Southwest</text>
+          <!-- Midwest -->
+          <polygon points="78,14 176,14 172,58 74,64" fill="#ffffff" stroke="${INK}" stroke-width="1.6"/>
+          <text x="126" y="42" text-anchor="middle" font-size="10.5" font-weight="800" fill="${INK}">Midwest</text>
+          <!-- Southeast -->
+          <polygon points="114,64 218,54 210,104 108,104" fill="#e2e8f0" stroke="${INK}" stroke-width="1.6"/>
+          <text x="166" y="84" text-anchor="middle" font-size="10" font-weight="800" fill="${INK}">Southeast</text>
+          <!-- Northeast -->
+          <polygon points="176,14 250,10 244,48 172,58" fill="#f8fafc" stroke="${INK}" stroke-width="1.6"/>
+          <text x="212" y="36" text-anchor="middle" font-size="10" font-weight="800" fill="${INK}">Northeast</text>
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'social-studies/civics-branches-us-regions-worksheet',
+      defaultSeed: '9403',
+      render({ container, shuffle, pick }) {
+        // Section 1: Seeded order of branches + seeded blank choices (2 blanks per branch so students deduce from the clue)
+        const orderedBranches = shuffle([...BRANCHES]);
+        const blankChoices = [
+          ['name', 'job'],
+          ['leader', 'job'],
+          ['name', 'leader'],
+        ];
+        const blankPattern = shuffle(blankChoices);
+        const bankItems = [];
+        orderedBranches.forEach((b, i) => {
+          if (blankPattern[i].includes('name')) bankItems.push(b.name);
+          if (blankPattern[i].includes('leader')) bankItems.push(b.leader);
+          if (blankPattern[i].includes('job')) bankItems.push(b.job);
+        });
+        const shuffledBank = shuffle(bankItems);
+
+        // Section 2: 2 scenarios per branch (6 total), shuffled
+        const lScen = shuffle(SCENARIOS.filter((s) => s.branch === 'L')).slice(0, 2);
+        const eScen = shuffle(SCENARIOS.filter((s) => s.branch === 'E')).slice(0, 2);
+        const jScen = shuffle(SCENARIOS.filter((s) => s.branch === 'J')).slice(0, 2);
+        const scenarioSet = shuffle([...lScen, ...eScen, ...jScen]);
+
+        // Section 3A: 3 good + 1 not-helpful or 2+2 citizenship actions
+        const goodActs = shuffle(CITIZENSHIP_POOL.filter((c) => c.good)).slice(0, 2);
+        const badActs = shuffle(CITIZENSHIP_POOL.filter((c) => !c.good)).slice(0, 2);
+        const citRows = shuffle([...goodActs, ...badActs]);
+
+        // Section 3B: 4 of the 5 U.S. regions shuffled
+        const regRows = shuffle([...REGION_CLUES]).slice(0, 4);
+
+        container.innerHTML = `
+          <section class="ws-section cv-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Three Branches of Government Tree</h2>
+            <p class="ws-directions">Use the Word Bank to fill in the missing branch name, leader, or main job in each tree canopy.</p>
+            <div class="cv-tree-wrap">
+              ${drawTreeSVG(orderedBranches, blankPattern)}
+              <div class="cv-bank-strip">
+                <span class="cv-bank-lbl">Word Bank:</span>
+                ${shuffledBank.map((w) => `<span class="cv-bank-chip">${w}</span>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="ws-section cv-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> &ldquo;Who Does What?&rdquo; Civic Scenarios</h2>
+            <p class="ws-directions">Read each civic action and circle <strong>L</strong> (Legislative), <strong>E</strong> (Executive), or <strong>J</strong> (Judicial).</p>
+            <div class="cv-scenario-grid">
+              ${scenarioSet
+                .map(
+                  (s, idx) => `
+                <div class="cv-scenario-card">
+                  <span><strong>${idx + 1}.</strong> ${s.text}</span>
+                  <span class="cv-branch-opts">
+                    <span class="cv-branch-opt" ${s.branch === 'L' ? 'data-correct="true"' : ''}>L</span>
+                    <span class="cv-branch-opt" ${s.branch === 'E' ? 'data-correct="true"' : ''}>E</span>
+                    <span class="cv-branch-opt" ${s.branch === 'J' ? 'data-correct="true"' : ''}>J</span>
+                  </span>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section cv-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Active Citizenship &amp; U.S. Regions Quick Check</h2>
+            <div class="cv-bottom-grid">
+              <div class="cv-box">
+                <h3 class="cv-subhead">Good Citizenship Check</h3>
+                <p class="cv-subhint">Circle <strong>Yes</strong> if the action shows responsible citizenship, or <strong>No</strong> if not.</p>
+                <div class="cv-cit-list">
+                  ${citRows
+                    .map(
+                      (c) => `
+                    <div class="cv-cit-row">
+                      <span>${c.text}</span>
+                      <span class="cv-yn-pair">
+                        <span class="cv-yn-opt" ${c.good ? 'data-correct="true"' : ''}>Yes</span>
+                        <span class="cv-yn-opt" ${!c.good ? 'data-correct="true"' : ''}>No</span>
+                      </span>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="cv-box">
+                <h3 class="cv-subhead">Five U.S. Regions Match</h3>
+                <p class="cv-subhint">Use the region map to write which U.S. region matches each landmark clue.</p>
+                ${drawRegionsSchematicSVG()}
+                <div class="cv-reg-list">
+                  ${regRows
+                    .map(
+                      (r) => `
+                    <div class="cv-reg-row">
+                      <span>${r.clue}</span>
+                      <span class="ws-blank cv-reg-blank"><span class="ws-answer">${r.region}</span></span>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

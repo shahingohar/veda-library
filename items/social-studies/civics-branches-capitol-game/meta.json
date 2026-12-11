@@ -1,0 +1,42 @@
+{
+  "id": "social-studies/civics-branches-capitol-game",
+  "slug": "civics-branches-capitol-game",
+  "subject": "social-studies",
+  "title": "Three Branches & Citizenship Capitol Lab",
+  "description": "Route illustrated civic dispatches to the U.S. Capitol, White House, Supreme Court, or Community Town Square. Light up each landmark dome and explore core jobs, active citizenship, and checks and balances.",
+  "type": "game",
+  "topics": [
+    "civics",
+    "government",
+    "citizenship",
+    "us-regions"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    7,
+    11
+  ],
+  "skills": [
+    "Routing civic actions to Legislative, Executive, and Judicial branches",
+    "Distinguishing everyday citizenship duties from federal government roles",
+    "Explaining checks and balances like vetoes, overrides, and judicial review",
+    "Connecting U.S. government powers to real civic dispatches across regions"
+  ],
+  "standards": [
+    "C3.D2.Civ.1.3-5",
+    "C3.D2.Civ.2.3-5"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

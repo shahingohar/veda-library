@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Human Body Systems &amp; Organs Worksheet — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .hb-section {
+      margin-bottom: 12px;
+    }
+    .hb-diagram-layout {
+      display: grid;
+      grid-template-columns: 1.38fr 0.62fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .hb-svg-wrap {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+    }
+    .hb-body-svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      display: block;
+    }
+    .hb-bank-box {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: #ffffff;
+    }
+    .hb-bank-title {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ws-ink);
+    }
+    .hb-word-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .hb-word-pill {
+      display: inline-block;
+      padding: 4px 9px;
+      border: 1.5px solid #111827;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f8fafc;
+      color: var(--ws-ink);
+    }
+    .hb-tip {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--ws-muted);
+      border-top: 1px dashed var(--ws-border);
+      padding-top: 6px;
+    }
+    .hb-match-grid {
+      display: grid;
+      grid-template-columns: 0.96fr 1.04fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .hb-match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hb-organ-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      background: #ffffff;
+      font-size: 12px;
+    }
+    .hb-organ-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .hb-organ-name {
+      font-weight: 800;
+      color: var(--ws-ink);
+      font-size: 12.5px;
+    }
+    .hb-organ-sys {
+      font-size: 11px;
+      color: var(--ws-muted);
+      font-weight: 600;
+    }
+    .hb-letter-blank {
+      min-width: 34px;
+      height: 22px;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .hb-job-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: var(--ws-ink);
+    }
+    .hb-job-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid #111827;
+      background: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .hb-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .hb-habits-card,
+    .hb-fuel-card {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #ffffff;
+    }
+    .hb-subhead {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+    .hb-habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .hb-habit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1.25px solid var(--ws-border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+    .hb-choice-pair {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .hb-choice-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      border: 1.5px solid #64748b;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .sheet.show-answers .hb-choice-pill[data-correct="true"] {
+      border-color: var(--ws-answer);
+      background: var(--ws-answer-bg);
+      color: var(--ws-answer);
+      border-width: 2px;
+      outline: none;
+    }
+    .hb-fill-item {
+      margin: 0 0 7px;
+      font-size: 11.8px;
+      line-height: 1.55;
+      color: var(--ws-ink);
+    }
+    .hb-fill-item:last-child {
+      margin-bottom: 0;
+    }
+    .hb-fill-item .ws-blank {
+      min-width: 72px;
+      height: 20px;
+      font-size: 12px;
+    }
+    @media (max-width: 680px) {
+      .hb-diagram-layout,
+      .hb-match-grid,
+      .hb-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media print {
+      .hb-section {
+        margin-bottom: 10px;
+      }
+      .hb-diagram-layout {
+        grid-template-columns: 1.38fr 0.62fr !important;
+      }
+      .hb-match-grid {
+        grid-template-columns: 0.96fr 1.04fr !important;
+      }
+      .hb-bottom-grid {
+        grid-template-columns: 1.12fr 0.88fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #9401</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Human Body Systems &amp; Organs <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Life Science &bull; Major Organs, Body Systems &amp; Healthy Habits (Grades 1&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; science/human-body-systems-worksheet</span>
+        <span id="ws-footer-seed">Sheet #9401</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    const ORGANS = [
+      {
+        id: 'brain',
+        name: 'Brain',
+        system: 'Nervous System',
+        job: 'Sends messages through nerves to help you think, feel, and move.',
+        anchorX: 220,
+        anchorY: 41,
+        boxX: 16,
+        boxY: 22,
+        side: 'left',
+      },
+      {
+        id: 'lungs',
+        name: 'Lungs',
+        system: 'Respiratory System',
+        job: 'Breathe in fresh oxygen from the air and breathe out carbon dioxide.',
+        anchorX: 242,
+        anchorY: 112,
+        boxX: 320,
+        boxY: 66,
+        side: 'right',
+      },
+      {
+        id: 'heart',
+        name: 'Heart',
+        system: 'Circulatory System',
+        job: 'Pumps blood filled with oxygen and nutrients all around your body.',
+        anchorX: 215,
+        anchorY: 121,
+        boxX: 16,
+        boxY: 102,
+        side: 'left',
+      },
+      {
+        id: 'stomach',
+        name: 'Stomach',
+        system: 'Digestive System',
+        job: 'Churns and breaks down food into energy your body cells can use.',
+        anchorX: 228,
+        anchorY: 163,
+        boxX: 320,
+        boxY: 152,
+        side: 'right',
+      },
+      {
+        id: 'bones',
+        name: 'Bones',
+        system: 'Skeletal System',
+        job: 'Form a strong frame that holds you upright and protects soft organs.',
+        anchorX: 196,
+        anchorY: 222,
+        boxX: 16,
+        boxY: 194,
+        side: 'left',
+      },
+    ];
+
+    const HABITS_POOL = [
+      { text: 'Drink water and eat colorful fruits and vegetables.', healthy: true },
+      { text: 'Wear a buckled helmet when riding a bike or scooter.', healthy: true },
+      { text: 'Play outside or stretch for 30+ minutes each day.', healthy: true },
+      { text: 'Get 9 to 11 hours of sleep so your brain can recharge.', healthy: true },
+      { text: 'Wash your hands with soap before eating meals.', healthy: true },
+      { text: 'Skip breakfast and only eat sugary candy for lunch.', healthy: false },
+      { text: 'Stay up very late staring at a bright screen on school nights.', healthy: false },
+      { text: 'Sit still indoors all day without drinking any water.', healthy: false },
+    ];
+
+    const FUEL_FILLS_POOL = [
+      { before: 'Drinking plenty of water and eating healthy food gives your', after: 'energy to digest.', answer: 'stomach' },
+      { before: 'Running, swimming, and jumping make your', after: 'and lungs stronger.', answer: 'heart' },
+      { before: 'Calcium-rich foods like milk, yogurt, and broccoli help build strong', after: '.', answer: 'bones' },
+      { before: 'A good night of sleep helps your', after: 'focus and remember new facts.', answer: 'brain' },
+      { before: 'Deep breathing fills your', after: 'with fresh oxygen.', answer: 'lungs' },
+    ];
+
+    function drawBodyDiagramSVG(numberedOrgans) {
+      const boxW = 104;
+      const boxH = 34;
+
+      const callouts = numberedOrgans
+        .map((org) => {
+          const lineStartX = org.side === 'left' ? org.boxX + boxW : org.boxX;
+          const lineStartY = org.boxY + boxH / 2;
+          const midX = org.side === 'left' ? org.boxX + boxW + 16 : org.boxX - 16;
+          return `
+            <g>
+              <polyline points="${lineStartX},${lineStartY} ${midX},${lineStartY} ${org.anchorX},${org.anchorY}"
+                fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <circle cx="${org.anchorX}" cy="${org.anchorY}" r="3.5" fill="${INK}"/>
+              <rect x="${org.boxX}" y="${org.boxY}" width="${boxW}" height="${boxH}" rx="7"
+                fill="#ffffff" stroke="${INK}" stroke-width="1.5"/>
+              <circle cx="${org.boxX + 13}" cy="${org.boxY + 17}" r="8.5" fill="${INK}"/>
+              <text x="${org.boxX + 13}" y="${org.boxY + 20.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${org.num}</text>
+              <line x1="${org.boxX + 26}" y1="${org.boxY + 26}" x2="${org.boxX + boxW - 8}" y2="${org.boxY + 26}"
+                stroke="#94a3b8" stroke-width="1.3"/>
+              <text class="ws-answer" x="${org.boxX + 61}" y="${org.boxY + 21}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">${org.name}</text>
+            </g>
+          `;
+        })
+        .join('');
+
+      return `
+        <svg class="hb-body-svg" viewBox="0 0 440 264" role="img" aria-label="Human body organ labeling diagram showing brain, lungs, heart, stomach, and bones">
+          <!-- Human body clean B&W-friendly outline -->
+          <g stroke="${INK}" stroke-width="2" fill="#f8fafc" stroke-linejoin="round" stroke-linecap="round">
+            <!-- Head & neck -->
+            <ellipse cx="220" cy="44" rx="26" ry="30"/>
+            <path d="M210,72 L210,84 L230,84 L230,72" fill="#f8fafc"/>
+            <!-- Torso, arms, legs -->
+            <path d="M182,84 C166,86 156,96 152,118 L144,174 C143,182 153,185 157,176 L169,122 L175,122 L176,192 L182,256 C183,260 198,260 200,256 L211,196 L229,196 L240,256 C242,260 257,260 258,256 L264,192 L265,122 L271,122 L283,176 C287,185 297,182 296,174 L288,118 C284,96 274,86 258,84 Z"/>
+          </g>
+
+          <!-- Brain (crisp B&W squiggles) -->
+          <g>
+            <path d="M204,42 C202,28 214,22 220,25 C226,22 238,28 236,42 C236,50 227,54 220,51 C213,54 204,50 204,42 Z"
+              fill="#f1f5f9" stroke="${INK}" stroke-width="1.6"/>
+            <path d="M220,26 L220,50 M210,34 C213,37 216,35 218,38 M222,38 C225,35 228,37 231,34 M209,43 C213,45 216,43 218,45 M222,45 C225,43 228,45 231,43"
+              fill="none" stroke="${INK}" stroke-width="1.15" stroke-linecap="round"/>
+          </g>
+
+          <!-- Lungs (paired lobes with windpipe) -->
+          <g>
+            <line x1="220" y1="84" x2="220" y2="104" stroke="${INK}" stroke-width="2.2"/>
+            <path d="M216,97 C202,94 191,107 192,126 C193,136 203,138 215,132 Z"
+              fill="#e2e8f0" stroke="${INK}" stroke-width="1.5"/>
+            <path d="M224,97 C238,94 249,107 248,126 C247,136 237,138 225,132 Z"
+              fill="#e2e8f0" stroke="${INK}" stroke-width="1.5"/>
+            <!-- Subtle bronchial lines -->
+            <path d="M220,104 L208,113 M208,113 L201,122 M220,104 L232,113 M232,113 L239,122"
+              fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+
+          <!-- Heart (distinctive heart shape slightly left of center) -->
+          <path d="M215,112 C211,106 202,109 203,117 C204,124 215,131 215,131 C215,131 226,124 227,117 C228,109 219,106 215,112 Z"
+            fill="#ffffff" stroke="${INK}" stroke-width="1.8"/>
+          <path d="M209,115 L213,115 L215,119 L218,113 L221,117" fill="none" stroke="${INK}" stroke-width="1.1"/>
+
+          <!-- Stomach (J-shaped pouch) -->
+          <path d="M215,146 C225,144 239,149 239,161 C239,172 228,179 215,175 C208,173 207,166 213,163 C218,160 218,154 215,146 Z"
+            fill="#f1f5f9" stroke="${INK}" stroke-width="1.6"/>
+          <path d="M222,155 C228,157 230,163 224,168" fill="none" stroke="${INK}" stroke-width="1.1" stroke-dasharray="2,2"/>
+
+          <!-- Leg Bone (femur illustration inside left leg for clear B&W recognition) -->
+          <g>
+            <path d="M196,204 C192,201 189,205 192,209 L190,240 C186,243 189,248 193,246 C195,248 200,246 198,241 L200,210 C204,207 201,202 196,204 Z"
+              fill="#ffffff" stroke="${INK}" stroke-width="1.6"/>
+            <!-- Subtle rib hints on right side -->
+            <path d="M236,139 Q248,141 251,146 M236,147 Q247,149 250,154" fill="none" stroke="#64748b" stroke-width="1.1"/>
+          </g>
+
+          <!-- Callout leader lines & numbered boxes -->
+          ${callouts}
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'science/human-body-systems-worksheet',
+      defaultSeed: '9401',
+      render({ container, shuffle }) {
+        // Section 1: Number the 5 organs in a seeded order and shuffle the word bank
+        const numOrder = shuffle([1, 2, 3, 4, 5]);
+        const numberedOrgans = ORGANS.map((org, idx) => ({ ...org, num: numOrder[idx] }));
+        const wordBank = shuffle(ORGANS.map((o) => o.name));
+
+        // Section 2: Shuffle organ list and shuffle job bank with letters A-E
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        const shuffledJobs = shuffle([...ORGANS]).map((org, idx) => ({
+          letter: letters[idx],
+          id: org.id,
+          job: org.job,
+        }));
+        const jobLetterById = Object.fromEntries(shuffledJobs.map((j) => [j.id, j.letter]));
+        const shuffledOrganRows = shuffle([...ORGANS]);
+
+        // Section 3: Select 2 healthy + 2 unhealthy habits in shuffled order, and 3 fuel fill-in-the-blanks
+        const healthyList = shuffle(HABITS_POOL.filter((h) => h.healthy)).slice(0, 2);
+        const unhealthyList = shuffle(HABITS_POOL.filter((h) => !h.healthy)).slice(0, 2);
+        const habits = shuffle([...healthyList, ...unhealthyList]);
+        const fuelFills = shuffle([...FUEL_FILLS_POOL]).slice(0, 3);
+
+        container.innerHTML = `
+          <section class="ws-section hb-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Label the Human Body Organs</h2>
+            <p class="ws-directions">Use the Word Bank to write the correct organ name inside each numbered box on the diagram.</p>
+            <div class="hb-diagram-layout">
+              <div class="hb-svg-wrap">
+                ${drawBodyDiagramSVG(numberedOrgans)}
+              </div>
+              <aside class="hb-bank-box">
+                <h3 class="hb-bank-title">Organ Word Bank</h3>
+                <div class="hb-word-pills">
+                  ${wordBank.map((w) => `<span class="hb-word-pill">${w}</span>`).join('')}
+                </div>
+                <p class="hb-tip"><strong>Science Tip:</strong> Your organs work together in teams called <strong>body systems</strong> to keep you moving, breathing, and growing!</p>
+              </aside>
+            </div>
+          </section>
+
+          <section class="ws-section hb-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Match Each Organ to Its System &amp; Job</h2>
+            <p class="ws-directions">Write the matching letter (<strong>A&ndash;E</strong>) next to each organ and its body system.</p>
+            <div class="hb-match-grid">
+              <div class="hb-match-col">
+                ${shuffledOrganRows
+                  .map(
+                    (org) => `
+                  <div class="hb-organ-row">
+                    <div class="hb-organ-info">
+                      <span class="hb-organ-name">${org.name}</span>
+                      <span class="hb-organ-sys">${org.system}</span>
+                    </div>
+                    <span class="ws-blank hb-letter-blank"><span class="ws-answer">${jobLetterById[org.id]}</span></span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+              <div class="hb-match-col">
+                ${shuffledJobs
+                  .map(
+                    (j) => `
+                  <div class="hb-job-row">
+                    <span class="hb-job-badge">${j.letter}</span>
+                    <span>${j.job}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="ws-section hb-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Healthy Body Fuel &amp; Habits Check</h2>
+            <div class="hb-bottom-grid">
+              <div class="hb-habits-card">
+                <h3 class="hb-subhead">Healthy (H) or Unhealthy (U)?</h3>
+                <div class="hb-habit-list">
+                  ${habits
+                    .map(
+                      (h) => `
+                    <div class="hb-habit-item">
+                      <span>${h.text}</span>
+                      <span class="hb-choice-pair">
+                        <span class="hb-choice-pill" ${h.healthy ? 'data-correct="true"' : ''}>H</span>
+                        <span class="hb-choice-pill" ${!h.healthy ? 'data-correct="true"' : ''}>U</span>
+                      </span>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+              <div class="hb-fuel-card">
+                <h3 class="hb-subhead">Body Fuel Complete-the-Sentence</h3>
+                ${fuelFills
+                  .map(
+                    (f) => `
+                  <p class="hb-fill-item">${f.before} <span class="ws-blank"><span class="ws-answer">${f.answer}</span></span> ${f.after}</p>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

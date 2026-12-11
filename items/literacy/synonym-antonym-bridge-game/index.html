@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synonym &amp; Antonym Word Bridge — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .wb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wb-mode-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+      text-align: center;
+      border: 2px solid transparent;
+    }
+
+    .wb-mode-banner.is-synonym {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .wb-mode-banner.is-antonym {
+      background: #fff1f2;
+      border-color: #f43f5e;
+      color: #9f1239;
+    }
+
+    .wb-mode-banner.is-shades {
+      background: #eef2ff;
+      border-color: #6366f1;
+      color: #3730a3;
+    }
+
+    .wb-mode-sym {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .wb-bridge-stage {
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 62%, #bae6fd 62%, #7dd3fc 100%);
+      border: 2px solid #7dd3fc;
+      border-radius: 18px;
+      padding: 12px 10px 10px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wb-bridge-svg {
+      width: 100%;
+      max-width: 540px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .wb-sentence-card {
+      background: #fffbeb;
+      border: 2px solid #fbbf24;
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .wb-sentence-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #92400e;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .wb-sentence-text {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.55;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .wb-target-word {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-weight: 800;
+      transition: background 180ms ease, transform 180ms ease;
+    }
+
+    .wb-target-word.is-swapped {
+      background: #0d9488;
+    }
+
+    .wb-clue-word {
+      display: inline;
+      padding: 0 2px;
+      border-radius: 5px;
+      transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .wb-clue-word.is-clue-glow {
+      background: #fde047;
+      color: #713f12;
+      font-weight: 800;
+      padding: 1px 5px;
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+
+    .wb-live-preview {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px dashed #94a3b8;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .wb-live-preview.is-solved {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .wb-planks-label {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .wb-planks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .wb-planks-grid.is-three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .wb-plank-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2.5px solid #b45309;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #451a03;
+      font-size: 16.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      box-shadow: 0 3px 0 #b45309;
+      transition: transform 90ms ease, background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .wb-plank-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 100%);
+    }
+
+    .wb-plank-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #b45309;
+    }
+
+    .wb-plank-btn:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .wb-plank-btn.is-correct {
+      border-color: #15803d;
+      background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+      color: #14532d;
+      box-shadow: 0 3px 0 #15803d;
+      opacity: 1;
+    }
+
+    .wb-plank-btn.is-hint-glow {
+      border-color: #4f46e5;
+      background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%);
+      color: #312e81;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.3), 0 3px 0 #4f46e5;
+    }
+
+    .wb-plank-btn.is-used {
+      opacity: 0.4;
+      border-style: dashed;
+      box-shadow: none;
+    }
+
+    /* Shades of meaning interactive bridge slots */
+    .wb-shades-track {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wb-shade-slot {
+      min-height: 64px;
+      padding: 8px 6px;
+      border-radius: 14px;
+      border: 2.5px dashed #818cf8;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .wb-shade-slot-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6366f1;
+    }
+
+    .wb-shade-slot-val {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .wb-shade-slot.is-filled {
+      border-style: solid;
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .wb-shade-slot.is-correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .wb-shade-slot.is-wrong {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .wb-shade-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .wb-sentence-text {
+        font-size: 15.5px;
+      }
+      .wb-plank-btn {
+        font-size: 15px;
+        padding: 9px 8px;
+      }
+      .wb-planks-grid.is-three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .wb-shade-slot-val {
+        font-size: 13.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Synonym &amp; Antonym Word Bridge</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="wb-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read sentence aloud">🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'literacy/synonym-antonym-bridge-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Matching synonyms and antonyms in context',
+      'Using surrounding context clues to decode vocabulary',
+      'Ordering shades of meaning by word intensity',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '9101';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '9101';
+    } catch {
+      seed = '9101';
+    }
+
+    // Sentence format: { before, target, after, clue }
+    // If clue appears inside before or after, it gets wrapped in .wb-clue-word for miss-#1 highlight!
+    const WARMUP_BANK = [
+      {
+        mode: 'synonym',
+        target: 'happy',
+        answer: 'glad',
+        distractors: ['angry', 'sleepy', 'quiet'],
+        before: 'Leo felt ',
+        after: ' because he was smiling and cheering for his team.',
+        clue: 'smiling and cheering',
+        hint: 'Look at the clue: "smiling and cheering." Which word means the same as happy?',
+        explain: '"glad" is a synonym for "happy" — both mean feeling joyful!',
+      },
+      {
+        mode: 'antonym',
+        target: 'hot',
+        answer: 'cold',
+        distractors: ['warm', 'sunny', 'bright'],
+        before: 'The cocoa was piping ',
+        after: ', so Maya added an ice cube to cool it down.',
+        clue: 'ice cube to cool it down',
+        hint: 'We need the OPPOSITE of hot — think of an ice cube!',
+        explain: '"cold" is an antonym (opposite) of "hot".',
+      },
+      {
+        mode: 'synonym',
+        target: 'big',
+        answer: 'enormous',
+        distractors: ['tiny', 'narrow', 'soft'],
+        before: 'We spotted a ',
+        after: ' whale that towered over our whole boat.',
+        clue: 'towered over our whole boat',
+        hint: 'Look at the clue: "towered over our whole boat." Which word also means very large?',
+        explain: '"enormous" is a synonym for "big" — both describe huge size.',
+      },
+      {
+        mode: 'antonym',
+        target: 'loud',
+        answer: 'quiet',
+        distractors: ['noisy', 'sharp', 'fast'],
+        before: 'The parade drums were ',
+        after: ', unlike the silent library down the street.',
+        clue: 'unlike the silent library',
+        hint: 'Look at the clue: "unlike the silent library." What is the opposite of loud?',
+        explain: '"quiet" is an antonym (opposite) of "loud".',
+      },
+      {
+        mode: 'synonym',
+        target: 'fast',
+        answer: 'quick',
+        distractors: ['slow', 'heavy', 'calm'],
+        before: 'The ',
+        after: ' rabbit zipped across the garden in a flash.',
+        clue: 'zipped across the garden in a flash',
+        hint: 'Look at "zipped ... in a flash." Which word means the same as fast?',
+        explain: '"quick" is a synonym for "fast" — both mean speedy!',
+      },
+      {
+        mode: 'antonym',
+        target: 'start',
+        answer: 'finish',
+        distractors: ['begin', 'open', 'jump'],
+        before: 'The whistle blew to ',
+        after: ' the race, and the runners dashed toward the end line.',
+        clue: 'end line',
+        hint: 'We need the OPPOSITE of start — what happens at the end line?',
+        explain: '"finish" is an antonym (opposite) of "start".',
+      },
+      {
+        mode: 'synonym',
+        target: 'brave',
+        answer: 'bold',
+        distractors: ['scared', 'tired', 'silly'],
+        before: 'The ',
+        after: ' firefighter walked right toward the tall flames without fear.',
+        clue: 'without fear',
+        hint: 'Look at the clue: "without fear." Which word means the same as brave?',
+        explain: '"bold" is a synonym for "brave" — both mean showing courage.',
+      },
+      {
+        mode: 'antonym',
+        target: 'empty',
+        answer: 'full',
+        distractors: ['blank', 'light', 'dry'],
+        before: 'After lunch my water bottle was ',
+        after: ', so I refilled it to the very top.',
+        clue: 'refilled it to the very top',
+        hint: 'We need the OPPOSITE of empty — filled to the very top!',
+        explain: '"full" is an antonym (opposite) of "empty".',
+      },
+    ];
+
+    const PRACTICE_BANK = [
+      {
+        mode: 'synonym',
+        target: 'cautious',
+        answer: 'careful',
+        distractors: ['reckless', 'noisy', 'bored'],
+        before: 'Be ',
+        after: ' on the icy sidewalk and take slow, steady steps.',
+        clue: 'take slow, steady steps',
+        hint: 'Clue: "take slow, steady steps." Which word means the same as cautious?',
+        explain: '"careful" is a synonym for "cautious" — both mean watching out for danger.',
+      },
+      {
+        mode: 'antonym',
+        target: 'scarce',
+        answer: 'abundant',
+        distractors: ['rare', 'tiny', 'dry'],
+        before: 'Rain is ',
+        after: ' in the desert, where weeks pass without a single drop.',
+        clue: 'weeks pass without a single drop',
+        hint: '"Scarce" means very little or rare. Which word means the OPPOSITE — plenty?',
+        explain: '"abundant" (plentiful) is the antonym of "scarce" (rare).',
+      },
+      {
+        mode: 'antonym',
+        target: 'ancient',
+        answer: 'modern',
+        distractors: ['dusty', 'historic', 'heavy'],
+        before: 'The museum displayed an ',
+        after: ' clay pot made over three thousand years ago.',
+        clue: 'over three thousand years ago',
+        hint: '"Ancient" means very old. Which word is the OPPOSITE — brand new and current?',
+        explain: '"modern" is the antonym of "ancient".',
+      },
+      {
+        mode: 'synonym',
+        target: 'fragile',
+        answer: 'delicate',
+        distractors: ['sturdy', 'rough', 'giant'],
+        before: 'Hold the ',
+        after: ' glass ornament gently so it does not crack or shatter.',
+        clue: 'does not crack or shatter',
+        hint: 'Clue: "does not crack or shatter." Which word means easily broken?',
+        explain: '"delicate" is a synonym for "fragile" — both mean easily broken.',
+      },
+      {
+        mode: 'antonym',
+        target: 'generous',
+        answer: 'selfish',
+        distractors: ['kind', 'helpful', 'gentle'],
+        before: 'Nora is ',
+        after: ' and always shares her snacks and art supplies with everyone.',
+        clue: 'always shares her snacks',
+        hint: '"Generous" means happy to share. Which word means the OPPOSITE?',
+        explain: '"selfish" is the antonym of "generous".',
+      },
+      {
+        mode: 'synonym',
+        target: 'drowsy',
+        answer: 'sleepy',
+        distractors: ['awake', 'hungry', 'proud'],
+        before: 'After the long hike, Jonah yawned and felt ',
+        after: ' with heavy eyelids.',
+        clue: 'yawned and felt',
+        hint: 'Clue: "yawned ... heavy eyelids." Which word means the same as drowsy?',
+        explain: '"sleepy" is a synonym for "drowsy".',
+      },
+      {
+        mode: 'synonym',
+        target: 'vivid',
+        answer: 'bright',
+        distractors: ['faded', 'murky', 'quiet'],
+        before: 'The parrot had ',
+        after: ' red and blue feathers that glowed in the sunlight.',
+        clue: 'glowed in the sunlight',
+        hint: 'Clue: "glowed in the sunlight." Which word means the same as vivid?',
+        explain: '"bright" is a synonym for "vivid" — full of lively color!',
+      },
+      {
+        mode: 'antonym',
+        target: 'reluctant',
+        answer: 'eager',
+        distractors: ['unsure', 'slow', 'shy'],
+        before: 'Sam was ',
+        after: ' to jump into the chilly pool, hesitating at the edge.',
+        clue: 'hesitating at the edge',
+        hint: '"Reluctant" means hesitating or unwilling. Which word is the OPPOSITE?',
+        explain: '"eager" (excited and ready) is the antonym of "reluctant".',
+      },
+    ];
+
+    const CHALLENGE_CONTEXT_BANK = [
+      {
+        mode: 'synonym',
+        target: 'elated',
+        answer: 'thrilled',
+        distractors: ['gloomy', 'nervous', 'puzzled'],
+        before: 'Priya was ',
+        after: ' when her science rocket soared higher than every other launch.',
+        clue: 'soared higher than every other launch',
+        hint: 'Clue: her rocket soared highest! Which word matches the joy of "elated"?',
+        explain: '"thrilled" is a synonym for "elated" — both mean overjoyed!',
+      },
+      {
+        mode: 'synonym',
+        target: 'arid',
+        answer: 'parched',
+        distractors: ['soggy', 'chilly', 'shady'],
+        before: 'Only hardy cacti grow in this ',
+        after: ' valley where rain rarely falls.',
+        clue: 'rain rarely falls',
+        hint: 'Clue: "rain rarely falls." Which word means extremely dry like "arid"?',
+        explain: '"parched" is a synonym for "arid" — both mean very dry.',
+      },
+      {
+        mode: 'antonym',
+        target: 'perilous',
+        answer: 'safe',
+        distractors: ['risky', 'steep', 'foggy'],
+        before: 'Crossing the wobbling rope bridge over the canyon was ',
+        after: ', so hikers clipped into harnesses.',
+        clue: 'wobbling rope bridge',
+        hint: '"Perilous" means dangerous. Which word is the OPPOSITE?',
+        explain: '"safe" is the antonym of "perilous" (dangerous).',
+      },
+      {
+        mode: 'antonym',
+        target: 'timid',
+        answer: 'confident',
+        distractors: ['bashful', 'quiet', 'gentle'],
+        before: 'The ',
+        after: ' kitten hid behind the sofa whenever guests knocked on the door.',
+        clue: 'hid behind the sofa',
+        hint: '"Timid" means shy or fearful. Which word means the OPPOSITE?',
+        explain: '"confident" is the antonym of "timid".',
+      },
+    ];
+
+    const SHADES_BANK = [
+      {
+        mode: 'shades',
+        topic: 'Heat Intensity',
+        ordered: ['warm', 'hot', 'scorching'],
+        sentence: 'The summer sand went from cozy to blistering under the midday sun.',
+        clue: 'cozy to blistering',
+        hint: 'Start with the gentlest heat ("warm"), then medium ("hot"), then extreme ("scorching")!',
+        explain: 'Shades of heat: warm → hot → scorching!',
+      },
+      {
+        mode: 'shades',
+        topic: 'Cold Intensity',
+        ordered: ['chilly', 'cold', 'freezing'],
+        sentence: 'As winter arrived, the crisp breeze turned icy enough to frost the lake.',
+        clue: 'crisp breeze turned icy',
+        hint: 'Start with lightly cool ("chilly"), then "cold", then icy ("freezing")!',
+        explain: 'Shades of cold: chilly → cold → freezing!',
+      },
+      {
+        mode: 'shades',
+        topic: 'Voice Volume',
+        ordered: ['whisper', 'speak', 'shout'],
+        sentence: 'In drama club, actors practiced going from a quiet hush to a booming call.',
+        clue: 'quiet hush to a booming call',
+        hint: 'Start with the softest voice ("whisper"), then normal ("speak"), then loudest ("shout")!',
+        explain: 'Shades of volume: whisper → speak → shout!',
+      },
+      {
+        mode: 'shades',
+        topic: 'Moving Speed',
+        ordered: ['jog', 'run', 'sprint'],
+        sentence: 'During warm-ups, athletes started slowly before racing at top speed.',
+        clue: 'started slowly before racing at top speed',
+        hint: 'Start with the slowest pace ("jog"), then "run", then fastest ("sprint")!',
+        explain: 'Shades of speed: jog → run → sprint!',
+      },
+      {
+        mode: 'shades',
+        topic: 'Rain Strength',
+        ordered: ['drizzle', 'rain', 'downpour'],
+        sentence: 'First a light mist fell, and soon heavy sheets of water splashed the street.',
+        clue: 'light mist ... heavy sheets of water',
+        hint: 'Start with the lightest drops ("drizzle"), then steady ("rain"), then heaviest ("downpour")!',
+        explain: 'Shades of rain: drizzle → rain → downpour!',
+      },
+      {
+        mode: 'shades',
+        topic: 'Joy Intensity',
+        ordered: ['glad', 'happy', 'ecstatic'],
+        sentence: 'Her small smile grew into jumping-up-and-down excitement when she won!',
+        clue: 'small smile ... jumping-up-and-down excitement',
+        hint: 'Start with mild joy ("glad"), then "happy", then over-the-moon ("ecstatic")!',
+        explain: 'Shades of joy: glad → happy → ecstatic!',
+      },
+    ];
+
+    let state = {
+      rounds: [],
+      roundIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      missesOnRound: 0,
+      solved: false,
+      placedWord: null,
+      shadeSlots: [null, null, null],
+      results: [],
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightClue(text, clue, glowActive) {
+      const safe = escapeHtml(text);
+      if (!clue) return safe;
+      const safeClue = escapeHtml(clue);
+      const idx = safe.toLowerCase().indexOf(safeClue.toLowerCase());
+      if (idx === -1) return safe;
+      const matched = safe.slice(idx, idx + safeClue.length);
+      return `${safe.slice(0, idx)}<span class="wb-clue-word${glowActive ? ' is-clue-glow' : ''}">${matched}</span>${safe.slice(idx + safeClue.length)}`;
+    }
+
+    function buildRounds(rng) {
+      if (difficulty === 'warmup') {
+        return shuffle(rng, WARMUP_BANK).slice(0, TOTAL_ROUNDS).map((item) => ({
+          ...item,
+          choices: shuffle(rng, [item.answer, ...item.distractors]),
+        }));
+      }
+      if (difficulty === 'practice') {
+        return shuffle(rng, PRACTICE_BANK).slice(0, TOTAL_ROUNDS).map((item) => ({
+          ...item,
+          choices: shuffle(rng, [item.answer, ...item.distractors]),
+        }));
+      }
+      // Challenge: 3 context-clue decoder + 3 shades-of-meaning interleaved
+      const ctx = shuffle(rng, CHALLENGE_CONTEXT_BANK).slice(0, 3).map((item) => ({
+        ...item,
+        choices: shuffle(rng, [item.answer, ...item.distractors]),
+      }));
+      const shades = shuffle(rng, SHADES_BANK).slice(0, 3).map((item) => ({
+        ...item,
+        choices: shuffle(rng, [...item.ordered]),
+      }));
+      return [ctx[0], shades[0], ctx[1], shades[1], ctx[2], shades[2]];
+    }
+
+    function renderBridgeSVG(r) {
+      if (r.mode === 'shades') {
+        const s0 = state.shadeSlots[0] || '?';
+        const s1 = state.shadeSlots[1] || '?';
+        const s2 = state.shadeSlots[2] || '?';
+        const fill0 = state.solved ? '#86efac' : state.shadeSlots[0] ? '#c7d2fe' : '#f1f5f9';
+        const fill1 = state.solved ? '#86efac' : state.shadeSlots[1] ? '#c7d2fe' : '#f1f5f9';
+        const fill2 = state.solved ? '#86efac' : state.shadeSlots[2] ? '#c7d2fe' : '#f1f5f9';
+        return `<svg class="wb-bridge-svg" viewBox="0 0 540 132" role="img" aria-label="Three-step word intensity bridge">
+          <path d="M0 98 Q135 88 270 98 T540 98 L540 132 L0 132 Z" fill="#38bdf8" opacity="0.55"/>
+          <path d="M0 108 Q135 100 270 108 T540 108 L540 132 L0 132 Z" fill="#0284c7" opacity="0.35"/>
+          <rect x="16" y="70" width="44" height="58" rx="6" fill="#64748b"/>
+          <rect x="480" y="34" width="44" height="94" rx="6" fill="#64748b"/>
+          <path d="M58 84 Q270 28 482 48" fill="none" stroke="#4f46e5" stroke-width="4" stroke-dasharray="6 5"/>
+          <g>
+            <rect x="76" y="64" width="118" height="34" rx="10" fill="${fill0}" stroke="#4f46e5" stroke-width="2.5"/>
+            <text x="135" y="86" text-anchor="middle" font-size="14" font-weight="800" fill="#1e1b4b">${escapeHtml(s0)}</text>
+            <text x="135" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#4338ca">1. Mildest</text>
+          </g>
+          <g>
+            <rect x="211" y="46" width="118" height="34" rx="10" fill="${fill1}" stroke="#4f46e5" stroke-width="2.5"/>
+            <text x="270" y="68" text-anchor="middle" font-size="14" font-weight="800" fill="#1e1b4b">${escapeHtml(s1)}</text>
+            <text x="270" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#4338ca">2. Stronger</text>
+          </g>
+          <g>
+            <rect x="346" y="28" width="118" height="34" rx="10" fill="${fill2}" stroke="#4f46e5" stroke-width="2.5"/>
+            <text x="405" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#1e1b4b">${escapeHtml(s2)}</text>
+            <text x="405" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#4338ca">3. Strongest</text>
+          </g>
+        </svg>`;
+      }
+
+      const isSyn = r.mode === 'synonym';
+      const sym = isSyn ? '=' : '↔';
+      const badgeColor = isSyn ? '#059669' : '#e11d48';
+      const plankFill = state.solved ? '#86efac' : state.placedWord ? '#fde68a' : '#ffffff';
+      const plankStroke = state.solved ? '#15803d' : '#b45309';
+      const plankText = state.placedWord || 'Tap a plank!';
+
+      return `<svg class="wb-bridge-svg" viewBox="0 0 540 128" role="img" aria-label="Word bridge connecting ${escapeHtml(r.target)}">
+        <path d="M0 94 Q135 84 270 94 T540 94 L540 128 L0 128 Z" fill="#38bdf8" opacity="0.55"/>
+        <path d="M0 105 Q135 97 270 105 T540 105 L540 128 L0 128 Z" fill="#0284c7" opacity="0.35"/>
+        <!-- Bridge cables -->
+        <path d="M90 36 Q270 72 450 36" fill="none" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="90" y1="22" x2="90" y2="112" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+        <line x1="450" y1="22" x2="450" y2="112" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+        <!-- Left anchor word -->
+        <rect x="24" y="52" width="144" height="40" rx="12" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+        <text x="96" y="77" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff">${escapeHtml(r.target)}</text>
+        <!-- Center relationship badge -->
+        <circle cx="216" cy="72" r="22" fill="${badgeColor}" stroke="#ffffff" stroke-width="3"/>
+        <text x="216" y="79" text-anchor="middle" font-size="22" font-weight="900" fill="#ffffff">${sym}</text>
+        <!-- Right plank gap -->
+        <rect x="260" y="52" width="212" height="40" rx="12" fill="${plankFill}" stroke="${plankStroke}" stroke-width="3" ${state.placedWord ? '' : 'stroke-dasharray="7 5"'}/>
+        <text x="366" y="77" text-anchor="middle" font-size="16" font-weight="800" fill="${state.placedWord ? '#1e293b' : '#94a3b8'}">${escapeHtml(plankText)}</text>
+      </svg>`;
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+      roundEl.textContent = `Round ${displayRound} / ${TOTAL_ROUNDS}`;
+      scoreEl.textContent = `Score: ${state.score}`;
+      const pct = Math.round((state.roundIdx / TOTAL_ROUNDS) * 100);
+      progressEl.style.width = `${pct}%`;
+
+      if (state.streak >= 2) {
+        streakEl.textContent = `🔥 ${state.streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function currentReadAloudText() {
+      const r = state.rounds[state.roundIdx];
+      if (!r) return 'Synonym and Antonym Word Bridge complete!';
+      if (r.mode === 'shades') {
+        return `Order the shades of meaning from mildest to strongest. ${r.sentence} The words are: ${r.choices.join(', ')}.`;
+      }
+      const modeText = r.mode === 'synonym' ? 'Find a synonym, a word with the same meaning as' : 'Find an antonym, a word with the opposite meaning of';
+      return `${modeText} ${r.target}. ${r.before}${r.target}${r.after}`;
+    }
+
+    function renderRound() {
+      stopSpeech();
+      updateHud();
+      const r = state.rounds[state.roundIdx];
+      const glowClues = state.missesOnRound >= 1;
+      const glowAnswer = state.missesOnRound >= 2 && !state.solved;
+
+      let bannerClass = 'is-synonym';
+      let bannerSym = '=';
+      let bannerText = 'SYNONYM — Same Meaning';
+      if (r.mode === 'antonym') {
+        bannerClass = 'is-antonym';
+        bannerSym = '↔';
+        bannerText = 'ANTONYM — Opposite Meaning';
+      } else if (r.mode === 'shades') {
+        bannerClass = 'is-shades';
+        bannerSym = '↗';
+        bannerText = `SHADES OF MEANING — Mildest → Strongest (${r.topic})`;
+      }
+
+      if (r.mode === 'shades') {
+        const usedSet = new Set(state.shadeSlots.filter(Boolean));
+        const allFilled = state.shadeSlots.every(Boolean);
+        cardEl.innerHTML = `
+          <div class="wb-mode-banner ${bannerClass}">
+            <span class="wb-mode-sym">${bannerSym}</span>
+            <span>${escapeHtml(bannerText)}</span>
+          </div>
+          <div class="wb-bridge-stage">${renderBridgeSVG(r)}</div>
+          <div class="wb-sentence-card">
+            <p class="wb-sentence-label">
+              <span>Context Clue Sentence</span>
+              <span>${glowClues ? '💡 Clue highlighted!' : 'Read for intensity clues'}</span>
+            </p>
+            <p class="wb-sentence-text">${highlightClue(r.sentence, r.clue, glowClues)}</p>
+          </div>
+          <div class="wb-shades-track" role="group" aria-label="Intensity slots from mildest to strongest">
+            ${['1. Mildest', '2. Stronger', '3. Strongest']
+              .map((label, idx) => {
+                const val = state.shadeSlots[idx];
+                const isRight = state.solved;
+                return `<button type="button" class="wb-shade-slot${val ? ' is-filled' : ''}${isRight ? ' is-correct' : ''}" data-slot="${idx}" ${state.solved ? 'disabled' : ''}>
+                  <span class="wb-shade-slot-tag">${label}</span>
+                  <span class="wb-shade-slot-val">${val ? escapeHtml(val) : 'Tap word'}</span>
+                </button>`;
+              })
+              .join('')}
+          </div>
+          <p class="wb-planks-label">${state.solved ? 'Bridge complete!' : 'Tap the 3 word planks in order from mildest to strongest (tap a slot to undo):'}</p>
+          <div class="wb-planks-grid is-three">
+            ${r.choices
+              .map((word) => {
+                const isUsed = usedSet.has(word);
+                const nextIdx = state.shadeSlots.findIndex((s) => !s);
+                const isHintNext = glowAnswer && nextIdx !== -1 && r.ordered[nextIdx] === word;
+                return `<button type="button" class="wb-plank-btn${isUsed ? ' is-used' : ''}${state.solved ? ' is-correct' : ''}${isHintNext ? ' is-hint-glow' : ''}" data-shade-word="${escapeHtml(word)}" ${state.solved || isUsed ? 'disabled' : ''}>${escapeHtml(word)}</button>`;
+              })
+              .join('')}
+          </div>
+          ${!state.solved && state.shadeSlots.some(Boolean) ? `<div class="wb-shade-controls">
+            <button type="button" class="g-btn g-btn-icon" id="clear-shades-btn">Clear Planks</button>
+          </div>` : ''}
+          <div class="g-feedback ${state.solved ? 'is-good' : state.missesOnRound > 0 ? 'is-hint' : 'is-empty'}" id="feedback-box" role="status" aria-live="polite">
+            ${state.solved ? `✅ ${escapeHtml(r.explain)}` : state.missesOnRound > 0 ? `💡 ${escapeHtml(r.hint)}` : allFilled ? 'Checking your bridge...' : 'Build the 3-step word bridge from mildest to strongest!'}
+          </div>
+          ${state.solved ? `<div class="g-actions"><button type="button" class="g-btn g-btn-primary" id="next-btn">${state.roundIdx + 1 < TOTAL_ROUNDS ? 'Next Bridge →' : 'See Results ★'}</button></div>` : ''}
+        `;
+
+        cardEl.querySelectorAll('[data-shade-word]').forEach((btn) => {
+          btn.addEventListener('click', () => handleShadePick(btn.dataset.shadeWord, btn));
+        });
+        cardEl.querySelectorAll('[data-slot]').forEach((slotBtn) => {
+          slotBtn.addEventListener('click', () => {
+            const idx = Number(slotBtn.dataset.slot);
+            if (!state.solved && state.shadeSlots[idx]) {
+              playTone('pop', muted);
+              state.shadeSlots[idx] = null;
+              renderRound();
+            }
+          });
+        });
+        const clearBtn = document.getElementById('clear-shades-btn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            playTone('pop', muted);
+            state.shadeSlots = [null, null, null];
+            renderRound();
+          });
+        }
+        const nextBtn = document.getElementById('next-btn');
+        if (nextBtn) nextBtn.addEventListener('click', advanceRound);
+        bridge.reportHeight();
+        return;
+      }
+
+      // Synonym / Antonym round
+      const liveSentence = state.placedWord
+        ? r.mode === 'synonym'
+          ? `${escapeHtml(r.before)}<span class="wb-target-word is-swapped">${escapeHtml(state.placedWord)}</span>${escapeHtml(r.after)}`
+          : `Opposite bridge: <strong>${escapeHtml(r.target)}</strong> ↔ <span class="wb-target-word is-swapped">${escapeHtml(state.placedWord)}</span>`
+        : '';
+
+      cardEl.innerHTML = `
+        <div class="wb-mode-banner ${bannerClass}">
+          <span class="wb-mode-sym">${bannerSym}</span>
+          <span>${escapeHtml(bannerText)}</span>
+        </div>
+        <div class="wb-bridge-stage">${renderBridgeSVG(r)}</div>
+        <div class="wb-sentence-card">
+          <p class="wb-sentence-label">
+            <span>Sentence Card</span>
+            <span>${glowClues ? '💡 Context clue highlighted!' : 'Use the sentence clues'}</span>
+          </p>
+          <p class="wb-sentence-text">${highlightClue(r.before, r.clue, glowClues)}<span class="wb-target-word">${escapeHtml(r.target)}</span>${highlightClue(r.after, r.clue, glowClues)}</p>
+          ${liveSentence ? `<div class="wb-live-preview${state.solved ? ' is-solved' : ''}">Bridge preview: ${liveSentence}</div>` : ''}
+        </div>
+        <p class="wb-planks-label">${state.solved ? 'Bridge locked in!' : `Tap the plank that is ${r.mode === 'synonym' ? 'a SYNONYM (= same meaning)' : 'an ANTONYM (↔ opposite)'} of "${escapeHtml(r.target)}":`}</p>
+        <div class="wb-planks-grid">
+          ${r.choices
+            .map((word) => {
+              const isCorrectChoice = state.solved && word === r.answer;
+              const isHint = glowAnswer && word === r.answer;
+              return `<button type="button" class="wb-plank-btn${isCorrectChoice ? ' is-correct' : ''}${isHint ? ' is-hint-glow' : ''}" data-choice="${escapeHtml(word)}" ${state.solved ? 'disabled' : ''}>${escapeHtml(word)}</button>`;
+            })
+            .join('')}
+        </div>
+        <div class="g-feedback ${state.solved ? 'is-good' : state.missesOnRound > 0 ? 'is-hint' : 'is-empty'}" id="feedback-box" role="status" aria-live="polite">
+          ${state.solved ? `✅ ${escapeHtml(r.explain)}` : state.missesOnRound > 0 ? `💡 ${escapeHtml(r.hint)}` : 'Choose a word plank to complete the bridge!'}
+        </div>
+        ${state.solved ? `<div class="g-actions"><button type="button" class="g-btn g-btn-primary" id="next-btn">${state.roundIdx + 1 < TOTAL_ROUNDS ? 'Next Bridge →' : 'See Results ★'}</button></div>` : ''}
+      `;
+
+      cardEl.querySelectorAll('[data-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => handleChoice(btn.dataset.choice, btn));
+      });
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', advanceRound);
+      bridge.reportHeight();
+    }
+
+    function handleChoice(word, btnEl) {
+      if (state.solved) return;
+      const r = state.rounds[state.roundIdx];
+      state.placedWord = word;
+
+      if (word === r.answer) {
+        const firstTry = state.missesOnRound === 0;
+        state.solved = true;
+        if (firstTry) {
+          state.score += 1;
+          state.streak += 1;
+          state.bestStreak = Math.max(state.bestStreak, state.streak);
+        } else {
+          state.streak = 0;
+        }
+        state.results.push({ target: r.target, mode: r.mode, firstTry });
+        playTone(state.streak >= 3 ? 'streak' : 'correct', muted);
+        bridge.feedback({
+          kind: state.streak >= 3 ? 'streak' : 'correct',
+          streak: state.streak,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `${r.mode}: ${r.target}`,
+        });
+        bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+        renderRound();
+        const winBtn = cardEl.querySelector('.wb-plank-btn.is-correct');
+        if (winBtn) {
+          popEl(winBtn);
+          showFloatingBadge(winBtn, firstTry ? (state.streak >= 3 ? `🔥 ${state.streak}x!` : '+1 ★') : 'Got it!');
+        }
+      } else {
+        state.missesOnRound += 1;
+        state.streak = 0;
+        playTone('wrong', muted);
+        bridge.feedback({
+          kind: state.missesOnRound === 1 ? 'hint' : 'wrong',
+          streak: 0,
+          round: state.roundIdx + 1,
+          totalRounds: TOTAL_ROUNDS,
+          prompt: `${r.mode}: ${r.target}`,
+          hintText: r.hint,
+        });
+        shakeEl(btnEl);
+        renderRound();
+      }
+    }
+
+    function handleShadePick(word, btnEl) {
+      if (state.solved) return;
+      const r = state.rounds[state.roundIdx];
+      const emptyIdx = state.shadeSlots.findIndex((s) => !s);
+      if (emptyIdx === -1) return;
+
+      playTone('pop', muted);
+      state.shadeSlots[emptyIdx] = word;
+
+      if (state.shadeSlots.every(Boolean)) {
+        const isCorrect = state.shadeSlots.every((w, i) => w === r.ordered[i]);
+        if (isCorrect) {
+          const firstTry = state.missesOnRound === 0;
+          state.solved = true;
+          if (firstTry) {
+            state.score += 1;
+            state.streak += 1;
+            state.bestStreak = Math.max(state.bestStreak, state.streak);
+          } else {
+            state.streak = 0;
+          }
+          state.results.push({ target: r.topic, mode: 'shades', firstTry });
+          playTone(state.streak >= 3 ? 'streak' : 'correct', muted);
+          bridge.feedback({
+            kind: state.streak >= 3 ? 'streak' : 'correct',
+            streak: state.streak,
+            round: state.roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: `Shades: ${r.topic}`,
+          });
+          bridge.progress({ round: state.roundIdx + 1, totalRounds: TOTAL_ROUNDS, score: state.score });
+          renderRound();
+          const stage = cardEl.querySelector('.wb-bridge-stage');
+          if (stage) {
+            popEl(stage);
+            showFloatingBadge(stage, firstTry ? '+1 ★' : 'Great order!');
+          }
+        } else {
+          state.missesOnRound += 1;
+          state.streak = 0;
+          playTone('wrong', muted);
+          bridge.feedback({
+            kind: state.missesOnRound === 1 ? 'hint' : 'wrong',
+            streak: 0,
+            round: state.roundIdx + 1,
+            totalRounds: TOTAL_ROUNDS,
+            prompt: `Shades: ${r.topic}`,
+            hintText: r.hint,
+          });
+          state.shadeSlots = [null, null, null];
+          renderRound();
+          const track = cardEl.querySelector('.wb-shades-track');
+          if (track) shakeEl(track);
+        }
+      } else {
+        renderRound();
+        if (btnEl) popEl(btnEl);
+      }
+    }
+
+    function advanceRound() {
+      playTone('tap', muted);
+      state.roundIdx += 1;
+      state.missesOnRound = 0;
+      state.solved = false;
+      state.placedWord = null;
+      state.shadeSlots = [null, null, null];
+
+      if (state.roundIdx >= TOTAL_ROUNDS) {
+        renderSummary();
+      } else {
+        renderRound();
+      }
+    }
+
+    function renderSummary() {
+      stopSpeech();
+      progressEl.style.width = '100%';
+      const stars = computeStars(state.score, TOTAL_ROUNDS);
+      const starIcons = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      playTone('complete', muted);
+      launchConfetti(stars === 3 ? 64 : 36);
+
+      bridge.complete({
+        score: state.score,
+        total: TOTAL_ROUNDS,
+        seed,
+        details: {
+          difficulty,
+          stars,
+          bestStreak: state.bestStreak,
+          results: state.results,
+        },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-summary-stars" aria-label="${stars} out of 3 stars">${starIcons}</div>
+          <h2 class="g-prompt">Bridge Builder Complete!</h2>
+          <p class="g-summary-score">${state.score} / ${TOTAL_ROUNDS} First-Try Bridges</p>
+          <p class="g-subprompt">${
+            stars === 3
+              ? 'Amazing vocabulary detective work! Every word bridge held strong.'
+              : stars === 2
+              ? 'Great job decoding synonyms, antonyms, and context clues!'
+              : 'Nice practice! Try another set or switch tiers to build even more bridges.'
+          }</p>
+          <div class="g-skill-chips">
+            ${SKILLS.map((s) => `<span class="g-skill-chip">${escapeHtml(s)}</span>`).join('')}
+          </div>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play New Set</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn')?.addEventListener('click', () => {
+        seed = randomSeed();
+        startGame();
+      });
+      bridge.reportHeight();
+    }
+
+    function startGame() {
+      const rng = createRng(`${ITEM_ID}:${difficulty}:${seed}`);
+      state = {
+        rounds: buildRounds(rng),
+        roundIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        missesOnRound: 0,
+        solved: false,
+        placedWord: null,
+        shadeSlots: [null, null, null],
+        results: [],
+      };
+      bridge.start({ totalRounds: TOTAL_ROUNDS, seed });
+      renderRound();
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, currentReadAloudText, () => muted);
+
+    createDifficultyBar({
+      container: diffBarEl,
+      current: difficulty,
+      onChange(nextLevel) {
+        difficulty = nextLevel;
+        playTone('tap', muted);
+        startGame();
+      },
+    });
+
+    bridge.ready();
+    startGame();
+  </script>
+</body>
+</html>

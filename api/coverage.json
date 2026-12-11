@@ -1,57 +1,57 @@
 {
   "schemaVersion": "1.0.0",
-  "curriculumUpdatedAt": "2026-12-10",
+  "curriculumUpdatedAt": "2026-12-11",
   "overall": {
-    "totalTopics": 40,
-    "topicsWithGame": 40,
+    "totalTopics": 46,
+    "topicsWithGame": 46,
     "topicsWithGamePct": 100,
-    "topicsWithWorksheet": 40,
+    "topicsWithWorksheet": 46,
     "topicsWithWorksheetPct": 100,
-    "topicsTwoPlus": 40,
+    "topicsTwoPlus": 46,
     "topicsTwoPlusPct": 100,
-    "totalGames": 83,
-    "totalWorksheets": 40,
-    "totalItems": 123
+    "totalGames": 89,
+    "totalWorksheets": 46,
+    "totalItems": 135
   },
   "bySubject": {
     "math": {
       "label": "Mathematics",
-      "totalTopics": 16,
-      "topicsWithGame": 16,
+      "totalTopics": 19,
+      "topicsWithGame": 19,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 16,
+      "topicsWithWorksheet": 19,
       "topicsWithWorksheetPct": 100,
-      "topicsTwoPlus": 16,
+      "topicsTwoPlus": 19,
       "topicsTwoPlusPct": 100,
-      "totalGames": 34,
-      "totalWorksheets": 16,
-      "totalItems": 50
+      "totalGames": 37,
+      "totalWorksheets": 19,
+      "totalItems": 56
     },
     "literacy": {
       "label": "Literacy & Language Arts",
-      "totalTopics": 9,
-      "topicsWithGame": 9,
+      "totalTopics": 10,
+      "topicsWithGame": 10,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 9,
+      "topicsWithWorksheet": 10,
       "topicsWithWorksheetPct": 100,
-      "topicsTwoPlus": 9,
+      "topicsTwoPlus": 10,
       "topicsTwoPlusPct": 100,
-      "totalGames": 18,
-      "totalWorksheets": 9,
-      "totalItems": 27
+      "totalGames": 19,
+      "totalWorksheets": 10,
+      "totalItems": 29
     },
     "science": {
       "label": "Science & Engineering",
-      "totalTopics": 7,
-      "topicsWithGame": 7,
+      "totalTopics": 8,
+      "topicsWithGame": 8,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 7,
+      "topicsWithWorksheet": 8,
       "topicsWithWorksheetPct": 100,
-      "topicsTwoPlus": 7,
+      "topicsTwoPlus": 8,
       "topicsTwoPlusPct": 100,
-      "totalGames": 15,
-      "totalWorksheets": 7,
-      "totalItems": 22
+      "totalGames": 16,
+      "totalWorksheets": 8,
+      "totalItems": 24
     },
     "logic": {
       "label": "Logic & Computational Thinking",
@@ -68,16 +68,16 @@
     },
     "social-studies": {
       "label": "Social Studies & Geography",
-      "totalTopics": 3,
-      "topicsWithGame": 3,
+      "totalTopics": 4,
+      "topicsWithGame": 4,
       "topicsWithGamePct": 100,
-      "topicsWithWorksheet": 3,
+      "topicsWithWorksheet": 4,
       "topicsWithWorksheetPct": 100,
-      "topicsTwoPlus": 3,
+      "topicsTwoPlus": 4,
       "topicsTwoPlusPct": 100,
-      "totalGames": 6,
-      "totalWorksheets": 3,
-      "totalItems": 9
+      "totalGames": 7,
+      "totalWorksheets": 4,
+      "totalItems": 11
     },
     "art": {
       "label": "Visual Arts",
@@ -108,39 +108,39 @@
   },
   "byGrade": {
     "pre-k": {
-      "totalItems": 27,
-      "gamesCount": 17,
-      "worksheetsCount": 10
+      "totalItems": 29,
+      "gamesCount": 18,
+      "worksheetsCount": 11
     },
     "kindergarten": {
-      "totalItems": 51,
-      "gamesCount": 33,
-      "worksheetsCount": 18
+      "totalItems": 53,
+      "gamesCount": 34,
+      "worksheetsCount": 19
     },
     "grade-1": {
-      "totalItems": 80,
-      "gamesCount": 53,
-      "worksheetsCount": 27
+      "totalItems": 84,
+      "gamesCount": 55,
+      "worksheetsCount": 29
     },
     "grade-2": {
-      "totalItems": 79,
-      "gamesCount": 53,
-      "worksheetsCount": 26
+      "totalItems": 87,
+      "gamesCount": 57,
+      "worksheetsCount": 30
     },
     "grade-3": {
-      "totalItems": 65,
-      "gamesCount": 45,
-      "worksheetsCount": 20
+      "totalItems": 71,
+      "gamesCount": 48,
+      "worksheetsCount": 23
     },
     "grade-4": {
-      "totalItems": 48,
-      "gamesCount": 33,
-      "worksheetsCount": 15
+      "totalItems": 58,
+      "gamesCount": 38,
+      "worksheetsCount": 20
     },
     "grade-5": {
-      "totalItems": 28,
-      "gamesCount": 20,
-      "worksheetsCount": 8
+      "totalItems": 38,
+      "gamesCount": 25,
+      "worksheetsCount": 13
     }
   },
   "topics": [
@@ -1189,6 +1189,159 @@
         "music/rhythm-beat-maker-game",
         "music/rhythm-beat-notation-worksheet",
         "music/pitch-melody-xylophone-game"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-calendar-days-months",
+      "subject": "math",
+      "title": "Calendars, Days of the Week & Months",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/calendar-explorer-planner-game",
+        "math/calendar-days-months-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-factors-primes",
+      "subject": "math",
+      "title": "Factors, Multiples, Prime & Composite Numbers",
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/factor-rainbow-prime-lab-game",
+        "math/factor-rainbow-prime-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "math-fraction-operations",
+      "subject": "math",
+      "title": "Fraction Operations & Mixed Numbers",
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "math/fraction-pizza-kitchen-game",
+        "math/fraction-operations-mixed-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "lit-synonyms-antonyms-clues",
+      "subject": "literacy",
+      "title": "Synonyms, Antonyms & Context Clues",
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "literacy/synonym-antonym-bridge-game",
+        "literacy/synonyms-antonyms-clues-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "sci-human-body-health",
+      "subject": "science",
+      "title": "Human Body Systems & Healthy Habits",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "science/human-body-systems-lab-game",
+        "science/human-body-systems-worksheet"
+      ],
+      "missingItemIds": []
+    },
+    {
+      "id": "ss-us-geography-civics",
+      "subject": "social-studies",
+      "title": "U.S. Regions, Citizenship & Branches of Government",
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "plannedWave": "done",
+      "gamesCount": 1,
+      "worksheetsCount": 1,
+      "totalCount": 2,
+      "hasGame": true,
+      "hasWorksheet": true,
+      "meetsTwoPlus": true,
+      "pct": 100,
+      "matchedItemIds": [
+        "social-studies/civics-branches-capitol-game",
+        "social-studies/civics-branches-us-regions-worksheet"
       ],
       "missingItemIds": []
     }

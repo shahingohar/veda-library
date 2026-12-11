@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synonyms, Antonyms &amp; Context Clues — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .sa-section {
+      margin-bottom: 14px;
+    }
+
+    .sa-key-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 8px;
+      background: var(--ws-soft);
+      font-size: 11.5px;
+      color: var(--ws-ink);
+    }
+
+    .sa-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 10px;
+    }
+
+    .sa-pair-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1.5px solid var(--ws-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+
+    .sa-pair-words {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+
+    .sa-pair-sep {
+      color: var(--ws-muted);
+      font-weight: 500;
+      margin: 0 4px;
+    }
+
+    .sa-pair-choices {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .sa-circle-opt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.5px solid #64748b;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+
+    .sheet.show-answers .sa-circle-opt[data-correct="true"] {
+      border-color: var(--ws-answer);
+      background: var(--ws-answer-bg);
+      color: var(--ws-answer);
+      border-width: 2px;
+    }
+
+    /* Section 2: Context Clue Detective */
+    .sa-clue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sa-clue-card {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+
+    .sa-clue-sentence {
+      margin: 0 0 6px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--ws-ink);
+    }
+
+    .sa-target-box {
+      display: inline-block;
+      padding: 0 5px;
+      border: 1.5px solid var(--ws-ink);
+      border-radius: 5px;
+      font-weight: 800;
+      background: #f1f5f9;
+    }
+
+    .sa-clue-span {
+      transition: background 120ms ease;
+    }
+
+    .sheet.show-answers .sa-clue-span {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-decoration-color: var(--ws-answer);
+      background: var(--ws-answer-bg);
+      color: #0f766e;
+      font-weight: 700;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .sa-meaning-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ws-muted);
+    }
+
+    .sa-meaning-blank {
+      flex: 1;
+      min-width: 140px;
+      height: 20px;
+      font-size: 12.5px;
+      justify-content: flex-start;
+      padding-left: 6px;
+    }
+
+    /* Section 3: Shades of Meaning Word Ladders */
+    .sa-ladder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sa-ladder-card {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+
+    .sa-ladder-bank {
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 6px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      background: var(--ws-soft);
+      border: 1px dashed #94a3b8;
+      color: var(--ws-ink);
+    }
+
+    .sa-ladder-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sa-step-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+
+    .sa-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ws-ink);
+      color: var(--ws-ink);
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sa-step-blank {
+      flex: 1;
+      height: 20px;
+      font-size: 12.5px;
+    }
+
+    .sa-ladder-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ws-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    @media print {
+      .sa-section {
+        margin-bottom: 11px;
+      }
+      .sa-clue-card {
+        padding: 7px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #9102</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Synonyms, Antonyms &amp; Context Clues <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Literacy &bull; Vocabulary Relationships, Context Clues &amp; Shades of Meaning (Grades 2&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; literacy/synonyms-antonyms-clues-worksheet</span>
+        <span id="ws-footer-seed">Sheet #9102</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const PAIRS_BANK = [
+      { a: 'happy', b: 'glad', kind: 'S' },
+      { a: 'ancient', b: 'modern', kind: 'A' },
+      { a: 'cautious', b: 'careful', kind: 'S' },
+      { a: 'scarce', b: 'abundant', kind: 'A' },
+      { a: 'fragile', b: 'delicate', kind: 'S' },
+      { a: 'generous', b: 'selfish', kind: 'A' },
+      { a: 'enormous', b: 'tiny', kind: 'A' },
+      { a: 'vivid', b: 'bright', kind: 'S' },
+      { a: 'reluctant', b: 'eager', kind: 'A' },
+      { a: 'drowsy', b: 'sleepy', kind: 'S' },
+      { a: 'brave', b: 'bold', kind: 'S' },
+      { a: 'perilous', b: 'safe', kind: 'A' },
+      { a: 'rapid', b: 'quick', kind: 'S' },
+      { a: 'timid', b: 'confident', kind: 'A' },
+    ];
+
+    const CLUE_BANK = [
+      {
+        before: 'Be ',
+        target: 'cautious',
+        after: ' on the icy steps and walk slowly while holding the railing.',
+        clue: 'walk slowly while holding the railing',
+        meaning: 'careful (watching out for danger)',
+      },
+      {
+        before: 'Water is ',
+        target: 'scarce',
+        after: ' in the dry desert, where rain falls only a few times a year.',
+        clue: 'rain falls only a few times a year',
+        meaning: 'rare or in very short supply',
+      },
+      {
+        before: 'The museum displayed an ',
+        target: 'ancient',
+        after: ' stone bowl carved over three thousand years ago.',
+        clue: 'over three thousand years ago',
+        meaning: 'very old (from long ago)',
+      },
+      {
+        before: 'Wrap the ',
+        target: 'fragile',
+        after: ' glass teacup in bubble wrap so it will not crack or break.',
+        clue: 'so it will not crack or break',
+        meaning: 'delicate or easily broken',
+      },
+      {
+        before: 'After hiking all afternoon, Leo yawned and felt ',
+        target: 'drowsy',
+        after: ' with heavy eyelids.',
+        clue: 'yawned and felt',
+        meaning: 'sleepy or tired',
+      },
+      {
+        before: 'Priya felt ',
+        target: 'elated',
+        after: ' and jumped for joy when her team won first place.',
+        clue: 'jumped for joy',
+        meaning: 'thrilled or extremely happy',
+      },
+      {
+        before: 'Only hardy cacti survive in the ',
+        target: 'arid',
+        after: ' valley where the soil is baked dry.',
+        clue: 'soil is baked dry',
+        meaning: 'very dry (parched)',
+      },
+      {
+        before: 'Nora is ',
+        target: 'generous',
+        after: ' because she happily shares her crayons and snacks with classmates.',
+        clue: 'happily shares her crayons and snacks',
+        meaning: 'kind and willing to share',
+      },
+    ];
+
+    const LADDER_BANK = [
+      { title: 'Heat', ordered: ['warm', 'hot', 'scorching'] },
+      { title: 'Cold', ordered: ['chilly', 'cold', 'freezing'] },
+      { title: 'Volume', ordered: ['whisper', 'speak', 'shout'] },
+      { title: 'Speed', ordered: ['jog', 'run', 'sprint'] },
+      { title: 'Rain', ordered: ['drizzle', 'rain', 'downpour'] },
+      { title: 'Joy', ordered: ['glad', 'happy', 'ecstatic'] },
+      { title: 'Size', ordered: ['big', 'large', 'enormous'] },
+      { title: 'Anger', ordered: ['annoyed', 'mad', 'furious'] },
+    ];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function wrapClue(text, clue) {
+      const safe = escapeHtml(text);
+      const safeClue = escapeHtml(clue);
+      const idx = safe.toLowerCase().indexOf(safeClue.toLowerCase());
+      if (idx === -1) return safe;
+      const found = safe.slice(idx, idx + safeClue.length);
+      return `${safe.slice(0, idx)}<span class="sa-clue-span">${found}</span>${safe.slice(idx + safeClue.length)}`;
+    }
+
+    initWorksheet({
+      itemId: 'literacy/synonyms-antonyms-clues-worksheet',
+      defaultSeed: '9102',
+      render({ container, shuffle }) {
+        // Pick 3 synonyms + 3 antonyms shuffled for balanced classification
+        const syns = shuffle(PAIRS_BANK.filter((p) => p.kind === 'S')).slice(0, 3);
+        const ants = shuffle(PAIRS_BANK.filter((p) => p.kind === 'A')).slice(0, 3);
+        const pairs = shuffle([...syns, ...ants]);
+
+        const clues = shuffle(CLUE_BANK).slice(0, 4);
+        const ladders = shuffle(LADDER_BANK).slice(0, 3).map((l) => ({
+          ...l,
+          shuffledWords: shuffle(l.ordered),
+        }));
+
+        container.innerHTML = `
+          <div class="sa-key-bar">
+            <span><strong>Synonym (S):</strong> Same or nearly the same meaning (<em>happy = glad</em>)</span>
+            <span><strong>Antonym (A):</strong> Opposite meaning (<em>hot &harr; cold</em>)</span>
+          </div>
+
+          <section class="ws-section sa-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">1</span>
+              Synonym or Antonym? Pair Classification
+            </h2>
+            <p class="ws-directions">Read each word pair. Circle <strong>S</strong> if the words are synonyms (same meaning) or <strong>A</strong> if they are antonyms (opposites).</p>
+            <div class="sa-pair-grid">
+              ${pairs
+                .map(
+                  (p, i) => `
+                <div class="sa-pair-card">
+                  <div class="sa-pair-words">
+                    ${i + 1}. ${escapeHtml(p.a)}<span class="sa-pair-sep">/</span>${escapeHtml(p.b)}
+                  </div>
+                  <div class="sa-pair-choices" aria-label="Synonym or Antonym">
+                    <span class="sa-circle-opt" data-correct="${p.kind === 'S'}">S</span>
+                    <span class="sa-circle-opt" data-correct="${p.kind === 'A'}">A</span>
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section sa-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">2</span>
+              Context Clue Sentence Detective
+            </h2>
+            <p class="ws-directions">Read each sentence. <strong>Underline</strong> the context clue words that help you understand the boxed word, then write its meaning on the line.</p>
+            <div class="sa-clue-list">
+              ${clues
+                .map(
+                  (c, i) => `
+                <div class="sa-clue-card">
+                  <p class="sa-clue-sentence">${i + 1}. ${wrapClue(c.before, c.clue)}<span class="sa-target-box">${escapeHtml(c.target)}</span>${wrapClue(c.after, c.clue)}</p>
+                  <div class="sa-meaning-row">
+                    <span>Meaning of <strong>${escapeHtml(c.target)}</strong>:</span>
+                    <span class="ws-blank sa-meaning-blank"><span class="ws-answer">${escapeHtml(c.meaning)}</span></span>
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section sa-section">
+            <h2 class="ws-section-title">
+              <span class="ws-section-num">3</span>
+              Shades of Meaning Word Ladder
+            </h2>
+            <p class="ws-directions">Order each group of 3 related words from <strong>1 (Mildest)</strong> to <strong>3 (Strongest)</strong>.</p>
+            <div class="sa-ladder-grid">
+              ${ladders
+                .map(
+                  (l) => `
+                <div class="sa-ladder-card">
+                  <div class="sa-ladder-bank">${l.shuffledWords.map(escapeHtml).join(' &bull; ')}</div>
+                  <div class="sa-ladder-steps">
+                    ${[0, 1, 2]
+                      .map(
+                        (idx) => `
+                      <div class="sa-step-row">
+                        <span class="sa-step-num">${idx + 1}</span>
+                        <span class="ws-blank sa-step-blank"><span class="ws-answer">${escapeHtml(l.ordered[idx])}</span></span>
+                      </div>`
+                      )
+                      .join('')}
+                  </div>
+                  <div class="sa-ladder-scale">
+                    <span>1 = Mildest</span>
+                    <span>3 = Strongest</span>
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

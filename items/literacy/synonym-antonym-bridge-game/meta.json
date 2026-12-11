@@ -1,0 +1,41 @@
+{
+  "id": "literacy/synonym-antonym-bridge-game",
+  "slug": "synonym-antonym-bridge-game",
+  "subject": "literacy",
+  "title": "Synonym & Antonym Word Bridge",
+  "description": "Build word bridges by matching synonyms, antonyms, and context-clue meanings, or order shades of meaning from mildest to strongest in an interactive sentence lab.",
+  "type": "game",
+  "topics": [
+    "synonyms",
+    "antonyms",
+    "context-clues",
+    "vocabulary"
+  ],
+  "grades": [
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    7,
+    11
+  ],
+  "skills": [
+    "Matching synonyms and antonyms in context",
+    "Using surrounding context clues to decode vocabulary",
+    "Ordering shades of meaning by word intensity"
+  ],
+  "standards": [
+    "CCSS.ELA-LITERACY.L.3.4.A",
+    "CCSS.ELA-LITERACY.L.4.5.C"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

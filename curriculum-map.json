@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
-  "updatedAt": "2026-12-10",
-  "description": "Elementary TK-Grade 5 curriculum blueprint & standards map for veda-library: tracks 40 core & enrichment topics across 7 subjects (math, literacy, science, logic, social-studies, art, music).",
+  "updatedAt": "2026-12-11",
+  "description": "Elementary TK-Grade 5 curriculum blueprint & standards map for veda-library: tracks 46 core & enrichment topics across 7 subjects (math, literacy, science, logic, social-studies, art, music).",
   "topics": [
     {
       "id": "math-counting-subitizing",
@@ -728,6 +728,111 @@
         "music/rhythm-beat-maker-game",
         "music/rhythm-beat-notation-worksheet",
         "music/pitch-melody-xylophone-game"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "math-calendar-days-months",
+      "subject": "math",
+      "title": "Calendars, Days of the Week & Months",
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/calendar-explorer-planner-game",
+        "math/calendar-days-months-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "math-factors-primes",
+      "subject": "math",
+      "title": "Factors, Multiples, Prime & Composite Numbers",
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/factor-rainbow-prime-lab-game",
+        "math/factor-rainbow-prime-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "math-fraction-operations",
+      "subject": "math",
+      "title": "Fraction Operations & Mixed Numbers",
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "math/fraction-pizza-kitchen-game",
+        "math/fraction-operations-mixed-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "lit-synonyms-antonyms-clues",
+      "subject": "literacy",
+      "title": "Synonyms, Antonyms & Context Clues",
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "literacy/synonym-antonym-bridge-game",
+        "literacy/synonyms-antonyms-clues-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "sci-human-body-health",
+      "subject": "science",
+      "title": "Human Body Systems & Healthy Habits",
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "science/human-body-systems-lab-game",
+        "science/human-body-systems-worksheet"
+      ],
+      "plannedWave": "done"
+    },
+    {
+      "id": "ss-us-geography-civics",
+      "subject": "social-studies",
+      "title": "U.S. Regions, Citizenship & Branches of Government",
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "targetGames": 1,
+      "targetWorksheets": 1,
+      "matchItemIds": [
+        "social-studies/civics-branches-capitol-game",
+        "social-studies/civics-branches-us-regions-worksheet"
       ],
       "plannedWave": "done"
     }

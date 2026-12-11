@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "literacy",
-  "totalItems": 27,
+  "totalItems": 29,
   "items": [
     {
       "id": "literacy/compound-word-workshop-game",
@@ -1100,6 +1100,90 @@
       "version": "1.0.0",
       "createdAt": "2026-12-10",
       "url": "items/literacy/syllable-splitter-dojo-game/index.html"
+    },
+    {
+      "id": "literacy/synonym-antonym-bridge-game",
+      "slug": "synonym-antonym-bridge-game",
+      "subject": "literacy",
+      "title": "Synonym & Antonym Word Bridge",
+      "description": "Build word bridges by matching synonyms, antonyms, and context-clue meanings, or order shades of meaning from mildest to strongest in an interactive sentence lab.",
+      "type": "game",
+      "topics": [
+        "synonyms",
+        "antonyms",
+        "context-clues",
+        "vocabulary"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Matching synonyms and antonyms in context",
+        "Using surrounding context clues to decode vocabulary",
+        "Ordering shades of meaning by word intensity"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.3.4.A",
+        "CCSS.ELA-LITERACY.L.4.5.C"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/synonym-antonym-bridge-game/index.html"
+    },
+    {
+      "id": "literacy/synonyms-antonyms-clues-worksheet",
+      "slug": "synonyms-antonyms-clues-worksheet",
+      "subject": "literacy",
+      "title": "Synonyms, Antonyms & Context Clues Worksheet",
+      "description": "Classify synonym and antonym word pairs, underline context clues to decode vocabulary in sentences, and order shades-of-meaning word ladders. Print-ready US Letter with answer key.",
+      "type": "worksheet",
+      "topics": [
+        "synonyms",
+        "antonyms",
+        "context-clues",
+        "vocabulary"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Classifying word pairs as synonyms or antonyms",
+        "Using sentence context clues to define unfamiliar words",
+        "Ordering shades of meaning from mildest to strongest"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.3.4.A",
+        "CCSS.ELA-LITERACY.L.4.5.C"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/synonyms-antonyms-clues-worksheet/index.html"
     },
     {
       "id": "literacy/vowel-team-sailboats-game",

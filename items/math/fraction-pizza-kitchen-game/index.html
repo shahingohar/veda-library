@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fraction Pizza Kitchen — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/game.css">
+  <style>
+    .fp-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .fp-order-ticket {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .fp-order-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #92400e;
+      background: #fde68a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .fp-order-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .fp-order-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .fp-prep-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 8px;
+    }
+
+    .fp-prep-row.is-single {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+
+    .fp-prep-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .fp-prep-svg {
+      width: 100%;
+      max-width: 122px;
+      height: auto;
+      display: block;
+    }
+
+    .fp-bar-svg {
+      width: 100%;
+      max-width: 128px;
+      height: auto;
+      display: block;
+    }
+
+    .fp-frac-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: #1e293b;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+
+    .fp-frac-label.is-split {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .fp-op-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .fp-split-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .fp-split-btn {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2.5px solid #ea580c;
+      background: #ffedd5;
+      color: #9a3412;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 90ms ease, background 140ms ease;
+    }
+
+    .fp-split-btn:hover:not(:disabled) {
+      background: #fed7aa;
+      transform: translateY(-1px);
+    }
+
+    .fp-split-btn.is-pulse {
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.35);
+    }
+
+    .fp-split-btn:disabled {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+      cursor: default;
+    }
+
+    .fp-tray-panel {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      border: 2px solid #818cf8;
+      border-radius: 16px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .fp-tray-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .fp-tray-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #312e81;
+    }
+
+    .fp-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #6366f1;
+      font-size: 14px;
+      font-weight: 900;
+      color: #312e81;
+    }
+
+    .fp-readout.is-match {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+
+    .fp-pans-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .fp-pan-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .fp-pan-svg {
+      width: 152px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .fp-slice-hit {
+      cursor: pointer;
+      transition: opacity 120ms ease;
+    }
+
+    .fp-slice-hit:hover {
+      opacity: 0.88;
+    }
+
+    .fp-pan-caption {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .fp-tray-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .fp-slice-btn {
+      min-height: 44px;
+      min-width: 112px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid #4f46e5;
+      background: #ffffff;
+      color: #312e81;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 90ms ease, background 120ms ease;
+    }
+
+    .fp-slice-btn:hover:not(:disabled) {
+      background: #e0e7ff;
+      transform: translateY(-1px);
+    }
+
+    .fp-slice-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .fp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .fp-order-title {
+        font-size: 16.5px;
+      }
+      .fp-prep-svg {
+        max-width: 96px;
+      }
+      .fp-pan-svg {
+        width: 128px;
+      }
+      .fp-op-badge {
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
+      }
+      .fp-slice-btn {
+        min-width: 96px;
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="g-shell">
+    <a class="g-back" href="../../../index.html">&larr; Back to Library</a>
+    <header class="g-topbar">
+      <h1 class="g-title">Fraction Pizza Kitchen</h1>
+      <div class="g-hud">
+        <span class="g-pill g-pill-primary" id="hud-round">Round 1 / 6</span>
+        <span class="g-pill" id="hud-score">Score: 0</span>
+        <span class="g-streak is-empty" id="hud-streak" aria-live="polite"></span>
+        <button type="button" class="g-btn g-btn-icon" id="mute-btn" aria-pressed="false" title="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <div class="fp-toolbar">
+      <div id="diff-bar"></div>
+      <button type="button" class="g-read-btn" id="read-btn" title="Read order aloud">🔊 Read Aloud</button>
+    </div>
+
+    <div class="g-progress-track"><div class="g-progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <main class="g-card" id="game-card"></main>
+  </div>
+
+  <script type="module">
+    import {
+      createRng,
+      randomSeed,
+      shuffle,
+      createVedaBridge,
+      playTone,
+      computeStars,
+    } from '../../../shared/game-kit.js';
+    import { launchConfetti, shakeEl, popEl, showFloatingBadge } from '../../../shared/components/juice.js';
+    import { bindReadAloudButton, stopSpeech } from '../../../shared/components/speech.js';
+    import { createDifficultyBar } from '../../../shared/components/manipulatives.js';
+
+    const ITEM_ID = 'math/fraction-pizza-kitchen-game';
+    const TOTAL_ROUNDS = 6;
+    const SKILLS = [
+      'Adding and subtracting fractions with like denominators',
+      'Splitting fractions to a common denominator visually',
+      'Converting improper fractions to mixed numbers on pizza trays',
+    ];
+
+    const bridge = createVedaBridge({ itemId: ITEM_ID, skills: SKILLS });
+
+    const cardEl = document.getElementById('game-card');
+    const roundEl = document.getElementById('hud-round');
+    const scoreEl = document.getElementById('hud-score');
+    const streakEl = document.getElementById('hud-streak');
+    const progressEl = document.getElementById('progress-fill');
+    const muteBtn = document.getElementById('mute-btn');
+    const readBtn = document.getElementById('read-btn');
+    const diffBarEl = document.getElementById('diff-bar');
+
+    let muted = false;
+    let difficulty = 'practice';
+    let seed = '9301';
+    try {
+      seed = new URLSearchParams(window.location.search).get('seed') || '9301';
+    } catch {
+      seed = '9301';
+    }
+
+    function gcd(a, b) {
+      let x = Math.abs(a);
+      let y = Math.abs(b);
+      while (y) {
+        [x, y] = [y, x % y];
+      }
+      return x || 1;
+    }
+
+    function lcm(a, b) {
+      return (a * b) / gcd(a, b);
+    }
+
+    function formatMixed(num, den) {
+      if (num <= den) return `${num}/${den}`;
+      const whole = Math.floor(num / den);
+      const rem = num % den;
+      return rem === 0 ? `${whole}` : `${whole} ${rem}/${den}`;
+    }
+
+    const WARMUP_BANK = [
+      { kind: 'op', op: '+', n1: 1, d1: 4, n2: 2, d2: 4 },
+      { kind: 'op', op: '-', n1: 3, d1: 4, n2: 1, d2: 4 },
+      { kind: 'op', op: '+', n1: 2, d1: 6, n2: 3, d2: 6 },
+      { kind: 'op', op: '-', n1: 5, d1: 6, n2: 2, d2: 6 },
+      { kind: 'op', op: '+', n1: 2, d1: 8, n2: 3, d2: 8 },
+      { kind: 'op', op: '-', n1: 7, d1: 8, n2: 3, d2: 8 },
+      { kind: 'op', op: '+', n1: 1, d1: 5, n2: 3, d2: 5 },
+      { kind: 'op', op: '-', n1: 4, d1: 5, n2: 2, d2: 5 },
+    ];
+
+    const PRACTICE_BANK = [
+      { kind: 'op', op: '+', n1: 1, d1: 2, n2: 1, d2: 4 },
+      { kind: 'op', op: '+', n1: 1, d1: 3, n2: 1, d2: 6 },
+      { kind: 'op', op: '-', n1: 3, d1: 4, n2: 1, d2: 2 },
+      { kind: 'op', op: '+', n1: 1, d1: 2, n2: 1, d2: 6 },
+      { kind: 'op', op: '-', n1: 2, d1: 3, n2: 1, d2: 6 },
+      { kind: 'op', op: '+', n1: 1, d1: 4, n2: 3, d2: 8 },
+      { kind: 'op', op: '-', n1: 5, d1: 6, n2: 1, d2: 3 },
+      { kind: 'op', op: '+', n1: 1, d1: 2, n2: 3, d2: 8 },
+    ];
+
+    const CHALLENGE_BANK = [
+      { kind: 'op', op: '+', n1: 3, d1: 4, n2: 2, d2: 4 }, // 5/4 = 1 1/4
+      { kind: 'op', op: '+', n1: 1, d1: 2, n2: 3, d2: 4 }, // 5/4 = 1 1/4
+      { kind: 'op', op: '+', n1: 2, d1: 3, n2: 5, d2: 6 }, // 9/6 = 1 3/6
+      { kind: 'op', op: '+', n1: 5, d1: 6, n2: 1, d2: 2 }, // 8/6 = 1 2/6
+      { kind: 'op', op: '+', n1: 3, d1: 4, n2: 5, d2: 8 }, // 11/8 = 1 3/8
+      { kind: 'op', op: '+', n1: 7, d1: 8, n2: 1, d2: 2 }, // 11/8 = 1 3/8
+      { kind: 'mixed', n1: 5, d1: 4 }, // 5/4 -> 1 1/4
+      { kind: 'mixed', n1: 7, d1: 6 }, // 7/6 -> 1 1/6
+    ];
+
+    let rounds = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let isSplit = false;
+    let traySlices = 0;
+    let misses = 0;
+    let roundDone = false;
+    let pulseSplit = false;
+    let feedbackMsg = '';
+    let feedbackTone = '';
+    let currentPromptSpeech = '';
+
+    function getRoundMeta(item) {
+      if (item.kind === 'mixed') {
+        return {
+          commonD: item.d1,
+          needsSplit: false,
+          targetNum: item.n1,
+          eqN1: item.n1,
+          eqN2: 0,
+          pansCount: 2,
+        };
+      }
+      const commonD = lcm(item.d1, item.d2);
+      const eqN1 = item.n1 * (commonD / item.d1);
+      const eqN2 = item.n2 * (commonD / item.d2);
+      const targetNum = item.op === '+' ? eqN1 + eqN2 : eqN1 - eqN2;
+      return {
+        commonD,
+        needsSplit: item.d1 !== item.d2,
+        targetNum,
+        eqN1,
+        eqN2,
+        pansCount: targetNum > commonD ? 2 : 1,
+      };
+    }
+
+    function buildRounds(roundSeed, level) {
+      const rng = createRng(`${ITEM_ID}:${level}:${roundSeed}`);
+      const bank = level === 'warmup' ? WARMUP_BANK : level === 'challenge' ? CHALLENGE_BANK : PRACTICE_BANK;
+      return shuffle(rng, bank).slice(0, TOTAL_ROUNDS);
+    }
+
+    function updateHud() {
+      const displayRound = Math.min(currentIndex + 1, rounds.length);
+      roundEl.textContent = `Round ${displayRound} / ${rounds.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+      progressEl.style.width = `${Math.round((currentIndex / rounds.length) * 100)}%`;
+
+      if (streak >= 2) {
+        streakEl.textContent = `🔥 ${streak} Streak`;
+        streakEl.classList.remove('is-empty');
+      } else {
+        streakEl.textContent = '';
+        streakEl.classList.add('is-empty');
+      }
+    }
+
+    function wedgePath(cx, cy, r, startDeg, endDeg) {
+      const rad = (deg) => ((deg - 90) * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(rad(startDeg));
+      const y1 = cy + r * Math.sin(rad(startDeg));
+      const x2 = cx + r * Math.cos(rad(endDeg));
+      const y2 = cy + r * Math.sin(rad(endDeg));
+      const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+      return `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+    }
+
+    function renderPizzaSVG(filled, denom, { interactive = false, panIndex = 0, fillColor = '#f59e0b', accentColor = '#dc2626', dashedRing = false } = {}) {
+      const cx = 64;
+      const cy = 64;
+      const outerR = 56;
+      const cheeseR = 49;
+      const step = 360 / denom;
+
+      const slices = [];
+      for (let i = 0; i < denom; i++) {
+        const a0 = i * step;
+        const a1 = (i + 1) * step;
+        const isFilled = i < filled;
+        const midRad = (((a0 + a1) / 2 - 90) * Math.PI) / 180;
+        const pepX = cx + 27 * Math.cos(midRad);
+        const pepY = cy + 27 * Math.sin(midRad);
+        const sliceGlobalIdx = panIndex * denom + i;
+
+        const cls = interactive ? 'fp-slice-hit' : '';
+        const dataAttr = interactive ? `data-slice-idx="${sliceGlobalIdx}"` : '';
+
+        slices.push(`
+          <g class="${cls}" ${dataAttr}>
+            <path d="${wedgePath(cx, cy, outerR, a0, a1)}"
+              fill="${isFilled ? '#d97706' : '#f1f5f9'}"
+              stroke="#475569" stroke-width="1.6"/>
+            <path d="${wedgePath(cx, cy, cheeseR, a0, a1)}"
+              fill="${isFilled ? fillColor : '#ffffff'}"
+              stroke="#94a3b8" stroke-width="1.2"/>
+            ${isFilled ? `<circle cx="${pepX.toFixed(1)}" cy="${pepY.toFixed(1)}" r="5.2" fill="${accentColor}" opacity="0.88"/>` : ''}
+          </g>
+        `);
+      }
+
+      return `
+        <svg class="${interactive ? 'fp-pan-svg' : 'fp-prep-svg'}" viewBox="0 0 128 128" role="img" aria-label="${filled} of ${denom} pizza slices">
+          <circle cx="${cx}" cy="${cy}" r="${outerR + 3}" fill="none" stroke="${dashedRing ? '#ea580c' : '#cbd5e1'}" stroke-width="${dashedRing ? 2.5 : 1.5}" ${dashedRing ? 'stroke-dasharray="5 4"' : ''}/>
+          ${slices.join('')}
+        </svg>
+      `;
+    }
+
+    function renderBarSVG(filled, denom, fillColor = '#f59e0b') {
+      const w = 120;
+      const h = 20;
+      const cellW = w / denom;
+      const cells = [];
+      for (let i = 0; i < denom; i++) {
+        cells.push(
+          `<rect x="${(i * cellW + 1).toFixed(1)}" y="2" width="${(cellW - 2).toFixed(1)}" height="${h - 4}" rx="3"
+            fill="${i < filled ? fillColor : '#ffffff'}" stroke="#475569" stroke-width="1.2"/>`
+        );
+      }
+      return `<svg class="fp-bar-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true">${cells.join('')}</svg>`;
+    }
+
+    function renderRound() {
+      const item = rounds[currentIndex];
+      const meta = getRoundMeta(item);
+      const { commonD, needsSplit, targetNum, eqN1, eqN2, pansCount } = meta;
+      const maxSlices = pansCount * commonD;
+
+      let orderTitle = '';
+      let orderSub = '';
+      if (item.kind === 'mixed') {
+        orderTitle = `Build ${item.n1}/${item.d1} as a Mixed Number!`;
+        orderSub = `Fill whole pans and extra slices to show ${item.n1}/${item.d1} = ${formatMixed(item.n1, item.d1)} on the tray.`;
+        currentPromptSpeech = `Build ${item.n1} over ${item.d1} as a mixed number on the pizza serving tray.`;
+      } else {
+        const opWord = item.op === '+' ? 'plus' : 'minus';
+        orderTitle = `Order: ${item.n1}/${item.d1} ${item.op === '+' ? '+' : '−'} ${item.n2}/${item.d2}`;
+        orderSub = needsSplit && !isSplit
+          ? 'Step 1: Tap "Split to Common Denominator" so both pizzas have equal-sized slices!'
+          : 'Tap slices onto the Serving Tray to build the exact answer!';
+        currentPromptSpeech = `Solve ${item.n1} over ${item.d1} ${opWord} ${item.n2} over ${item.d2}. ${orderSub}`;
+      }
+
+      // Prep counter display
+      let prepHtml = '';
+      if (item.kind === 'mixed') {
+        prepHtml = `
+          <div class="fp-prep-row is-single">
+            <div class="fp-prep-card">
+              <span class="fp-frac-label is-split">Improper Fraction: ${item.n1}/${item.d1}</span>
+              <span class="fp-pan-caption">Each whole pizza has ${item.d1} slices. Tap ${item.n1} slices onto the 2 pans below!</span>
+            </div>
+          </div>
+        `;
+      } else {
+        const showD1 = isSplit ? commonD : item.d1;
+        const showN1 = isSplit ? eqN1 : item.n1;
+        const showD2 = isSplit ? commonD : item.d2;
+        const showN2 = isSplit ? eqN2 : item.n2;
+
+        const label1 = isSplit && item.d1 !== commonD ? `${item.n1}/${item.d1} = ${eqN1}/${commonD}` : `${item.n1}/${item.d1}`;
+        const label2 = isSplit && item.d2 !== commonD ? `${item.n2}/${item.d2} = ${eqN2}/${commonD}` : `${item.n2}/${item.d2}`;
+
+        prepHtml = `
+          <div class="fp-prep-row">
+            <div class="fp-prep-card">
+              ${renderPizzaSVG(showN1, showD1, { fillColor: '#fbbf24', accentColor: '#dc2626', dashedRing: needsSplit && !isSplit && item.d1 < commonD })}
+              ${renderBarSVG(showN1, showD1, '#fbbf24')}
+              <span class="fp-frac-label ${isSplit && item.d1 !== commonD ? 'is-split' : ''}">${label1}</span>
+            </div>
+            <div class="fp-op-badge" aria-label="${item.op === '+' ? 'plus' : 'minus'}">${item.op === '+' ? '+' : '−'}</div>
+            <div class="fp-prep-card">
+              ${renderPizzaSVG(showN2, showD2, { fillColor: '#fb923c', accentColor: '#b91c1c', dashedRing: needsSplit && !isSplit && item.d2 < commonD })}
+              ${renderBarSVG(showN2, showD2, '#fb923c')}
+              <span class="fp-frac-label ${isSplit && item.d2 !== commonD ? 'is-split' : ''}">${label2}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const splitBtnHtml = needsSplit
+        ? `
+          <div class="fp-split-bar">
+            <button type="button" class="fp-split-btn ${pulseSplit ? 'is-pulse' : ''}" id="split-btn" ${isSplit || roundDone ? 'disabled' : ''}>
+              ${isSplit ? `✓ Split to Common Denominator (/${commonD})` : `✂️ Split to Common Denominator (/${commonD})`}
+            </button>
+          </div>
+        `
+        : '';
+
+      const pansHtml = [];
+      for (let p = 0; p < pansCount; p++) {
+        const panFilled = Math.max(0, Math.min(commonD, traySlices - p * commonD));
+        pansHtml.push(`
+          <div class="fp-pan-wrap">
+            ${renderPizzaSVG(panFilled, commonD, { interactive: !roundDone, panIndex: p, fillColor: '#facc15', accentColor: '#ef4444' })}
+            <span class="fp-pan-caption">${pansCount > 1 ? `Pan ${p + 1}: ${panFilled}/${commonD}` : `Serving Pan (${commonD}ths)`}</span>
+          </div>
+        `);
+      }
+
+      const readoutText = traySlices > commonD
+        ? `${traySlices}/${commonD} = ${formatMixed(traySlices, commonD)}`
+        : `${traySlices}/${commonD}`;
+
+      const fbClass = feedbackTone ? `g-feedback is-${feedbackTone}` : 'g-feedback';
+
+      cardEl.innerHTML = `
+        <div class="fp-order-ticket">
+          <span class="fp-order-tag">${item.kind === 'mixed' ? 'Mixed Number Order' : item.op === '+' ? 'Addition Order' : 'Subtraction Order'}</span>
+          <h2 class="fp-order-title">${orderTitle}</h2>
+          <p class="fp-order-sub">${orderSub}</p>
+        </div>
+
+        ${prepHtml}
+        ${splitBtnHtml}
+
+        <div class="fp-tray-panel" id="tray-panel">
+          <div class="fp-tray-header">
+            <span class="fp-tray-title">🍕 Serving Tray (tap slices or buttons)</span>
+            <span class="fp-readout ${roundDone && traySlices === targetNum ? 'is-match' : ''}" id="tray-readout">Tray: ${readoutText}</span>
+          </div>
+          <div class="fp-pans-row">
+            ${pansHtml.join('')}
+          </div>
+          <div class="fp-tray-controls">
+            <button type="button" class="fp-slice-btn" id="remove-slice-btn" ${roundDone || traySlices <= 0 ? 'disabled' : ''}>− 1 Slice</button>
+            <button type="button" class="fp-slice-btn" id="add-slice-btn" ${roundDone || traySlices >= maxSlices ? 'disabled' : ''}>+ 1 Slice</button>
+          </div>
+        </div>
+
+        <div class="fp-actions">
+          ${!roundDone
+            ? `<button type="button" class="g-btn g-btn-primary" id="serve-btn">Serve Order!</button>`
+            : `<button type="button" class="g-btn g-btn-primary" id="next-btn">${currentIndex + 1 < rounds.length ? 'Next Order →' : 'See Summary →'}</button>`}
+        </div>
+
+        <div class="${fbClass}" id="feedback-box" aria-live="polite">${feedbackMsg}</div>
+      `;
+
+      const splitBtn = document.getElementById('split-btn');
+      if (splitBtn && !isSplit && !roundDone) {
+        splitBtn.addEventListener('click', () => {
+          isSplit = true;
+          pulseSplit = false;
+          playTone('pop', muted);
+          feedbackTone = 'ok';
+          feedbackMsg = `✂️ Sliced! Now both pizzas are in ${commonD}ths (${eqN1}/${commonD} and ${eqN2}/${commonD}). Build the answer on the tray!`;
+          renderRound();
+          const btnAfter = document.getElementById('split-btn');
+          if (btnAfter) popEl(btnAfter);
+        });
+      }
+
+      if (!roundDone) {
+        cardEl.querySelectorAll('.fp-slice-hit').forEach((g) => {
+          g.addEventListener('click', () => {
+            const idx = Number(g.dataset.sliceIdx);
+            // If clicking an already filled slice, toggle down to idx; if empty, fill up to idx + 1
+            if (idx < traySlices) {
+              traySlices = idx;
+            } else {
+              traySlices = idx + 1;
+            }
+            playTone('pop', muted);
+            renderRound();
+          });
+        });
+      }
+
+      const addBtn = document.getElementById('add-slice-btn');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          if (traySlices < maxSlices) {
+            traySlices += 1;
+            playTone('pop', muted);
+            renderRound();
+          }
+        });
+      }
+
+      const remBtn = document.getElementById('remove-slice-btn');
+      if (remBtn) {
+        remBtn.addEventListener('click', () => {
+          if (traySlices > 0) {
+            traySlices -= 1;
+            playTone('pop', muted);
+            renderRound();
+          }
+        });
+      }
+
+      const serveBtn = document.getElementById('serve-btn');
+      if (serveBtn) {
+        serveBtn.addEventListener('click', () => handleServe(serveBtn));
+      }
+
+      const nextBtn = document.getElementById('next-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => advanceRound());
+      }
+    }
+
+    function explainEquation(item, meta) {
+      const { commonD, targetNum, eqN1, eqN2 } = meta;
+      if (item.kind === 'mixed') {
+        return `${item.n1}/${item.d1} fills 1 whole pan (${item.d1}/${item.d1}) plus ${item.n1 - item.d1}/${item.d1} = ${formatMixed(item.n1, item.d1)}.`;
+      }
+      const sym = item.op === '+' ? '+' : '−';
+      const ansStr = targetNum > commonD ? `${targetNum}/${commonD} (${formatMixed(targetNum, commonD)})` : `${targetNum}/${commonD}`;
+      if (item.d1 !== item.d2) {
+        return `${item.n1}/${item.d1} ${sym} ${item.n2}/${item.d2} = ${eqN1}/${commonD} ${sym} ${eqN2}/${commonD} = ${ansStr}.`;
+      }
+      return `${item.n1}/${item.d1} ${sym} ${item.n2}/${item.d2} = ${ansStr}.`;
+    }
+
+    function handleServe(btnEl) {
+      if (roundDone) return;
+      const item = rounds[currentIndex];
+      const meta = getRoundMeta(item);
+      const { commonD, needsSplit, targetNum, eqN1, eqN2 } = meta;
+
+      // Friendly nudge if they forgot to split first on unlike denominators
+      if (needsSplit && !isSplit && traySlices !== targetNum) {
+        pulseSplit = true;
+        playTone('hint', muted);
+        shakeEl(btnEl);
+        feedbackTone = 'hint';
+        feedbackMsg = `💡 First tap "Split to Common Denominator (/${commonD})" so both pizzas have matching slices!`;
+        bridge.feedback({
+          kind: 'hint',
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: `Split to /${commonD}`,
+          hintText: feedbackMsg,
+        });
+        renderRound();
+        return;
+      }
+
+      if (traySlices === targetNum) {
+        roundDone = true;
+        isSplit = true;
+        if (misses <= 1) {
+          score += 1;
+          streak += 1;
+          bestStreak = Math.max(bestStreak, streak);
+        } else {
+          streak = 0;
+        }
+        const kind = streak >= 3 ? 'streak' : 'correct';
+        playTone(kind, muted);
+        feedbackTone = 'ok';
+        feedbackMsg = `🍕 Delicious! ${explainEquation(item, meta)}`;
+        updateHud();
+        renderRound();
+        const trayEl = document.getElementById('tray-panel');
+        if (trayEl) {
+          popEl(trayEl);
+          showFloatingBadge(trayEl, streak >= 3 ? `🔥 ${streak} Streak!` : 'Order Up!');
+        }
+        bridge.feedback({
+          kind,
+          streak,
+          round: currentIndex + 1,
+          totalRounds: rounds.length,
+          prompt: explainEquation(item, meta),
+        });
+        bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+      } else {
+        misses += 1;
+        shakeEl(btnEl);
+        if (misses === 1) {
+          // 1st miss: keep round open + concrete visual hint
+          if (needsSplit && !isSplit) {
+            isSplit = true;
+          }
+          playTone('hint', muted);
+          feedbackTone = 'hint';
+          if (item.kind === 'mixed') {
+            feedbackMsg = `💡 Hint: You have ${traySlices} slices on the tray, but ${item.n1}/${item.d1} needs ${targetNum} slices total (1 full pan of ${item.d1} plus ${item.n1 - item.d1} extra). Try adjusting the tray!`;
+          } else {
+            const sym = item.op === '+' ? '+' : '−';
+            const verb = item.op === '+' ? 'combine' : 'take away';
+            feedbackMsg = `💡 Hint: With common denominator /${commonD}, ${verb} the numerators: ${eqN1} ${sym} ${eqN2} slices! You currently have ${traySlices}/${commonD}. Try again!`;
+          }
+          bridge.feedback({
+            kind: 'hint',
+            streak,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: `Build ${targetNum}/${commonD}`,
+            hintText: feedbackMsg,
+          });
+          renderRound();
+        } else {
+          // 2nd miss: reveal exact tray & explain warmly
+          roundDone = true;
+          isSplit = true;
+          traySlices = targetNum;
+          streak = 0;
+          playTone('wrong', muted);
+          feedbackTone = 'bad';
+          feedbackMsg = `Here is the exact order: ${explainEquation(item, meta)}`;
+          updateHud();
+          renderRound();
+          const trayEl = document.getElementById('tray-panel');
+          if (trayEl) popEl(trayEl);
+          bridge.feedback({
+            kind: 'wrong',
+            streak: 0,
+            round: currentIndex + 1,
+            totalRounds: rounds.length,
+            prompt: explainEquation(item, meta),
+          });
+          bridge.progress({ round: currentIndex + 1, totalRounds: rounds.length, score });
+        }
+      }
+    }
+
+    function advanceRound() {
+      stopSpeech();
+      if (currentIndex + 1 < rounds.length) {
+        currentIndex += 1;
+        resetRoundState();
+        updateHud();
+        renderRound();
+      } else {
+        showSummary();
+      }
+    }
+
+    function resetRoundState() {
+      isSplit = false;
+      traySlices = 0;
+      misses = 0;
+      roundDone = false;
+      pulseSplit = false;
+      feedbackMsg = '';
+      feedbackTone = '';
+    }
+
+    function showSummary() {
+      progressEl.style.width = '100%';
+      const stars = computeStars(score, rounds.length);
+      playTone('complete', muted);
+      launchConfetti(36);
+
+      bridge.complete({
+        score,
+        total: rounds.length,
+        seed,
+        details: { difficulty, bestStreak, stars },
+      });
+
+      cardEl.innerHTML = `
+        <div class="g-summary">
+          <div class="g-stars" aria-label="${stars} out of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <h2>Kitchen Shift Complete!</h2>
+          <p class="g-summary-score">You served <strong>${score} / ${rounds.length}</strong> orders accurately! ${bestStreak >= 2 ? `Best streak: 🔥 ${bestStreak}.` : ''}</p>
+          <ul class="g-summary-skills">
+            ${SKILLS.map((s) => `<li>${s}</li>`).join('')}
+          </ul>
+          <button type="button" class="g-btn g-btn-primary" id="play-again-btn">Play Again (New Round)</button>
+        </div>
+      `;
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        seed = randomSeed();
+        startSession();
+      });
+    }
+
+    function startSession() {
+      stopSpeech();
+      rounds = buildRounds(seed, difficulty);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      resetRoundState();
+      updateHud();
+      renderRound();
+      bridge.start({ totalRounds: rounds.length, seed });
+    }
+
+    createDifficultyBar({
+      container: diffBarEl,
+      levels: [
+        { id: 'warmup', label: 'Warm-up' },
+        { id: 'practice', label: 'Practice' },
+        { id: 'challenge', label: 'Challenge' },
+      ],
+      current: difficulty,
+      onChange: (nextLevel) => {
+        difficulty = nextLevel;
+        seed = randomSeed();
+        startSession();
+      },
+    });
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (muted) stopSpeech();
+    });
+
+    bindReadAloudButton(readBtn, () => currentPromptSpeech, () => muted);
+
+    bridge.ready();
+    startSession();
+  </script>
+</body>
+</html>

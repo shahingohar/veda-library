@@ -1,0 +1,42 @@
+{
+  "id": "science/human-body-systems-worksheet",
+  "slug": "human-body-systems-worksheet",
+  "subject": "science",
+  "title": "Human Body Systems & Organs Worksheet",
+  "description": "Label major human organs on a B&W-friendly body diagram, match each organ to its body system and job, and check healthy daily habits and body fuel. Includes deterministic sheet shuffling and an answer key.",
+  "type": "worksheet",
+  "topics": [
+    "human-body",
+    "organs",
+    "health",
+    "life-science"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    6,
+    11
+  ],
+  "skills": [
+    "Labeling major human organs on an anatomical diagram",
+    "Matching organs to their body systems and primary functions",
+    "Connecting daily nutrition, sleep, and exercise to organ health",
+    "Explaining how body systems work together to support life"
+  ],
+  "standards": [
+    "NGSS.4-LS1-1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 10,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

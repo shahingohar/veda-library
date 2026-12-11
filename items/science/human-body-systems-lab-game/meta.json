@@ -1,0 +1,41 @@
+{
+  "id": "science/human-body-systems-lab-game",
+  "slug": "human-body-systems-lab-game",
+  "subject": "science",
+  "title": "Human Body X-Ray & Organ Lab",
+  "description": "Toggle X-Ray and System Hint scanners to snap organs onto an interactive human body silhouette, match organs to their jobs, and explore major body systems.",
+  "type": "game",
+  "topics": [
+    "human-body",
+    "organs",
+    "health",
+    "life-science"
+  ],
+  "grades": [
+    "grade-1",
+    "grade-2",
+    "grade-3",
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    6,
+    11
+  ],
+  "skills": [
+    "Locating major organs inside the human body",
+    "Matching organs to their life-supporting functions",
+    "Connecting organs to human body systems and healthy habits"
+  ],
+  "standards": [
+    "NGSS.4-LS1-1"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 7,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

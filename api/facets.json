@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "totalItems": 123,
+  "totalItems": 135,
   "facets": {
     "subjects": [
       {
@@ -9,7 +9,7 @@
       },
       {
         "value": "literacy",
-        "count": 27
+        "count": 29
       },
       {
         "value": "logic",
@@ -17,7 +17,7 @@
       },
       {
         "value": "math",
-        "count": 50
+        "count": 56
       },
       {
         "value": "music",
@@ -25,11 +25,11 @@
       },
       {
         "value": "science",
-        "count": 22
+        "count": 24
       },
       {
         "value": "social-studies",
-        "count": 9
+        "count": 11
       }
     ],
     "topics": [
@@ -64,6 +64,10 @@
       {
         "value": "animals",
         "count": 3
+      },
+      {
+        "value": "antonyms",
+        "count": 2
       },
       {
         "value": "area",
@@ -126,12 +130,20 @@
         "count": 1
       },
       {
+        "value": "calendar",
+        "count": 2
+      },
+      {
         "value": "circuits",
         "count": 2
       },
       {
+        "value": "citizenship",
+        "count": 2
+      },
+      {
         "value": "civics",
-        "count": 3
+        "count": 5
       },
       {
         "value": "classification",
@@ -198,6 +210,10 @@
         "count": 2
       },
       {
+        "value": "context-clues",
+        "count": 2
+      },
+      {
         "value": "continents",
         "count": 3
       },
@@ -232,6 +248,10 @@
       {
         "value": "data",
         "count": 3
+      },
+      {
+        "value": "days-of-week",
+        "count": 2
       },
       {
         "value": "debugging",
@@ -322,6 +342,10 @@
         "count": 3
       },
       {
+        "value": "factors",
+        "count": 2
+      },
+      {
         "value": "figurative-language",
         "count": 1
       },
@@ -342,8 +366,12 @@
         "count": 3
       },
       {
+        "value": "fraction-operations",
+        "count": 2
+      },
+      {
         "value": "fractions",
-        "count": 5
+        "count": 7
       },
       {
         "value": "functions",
@@ -360,6 +388,10 @@
       {
         "value": "geometry",
         "count": 9
+      },
+      {
+        "value": "government",
+        "count": 2
       },
       {
         "value": "grammar",
@@ -382,11 +414,19 @@
         "count": 1
       },
       {
+        "value": "health",
+        "count": 2
+      },
+      {
         "value": "high-frequency-words",
         "count": 2
       },
       {
         "value": "history",
+        "count": 2
+      },
+      {
+        "value": "human-body",
         "count": 2
       },
       {
@@ -431,7 +471,7 @@
       },
       {
         "value": "life-science",
-        "count": 1
+        "count": 3
       },
       {
         "value": "light",
@@ -510,8 +550,16 @@
         "count": 1
       },
       {
+        "value": "mixed-numbers",
+        "count": 2
+      },
+      {
         "value": "money",
         "count": 3
+      },
+      {
+        "value": "months",
+        "count": 2
       },
       {
         "value": "moon-phases",
@@ -522,8 +570,12 @@
         "count": 3
       },
       {
+        "value": "multiples",
+        "count": 2
+      },
+      {
         "value": "multiplication",
-        "count": 10
+        "count": 11
       },
       {
         "value": "music",
@@ -571,6 +623,10 @@
       },
       {
         "value": "ordered-pairs",
+        "count": 2
+      },
+      {
+        "value": "organs",
         "count": 2
       },
       {
@@ -644,6 +700,10 @@
       {
         "value": "primary-colors",
         "count": 1
+      },
+      {
+        "value": "prime-numbers",
+        "count": 2
       },
       {
         "value": "protractor",
@@ -786,6 +846,10 @@
         "count": 2
       },
       {
+        "value": "synonyms",
+        "count": 2
+      },
+      {
         "value": "tape-diagrams",
         "count": 1
       },
@@ -806,11 +870,19 @@
         "count": 1
       },
       {
+        "value": "time",
+        "count": 2
+      },
+      {
         "value": "timelines",
         "count": 2
       },
       {
         "value": "uppercase-lowercase",
+        "count": 2
+      },
+      {
+        "value": "us-regions",
         "count": 2
       },
       {
@@ -823,7 +895,7 @@
       },
       {
         "value": "vocabulary",
-        "count": 5
+        "count": 7
       },
       {
         "value": "volume",
@@ -885,51 +957,51 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 27
+        "count": 29
       },
       {
         "value": "kindergarten",
-        "count": 51
+        "count": 53
       },
       {
         "value": "grade-1",
-        "count": 80
+        "count": 84
       },
       {
         "value": "grade-2",
-        "count": 79
+        "count": 87
       },
       {
         "value": "grade-3",
-        "count": 65
+        "count": 71
       },
       {
         "value": "grade-4",
-        "count": 48
+        "count": 58
       },
       {
         "value": "grade-5",
-        "count": 28
+        "count": 38
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 83
+        "count": 89
       },
       {
         "value": "worksheet",
-        "count": 40
+        "count": 46
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 71
+        "count": 75
       },
       {
         "value": "intermediate",
-        "count": 52
+        "count": 60
       }
     ]
   }

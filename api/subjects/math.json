@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "subject": "math",
-  "totalItems": 50,
+  "totalItems": 56,
   "items": [
     {
       "id": "math/area-perimeter-angles-worksheet",
@@ -166,6 +166,90 @@
       "version": "1.0.0",
       "createdAt": "2026-12-08",
       "url": "items/math/balance-scale-mass-worksheet/index.html"
+    },
+    {
+      "id": "math/calendar-days-months-worksheet",
+      "slug": "calendar-days-months-worksheet",
+      "subject": "math",
+      "title": "Calendar, Days & Months Practice",
+      "description": "Read a monthly calendar to answer date and weekday questions, fill in missing days on a Days of the Week train, and match months of the year to their seasons. Seeded sheets with answer key.",
+      "type": "worksheet",
+      "topics": [
+        "calendar",
+        "days-of-week",
+        "months",
+        "time"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        4,
+        8
+      ],
+      "skills": [
+        "Reading dates and weekdays on a monthly calendar",
+        "Sequencing the seven days of the week in order",
+        "Identifying the twelve months of the year and their seasons"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.A.2",
+        "CCSS.MATH.1.MD.B.3"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/calendar-days-months-worksheet/index.html"
+    },
+    {
+      "id": "math/calendar-explorer-planner-game",
+      "slug": "calendar-explorer-planner-game",
+      "subject": "math",
+      "title": "Calendar Explorer Planner",
+      "description": "Explore an interactive monthly calendar with Today and event stickers to tap dates, count days forward, tally weekdays, and sequence days and months.",
+      "type": "game",
+      "topics": [
+        "calendar",
+        "days-of-week",
+        "months",
+        "time"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        4,
+        8
+      ],
+      "skills": [
+        "Reading dates and weekdays on a monthly calendar",
+        "Counting forward by days to find future dates",
+        "Sequencing days of the week and months of the year"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.A.2",
+        "CCSS.MATH.1.MD.B.3"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/calendar-explorer-planner-game/index.html"
     },
     {
       "id": "math/clock-lab-time-game",
@@ -748,6 +832,83 @@
       "url": "items/math/elapsed-time-planner-game/index.html"
     },
     {
+      "id": "math/factor-rainbow-prime-lab-game",
+      "slug": "factor-rainbow-prime-lab-game",
+      "subject": "math",
+      "title": "Factor Rainbow & Prime Lab",
+      "description": "Tap all factors of a target number to connect colorful factor-pair rainbow arches, then classify the number as Prime (1 arch) or Composite (2+ arches) across three difficulty tiers.",
+      "type": "game",
+      "topics": [
+        "factors",
+        "multiples",
+        "prime-numbers",
+        "multiplication"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Finding all factor pairs of whole numbers up to 48",
+        "Connecting factor pairs visually with rainbow arch diagrams",
+        "Classifying numbers as prime (1 pair) or composite (2+ pairs)"
+      ],
+      "standards": [
+        "CCSS.MATH.4.OA.B.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/factor-rainbow-prime-lab-game/index.html"
+    },
+    {
+      "id": "math/factor-rainbow-prime-worksheet",
+      "slug": "factor-rainbow-prime-worksheet",
+      "subject": "math",
+      "title": "Factor Rainbows, Multiples & Primes Worksheet",
+      "description": "Complete crisp SVG factor rainbow arch diagrams, list the first five multiples of whole numbers, and sort prime vs. composite numbers. Print-ready US Letter worksheet with toggleable answer key.",
+      "type": "worksheet",
+      "topics": [
+        "factors",
+        "multiples",
+        "prime-numbers"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Completing factor-pair rainbow diagrams for numbers up to 48",
+        "Generating the first five multiples of single- and two-digit numbers",
+        "Sorting whole numbers into prime and composite categories"
+      ],
+      "standards": [
+        "CCSS.MATH.4.OA.B.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/factor-rainbow-prime-worksheet/index.html"
+    },
+    {
       "id": "math/fraction-number-line-game",
       "slug": "fraction-number-line-game",
       "subject": "math",
@@ -785,6 +946,84 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/fraction-number-line-game/index.html"
+    },
+    {
+      "id": "math/fraction-operations-mixed-worksheet",
+      "slug": "fraction-operations-mixed-worksheet",
+      "subject": "math",
+      "title": "Fraction Operations & Mixed Numbers",
+      "description": "Add and subtract fractions with like denominators using visual fraction bars, add unlike denominators with equivalent-slice models, and convert improper fractions to mixed numbers. Seeded sheets with answer key.",
+      "type": "worksheet",
+      "topics": [
+        "fractions",
+        "fraction-operations",
+        "mixed-numbers"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Adding and subtracting fractions with like denominators",
+        "Adding fractions with unlike denominators using equivalent slices",
+        "Converting improper fractions to mixed numbers with visual models"
+      ],
+      "standards": [
+        "CCSS.MATH.4.NF.B.3",
+        "CCSS.MATH.5.NF.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/fraction-operations-mixed-worksheet/index.html"
+    },
+    {
+      "id": "math/fraction-pizza-kitchen-game",
+      "slug": "fraction-pizza-kitchen-game",
+      "subject": "math",
+      "title": "Fraction Pizza Kitchen",
+      "description": "Split fraction pizzas to a common denominator and tap slices onto the serving tray to build exact sums, differences, and mixed numbers across three difficulty tiers.",
+      "type": "game",
+      "topics": [
+        "fractions",
+        "fraction-operations",
+        "mixed-numbers"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Adding and subtracting fractions with like denominators",
+        "Splitting fractions to a common denominator visually",
+        "Converting improper fractions to mixed numbers on pizza trays"
+      ],
+      "standards": [
+        "CCSS.MATH.4.NF.B.3",
+        "CCSS.MATH.5.NF.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/fraction-pizza-kitchen-game/index.html"
     },
     {
       "id": "math/fractions-visual-bars-game",

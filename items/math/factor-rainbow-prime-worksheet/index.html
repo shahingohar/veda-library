@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factor Rainbows, Multiples &amp; Primes — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .frw-section {
+      margin-bottom: 12px;
+    }
+
+    .frw-section-title {
+      margin: 0 0 3px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+
+    .frw-directions {
+      margin: 0 0 8px;
+      font-size: 11.5px;
+      color: var(--ws-muted);
+    }
+
+    .frw-rainbow-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .frw-rainbow-card {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 8px 10px 7px;
+      background: #ffffff;
+    }
+
+    .frw-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .frw-target-tag {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+
+    .frw-pair-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ws-muted);
+    }
+
+    .frw-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .frw-svg-answer {
+      opacity: 0;
+      fill: var(--ws-answer);
+      font-weight: 800;
+    }
+
+    .sheet.show-answers .frw-svg-answer {
+      opacity: 1;
+    }
+
+    .frw-mult-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .frw-mult-card {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .frw-mult-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+
+    .frw-mult-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .frw-mult-box {
+      height: 26px;
+      border: 1.5px solid #475569;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
+    .frw-sort-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .frw-sort-cell {
+      border: 1.5px solid var(--ws-border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    .frw-sort-num {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ws-ink);
+      min-width: 24px;
+    }
+
+    .frw-pc-group {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .frw-pc-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.5px solid #64748b;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ws-ink);
+    }
+
+    .sheet.show-answers .frw-pc-pill[data-correct="true"] {
+      border-color: var(--ws-answer);
+      background: var(--ws-answer-bg);
+      color: var(--ws-answer);
+      border-width: 2px;
+    }
+
+    .frw-sort-summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .frw-sort-line {
+      border: 1.25px dashed var(--ws-border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ws-ink);
+      min-height: 28px;
+    }
+
+    @media print {
+      .frw-section {
+        margin-bottom: 10px;
+      }
+      .frw-rainbow-card {
+        padding: 7px 9px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #9201</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Factor Rainbows, Multiples &amp; Primes <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Grade 4&ndash;5 Math &bull; Factors, Factor Pairs, Multiples &amp; Prime/Composite (CCSS 4.OA.B.4)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/factor-rainbow-prime-worksheet</span>
+        <span id="ws-footer-seed">Sheet #9201</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    function getFactors(n) {
+      const out = [];
+      for (let i = 1; i <= n; i++) {
+        if (n % i === 0) out.push(i);
+      }
+      return out;
+    }
+
+    function getFactorPairs(n) {
+      const pairs = [];
+      for (let i = 1; i * i <= n; i++) {
+        if (n % i === 0) pairs.push([i, n / i]);
+      }
+      return pairs;
+    }
+
+    function isPrime(n) {
+      return getFactors(n).length === 2;
+    }
+
+    // B&W-friendly stroke patterns so arches remain distinct when photocopied
+    const ARCH_STYLES = [
+      { stroke: '#111827', dash: '', width: 2.2 },
+      { stroke: '#334155', dash: '6 3', width: 2.0 },
+      { stroke: '#475569', dash: '2 3', width: 2.0 },
+      { stroke: '#1e293b', dash: '9 3 2 3', width: 1.9 },
+      { stroke: '#0f172a', dash: '4 2', width: 1.8 },
+    ];
+
+    function buildRainbowSVG(n, prefilledSet) {
+      const factors = getFactors(n);
+      const pairs = getFactorPairs(n);
+      const vbW = 300;
+      const vbH = 114;
+      const baseY = 92;
+      const padX = 24;
+      const count = factors.length;
+      const stepX = count > 1 ? (vbW - padX * 2) / (count - 1) : 0;
+
+      const posMap = new Map();
+      factors.forEach((f, idx) => {
+        posMap.set(f, count === 1 ? vbW / 2 : padX + idx * stepX);
+      });
+
+      const arches = pairs.map(([a, b], idx) => {
+        const st = ARCH_STYLES[idx % ARCH_STYLES.length];
+        const x1 = posMap.get(a);
+        const x2 = posMap.get(b);
+        if (a === b) {
+          return `<path d="M ${x1 - 7} ${baseY - 12} C ${x1 - 18} ${baseY - 46}, ${x1 + 18} ${baseY - 46}, ${x1 + 7} ${baseY - 12}"
+            fill="none" stroke="${st.stroke}" stroke-width="${st.width}" stroke-dasharray="${st.dash}" stroke-linecap="round"/>`;
+        }
+        const span = Math.abs(x2 - x1);
+        const h = Math.min(78, Math.max(24, 20 + span * 0.28));
+        const midX = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${baseY - 12} Q ${midX} ${baseY - h} ${x2} ${baseY - 12}"
+          fill="none" stroke="${st.stroke}" stroke-width="${st.width}" stroke-dasharray="${st.dash}" stroke-linecap="round"/>`;
+      }).join('');
+
+      const nodes = factors.map((f) => {
+        const x = posMap.get(f);
+        const given = prefilledSet.has(f);
+        if (given) {
+          return `
+            <g>
+              <rect x="${x - 13}" y="${baseY - 11}" width="26" height="22" rx="6" fill="#f1f5f9" stroke="#111827" stroke-width="1.6"/>
+              <text x="${x}" y="${baseY + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#111827">${f}</text>
+            </g>
+          `;
+        }
+        return `
+          <g>
+            <rect x="${x - 13}" y="${baseY - 11}" width="26" height="22" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <text x="${x}" y="${baseY + 4}" text-anchor="middle" font-size="12" class="frw-svg-answer">${f}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg class="frw-svg" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Factor rainbow diagram for ${n}">
+          <line x1="12" y1="${baseY}" x2="${vbW - 12}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.2"/>
+          ${arches}
+          ${nodes}
+        </svg>
+      `;
+    }
+
+    initWorksheet({
+      itemId: 'math/factor-rainbow-prime-worksheet',
+      defaultSeed: '9201',
+      render({ container, shuffle }) {
+        // Section 1: 4 Factor Rainbows
+        const rainbowPool = [12, 16, 18, 20, 24, 28, 30, 32, 36, 40];
+        const rainbowNums = shuffle(rainbowPool).slice(0, 4);
+
+        const rainbowCardsHtml = rainbowNums.map((n, idx) => {
+          const factors = getFactors(n);
+          const pairs = getFactorPairs(n);
+          const prefilled = new Set([1, n]);
+          // For numbers with >= 8 factors, give one extra anchor factor so students stay focused
+          if (factors.length >= 8) {
+            prefilled.add(factors[1]);
+          }
+          return `
+            <div class="frw-rainbow-card">
+              <div class="frw-card-head">
+                <span class="frw-target-tag">${idx + 1}. Factors of ${n}</span>
+                <span class="frw-pair-count">${pairs.length} rainbow arches</span>
+              </div>
+              ${buildRainbowSVG(n, prefilled)}
+            </div>
+          `;
+        }).join('');
+
+        // Section 2: First 5 Multiples
+        const multPool = [3, 4, 6, 7, 8, 9, 11, 12];
+        const multNums = shuffle(multPool).slice(0, 4);
+
+        const multCardsHtml = multNums.map((base, idx) => {
+          const boxes = [1, 2, 3, 4, 5].map((k) => {
+            const val = base * k;
+            return `<div class="frw-mult-box"><span class="ws-answer">${val}</span></div>`;
+          }).join('');
+          return `
+            <div class="frw-mult-card">
+              <div class="frw-mult-label">${idx + 1}. First 5 multiples of <strong>${base}</strong>:</div>
+              <div class="frw-mult-row">${boxes}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Section 3: Prime vs. Composite Circle & Sort Grid (12 numbers: 5 primes + 7 composites)
+        const primePool = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41];
+        const compPool = [9, 14, 15, 21, 22, 25, 27, 33, 35, 39, 45, 49];
+        const pickedPrimes = shuffle(primePool).slice(0, 5);
+        const pickedComps = shuffle(compPool).slice(0, 7);
+        const sortNumbers = shuffle([...pickedPrimes, ...pickedComps]);
+
+        const sortCellsHtml = sortNumbers.map((num) => {
+          const prime = isPrime(num);
+          return `
+            <div class="frw-sort-cell">
+              <span class="frw-sort-num">${num}</span>
+              <span class="frw-pc-group" aria-label="Circle P for Prime or C for Composite">
+                <span class="frw-pc-pill" ${prime ? 'data-correct="true"' : ''}>P</span>
+                <span class="frw-pc-pill" ${!prime ? 'data-correct="true"' : ''}>C</span>
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        const sortedPrimesList = [...pickedPrimes].sort((a, b) => a - b).join(', ');
+        const sortedCompsList = [...pickedComps].sort((a, b) => a - b).join(', ');
+
+        container.innerHTML = `
+          <section class="frw-section">
+            <h2 class="frw-section-title">Part 1: Complete the Factor Rainbows</h2>
+            <p class="frw-directions">Fill in the missing factors in each dashed box so every connected rainbow arch multiplies to the target number.</p>
+            <div class="frw-rainbow-grid">${rainbowCardsHtml}</div>
+          </section>
+
+          <section class="frw-section">
+            <h2 class="frw-section-title">Part 2: List the First 5 Multiples</h2>
+            <p class="frw-directions">Skip-count to write the first five nonzero multiples of each number.</p>
+            <div class="frw-mult-grid">${multCardsHtml}</div>
+          </section>
+
+          <section class="frw-section">
+            <h2 class="frw-section-title">Part 3: Prime vs. Composite Circle &amp; Sort</h2>
+            <p class="frw-directions">Circle <strong>P</strong> if the number is Prime (only 1 factor pair: 1 &times; itself) or <strong>C</strong> if it is Composite (2 or more factor pairs). Then sort them below.</p>
+            <div class="frw-sort-grid">${sortCellsHtml}</div>
+            <div class="frw-sort-summary">
+              <div class="frw-sort-line">Primes (5): <span class="ws-answer">${sortedPrimesList}</span></div>
+              <div class="frw-sort-line">Composites (7): <span class="ws-answer">${sortedCompsList}</span></div>
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

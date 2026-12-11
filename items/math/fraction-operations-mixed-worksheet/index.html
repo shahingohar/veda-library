@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fraction Operations &amp; Mixed Numbers — Veda Library</title>
+  <link rel="stylesheet" href="../../../shared/worksheet.css">
+  <style>
+    .fo-section {
+      margin-bottom: 11px;
+    }
+    .fo-card {
+      padding: 7px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .fo-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ws-ink);
+    }
+    .fo-q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      border: 1.5px solid #111827;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 5px;
+    }
+    .fo-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .fo-eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ws-ink);
+      margin-top: 2px;
+    }
+    .fo-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+      vertical-align: middle;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .fo-frac .num {
+      padding: 0 3px 1px;
+      border-bottom: 1.8px solid #111827;
+    }
+    .fo-frac .den {
+      padding: 1px 3px 0;
+    }
+    .fo-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      height: 24px;
+      border: 1.5px dashed #475569;
+      border-radius: 5px;
+      padding: 0 6px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+    .fo-blank-sm {
+      min-width: 34px;
+      height: 22px;
+    }
+    .fo-mixed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fo-pies-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .fo-mixed-eq {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .fo-legend-note {
+      font-size: 10.5px;
+      color: var(--ws-muted);
+      font-weight: 600;
+    }
+    @media print {
+      .fo-section {
+        margin-bottom: 9px;
+      }
+      .fo-card {
+        padding: 6px 8px 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ws-toolbar no-print">
+    <div class="ws-toolbar-group">
+      <a class="ws-back" href="../../../index.html">&larr; Library</a>
+      <span class="ws-seed-badge" id="ws-seed-badge">Sheet #9201</span>
+    </div>
+    <div class="ws-toolbar-group">
+      <button type="button" class="ws-btn" id="ws-shuffle">Shuffle New Sheet</button>
+      <button type="button" class="ws-btn" id="ws-toggle-answers" aria-pressed="false">Show Answer Key</button>
+      <button type="button" class="ws-btn ws-btn-primary" id="ws-print">Print Worksheet</button>
+    </div>
+  </header>
+
+  <div class="ws-page-wrap">
+    <main class="sheet" id="ws-sheet">
+      <div class="ws-header">
+        <div class="ws-title-block">
+          <h1>Fraction Operations &amp; Mixed Numbers <span class="ws-answer-badge">Answer Key</span></h1>
+          <p class="ws-subtitle">Math &bull; Like &amp; Unlike Denominators, Improper to Mixed (Grades 4&ndash;5)</p>
+        </div>
+        <div class="ws-student-fields">
+          <span>Name: <span class="ws-line"></span></span>
+          <span>Date: <span class="ws-line ws-line-sm"></span></span>
+        </div>
+      </div>
+
+      <div id="ws-content"></div>
+
+      <footer class="ws-footer">
+        <span>Veda Open Learning Library &bull; math/fraction-operations-mixed-worksheet</span>
+        <span id="ws-footer-seed">Sheet #9201</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initWorksheet } from '../../../shared/worksheet-kit.js';
+
+    const INK = '#111827';
+
+    function gcd(a, b) {
+      let x = Math.abs(a);
+      let y = Math.abs(b);
+      while (y !== 0) {
+        const t = x % y;
+        x = y;
+        y = t;
+      }
+      return x || 1;
+    }
+
+    function formatFractionAnswer(num, den) {
+      if (num === 0) return '0';
+      if (num === den) return `${num}/${den} = 1`;
+      const g = gcd(num, den);
+      if (g > 1) {
+        return `${num}/${den} = ${num / g}/${den / g}`;
+      }
+      return `${num}/${den}`;
+    }
+
+    function fracHTML(n, d) {
+      return `<span class="fo-frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    }
+
+    /** Draw a single-bar model for like-denominator addition or subtraction (crisp B&W). */
+    function drawLikeBarSVG(item, patId) {
+      const { op, a, b, d } = item;
+      const x0 = 10;
+      const y0 = 6;
+      const w = 276;
+      const h = 28;
+      const segW = w / d;
+      let cells = '';
+
+      for (let i = 0; i < d; i++) {
+        const x = x0 + i * segW;
+        let fill = '#ffffff';
+        let overlay = '';
+        if (op === '+') {
+          if (i < a) {
+            fill = '#94a3b8';
+          } else if (i < a + b) {
+            fill = `url(#${patId})`;
+          }
+        } else {
+          if (i < a) {
+            fill = '#cbd5e1';
+          }
+          if (i >= a - b && i < a) {
+            overlay = `
+              <line x1="${x + 4}" y1="${y0 + 4}" x2="${x + segW - 4}" y2="${y0 + h - 4}" stroke="${INK}" stroke-width="2"/>
+              <line x1="${x + segW - 4}" y1="${y0 + 4}" x2="${x + 4}" y2="${y0 + h - 4}" stroke="${INK}" stroke-width="2"/>
+            `;
+          }
+        }
+        cells += `<rect x="${x}" y="${y0}" width="${segW}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width="1.4"/>${overlay}`;
+      }
+
+      return `
+        <svg class="fo-svg" viewBox="0 0 296 40" role="img" aria-label="Fraction bar model for ${a}/${d} ${op} ${b}/${d}">
+          <defs>
+            <pattern id="${patId}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="#f1f5f9"/>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="2"/>
+            </pattern>
+          </defs>
+          ${cells}
+          <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    /** Draw stacked equivalent-slice bars for unlike denominators where d2 = k * d1. */
+    function drawUnlikeBarsSVG(item, patId) {
+      const { n1, d1, n2, d2 } = item;
+      const x0 = 10;
+      const w = 276;
+      const h = 20;
+      const y1 = 5;
+      const y2 = 33;
+      const seg1 = w / d1;
+      const seg2 = w / d2;
+
+      let topCells = '';
+      for (let i = 0; i < d1; i++) {
+        const x = x0 + i * seg1;
+        const fill = i < n1 ? '#94a3b8' : '#ffffff';
+        topCells += `<rect x="${x}" y="${y1}" width="${seg1}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width="1.5"/>`;
+      }
+      // Dashed subdivision lines on top bar showing equivalent d2 slices
+      let subLines = '';
+      for (let j = 1; j < d2; j++) {
+        if ((j * d1) % d2 !== 0) {
+          const sx = x0 + j * seg2;
+          subLines += `<line x1="${sx}" y1="${y1}" x2="${sx}" y2="${y1 + h}" stroke="#475569" stroke-width="1.1" stroke-dasharray="3 2"/>`;
+        }
+      }
+
+      let botCells = '';
+      for (let j = 0; j < d2; j++) {
+        const x = x0 + j * seg2;
+        const fill = j < n2 ? `url(#${patId})` : '#ffffff';
+        botCells += `<rect x="${x}" y="${y2}" width="${seg2}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width="1.4"/>`;
+      }
+
+      return `
+        <svg class="fo-svg" viewBox="0 0 296 58" role="img" aria-label="Equivalent fraction bars for ${n1}/${d1} plus ${n2}/${d2}">
+          <defs>
+            <pattern id="${patId}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="#f1f5f9"/>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="2"/>
+            </pattern>
+          </defs>
+          ${topCells}
+          ${subLines}
+          <rect x="${x0}" y="${y1}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="1.8"/>
+          ${botCells}
+          <rect x="${x0}" y="${y2}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="1.8"/>
+        </svg>
+      `;
+    }
+
+    /** Draw pie models representing an improper fraction num / den. */
+    function drawImproperPiesSVG(num, den) {
+      const pies = Math.ceil(num / den);
+      const r = 21;
+      const cy = 25;
+      const gap = 50;
+      const totalW = pies * gap + 4;
+      let svgs = '';
+      let remaining = num;
+
+      for (let p = 0; p < pies; p++) {
+        const cx = 25 + p * gap;
+        const shaded = Math.min(den, remaining);
+        remaining -= shaded;
+
+        for (let s = 0; s < den; s++) {
+          const a0 = -Math.PI / 2 + (s * 2 * Math.PI) / den;
+          const a1 = -Math.PI / 2 + ((s + 1) * 2 * Math.PI) / den;
+          const x1 = cx + r * Math.cos(a0);
+          const y1 = cy + r * Math.sin(a0);
+          const x2 = cx + r * Math.cos(a1);
+          const y2 = cy + r * Math.sin(a1);
+          const largeArc = a1 - a0 > Math.PI ? 1 : 0;
+          const fill = s < shaded ? '#cbd5e1' : '#ffffff';
+          svgs += `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${fill}" stroke="${INK}" stroke-width="1.3"/>`;
+        }
+        svgs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${INK}" stroke-width="1.8"/>`;
+      }
+
+      return `
+        <svg class="fo-svg" style="max-width:${totalW}px" viewBox="0 0 ${totalW} 50" role="img" aria-label="Pie model showing ${num}/${den}">
+          ${svgs}
+        </svg>
+      `;
+    }
+
+    const LIKE_ADD_POOL = [
+      { op: '+', a: 2, b: 1, d: 4 },
+      { op: '+', a: 2, b: 3, d: 6 },
+      { op: '+', a: 3, b: 2, d: 8 },
+      { op: '+', a: 2, b: 2, d: 5 },
+      { op: '+', a: 3, b: 4, d: 10 },
+      { op: '+', a: 4, b: 3, d: 8 },
+      { op: '+', a: 1, b: 3, d: 6 },
+      { op: '+', a: 5, b: 2, d: 10 },
+    ];
+
+    const LIKE_SUB_POOL = [
+      { op: '-', a: 5, b: 2, d: 6 },
+      { op: '-', a: 7, b: 3, d: 8 },
+      { op: '-', a: 4, b: 1, d: 5 },
+      { op: '-', a: 3, b: 1, d: 4 },
+      { op: '-', a: 9, b: 4, d: 10 },
+      { op: '-', a: 6, b: 2, d: 8 },
+      { op: '-', a: 5, b: 3, d: 6 },
+      { op: '-', a: 7, b: 2, d: 10 },
+    ];
+
+    const UNLIKE_POOL = [
+      { n1: 1, d1: 2, n2: 1, d2: 4 },
+      { n1: 1, d1: 3, n2: 1, d2: 6 },
+      { n1: 1, d1: 2, n2: 1, d2: 6 },
+      { n1: 1, d1: 4, n2: 3, d2: 8 },
+      { n1: 2, d1: 3, n2: 1, d2: 6 },
+      { n1: 1, d1: 2, n2: 3, d2: 8 },
+      { n1: 2, d1: 5, n2: 3, d2: 10 },
+      { n1: 3, d1: 4, n2: 1, d2: 8 },
+      { n1: 1, d1: 3, n2: 4, d2: 9 },
+      { n1: 1, d1: 2, n2: 3, d2: 10 },
+    ];
+
+    const IMPROPER_POOL = [
+      { num: 5, den: 4 },
+      { num: 7, den: 4 },
+      { num: 7, den: 3 },
+      { num: 8, den: 3 },
+      { num: 5, den: 2 },
+      { num: 9, den: 4 },
+      { num: 11, den: 4 },
+      { num: 7, den: 6 },
+      { num: 11, den: 6 },
+      { num: 8, den: 5 },
+      { num: 11, den: 5 },
+      { num: 10, den: 3 },
+    ];
+
+    initWorksheet({
+      itemId: 'math/fraction-operations-mixed-worksheet',
+      defaultSeed: '9201',
+      render({ container, shuffle }) {
+        const likeAdds = shuffle(LIKE_ADD_POOL).slice(0, 2);
+        const likeSubs = shuffle(LIKE_SUB_POOL).slice(0, 2);
+        const sec1 = [likeAdds[0], likeSubs[0], likeAdds[1], likeSubs[1]];
+        const sec2 = shuffle(UNLIKE_POOL).slice(0, 4);
+        const sec3 = shuffle(IMPROPER_POOL).slice(0, 4);
+
+        container.innerHTML = `
+          <section class="ws-section fo-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">1</span> Visual Fraction Bar Addition &amp; Subtraction</h2>
+            <p class="ws-directions">Use the shaded fraction bars to add (gray + striped) or subtract (crossed-out slices). Simplify if you can!</p>
+            <div class="ws-grid-2">
+              ${sec1
+                .map((item, idx) => {
+                  const res = item.op === '+' ? item.a + item.b : item.a - item.b;
+                  const ans = formatFractionAnswer(res, item.d);
+                  return `
+                    <article class="ws-card fo-card">
+                      <div class="fo-card-head">
+                        <span><span class="fo-q-num">${idx + 1}</span> ${item.op === '+' ? 'Add Like Denominators' : 'Subtract Like Denominators'}</span>
+                        <span class="fo-legend-note">${item.d} equal parts</span>
+                      </div>
+                      ${drawLikeBarSVG(item, `like-pat-${idx}`)}
+                      <div class="fo-eq-row">
+                        ${fracHTML(item.a, item.d)}
+                        <span>${item.op === '+' ? '+' : '&minus;'}</span>
+                        ${fracHTML(item.b, item.d)}
+                        <span>=</span>
+                        <span class="fo-blank"><span class="ws-answer">${ans}</span></span>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section fo-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">2</span> Equivalent-Slice Addition (Unlike Denominators)</h2>
+            <p class="ws-directions">Use the dashed lines on the top bar to rewrite the first fraction with the same denominator, then add.</p>
+            <div class="ws-grid-2">
+              ${sec2
+                .map((item, idx) => {
+                  const mult = item.d2 / item.d1;
+                  const eqN1 = item.n1 * mult;
+                  const sum = eqN1 + item.n2;
+                  const ans = formatFractionAnswer(sum, item.d2);
+                  return `
+                    <article class="ws-card fo-card">
+                      <div class="fo-card-head">
+                        <span><span class="fo-q-num">${idx + 5}</span> Find Equivalent Slices</span>
+                        <span class="fo-legend-note">Common denominator: ${item.d2}</span>
+                      </div>
+                      ${drawUnlikeBarsSVG(item, `unlike-pat-${idx}`)}
+                      <div class="fo-eq-row">
+                        ${fracHTML(item.n1, item.d1)}
+                        <span>+</span>
+                        ${fracHTML(item.n2, item.d2)}
+                        <span>=</span>
+                        <span class="fo-blank fo-blank-sm"><span class="ws-answer">${eqN1}/${item.d2}</span></span>
+                        <span>+</span>
+                        ${fracHTML(item.n2, item.d2)}
+                        <span>=</span>
+                        <span class="fo-blank"><span class="ws-answer">${ans}</span></span>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join('')}
+            </div>
+          </section>
+
+          <section class="ws-section fo-section">
+            <h2 class="ws-section-title"><span class="ws-section-num">3</span> Improper Fractions to Mixed Numbers</h2>
+            <p class="ws-directions">Count the full shaded pies and the leftover slices to rewrite each improper fraction as a mixed number.</p>
+            <div class="ws-grid-2">
+              ${sec3
+                .map((item, idx) => {
+                  const whole = Math.floor(item.num / item.den);
+                  const rem = item.num % item.den;
+                  const g = gcd(rem, item.den);
+                  const mixedAns =
+                    g > 1
+                      ? `${whole} ${rem}/${item.den} = ${whole} ${rem / g}/${item.den / g}`
+                      : `${whole} ${rem}/${item.den}`;
+                  return `
+                    <article class="ws-card fo-card">
+                      <div class="fo-card-head">
+                        <span><span class="fo-q-num">${idx + 9}</span> Convert to Mixed Number</span>
+                        <span class="fo-legend-note">${item.num} slices of size 1/${item.den}</span>
+                      </div>
+                      <div class="fo-mixed-row">
+                        <div class="fo-pies-wrap">${drawImproperPiesSVG(item.num, item.den)}</div>
+                        <div class="fo-mixed-eq">
+                          ${fracHTML(item.num, item.den)}
+                          <span>=</span>
+                          <span class="fo-blank"><span class="ws-answer">${mixedAns}</span></span>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join('')}
+            </div>
+          </section>
+        `;
+      },
+    });
+  </script>
+</body>
+</html>

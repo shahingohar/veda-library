@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "shahingohar/veda-library",
-  "totalItems": 123,
+  "totalItems": 135,
   "facets": {
     "subjects": [
       {
@@ -10,7 +10,7 @@
       },
       {
         "value": "literacy",
-        "count": 27
+        "count": 29
       },
       {
         "value": "logic",
@@ -18,7 +18,7 @@
       },
       {
         "value": "math",
-        "count": 50
+        "count": 56
       },
       {
         "value": "music",
@@ -26,11 +26,11 @@
       },
       {
         "value": "science",
-        "count": 22
+        "count": 24
       },
       {
         "value": "social-studies",
-        "count": 9
+        "count": 11
       }
     ],
     "topics": [
@@ -65,6 +65,10 @@
       {
         "value": "animals",
         "count": 3
+      },
+      {
+        "value": "antonyms",
+        "count": 2
       },
       {
         "value": "area",
@@ -127,12 +131,20 @@
         "count": 1
       },
       {
+        "value": "calendar",
+        "count": 2
+      },
+      {
         "value": "circuits",
         "count": 2
       },
       {
+        "value": "citizenship",
+        "count": 2
+      },
+      {
         "value": "civics",
-        "count": 3
+        "count": 5
       },
       {
         "value": "classification",
@@ -199,6 +211,10 @@
         "count": 2
       },
       {
+        "value": "context-clues",
+        "count": 2
+      },
+      {
         "value": "continents",
         "count": 3
       },
@@ -233,6 +249,10 @@
       {
         "value": "data",
         "count": 3
+      },
+      {
+        "value": "days-of-week",
+        "count": 2
       },
       {
         "value": "debugging",
@@ -323,6 +343,10 @@
         "count": 3
       },
       {
+        "value": "factors",
+        "count": 2
+      },
+      {
         "value": "figurative-language",
         "count": 1
       },
@@ -343,8 +367,12 @@
         "count": 3
       },
       {
+        "value": "fraction-operations",
+        "count": 2
+      },
+      {
         "value": "fractions",
-        "count": 5
+        "count": 7
       },
       {
         "value": "functions",
@@ -361,6 +389,10 @@
       {
         "value": "geometry",
         "count": 9
+      },
+      {
+        "value": "government",
+        "count": 2
       },
       {
         "value": "grammar",
@@ -383,11 +415,19 @@
         "count": 1
       },
       {
+        "value": "health",
+        "count": 2
+      },
+      {
         "value": "high-frequency-words",
         "count": 2
       },
       {
         "value": "history",
+        "count": 2
+      },
+      {
+        "value": "human-body",
         "count": 2
       },
       {
@@ -432,7 +472,7 @@
       },
       {
         "value": "life-science",
-        "count": 1
+        "count": 3
       },
       {
         "value": "light",
@@ -511,8 +551,16 @@
         "count": 1
       },
       {
+        "value": "mixed-numbers",
+        "count": 2
+      },
+      {
         "value": "money",
         "count": 3
+      },
+      {
+        "value": "months",
+        "count": 2
       },
       {
         "value": "moon-phases",
@@ -523,8 +571,12 @@
         "count": 3
       },
       {
+        "value": "multiples",
+        "count": 2
+      },
+      {
         "value": "multiplication",
-        "count": 10
+        "count": 11
       },
       {
         "value": "music",
@@ -572,6 +624,10 @@
       },
       {
         "value": "ordered-pairs",
+        "count": 2
+      },
+      {
+        "value": "organs",
         "count": 2
       },
       {
@@ -645,6 +701,10 @@
       {
         "value": "primary-colors",
         "count": 1
+      },
+      {
+        "value": "prime-numbers",
+        "count": 2
       },
       {
         "value": "protractor",
@@ -787,6 +847,10 @@
         "count": 2
       },
       {
+        "value": "synonyms",
+        "count": 2
+      },
+      {
         "value": "tape-diagrams",
         "count": 1
       },
@@ -807,11 +871,19 @@
         "count": 1
       },
       {
+        "value": "time",
+        "count": 2
+      },
+      {
         "value": "timelines",
         "count": 2
       },
       {
         "value": "uppercase-lowercase",
+        "count": 2
+      },
+      {
+        "value": "us-regions",
         "count": 2
       },
       {
@@ -824,7 +896,7 @@
       },
       {
         "value": "vocabulary",
-        "count": 5
+        "count": 7
       },
       {
         "value": "volume",
@@ -886,51 +958,51 @@
     "grades": [
       {
         "value": "pre-k",
-        "count": 27
+        "count": 29
       },
       {
         "value": "kindergarten",
-        "count": 51
+        "count": 53
       },
       {
         "value": "grade-1",
-        "count": 80
+        "count": 84
       },
       {
         "value": "grade-2",
-        "count": 79
+        "count": 87
       },
       {
         "value": "grade-3",
-        "count": 65
+        "count": 71
       },
       {
         "value": "grade-4",
-        "count": 48
+        "count": 58
       },
       {
         "value": "grade-5",
-        "count": 28
+        "count": 38
       }
     ],
     "types": [
       {
         "value": "game",
-        "count": 83
+        "count": 89
       },
       {
         "value": "worksheet",
-        "count": 40
+        "count": 46
       }
     ],
     "difficulties": [
       {
         "value": "beginner",
-        "count": 71
+        "count": 75
       },
       {
         "value": "intermediate",
-        "count": 52
+        "count": 60
       }
     ]
   },
@@ -2165,6 +2237,90 @@
       "url": "items/literacy/syllable-splitter-dojo-game/index.html"
     },
     {
+      "id": "literacy/synonym-antonym-bridge-game",
+      "slug": "synonym-antonym-bridge-game",
+      "subject": "literacy",
+      "title": "Synonym & Antonym Word Bridge",
+      "description": "Build word bridges by matching synonyms, antonyms, and context-clue meanings, or order shades of meaning from mildest to strongest in an interactive sentence lab.",
+      "type": "game",
+      "topics": [
+        "synonyms",
+        "antonyms",
+        "context-clues",
+        "vocabulary"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Matching synonyms and antonyms in context",
+        "Using surrounding context clues to decode vocabulary",
+        "Ordering shades of meaning by word intensity"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.3.4.A",
+        "CCSS.ELA-LITERACY.L.4.5.C"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/synonym-antonym-bridge-game/index.html"
+    },
+    {
+      "id": "literacy/synonyms-antonyms-clues-worksheet",
+      "slug": "synonyms-antonyms-clues-worksheet",
+      "subject": "literacy",
+      "title": "Synonyms, Antonyms & Context Clues Worksheet",
+      "description": "Classify synonym and antonym word pairs, underline context clues to decode vocabulary in sentences, and order shades-of-meaning word ladders. Print-ready US Letter with answer key.",
+      "type": "worksheet",
+      "topics": [
+        "synonyms",
+        "antonyms",
+        "context-clues",
+        "vocabulary"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Classifying word pairs as synonyms or antonyms",
+        "Using sentence context clues to define unfamiliar words",
+        "Ordering shades of meaning from mildest to strongest"
+      ],
+      "standards": [
+        "CCSS.ELA-LITERACY.L.3.4.A",
+        "CCSS.ELA-LITERACY.L.4.5.C"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/literacy/synonyms-antonyms-clues-worksheet/index.html"
+    },
+    {
       "id": "literacy/vowel-team-sailboats-game",
       "slug": "vowel-team-sailboats-game",
       "subject": "literacy",
@@ -2760,6 +2916,90 @@
       "url": "items/math/balance-scale-mass-worksheet/index.html"
     },
     {
+      "id": "math/calendar-days-months-worksheet",
+      "slug": "calendar-days-months-worksheet",
+      "subject": "math",
+      "title": "Calendar, Days & Months Practice",
+      "description": "Read a monthly calendar to answer date and weekday questions, fill in missing days on a Days of the Week train, and match months of the year to their seasons. Seeded sheets with answer key.",
+      "type": "worksheet",
+      "topics": [
+        "calendar",
+        "days-of-week",
+        "months",
+        "time"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        4,
+        8
+      ],
+      "skills": [
+        "Reading dates and weekdays on a monthly calendar",
+        "Sequencing the seven days of the week in order",
+        "Identifying the twelve months of the year and their seasons"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.A.2",
+        "CCSS.MATH.1.MD.B.3"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/calendar-days-months-worksheet/index.html"
+    },
+    {
+      "id": "math/calendar-explorer-planner-game",
+      "slug": "calendar-explorer-planner-game",
+      "subject": "math",
+      "title": "Calendar Explorer Planner",
+      "description": "Explore an interactive monthly calendar with Today and event stickers to tap dates, count days forward, tally weekdays, and sequence days and months.",
+      "type": "game",
+      "topics": [
+        "calendar",
+        "days-of-week",
+        "months",
+        "time"
+      ],
+      "grades": [
+        "pre-k",
+        "kindergarten",
+        "grade-1",
+        "grade-2"
+      ],
+      "ageRange": [
+        4,
+        8
+      ],
+      "skills": [
+        "Reading dates and weekdays on a monthly calendar",
+        "Counting forward by days to find future dates",
+        "Sequencing days of the week and months of the year"
+      ],
+      "standards": [
+        "CCSS.MATH.K.CC.A.2",
+        "CCSS.MATH.1.MD.B.3"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/calendar-explorer-planner-game/index.html"
+    },
+    {
       "id": "math/clock-lab-time-game",
       "slug": "clock-lab-time-game",
       "subject": "math",
@@ -3340,6 +3580,83 @@
       "url": "items/math/elapsed-time-planner-game/index.html"
     },
     {
+      "id": "math/factor-rainbow-prime-lab-game",
+      "slug": "factor-rainbow-prime-lab-game",
+      "subject": "math",
+      "title": "Factor Rainbow & Prime Lab",
+      "description": "Tap all factors of a target number to connect colorful factor-pair rainbow arches, then classify the number as Prime (1 arch) or Composite (2+ arches) across three difficulty tiers.",
+      "type": "game",
+      "topics": [
+        "factors",
+        "multiples",
+        "prime-numbers",
+        "multiplication"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Finding all factor pairs of whole numbers up to 48",
+        "Connecting factor pairs visually with rainbow arch diagrams",
+        "Classifying numbers as prime (1 pair) or composite (2+ pairs)"
+      ],
+      "standards": [
+        "CCSS.MATH.4.OA.B.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/factor-rainbow-prime-lab-game/index.html"
+    },
+    {
+      "id": "math/factor-rainbow-prime-worksheet",
+      "slug": "factor-rainbow-prime-worksheet",
+      "subject": "math",
+      "title": "Factor Rainbows, Multiples & Primes Worksheet",
+      "description": "Complete crisp SVG factor rainbow arch diagrams, list the first five multiples of whole numbers, and sort prime vs. composite numbers. Print-ready US Letter worksheet with toggleable answer key.",
+      "type": "worksheet",
+      "topics": [
+        "factors",
+        "multiples",
+        "prime-numbers"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Completing factor-pair rainbow diagrams for numbers up to 48",
+        "Generating the first five multiples of single- and two-digit numbers",
+        "Sorting whole numbers into prime and composite categories"
+      ],
+      "standards": [
+        "CCSS.MATH.4.OA.B.4"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 12,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/factor-rainbow-prime-worksheet/index.html"
+    },
+    {
       "id": "math/fraction-number-line-game",
       "slug": "fraction-number-line-game",
       "subject": "math",
@@ -3377,6 +3694,84 @@
       "version": "1.0.0",
       "createdAt": "2026-12-09",
       "url": "items/math/fraction-number-line-game/index.html"
+    },
+    {
+      "id": "math/fraction-operations-mixed-worksheet",
+      "slug": "fraction-operations-mixed-worksheet",
+      "subject": "math",
+      "title": "Fraction Operations & Mixed Numbers",
+      "description": "Add and subtract fractions with like denominators using visual fraction bars, add unlike denominators with equivalent-slice models, and convert improper fractions to mixed numbers. Seeded sheets with answer key.",
+      "type": "worksheet",
+      "topics": [
+        "fractions",
+        "fraction-operations",
+        "mixed-numbers"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Adding and subtracting fractions with like denominators",
+        "Adding fractions with unlike denominators using equivalent slices",
+        "Converting improper fractions to mixed numbers with visual models"
+      ],
+      "standards": [
+        "CCSS.MATH.4.NF.B.3",
+        "CCSS.MATH.5.NF.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 15,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/fraction-operations-mixed-worksheet/index.html"
+    },
+    {
+      "id": "math/fraction-pizza-kitchen-game",
+      "slug": "fraction-pizza-kitchen-game",
+      "subject": "math",
+      "title": "Fraction Pizza Kitchen",
+      "description": "Split fraction pizzas to a common denominator and tap slices onto the serving tray to build exact sums, differences, and mixed numbers across three difficulty tiers.",
+      "type": "game",
+      "topics": [
+        "fractions",
+        "fraction-operations",
+        "mixed-numbers"
+      ],
+      "grades": [
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        9,
+        11
+      ],
+      "skills": [
+        "Adding and subtracting fractions with like denominators",
+        "Splitting fractions to a common denominator visually",
+        "Converting improper fractions to mixed numbers on pizza trays"
+      ],
+      "standards": [
+        "CCSS.MATH.4.NF.B.3",
+        "CCSS.MATH.5.NF.A.1"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/math/fraction-pizza-kitchen-game/index.html"
     },
     {
       "id": "math/fractions-visual-bars-game",
@@ -5140,6 +5535,91 @@
       "url": "items/science/food-chain-habitat-worksheet/index.html"
     },
     {
+      "id": "science/human-body-systems-lab-game",
+      "slug": "human-body-systems-lab-game",
+      "subject": "science",
+      "title": "Human Body X-Ray & Organ Lab",
+      "description": "Toggle X-Ray and System Hint scanners to snap organs onto an interactive human body silhouette, match organs to their jobs, and explore major body systems.",
+      "type": "game",
+      "topics": [
+        "human-body",
+        "organs",
+        "health",
+        "life-science"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Locating major organs inside the human body",
+        "Matching organs to their life-supporting functions",
+        "Connecting organs to human body systems and healthy habits"
+      ],
+      "standards": [
+        "NGSS.4-LS1-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/science/human-body-systems-lab-game/index.html"
+    },
+    {
+      "id": "science/human-body-systems-worksheet",
+      "slug": "human-body-systems-worksheet",
+      "subject": "science",
+      "title": "Human Body Systems & Organs Worksheet",
+      "description": "Label major human organs on a B&W-friendly body diagram, match each organ to its body system and job, and check healthy daily habits and body fuel. Includes deterministic sheet shuffling and an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "human-body",
+        "organs",
+        "health",
+        "life-science"
+      ],
+      "grades": [
+        "grade-1",
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        6,
+        11
+      ],
+      "skills": [
+        "Labeling major human organs on an anatomical diagram",
+        "Matching organs to their body systems and primary functions",
+        "Connecting daily nutrition, sleep, and exercise to organ health",
+        "Explaining how body systems work together to support life"
+      ],
+      "standards": [
+        "NGSS.4-LS1-1"
+      ],
+      "difficulty": "beginner",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/science/human-body-systems-worksheet/index.html"
+    },
+    {
       "id": "science/light-shadow-sound-lab-game",
       "slug": "light-shadow-sound-lab-game",
       "subject": "science",
@@ -5746,6 +6226,92 @@
       "version": "1.0.0",
       "createdAt": "2026-12-11",
       "url": "items/science/weather-forecast-station-game/index.html"
+    },
+    {
+      "id": "social-studies/civics-branches-capitol-game",
+      "slug": "civics-branches-capitol-game",
+      "subject": "social-studies",
+      "title": "Three Branches & Citizenship Capitol Lab",
+      "description": "Route illustrated civic dispatches to the U.S. Capitol, White House, Supreme Court, or Community Town Square. Light up each landmark dome and explore core jobs, active citizenship, and checks and balances.",
+      "type": "game",
+      "topics": [
+        "civics",
+        "government",
+        "citizenship",
+        "us-regions"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Routing civic actions to Legislative, Executive, and Judicial branches",
+        "Distinguishing everyday citizenship duties from federal government roles",
+        "Explaining checks and balances like vetoes, overrides, and judicial review",
+        "Connecting U.S. government powers to real civic dispatches across regions"
+      ],
+      "standards": [
+        "C3.D2.Civ.1.3-5",
+        "C3.D2.Civ.2.3-5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "supportsShuffle": true,
+      "supportsAnswerKey": false,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/social-studies/civics-branches-capitol-game/index.html"
+    },
+    {
+      "id": "social-studies/civics-branches-us-regions-worksheet",
+      "slug": "civics-branches-us-regions-worksheet",
+      "subject": "social-studies",
+      "title": "Three Branches & U.S. Regions Civics Worksheet",
+      "description": "Complete a Three Branches of Government SVG tree diagram, match civic scenarios to Legislative, Executive, and Judicial branches, and check active citizenship and U.S. regions. Includes deterministic shuffling and an answer key.",
+      "type": "worksheet",
+      "topics": [
+        "civics",
+        "government",
+        "citizenship",
+        "us-regions"
+      ],
+      "grades": [
+        "grade-2",
+        "grade-3",
+        "grade-4",
+        "grade-5"
+      ],
+      "ageRange": [
+        7,
+        11
+      ],
+      "skills": [
+        "Identifying the three branches of U.S. government and their roles",
+        "Matching civic scenarios to Legislative, Executive, and Judicial branches",
+        "Recognizing responsible citizenship actions in local communities",
+        "Connecting landmarks and geographic features to five U.S. regions"
+      ],
+      "standards": [
+        "C3.D2.Civ.1.3-5",
+        "C3.D2.Geo.2.3-5"
+      ],
+      "difficulty": "intermediate",
+      "estimatedMinutes": 10,
+      "supportsShuffle": true,
+      "supportsAnswerKey": true,
+      "embeddable": true,
+      "author": "FamilyVeda",
+      "version": "1.0.0",
+      "createdAt": "2026-12-11",
+      "url": "items/social-studies/civics-branches-us-regions-worksheet/index.html"
     },
     {
       "id": "social-studies/community-helpers-town-game",

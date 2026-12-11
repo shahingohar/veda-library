@@ -1,0 +1,41 @@
+{
+  "id": "math/calendar-explorer-planner-game",
+  "slug": "calendar-explorer-planner-game",
+  "subject": "math",
+  "title": "Calendar Explorer Planner",
+  "description": "Explore an interactive monthly calendar with Today and event stickers to tap dates, count days forward, tally weekdays, and sequence days and months.",
+  "type": "game",
+  "topics": [
+    "calendar",
+    "days-of-week",
+    "months",
+    "time"
+  ],
+  "grades": [
+    "pre-k",
+    "kindergarten",
+    "grade-1",
+    "grade-2"
+  ],
+  "ageRange": [
+    4,
+    8
+  ],
+  "skills": [
+    "Reading dates and weekdays on a monthly calendar",
+    "Counting forward by days to find future dates",
+    "Sequencing days of the week and months of the year"
+  ],
+  "standards": [
+    "CCSS.MATH.K.CC.A.2",
+    "CCSS.MATH.1.MD.B.3"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "supportsShuffle": true,
+  "supportsAnswerKey": false,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}

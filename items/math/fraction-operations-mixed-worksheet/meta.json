@@ -1,0 +1,38 @@
+{
+  "id": "math/fraction-operations-mixed-worksheet",
+  "slug": "fraction-operations-mixed-worksheet",
+  "subject": "math",
+  "title": "Fraction Operations & Mixed Numbers",
+  "description": "Add and subtract fractions with like denominators using visual fraction bars, add unlike denominators with equivalent-slice models, and convert improper fractions to mixed numbers. Seeded sheets with answer key.",
+  "type": "worksheet",
+  "topics": [
+    "fractions",
+    "fraction-operations",
+    "mixed-numbers"
+  ],
+  "grades": [
+    "grade-4",
+    "grade-5"
+  ],
+  "ageRange": [
+    9,
+    11
+  ],
+  "skills": [
+    "Adding and subtracting fractions with like denominators",
+    "Adding fractions with unlike denominators using equivalent slices",
+    "Converting improper fractions to mixed numbers with visual models"
+  ],
+  "standards": [
+    "CCSS.MATH.4.NF.B.3",
+    "CCSS.MATH.5.NF.A.1"
+  ],
+  "difficulty": "intermediate",
+  "estimatedMinutes": 15,
+  "supportsShuffle": true,
+  "supportsAnswerKey": true,
+  "embeddable": true,
+  "author": "FamilyVeda",
+  "version": "1.0.0",
+  "createdAt": "2026-12-11"
+}
